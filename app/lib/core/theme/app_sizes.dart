@@ -3,6 +3,13 @@ enum ScreenSize { compact, medium, expanded }
 abstract final class AppSizes {
   static const double minTouchTarget = 44;
 
+  static const double borderWidth = 1;
+  static const double focusRingWidth = 2;
+
+  static const double icon14 = 14;
+  static const double icon16 = 16;
+  static const double icon18 = 18;
+
   static const double buttonHeight44 = 44;
   static const double buttonHeight48 = 48;
   static const double buttonHeight52 = 52;

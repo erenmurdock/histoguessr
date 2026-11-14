@@ -48,6 +48,8 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Renk, yazı tipi, boşluk ve köşe değerleri yalnızca tema dosyasında tanımlanır. Ekran kodunda doğrudan renk kodu ya da ölçü yazılmaz.
 - Ana renkler: zemin #15120E, kart #1F1A14, kenarlık #3A3127, vurgu #E3A945, metin #EFE7D6, ikincil metin #B5A88F. Yazı tipleri: başlıklar Fraunces (projede yalnızca 700/Bold var; başka ağırlık kullanma), metin Inter (400, 500, 600, 700).
 - Arayüz metinleri Türkçe ve İngilizce olarak dil dosyalarında tutulur; kodda sabit metin yazılmaz.
+- İkonlar yalnızca Lucide'dan kullanılır.
+- Ekranlar yalnızca lib/core/widgets bileşenleriyle kurulur; yeni bir ortak görünüm gerekirse önce bileşen olarak eklenir.
 
 ## Çalışma kuralları
 
@@ -71,7 +73,8 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
 - Şu an: A1 – Tasarım sistemi (dal: a1-tasarim-sistemi).
 - A1.1 – Tema dosyası tamamlandı.
-- Sıradaki parça: A1.2.
+- A1.2 – Ortak bileşenler tamamlandı.
+- Sıradaki parça: A1.3.
 
 ## Bilinen eksikler ve açık sorular
 

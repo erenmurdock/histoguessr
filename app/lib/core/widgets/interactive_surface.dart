@@ -1,0 +1,126 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_opacity.dart';
+import '../theme/app_sizes.dart';
+
+enum SurfaceRole { button, link, radio }
+
+/// Internal base for every interactive widget: hover, keyboard activation,
+/// keyboard-only focus ring, 44x44 minimum hit area and semantics.
+///
+/// A null [onTap] means the surface is disabled: 40% opacity, no hover,
+/// not focusable, not tappable.
+class InteractiveSurface extends StatefulWidget {
+  const InteractiveSurface({
+    super.key,
+    required this.builder,
+    required this.semanticLabel,
+    required this.onTap,
+    this.role = SurfaceRole.button,
+    this.selected,
+    this.radius = 0,
+    this.focusRingInset = EdgeInsets.zero,
+  });
+
+  /// Builds the visual. `hovered` is always false while disabled.
+  final Widget Function(BuildContext context, bool hovered) builder;
+  final String semanticLabel;
+  final VoidCallback? onTap;
+  final SurfaceRole role;
+
+  /// Selected (button/link) or checked (radio) state; null = not selectable.
+  final bool? selected;
+
+  /// Corner radius of the visual, used for the focus ring.
+  final double radius;
+
+  /// Shrinks the focus ring relative to the hit area.
+  final EdgeInsets focusRingInset;
+
+  @override
+  State<InteractiveSurface> createState() => _InteractiveSurfaceState();
+}
+
+class _InteractiveSurfaceState extends State<InteractiveSurface> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    const w = AppSizes.focusRingWidth;
+    final inset = widget.focusRingInset;
+    final isRadio = widget.role == SurfaceRole.radio;
+
+    Widget content = Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        widget.builder(context, enabled && _hovered),
+        if (enabled && _focused)
+          Positioned(
+            key: const ValueKey('focus-ring'),
+            left: inset.left - w,
+            top: inset.top - w,
+            right: inset.right - w,
+            bottom: inset.bottom - w,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(widget.radius + w),
+                  border: Border.all(color: AppColors.accentLight, width: w),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+
+    content = ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: AppSizes.minTouchTarget,
+        minHeight: AppSizes.minTouchTarget,
+      ),
+      child: Align(widthFactor: 1, heightFactor: 1, child: content),
+    );
+
+    if (!enabled) {
+      content = Opacity(opacity: AppOpacity.disabled, child: content);
+    }
+
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: widget.semanticLabel,
+      enabled: enabled,
+      button: widget.role == SurfaceRole.button,
+      link: widget.role == SurfaceRole.link,
+      inMutuallyExclusiveGroup: isRadio ? true : null,
+      checked: isRadio ? (widget.selected ?? false) : null,
+      selected: isRadio ? null : widget.selected,
+      onTap: widget.onTap,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        mouseCursor: enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap?.call();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: content,
+        ),
+      ),
+    );
+  }
+}

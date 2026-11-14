@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_sizes.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
+import 'interactive_surface.dart';
+
+enum AppButtonVariant { primary, secondary, ghost, tonal, text, dangerText }
+
+enum AppButtonSize { small, medium, large, xlarge }
+
+class AppButton extends StatelessWidget {
+  const AppButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = AppButtonVariant.primary,
+    this.size = AppButtonSize.medium,
+    this.leadingIcon,
+    this.trailingIcon,
+    this.fullWidth = false,
+    this.semanticLabel,
+  });
+
+  final String label;
+
+  /// null = disabled.
+  final VoidCallback? onPressed;
+  final AppButtonVariant variant;
+  final AppButtonSize size;
+  final IconData? leadingIcon;
+  final IconData? trailingIcon;
+  final bool fullWidth;
+  final String? semanticLabel;
+
+  double get _height => switch (size) {
+    AppButtonSize.small => AppSizes.buttonHeight44,
+    AppButtonSize.medium => AppSizes.buttonHeight48,
+    AppButtonSize.large => AppSizes.buttonHeight52,
+    AppButtonSize.xlarge => AppSizes.buttonHeight56,
+  };
+
+  double get _radius => switch (size) {
+    AppButtonSize.small || AppButtonSize.medium => AppRadius.r10,
+    AppButtonSize.large || AppButtonSize.xlarge => AppRadius.r12,
+  };
+
+  double get _horizontalPadding => switch (size) {
+    AppButtonSize.small => AppSpacing.s16,
+    AppButtonSize.medium => AppSpacing.s20,
+    AppButtonSize.large => AppSpacing.s24,
+    AppButtonSize.xlarge => 26,
+  };
+
+  TextStyle get _textStyle => switch (size) {
+    AppButtonSize.small => AppTextStyles.label,
+    AppButtonSize.medium => AppTextStyles.label.copyWith(fontSize: 15),
+    AppButtonSize.large => AppTextStyles.button,
+    AppButtonSize.xlarge => AppTextStyles.button.copyWith(fontSize: 17),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return InteractiveSurface(
+      semanticLabel: semanticLabel ?? label,
+      onTap: onPressed,
+      radius: _radius,
+      builder: (context, hovered) {
+        final (bg, fg, border) = _colors(hovered);
+        final iconColor = fg;
+        return Container(
+          height: _height,
+          width: fullWidth ? double.infinity : null,
+          padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(_radius),
+            border: border == null
+                ? null
+                : Border.all(width: AppSizes.borderWidth, color: border),
+          ),
+          child: Row(
+            mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (leadingIcon != null) ...[
+                Icon(leadingIcon, size: AppSizes.icon18, color: iconColor),
+                const SizedBox(width: AppSpacing.s8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _textStyle.copyWith(color: fg),
+                ),
+              ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: AppSpacing.s8),
+                Icon(trailingIcon, size: AppSizes.icon18, color: iconColor),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// (background, foreground, border)
+  (Color?, Color, Color?) _colors(bool hovered) {
+    return switch (variant) {
+      AppButtonVariant.primary => (
+        hovered ? AppColors.accentLight : AppColors.accent,
+        AppColors.onAccent,
+        null,
+      ),
+      AppButtonVariant.secondary => (
+        hovered ? AppColors.surfaceRaised : null,
+        AppColors.textPrimary,
+        AppColors.borderStrong,
+      ),
+      AppButtonVariant.ghost => (
+        null,
+        AppColors.textPrimary,
+        hovered ? AppColors.borderStrong : AppColors.border,
+      ),
+      AppButtonVariant.tonal => (
+        AppColors.surfaceRaised,
+        AppColors.textPrimary,
+        hovered ? AppColors.borderStrong : AppColors.border,
+      ),
+      AppButtonVariant.text => (
+        null,
+        hovered ? AppColors.accentLight : AppColors.accent,
+        null,
+      ),
+      AppButtonVariant.dangerText => (null, AppColors.danger, null),
+    };
+  }
+}
