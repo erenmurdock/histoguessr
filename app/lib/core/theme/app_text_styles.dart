@@ -1,0 +1,126 @@
+import 'package:flutter/painting.dart';
+
+import 'app_colors.dart';
+
+abstract final class AppTextStyles {
+  static const String fontFamilyDisplay = 'Fraunces';
+  static const String fontFamilyBody = 'Inter';
+
+  static const TextStyle display = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 64,
+    height: 1.05,
+    letterSpacing: -1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle headline1 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 48,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle headline2 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 40,
+    height: 1.15,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle headline3 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 32,
+    height: 1.2,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle title1 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 26,
+    height: 1.25,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle title2 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 22,
+    height: 1.3,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle title3 = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 20,
+    height: 1.3,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle scoreHero = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 64,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle bodyLarge = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w400,
+    fontSize: 19,
+    height: 1.55,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle body = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w400,
+    fontSize: 15,
+    height: 1.55,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle bodySmall = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w400,
+    fontSize: 13,
+    height: 1.5,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle label = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 13,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle button = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w700,
+    fontSize: 16,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle caption = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w400,
+    fontSize: 12,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle overline = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w700,
+    fontSize: 12,
+    letterSpacing: 1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle tiny = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w500,
+    fontSize: 11,
+    color: AppColors.textPrimary,
+  );
+}

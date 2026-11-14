@@ -46,7 +46,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 - Ekranların tasarımı hazırdır; uygulama tasarıma birebir benzemelidir. Tasarım değerleri promptlarda verilir.
 - Renk, yazı tipi, boşluk ve köşe değerleri yalnızca tema dosyasında tanımlanır. Ekran kodunda doğrudan renk kodu ya da ölçü yazılmaz.
-- Ana renkler: zemin #15120E, kart #1F1A14, kenarlık #3A3127, vurgu #E3A945, metin #EFE7D6, ikincil metin #B5A88F. Yazı tipleri: başlıklar Fraunces, metin Inter.
+- Ana renkler: zemin #15120E, kart #1F1A14, kenarlık #3A3127, vurgu #E3A945, metin #EFE7D6, ikincil metin #B5A88F. Yazı tipleri: başlıklar Fraunces (projede yalnızca 700/Bold var; başka ağırlık kullanma), metin Inter (400, 500, 600, 700).
 - Arayüz metinleri Türkçe ve İngilizce olarak dil dosyalarında tutulur; kodda sabit metin yazılmaz.
 
 ## Çalışma kuralları
@@ -56,6 +56,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Büyük işlerde koda başlamadan önce plan çıkar ve belirsiz noktaları sor.
 - Her parçada test yaz ve çalıştır. İş bitmeden önce şunlar temiz olmalı: `flutter analyze` (uyarı yok), `dart format .`, `flutter test`.
 - Kullanıcı Windows ve PowerShell kullanıyor; komutları buna göre ver.
+- lib/dev/ altındaki geliştirici sayfaları dil dosyası kuralından muaftır ve yayında gösterilmez.
 
 ## ASLA YAPMA
 
@@ -67,8 +68,10 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 ## Mevcut durum
 
-- A0 (kurulum) tamamlanmak üzere: hesaplar açıldı, Flutter web projesi oluşturuldu, repo GitHub'da (private).
-- Sıradaki parça: A1.1 – Tema dosyası.
+- A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
+- Şu an: A1 – Tasarım sistemi (dal: a1-tasarim-sistemi).
+- A1.1 – Tema dosyası tamamlandı.
+- Sıradaki parça: A1.2.
 
 ## Bilinen eksikler ve açık sorular
 
