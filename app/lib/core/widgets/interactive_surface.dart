@@ -6,6 +6,11 @@ import '../theme/app_sizes.dart';
 
 enum SurfaceRole { button, link, radio }
 
+/// Outer corner radius of the focus ring: the component radius plus the gap
+/// and the ring width, so the ring follows the component's shape.
+double focusRingRadius(double componentRadius) =>
+    componentRadius + AppSizes.focusRingGap + AppSizes.focusRingWidth;
+
 /// Internal base for every interactive widget: hover, keyboard activation,
 /// keyboard-only focus ring, 44x44 minimum hit area and semantics.
 ///
@@ -50,6 +55,8 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
     const w = AppSizes.focusRingWidth;
+    const gap = AppSizes.focusRingGap;
+    const offset = w + gap;
     final inset = widget.focusRingInset;
     final isRadio = widget.role == SurfaceRole.radio;
 
@@ -61,14 +68,16 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
         if (enabled && _focused)
           Positioned(
             key: const ValueKey('focus-ring'),
-            left: inset.left - w,
-            top: inset.top - w,
-            right: inset.right - w,
-            bottom: inset.bottom - w,
+            left: inset.left - offset,
+            top: inset.top - offset,
+            right: inset.right - offset,
+            bottom: inset.bottom - offset,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(widget.radius + w),
+                  borderRadius: BorderRadius.circular(
+                    focusRingRadius(widget.radius),
+                  ),
                   border: Border.all(color: AppColors.accentLight, width: w),
                 ),
               ),

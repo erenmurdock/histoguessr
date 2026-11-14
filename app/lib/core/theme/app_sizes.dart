@@ -5,6 +5,7 @@ abstract final class AppSizes {
 
   static const double borderWidth = 1;
   static const double focusRingWidth = 2;
+  static const double focusRingGap = 2;
 
   static const double icon14 = 14;
   static const double icon16 = 16;

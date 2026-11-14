@@ -14,6 +14,7 @@ void main() {
   test('AppSizes stroke and icon values', () {
     expect(AppSizes.borderWidth, 1);
     expect(AppSizes.focusRingWidth, 2);
+    expect(AppSizes.focusRingGap, 2);
     expect(AppSizes.icon14, 14);
     expect(AppSizes.icon16, 16);
     expect(AppSizes.icon18, 18);

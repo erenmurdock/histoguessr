@@ -59,6 +59,8 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Her parçada test yaz ve çalıştır. İş bitmeden önce şunlar temiz olmalı: `flutter analyze` (uyarı yok), `dart format .`, `flutter test`.
 - Kullanıcı Windows ve PowerShell kullanıyor; komutları buna göre ver.
 - lib/dev/ altındaki geliştirici sayfaları dil dosyası kuralından muaftır ve yayında gösterilmez.
+- Golden testler kırılırsa --update-goldens çalıştırmadan önce kullanıcıya hangi görüntünün neden değiştiğini bildir ve onay al.
+- Golden komutları (app/ içinde): `flutter test --tags golden` · `flutter test --exclude-tags golden` · `flutter test --update-goldens --tags golden`
 
 ## ASLA YAPMA
 
@@ -71,10 +73,8 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 ## Mevcut durum
 
 - A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
-- Şu an: A1 – Tasarım sistemi (dal: a1-tasarim-sistemi).
-- A1.1 – Tema dosyası tamamlandı.
-- A1.2 – Ortak bileşenler tamamlandı.
-- Sıradaki parça: A1.3.
+- A1 – Tasarım sistemi tamamlandı (A1.1 tema, A1.2 ortak bileşenler, A1.3 galeri ve golden testler; dal: a1-tasarim-sistemi).
+- Sıradaki parça: A2 – Veri modeli ve güvenlik.
 
 ## Bilinen eksikler ve açık sorular
 

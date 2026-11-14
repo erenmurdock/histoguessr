@@ -9,12 +9,10 @@ Future<void> pumpApp(
   Widget child, {
   Size size = const Size(1000, 800),
 }) async {
+  final previousStrategy = FocusManager.instance.highlightStrategy;
   FocusManager.instance.highlightStrategy =
       FocusHighlightStrategy.alwaysTraditional;
-  addTearDown(
-    () => FocusManager.instance.highlightStrategy =
-        FocusHighlightStrategy.automatic,
-  );
+  addTearDown(() => FocusManager.instance.highlightStrategy = previousStrategy);
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);

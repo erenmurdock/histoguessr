@@ -1,0 +1,4 @@
+tags:
+  golden:
+    # Visual regression tests. Run only these:  flutter test --tags golden
+    # Skip them:                                flutter test --exclude-tags golden
