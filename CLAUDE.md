@@ -33,6 +33,26 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 3. Her tabloda RLS açıktır. Yeni bir tablo için RLS kuralı yazılmadan iş bitmiş sayılmaz.
 4. Görsel dosyalarının adında ve EXIF verisinde tarih ya da konum bilgisi bulunmaz.
 5. Her tura yalnızca bir tahmin kabul edilir; tur süresi sunucuda kontrol edilir.
+6. public şemasına eklenen her yeni tablo ve fonksiyon için yetkiler (service_role dahil) migration'da açıkça verilir.
+
+## Veri modeli
+
+Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tüm tablolar `public` şemasında.
+
+- `profiles` – auth kullanıcısı başına görünen ad ve dil tercihi (kullanıcı silinince silinir).
+- `user_roles` – yönetici gibi yetkiler; profiles'tan ayrı, kullanıcı kendine yetki veremez.
+- `eras` – dönem listesi (görsel sınıflandırma ve serbest oyun filtresi); adlar dil dosyalarında.
+- `regions` – bölge listesi; Türkiye'deki görseller her zaman `turkey`.
+- `images` – oyunda gösterilen görsel: tür, durum, dönem, bölge, ülke, anonim depolama anahtarı, AI kontrol bayrakları.
+- `image_answers` – GİZLİ: yıl aralığı, koordinat, kabul yarıçapı, etiketler, kaynak/lisans, AI model/prompt.
+- `image_hints` – GİZLİ: görsel başına 1–3 numaralı ipucu kartı (tr/en).
+- `daily_challenges` – tarih başına bir Günlük Meydan Okuma.
+- `daily_challenge_images` – günün sıralı 5 görseli.
+- `games` – bir oyuncunun 5 turluk oyunu (günlük ya da serbest), filtreler, durum ve toplam puan.
+- `game_era_filters` – serbest oyunda seçilen dönemler (satır yoksa tüm dönemler).
+- `rounds` – oyunun turları; görsel, başlangıç, son tahmin zamanı, sunucunun verdiği ipucu sayısı.
+- `guesses` – tur başına tek tahmin ve sunucuda hesaplanan puanlar.
+- public.rls_auto_enable() Supabase'in otomatik RLS fonksiyonudur (event trigger); EXECUTE yetkisi foundation migration'da kapatıldı.
 
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
@@ -74,10 +94,14 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 - A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
 - A1 – Tasarım sistemi tamamlandı (A1.1 tema, A1.2 ortak bileşenler, A1.3 galeri ve golden testler; dal: a1-tasarim-sistemi).
-- Sıradaki parça: A2 – Veri modeli ve güvenlik.
+- A2.1 – Tablolar ve migration dosyaları tamamlandı (dal: a2-veri-modeli). RLS açık, policy yok, istemci yetkisi yok.
+- Sıradaki parça: A2.2 – RLS policy'leri.
 
 ## Bilinen eksikler ve açık sorular
 
 - Protomaps'in flutter_map ile çalışması A5.2'de küçük bir denemeyle doğrulanacak.
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
+- A2.2'de yapılacak: auth.users'a kayıt eklenince profiles satırını otomatik oluşturan trigger (games bu tabloya bağlı); yayına çıkma tamlık kontrolü (cevap satırı ve 3 ipucu).
+- A2.2/A3: game_era_filters'ta yalnızca serbest mod oyunlarına satır olabilir.
+- A2.2/A3: Günlük meydan okumada tam 5 görsel olmalı ve hepsi yayında olmalı.
