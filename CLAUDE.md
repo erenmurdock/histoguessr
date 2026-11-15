@@ -54,6 +54,18 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - `guesses` – tur başına tek tahmin ve sunucuda hesaplanan puanlar.
 - public.rls_auto_enable() Supabase'in otomatik RLS fonksiyonudur (event trigger); EXECUTE yetkisi foundation migration'da kapatıldı.
 
+### Erişim matrisi (A2.2)
+
+Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir tabloya erişemez. İstemci hiçbir oyun tablosuna yazmaz; yazma işlemini service_role (Edge Functions) yapar.
+
+- `profiles` → yalnızca kendi satırını okur; yalnızca `display_name` ve `locale` sütunlarını günceller (misafir display_name koyamaz).
+- `user_roles` → yalnızca kendi satırlarını okur.
+- `eras`, `regions` → tümünü okur.
+- `games`, `game_era_filters`, `rounds`, `guesses` → yalnızca kendi oyunlarına ait satırları okur.
+- `images`, `image_answers`, `image_hints`, `daily_challenges`, `daily_challenge_images` → erişim yok (42501).
+- `private` şeması: trigger/yardımcı fonksiyonlar (security definer, search_path ''), kimsede USAGE/EXECUTE yok. Profil satırı `auth.users` trigger'ıyla otomatik oluşur.
+- Deferred (commit anında) kurallar: yayındaki görselin cevabı ve 1–3 ipucu olmalı; günlükte tam 5 ve yalnızca yayındaki görsel; bugünkü/gelecek günlükteki görsel yayından kaldırılamaz; dönem filtresi yalnızca serbest oyunda.
+
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
 - Tur başına en fazla 10.000 puan: 5.000 yıl + 5.000 konum.
@@ -97,13 +109,14 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
 - A1 – Tasarım sistemi tamamlandı (A1.1 tema, A1.2 ortak bileşenler, A1.3 galeri ve golden testler; dal: a1-tasarim-sistemi).
 - A2.1 – Tablolar ve migration dosyaları tamamlandı (dal: a2-veri-modeli). RLS açık, policy yok, istemci yetkisi yok.
-- Sıradaki parça: A2.2 – RLS policy'leri.
+- A2.2 – Erişim kuralları (RLS), profil oluşturma ve tablolar arası kurallar tamamlandı (dal: a2-veri-modeli). Kontrol: supabase/tests/a2_2_*.sql (bkz. supabase/tests/README.md).
+- Sıradaki parça: A2.3 – Depolama.
 
 ## Bilinen eksikler ve açık sorular
 
 - Protomaps'in flutter_map ile çalışması A5.2'de küçük bir denemeyle doğrulanacak.
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
-- A2.2'de yapılacak: auth.users'a kayıt eklenince profiles satırını otomatik oluşturan trigger (games bu tabloya bağlı); yayına çıkma tamlık kontrolü (cevap satırı ve 3 ipucu).
-- A2.2/A3: game_era_filters'ta yalnızca serbest mod oyunlarına satır olabilir.
-- A2.2/A3: Günlük meydan okumada tam 5 görsel olmalı ve hepsi yayında olmalı.
+- Günlük meydan okuma ve 5 görseli tek bir işlemde (transaction) oluşturulmalı/düzenlenmeli; deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle yapılamaz. A3/A8'de bunun için bir veritabanı fonksiyonu (RPC) yazılacak.
+- Günlük tarihinin hangi saat dilimine göre belirlendiği A3'te netleşecek; "bugünkü/gelecek günlükteki görsel yayından kaldırılamaz" kuralı şimdilik UTC tarihini kullanıyor.
+- Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı.
