@@ -25,6 +25,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `supabase/` – migration dosyaları ve Edge Functions
 - `landing/` – statik tanıtım sayfası (HTML)
 - `content/` – görsel listesi, lisans kayıtları, yükleme betiği
+  - `content/tools/` – yardımcı betikler (ör. `make_test_images.py`); `content/_local/` git'e girmez
 
 ## Mimari ve güvenlik kuralları
 
@@ -33,6 +34,48 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 3. Her tabloda RLS açıktır. Yeni bir tablo için RLS kuralı yazılmadan iş bitmiş sayılmaz.
 4. Görsel dosyalarının adında ve EXIF verisinde tarih ya da konum bilgisi bulunmaz.
 5. Her tura yalnızca bir tahmin kabul edilir; tur süresi sunucuda kontrol edilir.
+6. public şemasına eklenen her yeni tablo ve fonksiyon için yetkiler (service_role dahil) migration'da açıkça verilir.
+
+## Görsel deposu (R2)
+
+- Dev bucket: `histoguessr-dev-images` (EEUR, Standard), herkese açık okuma; dev adresi `https://pub-16f7d0829b544d59a6f5720eb9faf6ae.r2.dev` (r2.dev YALNIZCA dev; canlıda kendi alan adı bağlanır). Canlı bucket ayrı olacak (A10). İmzalı link yok.
+- Adresleme: `<R2_PUBLIC_BASE_URL>/<varyant>/<storage_key>`; varyantlar `full/` (uzun kenar en çok 1600 px, WebP) ve `thumb/` (480 px, aynı oran, WebP). Aynı anahtar ve aynı uzantı, yalnızca önek değişir. `images.width/height` tam boy boyutlardır.
+- `storage_key` = 32 küçük harf hex + `.webp|jpg|jpeg|png|avif` (DB: `images_storage_key_format`). Nesne adından ya da metadata'sından yer/tarih/başlık çıkarılamaz; adlar rastgele ve opaktır.
+- Yüklemede EXIF/GPS dahil tüm metadata silinir (yeniden kodlama). Yükleme hattı A8'de.
+- CORS: tüm origin'lere yalnızca GET/HEAD; PUT yok.
+- Flutter: `lib/core/storage/ImageUrlBuilder` adresi üretir ve anahtarı DB kuralıyla doğrular. Taban adres koda gömülmez: `--dart-define=R2_PUBLIC_BASE_URL=...` (gizli değil). Dev kontrol sayfası: `--dart-define=DEV_PAGE=storage` (lib/dev/storage).
+- Test görselleri: `python content/tools/make_test_images.py` → `content/_local/r2-test/` (elle yüklenir).
+
+## Veri modeli
+
+Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tüm tablolar `public` şemasında.
+
+- `profiles` – auth kullanıcısı başına görünen ad ve dil tercihi (kullanıcı silinince silinir).
+- `user_roles` – yönetici gibi yetkiler; profiles'tan ayrı, kullanıcı kendine yetki veremez.
+- `eras` – dönem listesi (görsel sınıflandırma ve serbest oyun filtresi); adlar dil dosyalarında.
+- `regions` – bölge listesi; Türkiye'deki görseller her zaman `turkey`.
+- `images` – oyunda gösterilen görsel: tür, durum, dönem, bölge, ülke, anonim depolama anahtarı, AI kontrol bayrakları.
+- `image_answers` – GİZLİ: yıl aralığı, koordinat, kabul yarıçapı, etiketler, kaynak/lisans, AI model/prompt.
+- `image_hints` – GİZLİ: görsel başına 1–3 numaralı ipucu kartı (tr/en).
+- `daily_challenges` – tarih başına bir Günlük Meydan Okuma.
+- `daily_challenge_images` – günün sıralı 5 görseli.
+- `games` – bir oyuncunun 5 turluk oyunu (günlük ya da serbest), filtreler, durum ve toplam puan.
+- `game_era_filters` – serbest oyunda seçilen dönemler (satır yoksa tüm dönemler).
+- `rounds` – oyunun turları; görsel, başlangıç, son tahmin zamanı, sunucunun verdiği ipucu sayısı.
+- `guesses` – tur başına tek tahmin ve sunucuda hesaplanan puanlar.
+- public.rls_auto_enable() Supabase'in otomatik RLS fonksiyonudur (event trigger); EXECUTE yetkisi foundation migration'da kapatıldı.
+
+### Erişim matrisi (A2.2)
+
+Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir tabloya erişemez. İstemci hiçbir oyun tablosuna yazmaz; yazma işlemini service_role (Edge Functions) yapar.
+
+- `profiles` → yalnızca kendi satırını okur; yalnızca `display_name` ve `locale` sütunlarını günceller (misafir display_name koyamaz).
+- `user_roles` → yalnızca kendi satırlarını okur.
+- `eras`, `regions` → tümünü okur.
+- `games`, `game_era_filters`, `rounds`, `guesses` → yalnızca kendi oyunlarına ait satırları okur.
+- `images`, `image_answers`, `image_hints`, `daily_challenges`, `daily_challenge_images` → erişim yok (42501).
+- `private` şeması: trigger/yardımcı fonksiyonlar (security definer, search_path ''), kimsede USAGE/EXECUTE yok. Profil satırı `auth.users` trigger'ıyla otomatik oluşur.
+- Deferred (commit anında) kurallar: yayındaki görselin cevabı ve 1–3 ipucu olmalı; günlükte tam 5 ve yalnızca yayındaki görsel; bugünkü/gelecek günlükteki görsel yayından kaldırılamaz; dönem filtresi yalnızca serbest oyunda.
 
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
@@ -58,6 +101,8 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Büyük işlerde koda başlamadan önce plan çıkar ve belirsiz noktaları sor.
 - Her parçada test yaz ve çalıştır. İş bitmeden önce şunlar temiz olmalı: `flutter analyze` (uyarı yok), `dart format .`, `flutter test`.
 - Kullanıcı Windows ve PowerShell kullanıyor; komutları buna göre ver.
+- supabase db push'tan sonra migration dosyaları asla değiştirilmez; her değişiklik yeni bir migration'la yapılır.
+- Bulut projesine giden supabase db komutlarında --remote kullanılır.
 - lib/dev/ altındaki geliştirici sayfaları dil dosyası kuralından muaftır ve yayında gösterilmez.
 - Golden testler kırılırsa --update-goldens çalıştırmadan önce kullanıcıya hangi görüntünün neden değiştiğini bildir ve onay al.
 - Golden komutları (app/ içinde): `flutter test --tags golden` · `flutter test --exclude-tags golden` · `flutter test --update-goldens --tags golden`
@@ -74,10 +119,18 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 - A0 (kurulum) tamamlandı: Supabase histoguessr-dev, Cloudflare hesabı, GitHub reposu, Flutter web projesi, bu dosya.
 - A1 – Tasarım sistemi tamamlandı (A1.1 tema, A1.2 ortak bileşenler, A1.3 galeri ve golden testler; dal: a1-tasarim-sistemi).
-- Sıradaki parça: A2 – Veri modeli ve güvenlik.
+- A2.1 – Tablolar ve migration dosyaları tamamlandı (dal: a2-veri-modeli). RLS açık, policy yok, istemci yetkisi yok.
+- A2.2 – Erişim kuralları (RLS), profil oluşturma ve tablolar arası kurallar tamamlandı (dal: a2-veri-modeli). Kontrol: supabase/tests/a2_2_*.sql (bkz. supabase/tests/README.md).
+- A2.3 – Görsel deposu ve adresleme düzeni tamamlandı (dal: a2-veri-modeli): ImageUrlBuilder, dev kontrol sayfası, sentetik test görseli betiği.
+- Sıradaki parça: A3.
 
 ## Bilinen eksikler ve açık sorular
 
 - Protomaps'in flutter_map ile çalışması A5.2'de küçük bir denemeyle doğrulanacak.
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
+- Günlük meydan okuma ve 5 görseli tek bir işlemde (transaction) oluşturulmalı/düzenlenmeli; deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle yapılamaz. A3/A8'de bunun için bir veritabanı fonksiyonu (RPC) yazılacak.
+- Günlük tarihinin hangi saat dilimine göre belirlendiği A3'te netleşecek; "bugünkü/gelecek günlükteki görsel yayından kaldırılamaz" kuralı şimdilik UTC tarihini kullanıyor.
+- Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı.
+- Görsel yükleme hattı + EXIF/metadata silme (yeniden kodlama) A8'de (admin paneli).
+- Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.

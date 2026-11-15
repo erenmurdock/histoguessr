@@ -6,3 +6,6 @@
 # OS files
 Thumbs.db
 .DS_Store
+
+# Local generated test files (never committed)
+content/_local/
