@@ -78,6 +78,8 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - Büyük işlerde koda başlamadan önce plan çıkar ve belirsiz noktaları sor.
 - Her parçada test yaz ve çalıştır. İş bitmeden önce şunlar temiz olmalı: `flutter analyze` (uyarı yok), `dart format .`, `flutter test`.
 - Kullanıcı Windows ve PowerShell kullanıyor; komutları buna göre ver.
+- supabase db push'tan sonra migration dosyaları asla değiştirilmez; her değişiklik yeni bir migration'la yapılır.
+- Bulut projesine giden supabase db komutlarında --remote kullanılır.
 - lib/dev/ altındaki geliştirici sayfaları dil dosyası kuralından muaftır ve yayında gösterilmez.
 - Golden testler kırılırsa --update-goldens çalıştırmadan önce kullanıcıya hangi görüntünün neden değiştiğini bildir ve onay al.
 - Golden komutları (app/ içinde): `flutter test --tags golden` · `flutter test --exclude-tags golden` · `flutter test --update-goldens --tags golden`

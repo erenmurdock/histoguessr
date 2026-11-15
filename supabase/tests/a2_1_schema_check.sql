@@ -62,13 +62,13 @@ checks(section, item, detail, ok) as (
   from expected_tables e
   left join tbl t on t.relname = e.name
   union all
-  select '01 tables', r.relname, 'unexpected relation in public (relkind ' || r.relkind || ')', false
+  select '01 tables', r.relname::text, 'unexpected relation in public (relkind ' || r.relkind::text || ')', false
   from rel r
   where r.relname not in (select name from expected_tables)
 
   -- 2. RLS
   union all
-  select '02 rls', t.relname,
+  select '02 rls', t.relname::text,
          case when t.relrowsecurity then 'enabled' else 'DISABLED' end
            || case when t.relforcerowsecurity then ' (forced)' else '' end,
          t.relrowsecurity
@@ -76,18 +76,18 @@ checks(section, item, detail, ok) as (
 
   -- 3. policies (0 expected in A2.1)
   union all
-  select '03 policies', t.relname, count(p.policyname) || ' policies', count(p.policyname) = 0
+  select '03 policies', t.relname::text, count(p.policyname)::text || ' policies', count(p.policyname) = 0
   from tbl t
   left join pg_policies p on p.schemaname = 'public' and p.tablename = t.relname
   group by t.relname
 
   -- 4. explicit grants to PUBLIC / anon / authenticated (none expected)
   union all
-  select '04 client_grants', r.relname,
-         coalesce(g.rolname, 'PUBLIC') || ' has ' || x.privilege_type, false
+  select '04 client_grants', r.relname::text,
+         coalesce(g.rolname::text, 'PUBLIC') || ' has ' || x.privilege_type::text, false
   from rel r
   cross join lateral aclexplode(
-    coalesce(r.relacl, acldefault(case when r.relkind = 'S' then 's' else 'r' end::"char", r.relowner))
+    coalesce(r.relacl, acldefault(case when r.relkind = 'S' then 's'::"char" else 'r'::"char" end, r.relowner))
   ) x
   left join pg_roles g on g.oid = x.grantee
   where x.grantee = 0 or g.rolname in ('anon', 'authenticated')
@@ -97,7 +97,7 @@ checks(section, item, detail, ok) as (
     select 1
     from rel r
     cross join lateral aclexplode(
-      coalesce(r.relacl, acldefault(case when r.relkind = 'S' then 's' else 'r' end::"char", r.relowner))
+      coalesce(r.relacl, acldefault(case when r.relkind = 'S' then 's'::"char" else 'r'::"char" end, r.relowner))
     ) x
     left join pg_roles g on g.oid = x.grantee
     where x.grantee = 0 or g.rolname in ('anon', 'authenticated')
@@ -105,7 +105,7 @@ checks(section, item, detail, ok) as (
 
   -- 5. effective access (includes inherited role memberships)
   union all
-  select '05 effective_client_access', t.relname,
+  select '05 effective_client_access', t.relname::text,
          coalesce(
            string_agg(cr.rolname || ':' || pv.priv, ', ')
              filter (where has_table_privilege(cr.rolname, t.oid, pv.priv)),
@@ -119,8 +119,8 @@ checks(section, item, detail, ok) as (
 
   -- 6. column-level grants to client roles (none expected)
   union all
-  select '06 column_grants', c.relname || '.' || a.attname,
-         coalesce(g.rolname, 'PUBLIC') || ' has ' || x.privilege_type, false
+  select '06 column_grants', c.relname::text || '.' || a.attname::text,
+         coalesce(g.rolname::text, 'PUBLIC') || ' has ' || x.privilege_type::text, false
   from pg_attribute a
   join pg_class c on c.oid = a.attrelid
   join pg_namespace n on n.oid = c.relnamespace
@@ -132,7 +132,7 @@ checks(section, item, detail, ok) as (
 
   -- 7. service_role DML (expected on every table)
   union all
-  select '07 service_role', t.relname,
+  select '07 service_role', t.relname::text,
          case when ok_all then 'select/insert/update/delete' else 'MISSING DML privileges' end,
          ok_all
   from (
@@ -148,15 +148,15 @@ checks(section, item, detail, ok) as (
   union all
   select '08 functions', p.oid::regprocedure::text,
          'executable by: ' || coalesce(
-           (select string_agg(coalesce(g.rolname, 'PUBLIC'), ', '
-                              order by coalesce(g.rolname, 'PUBLIC'))
-            from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+           (select string_agg(coalesce(g.rolname::text, 'PUBLIC'), ', '
+                              order by coalesce(g.rolname::text, 'PUBLIC'))
+            from aclexplode(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x
             left join pg_roles g on g.oid = x.grantee
             where x.privilege_type = 'EXECUTE'),
            'nobody'),
          not exists (
            select 1
-           from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) x
+           from aclexplode(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x
            left join pg_roles g on g.oid = x.grantee
            where x.privilege_type = 'EXECUTE'
              and (x.grantee = 0 or g.rolname in ('anon', 'authenticated'))
@@ -172,9 +172,9 @@ checks(section, item, detail, ok) as (
   -- 9. default privileges in public (postgres role): none for client roles
   union all
   select '09 default_privileges',
-         pg_get_userbyid(d.defaclrole) || ' / objtype ' || d.defaclobjtype,
-         coalesce(g.rolname, 'PUBLIC') || ' gets ' || x.privilege_type,
-         coalesce(g.rolname, 'PUBLIC') not in ('anon', 'authenticated')
+         pg_get_userbyid(d.defaclrole)::text || ' / objtype ' || d.defaclobjtype::text,
+         coalesce(g.rolname::text, 'PUBLIC') || ' gets ' || x.privilege_type::text,
+         coalesce(g.rolname::text, 'PUBLIC') not in ('anon', 'authenticated')
            or d.defaclrole <> 'postgres'::regrole
   from pg_default_acl d
   join pg_namespace n on n.oid = d.defaclnamespace
@@ -184,8 +184,8 @@ checks(section, item, detail, ok) as (
 
   -- 10. key constraints present
   union all
-  select '10 key_constraints', e.name,
-         coalesce(pg_get_constraintdef(c.oid), 'MISSING'),
+  select '10 key_constraints', e.name::text,
+         coalesce(pg_get_constraintdef(c.oid)::text, 'MISSING'),
          c.oid is not null
   from expected_constraints e
   left join pg_constraint c
@@ -200,7 +200,7 @@ checks(section, item, detail, ok) as (
 
   -- 11. all constraints (informational)
   union all
-  select '11 constraints', c.conrelid::regclass::text || '.' || c.conname,
+  select '11 constraints', c.conrelid::regclass::text || '.' || c.conname::text,
          pg_get_constraintdef(c.oid), true
   from pg_constraint c
   where c.connamespace = 'public'::regnamespace
@@ -208,13 +208,13 @@ checks(section, item, detail, ok) as (
 
   -- 12. indexes (informational)
   union all
-  select '12 indexes', i.tablename || '.' || i.indexname, i.indexdef, true
+  select '12 indexes', i.tablename::text || '.' || i.indexname::text, i.indexdef::text, true
   from pg_indexes i
   where i.schemaname = 'public'
 
   -- 13. triggers (informational)
   union all
-  select '13 triggers', tg.tgrelid::regclass::text || '.' || tg.tgname,
+  select '13 triggers', tg.tgrelid::regclass::text || '.' || tg.tgname::text,
          'executes ' || tg.tgfoid::regprocedure::text, true
   from pg_trigger tg
   join pg_class c on c.oid = tg.tgrelid
@@ -223,8 +223,8 @@ checks(section, item, detail, ok) as (
 
   -- 14. enums (informational)
   union all
-  select '14 enums', t.typname,
-         string_agg(e.enumlabel, ', ' order by e.enumsortorder), true
+  select '14 enums', t.typname::text,
+         string_agg(e.enumlabel::text, ', ' order by e.enumsortorder), true
   from pg_type t
   join pg_enum e on e.enumtypid = t.oid
   where t.typnamespace = 'public'::regnamespace
@@ -233,12 +233,12 @@ checks(section, item, detail, ok) as (
   -- 15. lookup values (informational)
   union all
   select '15 lookups', 'eras',
-         (select string_agg(id || case when is_active then '' else ' (inactive)' end, ', ' order by sort_order)
+         (select string_agg(id::text || case when is_active then '' else ' (inactive)' end, ', ' order by sort_order)
           from public.eras),
          true
   union all
   select '15 lookups', 'regions',
-         (select string_agg(id || case when is_active then '' else ' (inactive)' end, ', ' order by sort_order)
+         (select string_agg(id::text || case when is_active then '' else ' (inactive)' end, ', ' order by sort_order)
           from public.regions),
          true
 )
@@ -248,7 +248,7 @@ from (
          'A2.1' as item,
          case when count(*) filter (where not ok) = 0
               then 'OK - all checks passed'
-              else 'PROBLEM: ' || count(*) filter (where not ok) || ' failing row(s), see ok = false'
+              else 'PROBLEM: ' || (count(*) filter (where not ok))::text || ' failing row(s), see ok = false'
          end as detail,
          count(*) filter (where not ok) = 0 as ok
   from checks

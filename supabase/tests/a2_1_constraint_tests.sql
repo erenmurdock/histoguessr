@@ -387,8 +387,8 @@ begin
           values ('40000000-0000-4000-8000-000000000002', 1950, 41, 29, 4, 0, 0, 1)$t$,
        '23514'),
       (88, 'round_score = 4000 + 3000 - 500 x 1 = 6500',
-       $t$select case when (select round_score from public.guesses
-          where round_id = '40000000-0000-4000-8000-000000000001') = 6500 then 1 else 1 / 0 end$t$,
+       $t$select 1 / (case when (select round_score from public.guesses
+          where round_id = '40000000-0000-4000-8000-000000000001') = 6500 then 1 else 0 end)$t$,
        '00000'),
       (89, 'round_score never goes below 0',
        $t$with g as (
@@ -396,7 +396,7 @@ begin
               hints_used, year_score, location_score, distance_km)
             values ('40000000-0000-4000-8000-000000000002', 1950, 41, 29, 3, 100, 100, 5)
             returning round_score)
-          select case when (select round_score from g) = 0 then 1 else 1 / 0 end$t$,
+          select 1 / (case when (select round_score from g) = 0 then 1 else 0 end)$t$,
        '00000'),
       (90, 'Timed-out empty guess is accepted',
        $t$insert into public.guesses (round_id, hints_used, year_score, location_score, timed_out)
