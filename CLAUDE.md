@@ -25,6 +25,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `supabase/` – migration dosyaları ve Edge Functions
 - `landing/` – statik tanıtım sayfası (HTML)
 - `content/` – görsel listesi, lisans kayıtları, yükleme betiği
+  - `content/tools/` – yardımcı betikler (ör. `make_test_images.py`); `content/_local/` git'e girmez
 
 ## Mimari ve güvenlik kuralları
 
@@ -34,6 +35,16 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 4. Görsel dosyalarının adında ve EXIF verisinde tarih ya da konum bilgisi bulunmaz.
 5. Her tura yalnızca bir tahmin kabul edilir; tur süresi sunucuda kontrol edilir.
 6. public şemasına eklenen her yeni tablo ve fonksiyon için yetkiler (service_role dahil) migration'da açıkça verilir.
+
+## Görsel deposu (R2)
+
+- Dev bucket: `histoguessr-dev-images` (EEUR, Standard), herkese açık okuma; dev adresi `https://pub-16f7d0829b544d59a6f5720eb9faf6ae.r2.dev` (r2.dev YALNIZCA dev; canlıda kendi alan adı bağlanır). Canlı bucket ayrı olacak (A10). İmzalı link yok.
+- Adresleme: `<R2_PUBLIC_BASE_URL>/<varyant>/<storage_key>`; varyantlar `full/` (uzun kenar en çok 1600 px, WebP) ve `thumb/` (480 px, aynı oran, WebP). Aynı anahtar ve aynı uzantı, yalnızca önek değişir. `images.width/height` tam boy boyutlardır.
+- `storage_key` = 32 küçük harf hex + `.webp|jpg|jpeg|png|avif` (DB: `images_storage_key_format`). Nesne adından ya da metadata'sından yer/tarih/başlık çıkarılamaz; adlar rastgele ve opaktır.
+- Yüklemede EXIF/GPS dahil tüm metadata silinir (yeniden kodlama). Yükleme hattı A8'de.
+- CORS: tüm origin'lere yalnızca GET/HEAD; PUT yok.
+- Flutter: `lib/core/storage/ImageUrlBuilder` adresi üretir ve anahtarı DB kuralıyla doğrular. Taban adres koda gömülmez: `--dart-define=R2_PUBLIC_BASE_URL=...` (gizli değil). Dev kontrol sayfası: `--dart-define=DEV_PAGE=storage` (lib/dev/storage).
+- Test görselleri: `python content/tools/make_test_images.py` → `content/_local/r2-test/` (elle yüklenir).
 
 ## Veri modeli
 
@@ -110,7 +121,8 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - A1 – Tasarım sistemi tamamlandı (A1.1 tema, A1.2 ortak bileşenler, A1.3 galeri ve golden testler; dal: a1-tasarim-sistemi).
 - A2.1 – Tablolar ve migration dosyaları tamamlandı (dal: a2-veri-modeli). RLS açık, policy yok, istemci yetkisi yok.
 - A2.2 – Erişim kuralları (RLS), profil oluşturma ve tablolar arası kurallar tamamlandı (dal: a2-veri-modeli). Kontrol: supabase/tests/a2_2_*.sql (bkz. supabase/tests/README.md).
-- Sıradaki parça: A2.3 – Depolama.
+- A2.3 – Görsel deposu ve adresleme düzeni tamamlandı (dal: a2-veri-modeli): ImageUrlBuilder, dev kontrol sayfası, sentetik test görseli betiği.
+- Sıradaki parça: A3.
 
 ## Bilinen eksikler ve açık sorular
 
@@ -120,3 +132,5 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - Günlük meydan okuma ve 5 görseli tek bir işlemde (transaction) oluşturulmalı/düzenlenmeli; deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle yapılamaz. A3/A8'de bunun için bir veritabanı fonksiyonu (RPC) yazılacak.
 - Günlük tarihinin hangi saat dilimine göre belirlendiği A3'te netleşecek; "bugünkü/gelecek günlükteki görsel yayından kaldırılamaz" kuralı şimdilik UTC tarihini kullanıyor.
 - Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı.
+- Görsel yükleme hattı + EXIF/metadata silme (yeniden kodlama) A8'de (admin paneli).
+- Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.
