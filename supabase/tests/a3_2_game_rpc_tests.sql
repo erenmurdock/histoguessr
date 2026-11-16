@@ -44,6 +44,7 @@
 --   13-16 a32_region_two a32_era_two  real  published
 --   17-21 a32_region_two a32_era_one  real  published
 --   22-24 a32_region     a32_era_two  ai    published
+--   25-29 a32_region_daily a32_era_daily real published (today's daily set, A3.3)
 -- Regions: a32_region (D 200), a32_region_two (D 300), a32_region_off (inactive).
 -- Eras: a32_era_one, a32_era_two, a32_era_off (inactive).
 -- Games: GA (A, a32_region, untimed, in progress; open round RA1 = image 7),
@@ -163,10 +164,11 @@ begin
 
     v_step := 'eras/regions';
     insert into public.eras (id, sort_order, is_active)
-    values ('a32_era_one', 931, true), ('a32_era_two', 932, true), ('a32_era_off', 933, false);
+    values ('a32_era_one', 931, true), ('a32_era_two', 932, true), ('a32_era_off', 933, false),
+           ('a32_era_daily', 934, true);
     insert into public.regions (id, sort_order, is_active, scoring_scale_km)
     values ('a32_region', 931, true, 200), ('a32_region_two', 932, true, 300),
-           ('a32_region_off', 933, false, 100);
+           ('a32_region_off', 933, false, 100), ('a32_region_daily', 934, true, 100);
 
     v_step := 'images';
     insert into public.images
@@ -186,6 +188,10 @@ begin
       union all select n, 'a32_region_two', 'a32_era_two', 'real', 'published' from generate_series(13, 16) n
       union all select n, 'a32_region_two', 'a32_era_one', 'real', 'published' from generate_series(17, 21) n
       union all select n, 'a32_region', 'a32_era_two', 'ai', 'published' from generate_series(22, 24) n
+      -- 25-29: today's Daily Challenge (A3.3). The set is fixed here so that the
+      -- RPCs do not build one from the test pools (today's daily images are not
+      -- Free Play images) and the pools stay exact.
+      union all select n, 'a32_region_daily', 'a32_era_daily', 'real', 'published' from generate_series(25, 29) n
     ) s;
 
     v_step := 'image_answers';
@@ -212,6 +218,14 @@ begin
     cross join generate_series(1, 3) p
     where i.id::text like '31000000-0000-4000-8000-%';
 
+    v_step := 'today''s daily set';
+    insert into public.daily_challenges (challenge_date)
+    values ((now() at time zone 'Europe/Istanbul')::date);
+    insert into public.daily_challenge_images (challenge_date, position, image_id)
+    select (now() at time zone 'Europe/Istanbul')::date, n - 24,
+           ('31000000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid
+    from generate_series(25, 29) n;
+
     v_step := 'games';
     insert into public.games (id, user_id, mode, filter_region_id, round_time_limit_seconds)
     values (c_ga, c_a, 'free', 'a32_region', null),
@@ -237,6 +251,9 @@ begin
 
     v_step := 'deferred checks of fixtures';
     set constraints all immediate;
+    -- Back to the production behaviour (A3.3: RPCs now write daily rows, whose
+    -- 'exactly 5 images' rule must be checked at commit, not per statement).
+    set constraints all deferred;
   exception when others then
     raise exception 'Fixture error (%): % (%)', v_step, sqlerrm, sqlstate;
   end;
@@ -495,6 +512,11 @@ begin
           and (t.eras is null or i.era_id = any (t.eras))
           and (t.region is null or i.region_id = t.region)
           and (t.kind is null or i.kind::text = t.kind)
+          -- A3.3: today's (Istanbul date) daily images are not Free Play images.
+          and not exists (
+            select 1 from public.daily_challenge_images d
+            where d.image_id = i.id
+              and d.challenge_date = (now() at time zone 'Europe/Istanbul')::date)
       ));
 
       v_step := t.id || ' count';
