@@ -6,13 +6,171 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 |---|---|---|---|
 | `a2_1_schema_check.sql` | A2.1 sonrası şema: tablolar, RLS açık, **policy yok, istemci yetkisi yok** | Yalnızca A2.1 gönderildikten sonra, A2.2'den önce | İlk satır `00 SUMMARY … OK` |
 | `a2_1_constraint_tests.sql` | Tablo içi kısıtlar (CHECK, FK, UNIQUE) | A2.1'den sonra her zaman (A2.2 sonrası da) | `A2.1 constraint tests: 63 passed, 0 failed` |
-| `a2_2_schema_check.sql` | A2.2 sonrası şema: erişim matrisi (policy, tablo ve sütun yetkileri birebir), private şema, trigger'lar, profil eksiksizliği | A2.2 gönderildikten sonra | İlk satır `00 SUMMARY … OK` |
+| `a2_2_schema_check.sql` | A2.2 sonrası şema: erişim matrisi (policy, tablo ve sütun yetkileri birebir), private şema, trigger'lar, profil eksiksizliği | A2.2 gönderildikten sonra, A3.2'den önce | İlk satır `00 SUMMARY … OK` (A3.2 sonrası bkz. notlar) |
 | `a2_2_rls_tests.sql` | Gerçek RLS davranışı (A, B, misafir, anon), otomatik profil, yayın/günlük/dönem filtresi kuralları | A2.2 gönderildikten sonra | `A2.2 RLS tests: N passed, 0 failed, 0 skipped` |
+| `a3_1_scoring_vectors.py` | Puan formülünün bağımsız Python (yalnızca stdlib) uygulaması; beklenen değerleri `a3_1_scoring_tests.sql` (33 vektör, D = 1500) ve `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 vektör D = 1500 ile) içindeki üretilmiş bloklara yazar | Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` | `up to date, 33 vectors + 48 scaled vectors` |
+| `a3_1_scoring_tests.sql` | `private.score_round` / `private.haversine_km`: beklenen değerler, özellikler, geçersiz girdi (22023), anon/authenticated/service_role çağıramaz (42501) | A3.1 gönderildikten sonra (A3.2 sonrası da: `score_round` artık sarmalayıcı, sonuçlar aynı kalmalı) | `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` |
+| `a3_2_schema_check.sql` | A3.2 sonrası şema: A2.2 kontrollerinin tamamı + 5 RPC yalnızca authenticated'a açık, `regions.scoring_scale_km`, puan fonksiyonları | A3.2 gönderildikten sonra (`a2_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
+| `a3_2_scoring_scale_tests.sql` | `private.score_round_with_scale` (D girdi): üretilmiş vektörler, `score_round` = `score_round_with_scale(…, 1500)` (768 girdi), geçersiz D (22023), bölge değerleri ve CHECK, istemci/service_role çağıramaz (42501) | A3.2 gönderildikten sonra | `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped` |
+| `a3_3_schema_check.sql` | A3.3 sonrası şema: `a3_2_schema_check` kontrollerinin tamamı + 7 RPC yalnızca authenticated'a açık, Günlük yardımcıları (İstanbul tarihi, 120 sn, tek-günlük indeksi) | A3.3 gönderildikten sonra (`a3_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
+| `a3_3_daily_rpc_tests.sql` | Günlük Meydan Okuma: tarih sınırları, set üretimi (tek kez, aynı sıra, hiç kullanılmamış öncelikli), tek deneme, ipucu yok, 120 sn + tolerans, D = 1500, serbest oyundan dışlama ve set önce oluşturma, `get_daily_status` anahtar kümesi/sızıntı, yetkiler, misafir, yayında < 5 görsel, admin'in günü, kural 4 (İstanbul) | A3.3 gönderildikten sonra | `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped` |
+| `a3_2_game_rpc_tests.sql` | 5 oyun RPC'si: iki kullanıcıyla hile denemeleri, cevap sızıntısı (yanıt alanları birebir + gizli işaretçiler), tek tahmin, sunucu süresi (tolerans, zaman aşımı, terk edilen tur), sıra, görsel seçimi, sayım ↔ oluşturma tutarlılığı, girdi doğrulama, yetkiler | A3.2 gönderildikten sonra | `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped` |
+| `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
+
+## A3.4 API hile denemesi
+
+Bu betik dev projesindeki gerçek API'ye istek atar (yalnızca Python standart kütüphanesi). Anahtarı dosyaya yazmaz, ekrana basmaz (en çok ilk 6 karakter). `sb_secret_…` öneki ya da JWT'de `role=service_role` görürse hemen reddeder (çıkış kodu 2). Hiçbir yerde service_role anahtarı kullanılmaz. **Yalnızca `histoguessr-dev`'e karşı çalıştırın.**
+
+Ön koşullar:
+- A3.3'e kadar tüm migration'lar dev'e gönderilmiş olmalı.
+- Dashboard → Authentication → Sign In / Providers → **Anonymous sign-ins açık**, **CAPTCHA (Turnstile) kapalı** (dev'de; canlıda A5'te açılacak).
+- Python 3 (stdlib yeterli); ek paket kurulmaz.
+
+Sıra:
+
+1. **Seed** (SQL Editor): `supabase/dev_seed/a3_4_dev_seed.sql` içeriğini yapıştırıp çalıştırın. Son satırdaki özet `12 | 12 | 36 | 12` olmalı. Tekrar çalıştırmak aynı kayıtları iki kez eklemez.
+2. **Betik** (PowerShell, proje kökünde). Anahtarı yalnızca o oturum için verin; dosyaya yazmayın:
+
+   ```powershell
+   $env:SUPABASE_URL = 'https://<proje-ref>.supabase.co'
+   $env:SUPABASE_PUBLISHABLE_KEY = '<publishable anahtar>'
+   python supabase\tests\api\a3_4_api_cheat_check.py
+   Remove-Item Env:SUPABASE_URL, Env:SUPABASE_PUBLISHABLE_KEY
+   ```
+
+   Anahtarı panelden kopyalayın (API Keys → Publishable). Komutu yapıştırdıktan sonra PowerShell geçmişinde kalmaması için yeni bir pencerede çalıştırıp pencereyi kapatın. Beklenen son satır: `N passed, 0 failed` (çıkış kodu 0). Süre ≈ 1 dk (30 sn'lik tur süresi dolana kadar bekler). Anonim giriş IP başına saatlik sınıra tabidir; betik her çalışmada 2 anonim kullanıcı açar.
+3. **Anonim kullanıcıları temizleyin.** Betik sonunda kullanıcı, oyun ve tur kimliklerini ve yapıştırılabilir bir `delete from auth.users where id in (…)` satırını listeler. İsterseniz SQL Editor'de çalıştırın (profil, oyun, tur ve tahminler cascade ile gider). Bu adım seed temizliğinden önce ya da sonra yapılabilir.
+4. **Seed temizliği** (SQL Editor): `supabase/dev_seed/a3_4_dev_seed_cleanup.sql`. Seed görsellerini, bunları kullanan oyunları, günlük setleri ve görselleri siler; son sorgu `0 | 0 | 0 | 0` döndürmelidir. Not: betik bugünün günlük setini oluşturur; set seed görseli içeriyorsa temizlik onu da siler (sonraki ilk istekte yeniden üretilir).
+
+Bir satır `FAIL` verirse çıktının tamamını saklayın; hile kontrol listesi: `docs/security/anti-cheat-checklist.md`.
+
+## A3.1 kuru deneme (push öncesi, SQL Editor)
+
+Migration'ı veritabanını değiştirmeden denemek için SQL Editor'e şunu yapıştırın:
+
+```sql
+begin;
+-- 1) supabase/migrations/20261116100000_a3_1_scoring_functions.sql içeriğinin tamamı
+-- 2) supabase/migrations/20261116100100_a3_1_security_assert.sql içeriğinin tamamı
+select * from private.score_round(1900, 1910, 41.0082, 28.9784, 25, 1905, 41.0082, 28.9784, 0);
+-- beklenen: 5000 | 5000 | 0 | 10000 | 0 | 0
+rollback;
+```
+
+Hata çıkarsa işlem zaten geri alınır. Çıktıda (Messages) `A3.1 security assertion passed.` görülmelidir. Ardından `supabase db push --remote` kullanıcı tarafından çalıştırılır.
+
+## A3.1 test sırası (push sonrası)
+
+1. `python supabase\tests\a3_1_scoring_vectors.py --check` → `up to date, 33 vectors`
+2. `supabase db push --remote` → `A3.1 security assertion passed.`
+3. `a2_2_schema_check.sql` → `00 SUMMARY … OK` (yeni private fonksiyonlar da kurala uyar)
+4. `a3_1_scoring_tests.sql` → `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped`
+5. İsteğe bağlı: `a2_2_rls_tests.sql` → değişmeden geçer
+
+## A3.2 kuru deneme (push öncesi, SQL Editor)
+
+Üç migration'ı veritabanını değiştirmeden denemek için SQL Editor'e şunu yapıştırın:
+
+```sql
+begin;
+-- 1) supabase/migrations/20261116200000_a3_2_region_scoring_scale.sql içeriğinin tamamı
+-- 2) supabase/migrations/20261116200100_a3_2_game_rpcs.sql içeriğinin tamamı
+-- 3) supabase/migrations/20261116200200_a3_2_security_assert.sql içeriğinin tamamı
+select * from private.score_round(1900, 1910, 41.0082, 28.9784, 25, 1905, 41.0082, 28.9784, 0);
+-- beklenen: 5000 | 5000 | 0 | 10000 | 0 | 0  (score_round artık sarmalayıcı, sonuç aynı)
+select id, scoring_scale_km from public.regions order by sort_order;
+-- beklenen: turkey 125, europe 350, middle_east 260, asia 750, africa 600, americas 1100, oceania 400
+rollback;
+```
+
+Hata çıkarsa işlem zaten geri alınır. Çıktıda (Messages) `A3.2 security assertion passed.` görülmelidir. Ardından `supabase db push --remote` kullanıcı tarafından çalıştırılır.
+
+## A3.2 test sırası (push sonrası)
+
+1. `python supabase\tests\a3_1_scoring_vectors.py --check` → `up to date, 33 vectors + 48 scaled vectors`
+2. `supabase db push --remote` → `A3.2 security assertion passed.`
+3. `a3_2_schema_check.sql` → `00 SUMMARY … OK`
+4. `a2_1_constraint_tests.sql` → `A2.1 constraint tests: 63 passed, 0 failed`
+5. `a2_2_rls_tests.sql` → `A2.2 RLS tests: N passed, 0 failed, 0 skipped` (değişmeden geçer)
+6. `a3_1_scoring_tests.sql` → `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` (`score_round` sarmalayıcısının kanıtı)
+7. `a3_2_scoring_scale_tests.sql` → `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped`
+8. `a3_2_game_rpc_tests.sql` → `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped`
+
+## A3.3 kuru deneme (push öncesi, SQL Editor)
+
+Üç yeni migration'ı veritabanını değiştirmeden denemek için SQL Editor'e şunu yapıştırın:
+
+```sql
+begin;
+-- 1) supabase/migrations/20261117100000_a3_3_daily_helpers.sql içeriğinin tamamı
+-- 2) supabase/migrations/20261117100100_a3_3_daily_rpcs.sql içeriğinin tamamı
+-- 3) supabase/migrations/20261117100200_a3_3_security_assert.sql içeriğinin tamamı
+select private.daily_date_at(now()), private.daily_next_start(private.daily_date_at(now()));
+-- beklenen: bugünün İstanbul tarihi | ertesi günün İstanbul 00:00'ı
+rollback;
+```
+
+Çıktıda (Messages) `A3.3 security assertion passed.` görülmelidir. Test betiği (`a3_3_daily_rpc_tests.sql`) migration'lar bu `begin;` içindeyken de çalışır: betiğin kendi `begin;` ve son `rollback;` satırlarını çıkarıp `do $do$ … $do$;` bloğunun öncesindeki yardımcı `create function pg_temp…` ifadeleriyle birlikte migration'lardan hemen sonra yapıştırın; betik her zaman bilinçli hatayla biter ve hepsini geri alır. Ardından `supabase db push --remote` kullanıcı tarafından çalıştırılır.
+
+Push öncesi sıra: (1) `python supabase	ests3_1_scoring_vectors.py --check`, (2) yukarıdaki kuru deneme, (3) kuru deneme içinde sırayla `a3_1_scoring_tests`, `a3_2_scoring_scale_tests`, `a3_2_game_rpc_tests`, `a3_3_daily_rpc_tests` (A3.2 testleri A3.3 öncesi de çalışır; hepsi `N passed, 0 failed` vermeli).
+
+## A3.3 test sırası (push sonrası)
+
+1. `supabase db push --remote` → `A3.3 security assertion passed.`
+2. `a3_3_schema_check.sql` → `00 SUMMARY … OK`
+3. `a2_1_constraint_tests.sql` → `A2.1 constraint tests: 63 passed, 0 failed`
+4. `a2_2_rls_tests.sql` → `A2.2 RLS tests: N passed, 0 failed, 0 skipped`
+5. `a3_1_scoring_tests.sql` → `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped`
+6. `a3_2_scoring_scale_tests.sql` → `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped`
+7. `a3_2_game_rpc_tests.sql` → `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped`
+8. `a3_3_daily_rpc_tests.sql` → `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped`
+
+Not: `a3_3_daily_rpc_tests.sql` işlem içinde (geri alınır) tüm günlük satırlarını siler ve mevcut görselleri `draft` yapar; kalıcı hiçbir şey değişmez.
+
+## A3.3 isteğe bağlı elle eşzamanlılık denemesi (günün seti)
+
+Günün seti yokken iki kullanıcının aynı anda başlatması tek set üretmelidir. İki SQL Editor sekmesinde (bugün için set olmamalı; farklı iki kullanıcı uuid'si):
+
+```sql
+-- Sekme 1 (önce):
+begin;
+select set_config('request.jwt.claims', '{"sub":"<kullanıcı-1-uuid>","role":"authenticated"}', true);
+set local role authenticated;
+select public.start_daily_game();
+reset role;
+select pg_sleep(15);
+commit;
+-- Sekme 2 (sekme 1 beklerken, aynı üç satır kullanıcı-2 ile): ~15 sn bekler, sonra
+-- sekme 1'in setini görür ('existing' false, kendi oyunu); sonuçta yalnızca 1 set ve 5 görsel olur:
+-- select count(*) from daily_challenges where challenge_date = private.daily_date_at(now());
+```
+
+(Yerelde aynı deneme PostgreSQL 18 ile yapıldı: 1 set, 5 görsel, 2 oyun.)
+
+## A3.2 isteğe bağlı elle kilit denemesi
+
+Tek oturumluk test betiği iki eşzamanlı tahmini gerçekten yarıştıramaz (ikinci tahminin reddi ve `guesses` birincil anahtarı betikte test edilir; `FOR UPDATE`'in varlığını security assert doğrular). Gerçek kilidi görmek için, uygulamada (A5) açık bir turu olan bir kullanıcıyla iki SQL Editor sekmesinde:
+
+```sql
+-- Sekme 1 (önce çalıştırın):
+begin;
+select set_config('request.jwt.claims', '{"sub":"<kullanıcı-uuid>","role":"authenticated"}', true);
+set local role authenticated;
+select public.submit_guess('<tur-uuid>', 1900, 41, 29);
+select pg_sleep(15);
+rollback;
+-- Sekme 2 (sekme 1 beklerken aynı üç satır, pg_sleep olmadan): ~15 sn bekler,
+-- sekme 1 geri alınınca tahmini kendisi kaydeder. Sekme 1 commit etseydi
+-- sekme 2 '55000 round_already_guessed' alırdı.
+```
 
 ## Önemli notlar
 
 - **`a2_1_schema_check.sql` A2.2'den sonra beklenen şekilde hata verir**: policy sayısının 0 olmasını ve istemciye hiç yetki verilmemiş olmasını bekler. A2.2'den sonra bunun yerine `a2_2_schema_check.sql` kullanılır. Eski betik değiştirilmez.
+- **`a3_2_schema_check.sql` A3.3'ten sonra beklenen şekilde 2 satırda `ok = false` verir** (bölüm 08: `start_daily_game`, `get_daily_status` authenticated tarafından çalıştırılabilir). A3.3'ten sonra bunun yerine `a3_3_schema_check.sql` kullanılır. Eski betik değiştirilmez.
+- **`a2_2_schema_check.sql` A3.2'den sonra beklenen şekilde 5 satırda `ok = false` verir** (bölüm 08: `count_free_game_images`, `create_free_game`, `start_round`, `reveal_hint`, `submit_guess` authenticated tarafından çalıştırılabilir). A3.2'den sonra bunun yerine `a3_2_schema_check.sql` kullanılır. Eski betik değiştirilmez.
+- `a3_2_game_rpc_tests.sql` kendi dönem/bölge kayıtlarını (`a32_*`) oluşturur; böylece görsel havuzları dev veritabanında başka görseller olsa da tam bilinir. Filtresiz sayımlar (S1.16–S1.18) bağımsız bir sorguyla karşılaştırılır.
 - Şema kontrolleri yalnızca SELECT içerir; sonuç tek tablodur (SQL Editor yalnızca son sonucu gösterir). `ok = false` olan satırlar sorundur.
 - Test betikleri (`*_tests.sql`) tek bir işlem içinde test verisi oluşturur ve **her zaman bilinçli bir hatayla biter**; böylece her şey geri alınır. Hata mesajı rapordur: `FAIL` satırı varsa bir kural eksik ya da yanlıştır.
-- `a2_2_rls_tests.sql` raporu `UYARI: gerçek kayıt yolu test edilemedi` ile başlıyorsa, SQL Editor rolü `supabase_auth_admin` rolüne geçemedi demektir. Bu test SKIP sayılır, PASS sayılmaz. Kayıt yolu o durumda uygulamadan gerçek bir (anonim) oturum açarak elle doğrulanmalıdır.
+- `a2_2_rls_tests.sql` raporu `UYARI: gerçek kayıt yolu test edilemedi` ile başlıyorsa, SQL Editor rolü `supabase_auth_admin` rolüne geçemedi demektir. Bu test SKIP sayılır, PASS sayılmaz. Kayıt yolu o durumda `api/a3_4_api_cheat_check.py` (bölüm a: gerçek anonim kayıt sonrası profil satırı) ile doğrulanır; uygulamadan elle denemeye gerek yoktur.
 - Deferred (commit anında çalışan) kurallar testlerde `SET CONSTRAINTS ALL IMMEDIATE` ile hemen tetiklenir. A2.1 kısıt testleri bu komutu kullanmadığı ve hiç commit etmediği için A2.2 kurallarından etkilenmez.

@@ -428,7 +428,7 @@ begin
        $t$insert into public.eras (id, sort_order) values ('Bad-Id', 99)$t$,
        '23514'),
       (105, 'Region sort_order must be unique',
-       $t$insert into public.regions (id, sort_order) values ('antarctica', 1)$t$,
+       $t$insert into public.regions (id, sort_order, scoring_scale_km) values ('antarctica', 1, 500)$t$,
        '23505')
     ) v(n, label, stmt, expected)
     order by n
