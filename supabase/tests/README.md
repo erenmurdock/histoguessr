@@ -6,10 +6,13 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 |---|---|---|---|
 | `a2_1_schema_check.sql` | A2.1 sonrası şema: tablolar, RLS açık, **policy yok, istemci yetkisi yok** | Yalnızca A2.1 gönderildikten sonra, A2.2'den önce | İlk satır `00 SUMMARY … OK` |
 | `a2_1_constraint_tests.sql` | Tablo içi kısıtlar (CHECK, FK, UNIQUE) | A2.1'den sonra her zaman (A2.2 sonrası da) | `A2.1 constraint tests: 63 passed, 0 failed` |
-| `a2_2_schema_check.sql` | A2.2 sonrası şema: erişim matrisi (policy, tablo ve sütun yetkileri birebir), private şema, trigger'lar, profil eksiksizliği | A2.2 gönderildikten sonra | İlk satır `00 SUMMARY … OK` |
+| `a2_2_schema_check.sql` | A2.2 sonrası şema: erişim matrisi (policy, tablo ve sütun yetkileri birebir), private şema, trigger'lar, profil eksiksizliği | A2.2 gönderildikten sonra, A3.2'den önce | İlk satır `00 SUMMARY … OK` (A3.2 sonrası bkz. notlar) |
 | `a2_2_rls_tests.sql` | Gerçek RLS davranışı (A, B, misafir, anon), otomatik profil, yayın/günlük/dönem filtresi kuralları | A2.2 gönderildikten sonra | `A2.2 RLS tests: N passed, 0 failed, 0 skipped` |
-| `a3_1_scoring_vectors.py` | Puan formülünün bağımsız Python (yalnızca stdlib) uygulaması; beklenen değerleri `a3_1_scoring_tests.sql` içindeki üretilmiş bloğa yazar | Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` | `up to date, 33 vectors` |
-| `a3_1_scoring_tests.sql` | `private.score_round` / `private.haversine_km`: beklenen değerler, özellikler, geçersiz girdi (22023), anon/authenticated/service_role çağıramaz (42501) | A3.1 gönderildikten sonra | `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` |
+| `a3_1_scoring_vectors.py` | Puan formülünün bağımsız Python (yalnızca stdlib) uygulaması; beklenen değerleri `a3_1_scoring_tests.sql` (33 vektör, D = 1500) ve `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 vektör D = 1500 ile) içindeki üretilmiş bloklara yazar | Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` | `up to date, 33 vectors + 48 scaled vectors` |
+| `a3_1_scoring_tests.sql` | `private.score_round` / `private.haversine_km`: beklenen değerler, özellikler, geçersiz girdi (22023), anon/authenticated/service_role çağıramaz (42501) | A3.1 gönderildikten sonra (A3.2 sonrası da: `score_round` artık sarmalayıcı, sonuçlar aynı kalmalı) | `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` |
+| `a3_2_schema_check.sql` | A3.2 sonrası şema: A2.2 kontrollerinin tamamı + 5 RPC yalnızca authenticated'a açık, `regions.scoring_scale_km`, puan fonksiyonları | A3.2 gönderildikten sonra (`a2_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
+| `a3_2_scoring_scale_tests.sql` | `private.score_round_with_scale` (D girdi): üretilmiş vektörler, `score_round` = `score_round_with_scale(…, 1500)` (768 girdi), geçersiz D (22023), bölge değerleri ve CHECK, istemci/service_role çağıramaz (42501) | A3.2 gönderildikten sonra | `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped` |
+| `a3_2_game_rpc_tests.sql` | 5 oyun RPC'si: iki kullanıcıyla hile denemeleri, cevap sızıntısı (yanıt alanları birebir + gizli işaretçiler), tek tahmin, sunucu süresi (tolerans, zaman aşımı, terk edilen tur), sıra, görsel seçimi, sayım ↔ oluşturma tutarlılığı, girdi doğrulama, yetkiler | A3.2 gönderildikten sonra | `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped` |
 
 ## A3.1 kuru deneme (push öncesi, SQL Editor)
 
@@ -34,9 +37,57 @@ Hata çıkarsa işlem zaten geri alınır. Çıktıda (Messages) `A3.1 security 
 4. `a3_1_scoring_tests.sql` → `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped`
 5. İsteğe bağlı: `a2_2_rls_tests.sql` → değişmeden geçer
 
+## A3.2 kuru deneme (push öncesi, SQL Editor)
+
+Üç migration'ı veritabanını değiştirmeden denemek için SQL Editor'e şunu yapıştırın:
+
+```sql
+begin;
+-- 1) supabase/migrations/20261116200000_a3_2_region_scoring_scale.sql içeriğinin tamamı
+-- 2) supabase/migrations/20261116200100_a3_2_game_rpcs.sql içeriğinin tamamı
+-- 3) supabase/migrations/20261116200200_a3_2_security_assert.sql içeriğinin tamamı
+select * from private.score_round(1900, 1910, 41.0082, 28.9784, 25, 1905, 41.0082, 28.9784, 0);
+-- beklenen: 5000 | 5000 | 0 | 10000 | 0 | 0  (score_round artık sarmalayıcı, sonuç aynı)
+select id, scoring_scale_km from public.regions order by sort_order;
+-- beklenen: turkey 125, europe 350, middle_east 260, asia 750, africa 600, americas 1100, oceania 400
+rollback;
+```
+
+Hata çıkarsa işlem zaten geri alınır. Çıktıda (Messages) `A3.2 security assertion passed.` görülmelidir. Ardından `supabase db push --remote` kullanıcı tarafından çalıştırılır.
+
+## A3.2 test sırası (push sonrası)
+
+1. `python supabase\tests\a3_1_scoring_vectors.py --check` → `up to date, 33 vectors + 48 scaled vectors`
+2. `supabase db push --remote` → `A3.2 security assertion passed.`
+3. `a3_2_schema_check.sql` → `00 SUMMARY … OK`
+4. `a2_1_constraint_tests.sql` → `A2.1 constraint tests: 63 passed, 0 failed`
+5. `a2_2_rls_tests.sql` → `A2.2 RLS tests: N passed, 0 failed, 0 skipped` (değişmeden geçer)
+6. `a3_1_scoring_tests.sql` → `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` (`score_round` sarmalayıcısının kanıtı)
+7. `a3_2_scoring_scale_tests.sql` → `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped`
+8. `a3_2_game_rpc_tests.sql` → `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped`
+
+## A3.2 isteğe bağlı elle kilit denemesi
+
+Tek oturumluk test betiği iki eşzamanlı tahmini gerçekten yarıştıramaz (ikinci tahminin reddi ve `guesses` birincil anahtarı betikte test edilir; `FOR UPDATE`'in varlığını security assert doğrular). Gerçek kilidi görmek için, uygulamada (A5) açık bir turu olan bir kullanıcıyla iki SQL Editor sekmesinde:
+
+```sql
+-- Sekme 1 (önce çalıştırın):
+begin;
+select set_config('request.jwt.claims', '{"sub":"<kullanıcı-uuid>","role":"authenticated"}', true);
+set local role authenticated;
+select public.submit_guess('<tur-uuid>', 1900, 41, 29);
+select pg_sleep(15);
+rollback;
+-- Sekme 2 (sekme 1 beklerken aynı üç satır, pg_sleep olmadan): ~15 sn bekler,
+-- sekme 1 geri alınınca tahmini kendisi kaydeder. Sekme 1 commit etseydi
+-- sekme 2 '55000 round_already_guessed' alırdı.
+```
+
 ## Önemli notlar
 
 - **`a2_1_schema_check.sql` A2.2'den sonra beklenen şekilde hata verir**: policy sayısının 0 olmasını ve istemciye hiç yetki verilmemiş olmasını bekler. A2.2'den sonra bunun yerine `a2_2_schema_check.sql` kullanılır. Eski betik değiştirilmez.
+- **`a2_2_schema_check.sql` A3.2'den sonra beklenen şekilde 5 satırda `ok = false` verir** (bölüm 08: `count_free_game_images`, `create_free_game`, `start_round`, `reveal_hint`, `submit_guess` authenticated tarafından çalıştırılabilir). A3.2'den sonra bunun yerine `a3_2_schema_check.sql` kullanılır. Eski betik değiştirilmez.
+- `a3_2_game_rpc_tests.sql` kendi dönem/bölge kayıtlarını (`a32_*`) oluşturur; böylece görsel havuzları dev veritabanında başka görseller olsa da tam bilinir. Filtresiz sayımlar (S1.16–S1.18) bağımsız bir sorguyla karşılaştırılır.
 - Şema kontrolleri yalnızca SELECT içerir; sonuç tek tablodur (SQL Editor yalnızca son sonucu gösterir). `ok = false` olan satırlar sorundur.
 - Test betikleri (`*_tests.sql`) tek bir işlem içinde test verisi oluşturur ve **her zaman bilinçli bir hatayla biter**; böylece her şey geri alınır. Hata mesajı rapordur: `FAIL` satırı varsa bir kural eksik ya da yanlıştır.
 - `a2_2_rls_tests.sql` raporu `UYARI: gerçek kayıt yolu test edilemedi` ile başlıyorsa, SQL Editor rolü `supabase_auth_admin` rolüne geçemedi demektir. Bu test SKIP sayılır, PASS sayılmaz. Kayıt yolu o durumda uygulamadan gerçek bir (anonim) oturum açarak elle doğrulanmalıdır.

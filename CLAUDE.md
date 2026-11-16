@@ -54,7 +54,7 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - `profiles` – auth kullanıcısı başına görünen ad ve dil tercihi (kullanıcı silinince silinir).
 - `user_roles` – yönetici gibi yetkiler; profiles'tan ayrı, kullanıcı kendine yetki veremez.
 - `eras` – dönem listesi (görsel sınıflandırma ve serbest oyun filtresi); adlar dil dosyalarında.
-- `regions` – bölge listesi; Türkiye'deki görseller her zaman `turkey`.
+- `regions` – bölge listesi; Türkiye'deki görseller her zaman `turkey`. `scoring_scale_km` = bölge filtreli serbest oyunda konum puanı ölçeği D (A3.2).
 - `images` – oyunda gösterilen görsel: tür, durum, dönem, bölge, ülke, anonim depolama anahtarı, AI kontrol bayrakları.
 - `image_answers` – GİZLİ: yıl aralığı, koordinat, kabul yarıçapı, etiketler, kaynak/lisans, AI model/prompt.
 - `image_hints` – GİZLİ: görsel başına 1–3 numaralı ipucu kartı (tr/en).
@@ -77,12 +77,40 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - `images`, `image_answers`, `image_hints`, `daily_challenges`, `daily_challenge_images` → erişim yok (42501).
 - `private` şeması: trigger/yardımcı fonksiyonlar (security definer, search_path ''), kimsede USAGE/EXECUTE yok. Profil satırı `auth.users` trigger'ıyla otomatik oluşur.
 - Deferred (commit anında) kurallar: yayındaki görselin cevabı ve 1–3 ipucu olmalı; günlükte tam 5 ve yalnızca yayındaki görsel; bugünkü/gelecek günlükteki görsel yayından kaldırılamaz; dönem filtresi yalnızca serbest oyunda.
+- RPC'ler (A3.2): `public` şemasındaki yalnızca 5 oyun RPC'si (aşağıda) authenticated tarafından çalıştırılabilir; anon, PUBLIC ve service_role'den açıkça kaldırıldı. A3.2 istemciye yeni tablo yetkisi vermedi.
+
+## Oyun akışı RPC'leri (A3.2)
+
+Migration: `20261116200100_a3_2_game_rpcs.sql` (+ `..._a3_2_security_assert.sql`). Hepsi `public`, plpgsql, SECURITY DEFINER, `search_path = ''`, sahibi postgres, `returns jsonb`, STRICT değil. Çağıran her zaman `auth.uid()` (misafir = anonim oturum, o da authenticated). Yardımcılar `private` şemasında (A2.2 kuralları).
+
+| RPC | Girdi | Dönüş |
+|---|---|---|
+| `count_free_game_images` | `p_era_ids text[]`, `p_region_id text`, `p_kind text` (hepsi varsayılan null) | `{count, enough}` (`enough = count >= 5`); görsel verisi yok |
+| `create_free_game` | aynı filtreler + `p_round_time_limit_seconds integer` (null, 30, 60, 120) | `{game_id, mode, status, round_count, round_time_limit_seconds, filters:{era_ids, region_id, kind}, total_score}` |
+| `start_round` | `p_game_id uuid` | `{game:{game_id, status, total_score, rounds_played, round_count}, round:{round_id, round_number, started_at, deadline_at, server_now, resumed, hints_revealed, hints_available, hints:[…], image:{storage_key, kind, width, height}}}`; oyun bu çağrıda biterse `round: null` |
+| `reveal_hint` | `p_round_id uuid` | `{round_id, hints_revealed, hint:{position, title_tr, title_en, body_tr, body_en}}` |
+| `submit_guess` | `p_round_id uuid`, `p_year integer`, `p_lat`, `p_lng double precision` | `{round_id, round_number, timed_out, guess:{year, lat, lng}, score:{year_score, location_score, hint_penalty, round_score, year_error, distance_km, distance_scale_km}, answer:{year_min, year_max, lat, lng, acceptance_radius_km, location_label_tr/en, result_title_tr/en, source_url, author, license, ai_model, ai_generated_on}, game:{…}}` |
+
+Kurallar:
+- Filtre: dönemler null/boş = hepsi, aksi halde var olan, aktif, tekrarsız id'ler (sıralı saklanır); bölge null = dünya, aksi halde var olan ve aktif; tür `real|ai`. Doğrulama `private.validate_free_filters`, eşleşen görseller `private.free_filter_images` (yalnızca `published`): sayım, oluşturma ve görsel seçimi aynı tanımı kullanır.
+- Oluşturma: eşleşen yayındaki görsel < 5 → `not_enough_images`, oyun oluşmaz. Oyuncunun önceki `in_progress` serbest oyunları `abandoned` olur (profil satırı kilidiyle tek açık serbest oyun).
+- Tur: açık tur varsa (süresiz ya da `now() <= deadline_at + 3 sn`) `start_round` aynı turu döndürür (`resumed: true`, açılmış ipuçlarıyla). Süresi dolmuş açık tur önce 0 puanla kapatılır (timed_out). 5 tur bitince oyun `completed`. Görsel: filtreye uyan, bu oyunda kullanılmamış; oyuncunun hiç görmediği görseller önce, sonra rastgele. Aday kalmazsa `not_enough_images`. Günlük mod `private.pick_image`'de A3.3'e kadar `mode_not_supported`.
+- İpucu: sıra sunucuda (1→2→3), konum parametresi yok; yalnızca açılan ipucu döner. Tahminli, süresi dolmuş ya da bitmiş turda açılamaz.
+- Tahmin: tur başına bir tahmin (oyun ve tur satırı `FOR UPDATE`, `guesses` PK yedek). Üç alan dolu ve aralıkta olmalı; üçü boş = "süre doldu" bildirimi, yalnızca `deadline_at`'ten sonra kabul. `deadline_at + 3 sn`'den sonra gelen ya da boş tahmin: timed_out, değerler atılır, 0 puan, cevap döner. Puan yalnızca `private.score_round_with_scale` ile, ipucu sayısı `rounds.hints_revealed`'dan, D oyunun bölgesinden. `games.total_score` tahminlerin toplamından yeniden hesaplanır.
+- Cevap ve `image_answers` yalnızca `submit_guess` içinde, tahmin satırı yazıldıktan sonra okunur; `ai_prompt` ve `internal_title` hiçbir yanıtta yok.
+- Zaman yalnızca sunucu `now()`; hiçbir RPC istemciden zaman, puan, ipucu sayısı ya da D almaz.
+- Hatalar: `message` = sabit kod (istemci dil dosyasına eşler), detail/hint boş, id ya da iç değer yok.
+  - `42501` `not_authenticated` (EXECUTE yoksa Postgres'in kendi 42501'i)
+  - `P0002` `game_not_found`, `round_not_found` (yok ve başkasının aynı yanıt)
+  - `22023` `invalid_era`, `invalid_region`, `invalid_kind`, `invalid_time_limit`, `invalid_year`, `invalid_latitude`, `invalid_longitude`, `guess_incomplete`
+  - `55000` `game_finished`, `round_already_guessed`, `round_closed`, `no_more_hints`, `not_enough_images`, `mode_not_supported`, `round_unavailable` (oyun sırasında cevap satırı silinmişse)
+- Testler: `supabase/tests/a3_2_game_rpc_tests.sql`, şema: `a3_2_schema_check.sql` (bkz. `supabase/tests/README.md`).
 
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
 - Tur başına en fazla 10.000 puan: 5.000 yıl + 5.000 konum.
 - Yıl: hata = tahminin [yearMin, yearMax] aralığına uzaklığı (aralık içindeyse 0). k = max(5, (2026 − aralığın ortası) × 0,05). Puan = round(5000 × e^(−hata / k)).
-- Konum: haversine mesafesi (km). Etkili hata = max(0, mesafe − kabul yarıçapı). Puan = round(5000 × e^(−etkili hata / D)). Dünya modunda D = 1500.
+- Konum: haversine mesafesi (km). Etkili hata = max(0, mesafe − kabul yarıçapı). Puan = round(5000 × e^(−etkili hata / D)). D (puanlama ölçeği, km): bölge seçilmemişse (dünya, Günlük) 1500; Serbest Oyun'da bölge seçilmişse `regions.scoring_scale_km` (A3.2): turkey 125, europe 350, middle_east 260, asia 750, africa 600, americas 1100, oceania 400 (bölgenin en uzak iç mesafesi × ~0,075; beta'da A10.4'te ayarlanacak, değişiklik yeni migration'la). İstemci D gönderemez.
 - İpucu başına 500 puan düşülür; toplam puan 0'ın altına inmez.
 - Yıllar astronomik numaralandırmayla saklanır (MÖ 1 = 0, MÖ 500 = −499); arayüzde "MÖ 500" olarak gösterilir.
 
@@ -96,7 +124,13 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - `exp` alt taşmasına karşı: üs 50'yi aşarsa parça puanı doğrudan 0.
 - İpucu cezası nominal 500 × ipucu (guesses.round_score ile aynı); toplam = max(0, yıl + konum − ceza).
 - Geçersiz girdi → SQLSTATE 22023: her null, enlem ∉ [−90, 90], boylam ∉ [−180, 180] (NaN/∞ dahil), yarıçap < 0 ya da sonsuz (0 geçerli), ipucu ∉ [0, 3], year_min > year_max, yıl ∉ [−9999, 2100]. Zaman aşımındaki boş tahmin bu fonksiyona gönderilmez (A3.2).
-- Testler: `supabase/tests/a3_1_scoring_vectors.py` (yalnızca stdlib; bağımsız beklenen değerleri `a3_1_scoring_tests.sql` içindeki üretilmiş bloğa yazar, `--check` ile doğrular) ve `supabase/tests/a3_1_scoring_tests.sql`. Puanlama değişirse önce Python betiği, sonra yeni migration.
+- Testler: `supabase/tests/a3_1_scoring_vectors.py` (yalnızca stdlib; bağımsız beklenen değerleri `a3_1_scoring_tests.sql` ve `a3_2_scoring_scale_tests.sql` içindeki üretilmiş bloklara yazar, `--check` ile doğrular) ve `supabase/tests/a3_1_scoring_tests.sql`. Puanlama değişirse önce Python betiği, sonra yeni migration.
+
+### Bölgesel ölçek (A3.2)
+
+- Migration: `20261116200000_a3_2_region_scoring_scale.sql`. `regions.scoring_scale_km` NOT NULL, 10–1500 (`regions_scoring_scale_km_range`), varsayılan yok (yeni bölgeye bilinçli değer verilir); gizli değil (authenticated regions'ı zaten okur).
+- Formül artık tek yerde: `private.score_round_with_scale(<A3.1'in 9 argümanı>, p_distance_scale_km)` (D null, ≤ 0, NaN, ∞ → 22023). `private.score_round` (A3.1 imzası) bunu `private.world_scoring_scale_km()` (= 1500) ile çağıran sarmalayıcıdır; sonuçları değişmedi. Üçü de A3.1 private kurallarında (IMMUTABLE, SECURITY DEFINER, search_path '', yalnızca sahip).
+- Testler: `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 A3.1 vektörü D = 1500 ile, 768 girdide sarmalayıcı eşitliği, geçersiz D, bölge CHECK'i, yetkiler).
 
 ## Tasarım
 
@@ -136,7 +170,8 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - A2.2 – Erişim kuralları (RLS), profil oluşturma ve tablolar arası kurallar tamamlandı (dal: a2-veri-modeli). Kontrol: supabase/tests/a2_2_*.sql (bkz. supabase/tests/README.md).
 - A2.3 – Görsel deposu ve adresleme düzeni tamamlandı (dal: a2-veri-modeli): ImageUrlBuilder, dev kontrol sayfası, sentetik test görseli betiği.
 - A3.1 – Puan hesabı tamamlandı (dal: a3-puanlama): private.haversine_km, private.score_round, bağımsız Python test vektörleri, SQL testleri.
-- Sıradaki parça: A3.2 (start-round / submit-guess RPC'leri).
+- A3.2 – Oyun akışı RPC'leri yazıldı (dal: a3-puanlama): count_free_game_images, create_free_game, start_round, reveal_hint, submit_guess; bölgesel puan ölçeği D. Migration'lar push edilip test betikleri çalıştırılınca tamamlanmış sayılır.
+- Sıradaki parça: A3.3 (Günlük Meydan Okuma RPC'leri).
 
 ## Bilinen eksikler ve açık sorular
 
@@ -144,7 +179,12 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
 - Günlük meydan okuma ve 5 görseli tek bir işlemde (transaction) oluşturulmalı/düzenlenmeli; deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle yapılamaz. A3/A8'de bunun için bir veritabanı fonksiyonu (RPC) yazılacak.
-- Günlük tarihinin hangi saat dilimine göre belirlendiği A3'te netleşecek; "bugünkü/gelecek günlükteki görsel yayından kaldırılamaz" kuralı şimdilik UTC tarihini kullanıyor.
+- Günlük tarihinin hangi saat dilimine göre belirlendiği A3.3'te netleşecek; "bugünkü/gelecek günlükteki görsel yayından kaldırılamaz" kuralı şimdilik UTC tarihini kullanıyor.
+- A3.3: günlük oyun oluşturma RPC'si + `private.pick_image`'in günlük dalı (şimdi `mode_not_supported`) yeni migration'la. Günlükte D = dünya (1500).
+- Bölge D değerleri (`regions.scoring_scale_km`) ilk tahmindir; A10.4 beta'da ayarlanacak. Türkiye'de D = 125 ile İstanbul→Ankara (~350 km) ≈ 370 konum puanı verir.
+- Oyuncu bir serbest oyunu bitirmeden bırakırsa oyun `in_progress` kalır, yeni oyun açınca `abandoned` olur; ayrı bir "oyunu bırak" RPC'si yok.
+- İki eşzamanlı tahminin kilitle sıralanması tek oturumlu test betiğinde yarıştırılamaz; elle deneme talimatı `supabase/tests/README.md`'de (A5'te gerçek oturumla).
+- Hiçbir RPC görsel havuzu boyutunu sınırlamıyor; `pick_image` "görülmüş mü" kontrolünü her aday için yapar. Görsel sayısı binlere çıkınca (A8 sonrası) indeks/performans gözden geçirilmeli.
 - Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı.
 - Görsel yükleme hattı + EXIF/metadata silme (yeniden kodlama) A8'de (admin paneli).
 - Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.
