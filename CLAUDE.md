@@ -13,6 +13,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 - Arayüz: Flutter Web (`app/` klasörü). Flutter 3.47.9 stable.
 - Backend: Supabase (Postgres, Auth, Edge Functions). Geliştirme projesi: `histoguessr-dev` (Frankfurt). Canlı proje yayına yakın açılacak.
+- Oyun mantığı Postgres içinde çalışır (Edge Function değil): `private` şemasında saf yardımcı fonksiyonlar + istemcinin çağırdığı SECURITY DEFINER RPC'ler (A3.2'den itibaren). Edge Function yalnızca dış servis gereken yerde kullanılır (A8, R2'ye görsel yükleme).
 - Görsel depolama: Cloudflare R2.
 - Harita: Protomaps (PMTiles, R2'de barındırılır), Flutter tarafında flutter_map.
 - Yayınlama: Cloudflare Pages.
@@ -67,7 +68,7 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 
 ### Erişim matrisi (A2.2)
 
-Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir tabloya erişemez. İstemci hiçbir oyun tablosuna yazmaz; yazma işlemini service_role (Edge Functions) yapar.
+Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir tabloya erişemez. İstemci hiçbir oyun tablosuna doğrudan yazmaz; yazma işlemini sunucu tarafı veritabanı fonksiyonları (SECURITY DEFINER RPC, A3.2) yapar.
 
 - `profiles` → yalnızca kendi satırını okur; yalnızca `display_name` ve `locale` sütunlarını günceller (misafir display_name koyamaz).
 - `user_roles` → yalnızca kendi satırlarını okur.
@@ -84,6 +85,18 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - Konum: haversine mesafesi (km). Etkili hata = max(0, mesafe − kabul yarıçapı). Puan = round(5000 × e^(−etkili hata / D)). Dünya modunda D = 1500.
 - İpucu başına 500 puan düşülür; toplam puan 0'ın altına inmez.
 - Yıllar astronomik numaralandırmayla saklanır (MÖ 1 = 0, MÖ 500 = −499); arayüzde "MÖ 500" olarak gösterilir.
+
+### Uygulama (A3.1)
+
+- Migration: `20261116100000_a3_1_scoring_functions.sql` (+ `..._a3_1_security_assert.sql`). Fonksiyonlar saf (IMMUTABLE), tabloya bakmaz; private şema kuralları geçerli (SECURITY DEFINER, search_path '', EXECUTE yalnızca sahipte; anon/authenticated/service_role çağıramaz). A3.2 RPC'leri bunları çağırır.
+- `private.haversine_km(lat1, lng1, lat2, lng2)` → km. Dünya yarıçapı R = 6371.0088 km (IUGG ortalama).
+- `private.score_round(year_min, year_max, answer_lat, answer_lng, acceptance_radius_km, guess_year, guess_lat, guess_lng, hints_used)` → `year_score, location_score, hint_penalty, total_score, year_error, distance_km`.
+- Orta yıl kesirlidir ((min+max)/2, tam sayı bölmesi değil); 2026 sabittir. D = 1500 fonksiyonda sabit (başka mod gelirse yeni migration).
+- Yuvarlama: `round((double)::numeric)` — Postgres float→numeric 15 anlamlı basamak, yarımlar sıfırdan uzağa. `round(double)` kullanılmaz. Ara hesaplar double precision.
+- `exp` alt taşmasına karşı: üs 50'yi aşarsa parça puanı doğrudan 0.
+- İpucu cezası nominal 500 × ipucu (guesses.round_score ile aynı); toplam = max(0, yıl + konum − ceza).
+- Geçersiz girdi → SQLSTATE 22023: her null, enlem ∉ [−90, 90], boylam ∉ [−180, 180] (NaN/∞ dahil), yarıçap < 0 ya da sonsuz (0 geçerli), ipucu ∉ [0, 3], year_min > year_max, yıl ∉ [−9999, 2100]. Zaman aşımındaki boş tahmin bu fonksiyona gönderilmez (A3.2).
+- Testler: `supabase/tests/a3_1_scoring_vectors.py` (yalnızca stdlib; bağımsız beklenen değerleri `a3_1_scoring_tests.sql` içindeki üretilmiş bloğa yazar, `--check` ile doğrular) ve `supabase/tests/a3_1_scoring_tests.sql`. Puanlama değişirse önce Python betiği, sonra yeni migration.
 
 ## Tasarım
 
@@ -122,7 +135,8 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - A2.1 – Tablolar ve migration dosyaları tamamlandı (dal: a2-veri-modeli). RLS açık, policy yok, istemci yetkisi yok.
 - A2.2 – Erişim kuralları (RLS), profil oluşturma ve tablolar arası kurallar tamamlandı (dal: a2-veri-modeli). Kontrol: supabase/tests/a2_2_*.sql (bkz. supabase/tests/README.md).
 - A2.3 – Görsel deposu ve adresleme düzeni tamamlandı (dal: a2-veri-modeli): ImageUrlBuilder, dev kontrol sayfası, sentetik test görseli betiği.
-- Sıradaki parça: A3.
+- A3.1 – Puan hesabı tamamlandı (dal: a3-puanlama): private.haversine_km, private.score_round, bağımsız Python test vektörleri, SQL testleri.
+- Sıradaki parça: A3.2 (start-round / submit-guess RPC'leri).
 
 ## Bilinen eksikler ve açık sorular
 
