@@ -13,7 +13,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 
 - Arayüz: Flutter Web (`app/` klasörü). Flutter 3.47.9 stable.
 - Backend: Supabase (Postgres, Auth, Edge Functions). Geliştirme projesi: `histoguessr-dev` (Frankfurt). Canlı proje yayına yakın açılacak.
-- Oyun mantığı Postgres içinde çalışır (Edge Function değil): `private` şemasında saf yardımcı fonksiyonlar + istemcinin çağırdığı SECURITY DEFINER RPC'ler (A3.2'den itibaren). Edge Function yalnızca dış servis gereken yerde kullanılır (A8, R2'ye görsel yükleme).
+- Oyun mantığı Postgres içinde çalışır (Edge Function değil): `private` şemasında saf yardımcı fonksiyonlar + istemcinin çağırdığı SECURITY DEFINER RPC'ler (A3.2'den itibaren). Edge Function yalnızca dış servis gereken yerde kullanılır. Görsel yükleme şimdilik yerel Python betiğidir (A4.1); admin paneli (A8) düzenleme/onay için gelecek.
 - Görsel depolama: Cloudflare R2.
 - Harita: Protomaps (PMTiles, R2'de barındırılır), Flutter tarafında flutter_map.
 - Yayınlama: Cloudflare Pages.
@@ -27,6 +27,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `landing/` – statik tanıtım sayfası (HTML)
 - `content/` – görsel listesi, lisans kayıtları, yükleme betiği
   - `content/tools/` – yardımcı betikler (ör. `make_test_images.py`); `content/_local/` git'e girmez
+  - `content/tools/upload/` – görsel yükleme betiği (A4.1): `histo_upload.py`, testler, `requirements.txt`, `images.template.csv`, README. Python bağımlılıkları proje kökündeki `.venv` içinde (git dışı)
 - `supabase/dev_seed/` – YALNIZCA dev projesi için geliştirme verisi (migration değildir, canlıda çalıştırılmaz): `a3_4_dev_seed.sql` (12 sentetik görsel) ve `a3_4_dev_seed_cleanup.sql`
 - `supabase/tests/api/` – gerçek HTTP API üzerinden hile denemesi (`a3_4_api_cheat_check.py`, yalnızca Python stdlib; publishable anahtar ortam değişkeniyle, service_role asla)
 - `docs/security/` – hile kontrol listesi (`anti-cheat-checklist.md`)
@@ -45,10 +46,19 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Dev bucket: `histoguessr-dev-images` (EEUR, Standard), herkese açık okuma; dev adresi `https://pub-16f7d0829b544d59a6f5720eb9faf6ae.r2.dev` (r2.dev YALNIZCA dev; canlıda kendi alan adı bağlanır). Canlı bucket ayrı olacak (A10). İmzalı link yok.
 - Adresleme: `<R2_PUBLIC_BASE_URL>/<varyant>/<storage_key>`; varyantlar `full/` (uzun kenar en çok 1600 px, WebP) ve `thumb/` (480 px, aynı oran, WebP). Aynı anahtar ve aynı uzantı, yalnızca önek değişir. `images.width/height` tam boy boyutlardır.
 - `storage_key` = 32 küçük harf hex + `.webp|jpg|jpeg|png|avif` (DB: `images_storage_key_format`). Nesne adından ya da metadata'sından yer/tarih/başlık çıkarılamaz; adlar rastgele ve opaktır.
-- Yüklemede EXIF/GPS dahil tüm metadata silinir (yeniden kodlama). Yükleme hattı A8'de.
+- Yüklemede EXIF/GPS dahil tüm metadata silinir (yeniden kodlama). Yükleme hattı: `content/tools/upload/` betiği (A4.1, aşağıdaki "İçerik hattı").
 - CORS: tüm origin'lere yalnızca GET/HEAD; PUT yok.
 - Flutter: `lib/core/storage/ImageUrlBuilder` adresi üretir ve anahtarı DB kuralıyla doğrular. Taban adres koda gömülmez: `--dart-define=R2_PUBLIC_BASE_URL=...` (gizli değil). Dev kontrol sayfası: `--dart-define=DEV_PAGE=storage` (lib/dev/storage).
 - Test görselleri: `python content/tools/make_test_images.py` → `content/_local/r2-test/` (elle yüklenir).
+
+## İçerik hattı (A4.1)
+
+`content/tools/upload/histo_upload.py` (kullanım: README). Girdi `content/_local/inbox/` (görseller + `images.csv`, şablon `images.template.csv`), işlenen orijinaller `originals/`, kayıt ve SQL `out/` (hepsi git dışı).
+- CSV doğrulaması DB kısıtlarıyla aynı (yıl, enlem/boylam, yarıçap > 0 ve ≤ 5000, dönem/bölge, TR → `turkey`, real/ai zorunlu alanları, 3 ipucu, AI için 3 kontrol bayrağı). Lisans beyaz listesi: Public Domain, CC0, CC BY *, CC BY-SA *; NC/ND ve tanınmayan lisans red.
+- Görsel: EXIF yönü uygulanır; sRGB olmayan ICC profili sRGB'ye dönüştürülür, sonra tüm metadata (EXIF/GPS/ICC/XMP) atılır ve çıktıda doğrulanır; gri tonlama RGB'ye çevrilir. Uzun kenar < 1000 px red, 1000–1600 uyarı, büyütme yok. full ≤ 1600 px, thumb ≤ 480 px, WebP.
+- `storage_key` = rastgele 32 hex + `.webp`. R2 kimlik bilgileri yalnızca ortam değişkenlerinden (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`), asla yazdırılmaz/saklanmaz. Yükleme `Content-Type: image/webp` + uzun önbellek başlığı.
+- Çıktı SQL'i (tek `begin/commit`, durum `published`) GİZLİ cevapları içerir; betik veritabanına bağlanmaz, SQL'i kullanıcı SQL Editor'de çalıştırır. Manifest (SHA-256) aynı görselin ikinci kez yüklenmesini önler.
+- Testler (ağsız): `cd content/tools/upload; ..\..\..\.venv\Scripts\python -m unittest -v`.
 
 ## Veri modeli
 
@@ -194,6 +204,7 @@ Kurallar:
 - A3.2 – Oyun akışı RPC'leri yazıldı (dal: a3-puanlama): count_free_game_images, create_free_game, start_round, reveal_hint, submit_guess; bölgesel puan ölçeği D. Migration'lar push edilip test betikleri çalıştırılınca tamamlanmış sayılır.
 - A3.3 – Günlük Meydan Okuma RPC'leri yazıldı (dal: a3-puanlama): `start_daily_game`, `get_daily_status`, günün seti otomatik üretimi, serbest oyundan dışlama, günlükte ipucu yok. Yerelde (PostgreSQL 18, taklit auth) migration'lar ve tüm test betikleri geçti; dev projeye push edilip SQL Editor testleri çalıştırılınca tamamlanmış sayılır.
 - A3.4 – API hile denemesi ve hile kontrol listesi yazıldı (dal: a3-puanlama): `supabase/dev_seed/a3_4_dev_seed*.sql`, `supabase/tests/api/a3_4_api_cheat_check.py`, `docs/security/anti-cheat-checklist.md`. Betik yalnızca dev'e karşı, kullanıcı tarafından çalıştırılır (sıra: seed → betik → temizlik, bkz. supabase/tests/README.md); `N passed, 0 failed` görülünce tamamlanmış sayılır. Henüz çalıştırılmadı; betik ve SQL'ler yalnızca sözdizimi ve migration'larla elle karşılaştırıldı.
+- A4.1 – Görsel yükleme betiği yazıldı (dal: a4-icerik): `content/tools/upload/`. 40 ağsız birim testi geçti, sentetik görselle dry-run denendi. Gerçek R2'ye yükleme ve SQL'in dev'de çalıştırılması kullanıcı tarafından yapılınca tamamlanmış sayılır; henüz yapılmadı.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
@@ -214,5 +225,5 @@ Kurallar:
 - Anonim girişe Turnstile/CAPTCHA A5'te eklenecek; o zaman A3.4 betiği dev'de CAPTCHA kapalıyken ya da test jetonuyla çalıştırılmalı. Misafirin yeni anonim hesapla günlüğü tekrar oynaması bu yüzden şimdilik açıktır (`docs/security/anti-cheat-checklist.md`, kabul edilen sınırlar).
 - A2.2'de atlanan "gerçek kayıt yolu" (auth.users trigger'ı ile otomatik profil) testi artık API betiğiyle doğrulanıyor (`a3_4_api_cheat_check.py` bölüm a).
 - A3.4 betiği her çalışmada dev'de 2 anonim kullanıcı ve bugünün günlük setini bırakır; kimlikleri çıktıda listelenir, temizlik README'de.
-- Görsel yükleme hattı + EXIF/metadata silme (yeniden kodlama) A8'de (admin paneli).
+- A4.1 betiği gerçek R2 ve gerçek SQL Editor çalıştırmasıyla denenmedi. HEIC desteklenmiyor; durum her zaman `published` (taslak/düzenleme/silme yok, A8'de admin paneli); CMYK/özel profilli görseller yalnızca sentetik testlerle doğrulandı. Gerçek R2 yüklemesinde boto3 sürümünün R2 ile uyumu (checksum başlıkları) ilk gerçek çalıştırmada görülecek.
 - Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.

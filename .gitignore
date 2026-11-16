@@ -9,3 +9,7 @@ Thumbs.db
 
 # Local generated test files (never committed)
 content/_local/
+
+# Python virtualenv and caches
+.venv/
+__pycache__/
