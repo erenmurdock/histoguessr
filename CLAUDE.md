@@ -27,6 +27,9 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `landing/` – statik tanıtım sayfası (HTML)
 - `content/` – görsel listesi, lisans kayıtları, yükleme betiği
   - `content/tools/` – yardımcı betikler (ör. `make_test_images.py`); `content/_local/` git'e girmez
+- `supabase/dev_seed/` – YALNIZCA dev projesi için geliştirme verisi (migration değildir, canlıda çalıştırılmaz): `a3_4_dev_seed.sql` (12 sentetik görsel) ve `a3_4_dev_seed_cleanup.sql`
+- `supabase/tests/api/` – gerçek HTTP API üzerinden hile denemesi (`a3_4_api_cheat_check.py`, yalnızca Python stdlib; publishable anahtar ortam değişkeniyle, service_role asla)
+- `docs/security/` – hile kontrol listesi (`anti-cheat-checklist.md`)
 
 ## Mimari ve güvenlik kuralları
 
@@ -190,6 +193,7 @@ Kurallar:
 - A3.1 – Puan hesabı tamamlandı (dal: a3-puanlama): private.haversine_km, private.score_round, bağımsız Python test vektörleri, SQL testleri.
 - A3.2 – Oyun akışı RPC'leri yazıldı (dal: a3-puanlama): count_free_game_images, create_free_game, start_round, reveal_hint, submit_guess; bölgesel puan ölçeği D. Migration'lar push edilip test betikleri çalıştırılınca tamamlanmış sayılır.
 - A3.3 – Günlük Meydan Okuma RPC'leri yazıldı (dal: a3-puanlama): `start_daily_game`, `get_daily_status`, günün seti otomatik üretimi, serbest oyundan dışlama, günlükte ipucu yok. Yerelde (PostgreSQL 18, taklit auth) migration'lar ve tüm test betikleri geçti; dev projeye push edilip SQL Editor testleri çalıştırılınca tamamlanmış sayılır.
+- A3.4 – API hile denemesi ve hile kontrol listesi yazıldı (dal: a3-puanlama): `supabase/dev_seed/a3_4_dev_seed*.sql`, `supabase/tests/api/a3_4_api_cheat_check.py`, `docs/security/anti-cheat-checklist.md`. Betik yalnızca dev'e karşı, kullanıcı tarafından çalıştırılır (sıra: seed → betik → temizlik, bkz. supabase/tests/README.md); `N passed, 0 failed` görülünce tamamlanmış sayılır. Henüz çalıştırılmadı; betik ve SQL'ler yalnızca sözdizimi ve migration'larla elle karşılaştırıldı.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
@@ -206,6 +210,9 @@ Kurallar:
 - Oyuncu bir serbest oyunu bitirmeden bırakırsa oyun `in_progress` kalır, yeni oyun açınca `abandoned` olur; ayrı bir "oyunu bırak" RPC'si yok.
 - İki eşzamanlı tahminin kilitle sıralanması tek oturumlu test betiğinde yarıştırılamaz; elle deneme talimatı `supabase/tests/README.md`'de (A5'te gerçek oturumla).
 - Hiçbir RPC görsel havuzu boyutunu sınırlamıyor; `pick_image` "görülmüş mü" kontrolünü her aday için yapar. Görsel sayısı binlere çıkınca (A8 sonrası) indeks/performans gözden geçirilmeli.
-- Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı.
+- Anonim oturum (Authentication → Anonymous sign-ins) A3/A5'ten önce panelden açılmalı (A3.4 betiği de buna ve kapalı CAPTCHA'ya ihtiyaç duyar).
+- Anonim girişe Turnstile/CAPTCHA A5'te eklenecek; o zaman A3.4 betiği dev'de CAPTCHA kapalıyken ya da test jetonuyla çalıştırılmalı. Misafirin yeni anonim hesapla günlüğü tekrar oynaması bu yüzden şimdilik açıktır (`docs/security/anti-cheat-checklist.md`, kabul edilen sınırlar).
+- A2.2'de atlanan "gerçek kayıt yolu" (auth.users trigger'ı ile otomatik profil) testi artık API betiğiyle doğrulanıyor (`a3_4_api_cheat_check.py` bölüm a).
+- A3.4 betiği her çalışmada dev'de 2 anonim kullanıcı ve bugünün günlük setini bırakır; kimlikleri çıktıda listelenir, temizlik README'de.
 - Görsel yükleme hattı + EXIF/metadata silme (yeniden kodlama) A8'de (admin paneli).
 - Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.

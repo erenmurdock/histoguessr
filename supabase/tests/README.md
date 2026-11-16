@@ -15,6 +15,34 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a3_3_schema_check.sql` | A3.3 sonrası şema: `a3_2_schema_check` kontrollerinin tamamı + 7 RPC yalnızca authenticated'a açık, Günlük yardımcıları (İstanbul tarihi, 120 sn, tek-günlük indeksi) | A3.3 gönderildikten sonra (`a3_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
 | `a3_3_daily_rpc_tests.sql` | Günlük Meydan Okuma: tarih sınırları, set üretimi (tek kez, aynı sıra, hiç kullanılmamış öncelikli), tek deneme, ipucu yok, 120 sn + tolerans, D = 1500, serbest oyundan dışlama ve set önce oluşturma, `get_daily_status` anahtar kümesi/sızıntı, yetkiler, misafir, yayında < 5 görsel, admin'in günü, kural 4 (İstanbul) | A3.3 gönderildikten sonra | `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped` |
 | `a3_2_game_rpc_tests.sql` | 5 oyun RPC'si: iki kullanıcıyla hile denemeleri, cevap sızıntısı (yanıt alanları birebir + gizli işaretçiler), tek tahmin, sunucu süresi (tolerans, zaman aşımı, terk edilen tur), sıra, görsel seçimi, sayım ↔ oluşturma tutarlılığı, girdi doğrulama, yetkiler | A3.2 gönderildikten sonra | `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped` |
+| `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
+
+## A3.4 API hile denemesi
+
+Bu betik dev projesindeki gerçek API'ye istek atar (yalnızca Python standart kütüphanesi). Anahtarı dosyaya yazmaz, ekrana basmaz (en çok ilk 6 karakter). `sb_secret_…` öneki ya da JWT'de `role=service_role` görürse hemen reddeder (çıkış kodu 2). Hiçbir yerde service_role anahtarı kullanılmaz. **Yalnızca `histoguessr-dev`'e karşı çalıştırın.**
+
+Ön koşullar:
+- A3.3'e kadar tüm migration'lar dev'e gönderilmiş olmalı.
+- Dashboard → Authentication → Sign In / Providers → **Anonymous sign-ins açık**, **CAPTCHA (Turnstile) kapalı** (dev'de; canlıda A5'te açılacak).
+- Python 3 (stdlib yeterli); ek paket kurulmaz.
+
+Sıra:
+
+1. **Seed** (SQL Editor): `supabase/dev_seed/a3_4_dev_seed.sql` içeriğini yapıştırıp çalıştırın. Son satırdaki özet `12 | 12 | 36 | 12` olmalı. Tekrar çalıştırmak aynı kayıtları iki kez eklemez.
+2. **Betik** (PowerShell, proje kökünde). Anahtarı yalnızca o oturum için verin; dosyaya yazmayın:
+
+   ```powershell
+   $env:SUPABASE_URL = 'https://<proje-ref>.supabase.co'
+   $env:SUPABASE_PUBLISHABLE_KEY = '<publishable anahtar>'
+   python supabase\tests\api\a3_4_api_cheat_check.py
+   Remove-Item Env:SUPABASE_URL, Env:SUPABASE_PUBLISHABLE_KEY
+   ```
+
+   Anahtarı panelden kopyalayın (API Keys → Publishable). Komutu yapıştırdıktan sonra PowerShell geçmişinde kalmaması için yeni bir pencerede çalıştırıp pencereyi kapatın. Beklenen son satır: `N passed, 0 failed` (çıkış kodu 0). Süre ≈ 1 dk (30 sn'lik tur süresi dolana kadar bekler). Anonim giriş IP başına saatlik sınıra tabidir; betik her çalışmada 2 anonim kullanıcı açar.
+3. **Anonim kullanıcıları temizleyin.** Betik sonunda kullanıcı, oyun ve tur kimliklerini ve yapıştırılabilir bir `delete from auth.users where id in (…)` satırını listeler. İsterseniz SQL Editor'de çalıştırın (profil, oyun, tur ve tahminler cascade ile gider). Bu adım seed temizliğinden önce ya da sonra yapılabilir.
+4. **Seed temizliği** (SQL Editor): `supabase/dev_seed/a3_4_dev_seed_cleanup.sql`. Seed görsellerini, bunları kullanan oyunları, günlük setleri ve görselleri siler; son sorgu `0 | 0 | 0 | 0` döndürmelidir. Not: betik bugünün günlük setini oluşturur; set seed görseli içeriyorsa temizlik onu da siler (sonraki ilk istekte yeniden üretilir).
+
+Bir satır `FAIL` verirse çıktının tamamını saklayın; hile kontrol listesi: `docs/security/anti-cheat-checklist.md`.
 
 ## A3.1 kuru deneme (push öncesi, SQL Editor)
 
@@ -144,5 +172,5 @@ rollback;
 - `a3_2_game_rpc_tests.sql` kendi dönem/bölge kayıtlarını (`a32_*`) oluşturur; böylece görsel havuzları dev veritabanında başka görseller olsa da tam bilinir. Filtresiz sayımlar (S1.16–S1.18) bağımsız bir sorguyla karşılaştırılır.
 - Şema kontrolleri yalnızca SELECT içerir; sonuç tek tablodur (SQL Editor yalnızca son sonucu gösterir). `ok = false` olan satırlar sorundur.
 - Test betikleri (`*_tests.sql`) tek bir işlem içinde test verisi oluşturur ve **her zaman bilinçli bir hatayla biter**; böylece her şey geri alınır. Hata mesajı rapordur: `FAIL` satırı varsa bir kural eksik ya da yanlıştır.
-- `a2_2_rls_tests.sql` raporu `UYARI: gerçek kayıt yolu test edilemedi` ile başlıyorsa, SQL Editor rolü `supabase_auth_admin` rolüne geçemedi demektir. Bu test SKIP sayılır, PASS sayılmaz. Kayıt yolu o durumda uygulamadan gerçek bir (anonim) oturum açarak elle doğrulanmalıdır.
+- `a2_2_rls_tests.sql` raporu `UYARI: gerçek kayıt yolu test edilemedi` ile başlıyorsa, SQL Editor rolü `supabase_auth_admin` rolüne geçemedi demektir. Bu test SKIP sayılır, PASS sayılmaz. Kayıt yolu o durumda `api/a3_4_api_cheat_check.py` (bölüm a: gerçek anonim kayıt sonrası profil satırı) ile doğrulanır; uygulamadan elle denemeye gerek yoktur.
 - Deferred (commit anında çalışan) kurallar testlerde `SET CONSTRAINTS ALL IMMEDIATE` ile hemen tetiklenir. A2.1 kısıt testleri bu komutu kullanmadığı ve hiç commit etmediği için A2.2 kurallarından etkilenmez.
