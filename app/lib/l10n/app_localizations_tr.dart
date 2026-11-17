@@ -265,9 +265,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessSelectionNoPin => 'iğne bırakılmadı';
 
   @override
-  String get guessResultTitle => 'Tur sonucu';
-
-  @override
   String get guessResultTimedOut => 'Süre doldu';
 
   @override
@@ -275,32 +272,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu tur için tahmin kaydedilmedi; 0 puan.';
 
   @override
-  String get guessResultRoundScore => 'Tur puanı';
-
-  @override
-  String get guessResultYear => 'Yıl';
-
-  @override
-  String get guessResultLocation => 'Konum';
-
-  @override
-  String get guessResultHintPenalty => 'İpucu cezası';
-
-  @override
-  String guessResultCorrectYear(String range) {
-    return 'Doğru yıl: $range';
-  }
-
-  @override
-  String guessResultDistance(String km) {
-    return 'Uzaklık: $km km';
-  }
-
-  @override
   String get guessNextRound => 'Sonraki tur';
-
-  @override
-  String get guessFinish => 'Oyunu bitir';
 
   @override
   String get guessFinishedTitle => 'Oyun bitti';
@@ -318,4 +290,135 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessConfigErrorTitle => 'Uygulama yapılandırması eksik';
+
+  @override
+  String get guessCorrectAnswer => 'DOĞRU CEVAP';
+
+  @override
+  String guessRoundCompleted(int current, int total) {
+    return 'Tur $current / $total tamamlandı';
+  }
+
+  @override
+  String guessScoreGain(String points) {
+    return '+$points';
+  }
+
+  @override
+  String guessScoreGainSemantic(String points) {
+    return 'Bu turdan kazanılan $points puan';
+  }
+
+  @override
+  String get guessResultThisRound => 'Bu tur';
+
+  @override
+  String get guessResultOutOf => '/ 10.000 puan';
+
+  @override
+  String guessResultHintPenaltyLine(String penalty) {
+    return 'İpucu cezası −$penalty';
+  }
+
+  @override
+  String get guessResultTimeTitle => 'Zaman';
+
+  @override
+  String get guessResultPlaceTitle => 'Konum';
+
+  @override
+  String guessResultPartOf(String score) {
+    return '$score / 5.000';
+  }
+
+  @override
+  String get guessResultTimeBarSemantic => 'Zaman puanı';
+
+  @override
+  String get guessResultPlaceBarSemantic => 'Konum puanı';
+
+  @override
+  String get guessTimelineGuess => 'Tahmin';
+
+  @override
+  String get guessTimelineActual => 'Gerçek';
+
+  @override
+  String guessYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl fark.',
+      one: '1 yıl fark.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessExactHit => 'Tam isabet!';
+
+  @override
+  String get guessInRange => 'Doğru aralıktasın.';
+
+  @override
+  String get guessRecentTolerance =>
+      'Yakın dönemlerde tolerans daha dar tutulur.';
+
+  @override
+  String get guessMapGuessCaption => 'Tahminin';
+
+  @override
+  String get guessMapActualCaption => 'Gerçek';
+
+  @override
+  String guessMapCaptionWithPlace(String label, String place) {
+    return '$label · $place';
+  }
+
+  @override
+  String guessDistanceAway(String km) {
+    return 'Tahminin doğru konumdan yaklaşık $km km uzakta.';
+  }
+
+  @override
+  String guessDistancePill(String km) {
+    return '≈ $km km';
+  }
+
+  @override
+  String get guessNoGuess => 'Tahmin yapılmadı.';
+
+  @override
+  String get guessSeeResults => 'Sonuçları gör';
+
+  @override
+  String get guessResultHintsTitle => 'Bu karedeki ipuçları';
+
+  @override
+  String guessSourceCredit(String credit) {
+    return 'Kaynak: $credit';
+  }
+
+  @override
+  String guessResultSemanticFull(
+    String score,
+    String time,
+    String location,
+    String km,
+    String years,
+  ) {
+    return 'Bu tur $score puan; zaman $time, konum $location; tahminin $km km uzakta. $years';
+  }
+
+  @override
+  String guessResultSemanticNoGuess(
+    String score,
+    String time,
+    String location,
+  ) {
+    return 'Bu tur $score puan; zaman $time, konum $location; tahmin yapılmadı.';
+  }
+
+  @override
+  String get guessResultMapSemantic => 'Sonuç haritası: tahmin ve doğru konum';
 }

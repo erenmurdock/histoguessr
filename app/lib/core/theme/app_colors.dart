@@ -21,6 +21,11 @@ abstract final class AppColors {
   static const Color shadow = Color(0xFF000000);
   static const Color inactive = Color(0xFF4A3F32);
 
+  /// Result map line (A5.4): a dark core with a light halo reads on the light
+  /// Liberty style as well as on dark areas.
+  static const Color resultLine = background;
+  static const Color resultLineHalo = Color(0xFFFFFFFF);
+
   static const Color scoreHigh = Color(0xFFE3A945);
   static const Color scoreMid = Color(0xFFA57E3C);
   static const Color scoreLow = Color(0xFF6A5132);

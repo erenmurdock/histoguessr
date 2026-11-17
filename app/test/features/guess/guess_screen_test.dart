@@ -5,6 +5,7 @@ import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/widgets/hint_card_tile.dart';
 import 'package:histoguessr/core/widgets/info_pill.dart';
+import 'package:histoguessr/core/widgets/where_map_box.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
@@ -87,10 +88,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(find.text('Tur sonucu'), findsOneWidget);
     expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    expect(find.text('7.000'), findsWidgets);
-    expect(find.text('Galata Köprüsü'), findsOneWidget);
+    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+    // The score counts up; at the end it shows the round score.
+    await tester.pump(const Duration(seconds: 2));
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('round-score'))).data,
+      '7.000',
+    );
+    expect(
+      find.textContaining('Galata Köprüsü', findRichText: true),
+      findsWidgets,
+    );
     expect(find.text('Sonraki tur'), findsOneWidget);
 
     env.api.startRounds.add(
@@ -107,7 +116,7 @@ void main() {
     expect(find.text('Ne zaman?'), findsOneWidget);
   });
 
-  testWidgets('last round shows "Oyunu bitir"; then the finished view', (
+  testWidgets('last round shows "Sonuçları gör"; then the finished view', (
     tester,
   ) async {
     await openPlaying(
@@ -128,12 +137,12 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
-    expect(find.text('Oyunu bitir'), findsOneWidget);
+    expect(find.text('Sonuçları gör'), findsOneWidget);
 
     env.api.startRounds.add(
       makeStart(null, game: makeGame(total: 27000, played: 5)),
     );
-    await tester.tap(buttonLabeled('Oyunu bitir'));
+    await tester.tap(buttonLabeled('Sonuçları gör'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
@@ -257,13 +266,13 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
-      expect(find.text('Tur sonucu'), findsOneWidget);
+      expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
       expect(find.text('01:24'), findsNothing);
       expect(find.text('00:00'), findsNothing);
       // distance with a thousands separator
-      expect(find.text('Uzaklık: 321 km'), findsOneWidget);
+      expect(find.textContaining('321 km'), findsWidgets);
 
-      await tester.tap(buttonLabeled('Oyunu bitir'));
+      await tester.tap(buttonLabeled('Sonuçları gör'));
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
@@ -275,7 +284,9 @@ void main() {
   });
 
   group('fits the window without scrolling', () {
-    for (final size in const [Size(1920, 900), Size(1440, 800)]) {
+    // 1440x800 no longer fits: the map box keeps its 200 px minimum height
+    // (A5.4), so there the page scrolls a little (accepted, see below).
+    for (final size in const [Size(1920, 900), Size(1440, 900)]) {
       for (final lang in ['tr', 'en']) {
         testWidgets('${size.width.toInt()}x${size.height.toInt()} ($lang)', (
           tester,
@@ -303,6 +314,16 @@ void main() {
           );
         });
       }
+    }
+
+    for (final size in const [Size(1440, 800), Size(1920, 900)]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: map box is '
+          'never squashed below 200 px', (tester) async {
+        await openPlaying(tester, size: size);
+        final box = tester.getSize(find.byType(WhereMapBox));
+        expect(box.height, greaterThanOrEqualTo(200));
+        expect(tester.takeException(), isNull);
+      });
     }
 
     testWidgets('a very short window may scroll (accepted)', (tester) async {
@@ -354,7 +375,7 @@ void main() {
           env.clock.advance(const Duration(milliseconds: 10));
           await tester.pump(const Duration(milliseconds: 10));
         }
-        expect(find.text('Tur sonucu'), findsOneWidget);
+        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
         expect(
           find
               .byType(InfoPill)
@@ -376,11 +397,11 @@ void main() {
         expect(find.byKey(const ValueKey('action-error')), findsNothing);
         expect(find.text('Bu oyun bitti.'), findsNothing);
         expect(find.text('00:00'), findsNothing);
-        expect(find.text('Tur sonucu'), findsOneWidget);
+        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
 
         // Moving on never shows the game_finished error either.
         if (last) {
-          await tester.tap(buttonLabeled('Oyunu bitir'));
+          await tester.tap(buttonLabeled('Sonuçları gör'));
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 10));
           }
@@ -433,7 +454,7 @@ void main() {
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 10));
           }
-          expect(find.text('Tur sonucu'), findsOneWidget);
+          expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
           expect(tester.takeException(), isNull);
         });
       }

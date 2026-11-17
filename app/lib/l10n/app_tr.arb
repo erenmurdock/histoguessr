@@ -133,31 +133,9 @@
   "guessSubmitting": "Gönderiliyor…",
   "guessSelectionLabel": "Seçimin:",
   "guessSelectionNoPin": "iğne bırakılmadı",
-  "guessResultTitle": "Tur sonucu",
   "guessResultTimedOut": "Süre doldu",
   "guessResultTimedOutBody": "Bu tur için tahmin kaydedilmedi; 0 puan.",
-  "guessResultRoundScore": "Tur puanı",
-  "guessResultYear": "Yıl",
-  "guessResultLocation": "Konum",
-  "guessResultHintPenalty": "İpucu cezası",
-  "guessResultCorrectYear": "Doğru yıl: {range}",
-  "@guessResultCorrectYear": {
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "guessResultDistance": "Uzaklık: {km} km",
-  "@guessResultDistance": {
-    "placeholders": {
-      "km": {
-        "type": "String"
-      }
-    }
-  },
   "guessNextRound": "Sonraki tur",
-  "guessFinish": "Oyunu bitir",
   "guessFinishedTitle": "Oyun bitti",
   "guessFinishedBody": "Toplam puan: {score}",
   "@guessFinishedBody": {
@@ -169,5 +147,143 @@
   },
   "guessLoading": "Tur yükleniyor",
   "guessRetry": "Tekrar dene",
-  "guessConfigErrorTitle": "Uygulama yapılandırması eksik"
+  "guessConfigErrorTitle": "Uygulama yapılandırması eksik",
+  "guessCorrectAnswer": "DOĞRU CEVAP",
+  "guessRoundCompleted": "Tur {current} / {total} tamamlandı",
+  "@guessRoundCompleted": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreGain": "+{points}",
+  "@guessScoreGain": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "guessScoreGainSemantic": "Bu turdan kazanılan {points} puan",
+  "@guessScoreGainSemantic": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultThisRound": "Bu tur",
+  "guessResultOutOf": "/ 10.000 puan",
+  "guessResultHintPenaltyLine": "İpucu cezası −{penalty}",
+  "@guessResultHintPenaltyLine": {
+    "placeholders": {
+      "penalty": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultTimeTitle": "Zaman",
+  "guessResultPlaceTitle": "Konum",
+  "guessResultPartOf": "{score} / 5.000",
+  "@guessResultPartOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultTimeBarSemantic": "Zaman puanı",
+  "guessResultPlaceBarSemantic": "Konum puanı",
+  "guessTimelineGuess": "Tahmin",
+  "guessTimelineActual": "Gerçek",
+  "guessYearsOff": "{count, plural, =1{1 yıl fark.} other{{count} yıl fark.}}",
+  "@guessYearsOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHit": "Tam isabet!",
+  "guessInRange": "Doğru aralıktasın.",
+  "guessRecentTolerance": "Yakın dönemlerde tolerans daha dar tutulur.",
+  "guessMapGuessCaption": "Tahminin",
+  "guessMapActualCaption": "Gerçek",
+  "guessMapCaptionWithPlace": "{label} · {place}",
+  "@guessMapCaptionWithPlace": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "guessDistanceAway": "Tahminin doğru konumdan yaklaşık {km} km uzakta.",
+  "@guessDistanceAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessDistancePill": "≈ {km} km",
+  "@guessDistancePill": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessNoGuess": "Tahmin yapılmadı.",
+  "guessSeeResults": "Sonuçları gör",
+  "guessResultHintsTitle": "Bu karedeki ipuçları",
+  "guessSourceCredit": "Kaynak: {credit}",
+  "@guessSourceCredit": {
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultSemanticFull": "Bu tur {score} puan; zaman {time}, konum {location}; tahminin {km} km uzakta. {years}",
+  "@guessResultSemanticFull": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      },
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultSemanticNoGuess": "Bu tur {score} puan; zaman {time}, konum {location}; tahmin yapılmadı.",
+  "@guessResultSemanticNoGuess": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultMapSemantic": "Sonuç haritası: tahmin ve doğru konum"
 }

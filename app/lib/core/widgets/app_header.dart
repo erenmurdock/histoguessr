@@ -10,11 +10,15 @@ class AppHeader extends StatelessWidget {
     required this.leading,
     this.trailing = const [],
     this.trailingSpacing = AppSpacing.s8,
+    this.dense = false,
   });
 
   final Widget leading;
   final List<Widget> trailing;
   final double trailingSpacing;
+
+  /// Lower bar for short windows (A5.4): 10 instead of 20 px above and below.
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +28,7 @@ class AppHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.s20,
+        vertical: dense ? AppSpacing.s10 : AppSpacing.s20,
         horizontal: compact
             ? AppSizes.pagePaddingMobile
             : AppSizes.pagePaddingDesktop,

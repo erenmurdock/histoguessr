@@ -6,15 +6,17 @@ SupabaseGameApi _api(Future<Map<String, dynamic>?> Function(String) row) =>
     SupabaseGameApi((fn, params) async => null, row);
 
 void main() {
-  test('reads the three columns of a free game', () async {
+  test('reads the columns of a free game', () async {
     final api = _api(
       (id) async => {
         'mode': 'free',
         'daily_date': null,
         'filter_region_id': 'turkey',
+        'total_score': 27000,
       },
     );
     final meta = await api.getGameMeta('g1');
+    expect(meta.totalScore, 27000);
     expect(meta.isDaily, isFalse);
     expect(meta.regionId, 'turkey');
     expect(meta.dailyDate, isNull);

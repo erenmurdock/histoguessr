@@ -189,22 +189,23 @@ void main() {
     expect(isEnabled(tester, 'Tahmini gönder'), isTrue);
   });
 
-  testWidgets('submitting closes the panel; no enlarge button in the result', (
-    tester,
-  ) async {
-    await openPlaying(tester);
-    await openPanel(tester);
-    await tester.tap(find.byKey(const ValueKey('fake-map')));
-    await _settle(tester);
+  testWidgets(
+    'submitting closes the panel; the result map has its own enlarge button',
+    (tester) async {
+      await openPlaying(tester);
+      await openPanel(tester);
+      await tester.tap(find.byKey(const ValueKey('fake-map')));
+      await _settle(tester);
 
-    env.api.guessResults.add(makeResult());
-    await tester.tap(buttonLabeled('Tahmini gönder'));
-    await _settle(tester);
+      env.api.guessResults.add(makeResult());
+      await tester.tap(buttonLabeled('Tahmini gönder'));
+      await _settle(tester);
 
-    expect(find.text('Tur sonucu'), findsOneWidget);
-    expect(find.byKey(_panel), findsNothing);
-    expect(_expand, findsNothing);
-  });
+      expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+      expect(find.byKey(_panel), findsNothing);
+      expect(_expand, findsOneWidget); // A5.4: the result map can be enlarged
+    },
+  );
 
   testWidgets('the countdown submitting automatically closes the panel', (
     tester,
@@ -222,8 +223,37 @@ void main() {
 
     expect(env.api.submits, hasLength(1));
     expect(find.byKey(_panel), findsNothing);
-    expect(find.text('Tur sonucu'), findsOneWidget);
-    expect(_expand, findsNothing);
+    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+    expect(_expand, findsOneWidget);
+  });
+
+  testWidgets('result map: enlarge opens the panel with the same result '
+      'drawing; closing returns to the card', (tester) async {
+    await openPlaying(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-map')));
+    await _settle(tester);
+    env.api.guessResults.add(makeResult());
+    await tester.tap(buttonLabeled('Tahmini gönder'));
+    await _settle(tester);
+    await tester.pump(const Duration(seconds: 2));
+
+    await tester.tap(_expand);
+    await _settle(tester);
+    expect(find.byKey(_panel), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('result-map-placeholder')),
+      findsOneWidget,
+    );
+    final overlay = env.probe.lastConfig!.overlay;
+    expect(overlay.isResult, isTrue);
+    expect(overlay.linePath, isNotNull);
+    expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
+
+    await tester.tap(find.byKey(_close));
+    await _settle(tester);
+    expect(find.byKey(_panel), findsNothing);
+    expect(find.byKey(const ValueKey('result-map-placeholder')), findsNothing);
+    expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
   });
 
   testWidgets('photo zoom buttons move to the bottom left while open', (

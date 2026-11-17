@@ -560,12 +560,6 @@ abstract class AppLocalizations {
   /// **'iğne bırakılmadı'**
   String get guessSelectionNoPin;
 
-  /// No description provided for @guessResultTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tur sonucu'**
-  String get guessResultTitle;
-
   /// No description provided for @guessResultTimedOut.
   ///
   /// In tr, this message translates to:
@@ -578,53 +572,11 @@ abstract class AppLocalizations {
   /// **'Bu tur için tahmin kaydedilmedi; 0 puan.'**
   String get guessResultTimedOutBody;
 
-  /// No description provided for @guessResultRoundScore.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tur puanı'**
-  String get guessResultRoundScore;
-
-  /// No description provided for @guessResultYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yıl'**
-  String get guessResultYear;
-
-  /// No description provided for @guessResultLocation.
-  ///
-  /// In tr, this message translates to:
-  /// **'Konum'**
-  String get guessResultLocation;
-
-  /// No description provided for @guessResultHintPenalty.
-  ///
-  /// In tr, this message translates to:
-  /// **'İpucu cezası'**
-  String get guessResultHintPenalty;
-
-  /// No description provided for @guessResultCorrectYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'Doğru yıl: {range}'**
-  String guessResultCorrectYear(String range);
-
-  /// No description provided for @guessResultDistance.
-  ///
-  /// In tr, this message translates to:
-  /// **'Uzaklık: {km} km'**
-  String guessResultDistance(String km);
-
   /// No description provided for @guessNextRound.
   ///
   /// In tr, this message translates to:
   /// **'Sonraki tur'**
   String get guessNextRound;
-
-  /// No description provided for @guessFinish.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oyunu bitir'**
-  String get guessFinish;
 
   /// No description provided for @guessFinishedTitle.
   ///
@@ -655,6 +607,192 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Uygulama yapılandırması eksik'**
   String get guessConfigErrorTitle;
+
+  /// No description provided for @guessCorrectAnswer.
+  ///
+  /// In tr, this message translates to:
+  /// **'DOĞRU CEVAP'**
+  String get guessCorrectAnswer;
+
+  /// No description provided for @guessRoundCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {current} / {total} tamamlandı'**
+  String guessRoundCompleted(int current, int total);
+
+  /// No description provided for @guessScoreGain.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{points}'**
+  String guessScoreGain(String points);
+
+  /// No description provided for @guessScoreGainSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu turdan kazanılan {points} puan'**
+  String guessScoreGainSemantic(String points);
+
+  /// No description provided for @guessResultThisRound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur'**
+  String get guessResultThisRound;
+
+  /// No description provided for @guessResultOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ 10.000 puan'**
+  String get guessResultOutOf;
+
+  /// No description provided for @guessResultHintPenaltyLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu cezası −{penalty}'**
+  String guessResultHintPenaltyLine(String penalty);
+
+  /// No description provided for @guessResultTimeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaman'**
+  String get guessResultTimeTitle;
+
+  /// No description provided for @guessResultPlaceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get guessResultPlaceTitle;
+
+  /// No description provided for @guessResultPartOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{score} / 5.000'**
+  String guessResultPartOf(String score);
+
+  /// No description provided for @guessResultTimeBarSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaman puanı'**
+  String get guessResultTimeBarSemantic;
+
+  /// No description provided for @guessResultPlaceBarSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum puanı'**
+  String get guessResultPlaceBarSemantic;
+
+  /// No description provided for @guessTimelineGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin'**
+  String get guessTimelineGuess;
+
+  /// No description provided for @guessTimelineActual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek'**
+  String get guessTimelineActual;
+
+  /// No description provided for @guessYearsOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 yıl fark.} other{{count} yıl fark.}}'**
+  String guessYearsOff(int count);
+
+  /// No description provided for @guessExactHit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam isabet!'**
+  String get guessExactHit;
+
+  /// No description provided for @guessInRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğru aralıktasın.'**
+  String get guessInRange;
+
+  /// No description provided for @guessRecentTolerance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakın dönemlerde tolerans daha dar tutulur.'**
+  String get guessRecentTolerance;
+
+  /// No description provided for @guessMapGuessCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahminin'**
+  String get guessMapGuessCaption;
+
+  /// No description provided for @guessMapActualCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek'**
+  String get guessMapActualCaption;
+
+  /// No description provided for @guessMapCaptionWithPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} · {place}'**
+  String guessMapCaptionWithPlace(String label, String place);
+
+  /// No description provided for @guessDistanceAway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahminin doğru konumdan yaklaşık {km} km uzakta.'**
+  String guessDistanceAway(String km);
+
+  /// No description provided for @guessDistancePill.
+  ///
+  /// In tr, this message translates to:
+  /// **'≈ {km} km'**
+  String guessDistancePill(String km);
+
+  /// No description provided for @guessNoGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin yapılmadı.'**
+  String get guessNoGuess;
+
+  /// No description provided for @guessSeeResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçları gör'**
+  String get guessSeeResults;
+
+  /// No description provided for @guessResultHintsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu karedeki ipuçları'**
+  String get guessResultHintsTitle;
+
+  /// No description provided for @guessSourceCredit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak: {credit}'**
+  String guessSourceCredit(String credit);
+
+  /// No description provided for @guessResultSemanticFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur {score} puan; zaman {time}, konum {location}; tahminin {km} km uzakta. {years}'**
+  String guessResultSemanticFull(
+    String score,
+    String time,
+    String location,
+    String km,
+    String years,
+  );
+
+  /// No description provided for @guessResultSemanticNoGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur {score} puan; zaman {time}, konum {location}; tahmin yapılmadı.'**
+  String guessResultSemanticNoGuess(String score, String time, String location);
+
+  /// No description provided for @guessResultMapSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç haritası: tahmin ve doğru konum'**
+  String get guessResultMapSemantic;
 }
 
 class _AppLocalizationsDelegate

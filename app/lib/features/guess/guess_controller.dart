@@ -77,10 +77,40 @@ class GuessController extends Notifier<GuessState> {
       _apply(start);
     } on Object catch (e) {
       if (token != _loadToken) return;
+      final error = GameError.fromException(e);
+      if (error is GameFinished && await _showFinishedFromMeta()) return;
+      if (token != _loadToken) return;
+      state = state.copyWith(phase: GuessPhase.failed, error: error);
+    }
+  }
+
+  /// `start_round` said the game is over (e.g. a reload after the last round):
+  /// shows the finished view with the total from the own `games` row (read
+  /// fresh). false = the total could not be read, the caller shows the error.
+  Future<bool> _showFinishedFromMeta() async {
+    try {
+      final meta = await _api.getGameMeta(gameId);
+      final total = meta.totalScore;
+      if (total == null) return false;
       state = state.copyWith(
-        phase: GuessPhase.failed,
-        error: GameError.fromException(e),
+        meta: meta,
+        phase: GuessPhase.finished,
+        round: null,
+        result: null,
+        remaining: null,
+        error: null,
+        actionError: null,
+        game: GameSummary(
+          gameId: gameId,
+          status: 'completed',
+          totalScore: total,
+          roundsPlayed: state.game?.roundCount ?? 5,
+          roundCount: state.game?.roundCount ?? 5,
+        ),
       );
+      return true;
+    } on Object {
+      return false;
     }
   }
 

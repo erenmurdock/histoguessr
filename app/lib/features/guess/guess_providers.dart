@@ -34,3 +34,8 @@ final guessImageProviderProvider = Provider<ImageProvider Function(Uri)>(
   (ref) =>
       (uri) => NetworkImage(uri.toString()),
 );
+
+/// How often the round result looks again (1.2 s apart) for the place name of
+/// a pin when the map has no label there yet (A5.4). Tests set 0 so no timer
+/// is left pending.
+final placeLookupRetriesProvider = Provider<int>((ref) => 2);

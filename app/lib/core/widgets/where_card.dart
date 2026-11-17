@@ -12,6 +12,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/card_density.dart';
 import 'app_card.dart';
 import 'app_icon_button.dart';
 import 'where_map_box.dart';
@@ -107,6 +108,7 @@ class WhereCard extends StatefulWidget {
     this.onPlaceChanged,
     this.mapAspectRatio = 2,
     this.showHint = true,
+    this.density = CardDensity.normal,
     this.mapKey,
     this.mapExpanded = false,
     this.onExpand,
@@ -134,12 +136,16 @@ class WhereCard extends StatefulWidget {
   /// there is no pin or no place; lets a parent echo the selection.
   final ValueChanged<String?>? onPlaceChanged;
 
-  /// Width / height of the map box (design: 2:1). A parent short on height
-  /// may pass a wider ratio.
+  /// Width / height of the map box (design: 2:1); the box height is never
+  /// below [AppSizes.whereMapMinHeight].
   final double mapAspectRatio;
 
   /// Short windows: leaves out the explanatory sentence under the title.
   final bool showHint;
+
+  /// Short windows (A5.4): see [CardDensity] (hint hidden from compact, less
+  /// spacing from tight, a 160 px map and a flatter info row at tiny).
+  final CardDensity density;
 
   /// Key of the [WhereMapBox]; the same key on the enlarged panel's box lets
   /// the single map instance move between the two (A5.3c).
@@ -168,6 +174,8 @@ class _WhereCardState extends State<WhereCard> {
   int _resolveToken = 0;
 
   bool get _isResult => widget.result != null;
+
+  bool get _hintHidden => !widget.showHint || widget.density.hidesHints;
 
   @override
   void initState() {
@@ -227,7 +235,16 @@ class _WhereCardState extends State<WhereCard> {
   @override
   Widget build(BuildContext context) {
     final l = widget.labels;
+    final d = widget.density;
+    final gap = SizedBox(
+      height: switch (d) {
+        CardDensity.normal || CardDensity.compact => AppSpacing.s12,
+        CardDensity.tight => AppSpacing.s10,
+        CardDensity.tiny => AppSpacing.s8,
+      },
+    );
     return AppCard(
+      padding: EdgeInsets.all(d.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -237,7 +254,10 @@ class _WhereCardState extends State<WhereCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(l.title, style: AppTextStyles.title2),
+              Text(
+                l.title,
+                style: d.isTiny ? AppTextStyles.title3 : AppTextStyles.title2,
+              ),
               Text(
                 l.maxPoints,
                 style: AppTextStyles.caption.copyWith(
@@ -246,19 +266,29 @@ class _WhereCardState extends State<WhereCard> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s12),
-          if (widget.showHint) ...[
+          gap,
+          if (widget.showHint && !d.hidesHints) ...[
             Text(
               l.hint,
               style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
             ),
-            const SizedBox(height: AppSpacing.s12),
+            gap,
           ],
-          AspectRatio(
-            aspectRatio: widget.mapAspectRatio,
-            child: widget.mapExpanded ? _placeholder() : _mapBox(),
+          // 2:1 by design, but never lower than the minimum height.
+          LayoutBuilder(
+            builder: (context, box) {
+              final byRatio = box.maxWidth / widget.mapAspectRatio;
+              return SizedBox(
+                height: d.isTiny
+                    ? AppSizes.whereMapTinyHeight
+                    : (byRatio < AppSizes.whereMapMinHeight
+                          ? AppSizes.whereMapMinHeight
+                          : byRatio),
+                child: widget.mapExpanded ? _placeholder() : _mapBox(),
+              );
+            },
           ),
-          const SizedBox(height: AppSpacing.s12),
+          gap,
           _infoRow(),
         ],
       ),
@@ -279,7 +309,9 @@ class _WhereCardState extends State<WhereCard> {
       ),
       mapBuilder: widget.mapBuilder,
       controller: _controller,
-      semanticLabel: l.mapSemanticLabel,
+      semanticLabel: _hintHidden
+          ? '${l.mapSemanticLabel}. ${l.hint}'
+          : l.mapSemanticLabel,
       semanticValue: _semanticValue(),
       semanticHint: l.mapSemanticHint,
       zoomInLabel: l.zoomIn,
@@ -343,8 +375,8 @@ class _WhereCardState extends State<WhereCard> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.s10,
+      padding: EdgeInsets.symmetric(
+        vertical: widget.density.isTiny ? AppSpacing.s6 : AppSpacing.s10,
         horizontal: AppSpacing.s12,
       ),
       decoration: BoxDecoration(

@@ -105,6 +105,30 @@ void main() {
       expect(h.state.error, isNull);
     });
 
+    test('reload after the game ended: finished view with the games-row '
+        'total (no error card)', () async {
+      h.api.meta = const GameMeta(
+        isDaily: false,
+        dailyDate: null,
+        regionId: null,
+        totalScore: 27000,
+      );
+      h.api.startRounds.add(const GameFinished());
+      await h.settle();
+      expect(h.state.phase, GuessPhase.finished);
+      expect(h.state.error, isNull);
+      expect(h.state.game!.totalScore, 27000);
+      expect(h.state.game!.status, 'completed');
+    });
+
+    test('game_finished without a readable total keeps the error', () async {
+      // default fake meta has no total_score
+      h.api.startRounds.add(const GameFinished());
+      await h.settle();
+      expect(h.state.phase, GuessPhase.failed);
+      expect(h.state.error, isA<GameFinished>());
+    });
+
     test('missing game row -> failed with GameNotFound', () async {
       h.api.metaError = const GameNotFound();
       await h.settle();

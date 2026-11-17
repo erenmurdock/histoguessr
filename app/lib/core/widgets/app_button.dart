@@ -24,6 +24,8 @@ class AppButton extends StatelessWidget {
     this.semanticLabel,
     this.suffixLabel,
     this.leadingIconColor,
+    this.focusNode,
+    this.dense = false,
   });
 
   final String label;
@@ -43,12 +45,20 @@ class AppButton extends StatelessWidget {
   /// Overrides the leading icon colour (default: the label colour).
   final Color? leadingIconColor;
 
-  double get _height => switch (size) {
-    AppButtonSize.small => AppSizes.buttonHeight44,
-    AppButtonSize.medium => AppSizes.buttonHeight48,
-    AppButtonSize.large => AppSizes.buttonHeight52,
-    AppButtonSize.xlarge => AppSizes.buttonHeight56,
-  };
+  /// Lets a parent move the focus to this button (e.g. "Next round").
+  final FocusNode? focusNode;
+
+  /// 40 px high instead of the size's height (short desktop windows, A5.4).
+  final bool dense;
+
+  double get _height => dense
+      ? AppSizes.buttonHeight40
+      : switch (size) {
+          AppButtonSize.small => AppSizes.buttonHeight44,
+          AppButtonSize.medium => AppSizes.buttonHeight48,
+          AppButtonSize.large => AppSizes.buttonHeight52,
+          AppButtonSize.xlarge => AppSizes.buttonHeight56,
+        };
 
   double get _radius => switch (size) {
     AppButtonSize.small || AppButtonSize.medium => AppRadius.r10,
@@ -73,6 +83,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InteractiveSurface(
       semanticLabel: semanticLabel ?? label,
+      focusNode: focusNode,
       onTap: onPressed,
       radius: _radius,
       builder: (context, hovered) {

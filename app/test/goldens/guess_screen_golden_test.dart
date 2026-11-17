@@ -60,7 +60,9 @@ void main() {
     );
   });
 
-  testWidgets('guess_screen_result: interim round result', (tester) async {
+  testWidgets('guess_screen_result: round result (animation finished)', (
+    tester,
+  ) async {
     final env = GuessTestEnv();
     env.api.startRounds.add(makeStart(makeRound(), game: makeGame(total: 0)));
     await open(tester, env);
@@ -71,6 +73,9 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
+    // A5.4: the finished state of the result animation.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 50));
 
     await expectLater(
       find.byType(MaterialApp),

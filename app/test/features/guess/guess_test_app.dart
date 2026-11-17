@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
+import 'package:histoguessr/core/theme/card_density.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
@@ -21,7 +22,14 @@ final Uint8List fakePhotoBytes = base64Decode(
 );
 
 class GuessTestEnv {
-  GuessTestEnv({this.locale = const Locale('tr'), this.realTicker = false});
+  GuessTestEnv({
+    this.locale = const Locale('tr'),
+    this.realTicker = false,
+    this.placeRetries,
+  });
+
+  /// Retries of the result place lookup (null = the tests' default 0).
+  final int? placeRetries;
 
   /// true = the production periodic Timer (driven by `tester.pump`).
   final bool realTicker;
@@ -32,12 +40,13 @@ class GuessTestEnv {
   final FakeMapProbe probe = FakeMapProbe();
   final Locale locale;
 
-  Widget app() => ProviderScope(
+  Widget app({CardDensity? density}) => ProviderScope(
     overrides: [
       ...guessOverrides(
         api: api,
         clock: clock,
         ticker: realTicker ? null : ticker,
+        placeRetries: placeRetries ?? 0,
       ),
       guessMapBuilderProvider.overrideWithValue(probe.build),
       guessImageProviderProvider.overrideWithValue(
@@ -55,7 +64,7 @@ class GuessTestEnv {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const GuessScreen(gameId: 'g1'),
+      home: GuessScreen(gameId: 'g1', debugDensity: density),
     ),
   );
 

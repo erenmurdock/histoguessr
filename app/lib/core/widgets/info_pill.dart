@@ -14,6 +14,7 @@ class InfoPill extends StatelessWidget {
     this.icon,
     this.highlighted = false,
     this.semanticLabel,
+    this.delta,
   });
 
   static const double _horizontalPadding = 14;
@@ -26,6 +27,9 @@ class InfoPill extends StatelessWidget {
   /// Overrides the spoken text (default: "label value"). An empty [label]
   /// shows only the value (e.g. the countdown pill).
   final String? semanticLabel;
+
+  /// Small success-colored gain next to the value ("+6.969", A5.4); null = none.
+  final String? delta;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +79,19 @@ class InfoPill extends StatelessWidget {
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
+            if (delta != null) ...[
+              const SizedBox(width: AppSpacing.s8),
+              Text(
+                delta!,
+                key: const ValueKey('score-gain'),
+                maxLines: 1,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.success,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ],
         ),
       ),

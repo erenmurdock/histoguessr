@@ -75,6 +75,27 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// Small year readout for short windows (A5.4 density tiny).
+  static const TextStyle yearDisplayCompact = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 32,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.textPrimary,
+  );
+
+  /// Small round score for short windows (A5.4 density tiny): one line with
+  /// its caption.
+  static const TextStyle scoreCompact = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 30,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.accentLight,
+  );
+
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamilyBody,
     fontWeight: FontWeight.w400,

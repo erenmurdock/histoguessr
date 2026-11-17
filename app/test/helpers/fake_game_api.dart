@@ -154,46 +154,65 @@ GuessResult makeResult({
   bool timedOut = false,
   int yearScore = 4000,
   int locationScore = 3000,
+  int guessYear = 1900,
+  GeoPoint guessPoint = const GeoPoint(39, 35),
+  int yearMin = 1905,
+  int yearMax = 1905,
+  GeoPoint answerPoint = const GeoPoint(41, 29),
+  double acceptanceRadiusKm = 10,
+  int hintPenalty = 0,
+  double distanceKm = 321,
+  String? author,
+  String? license,
+  String? titleTr = 'Galata Köprüsü',
+  String? titleEn = 'Galata Bridge',
   GameSummary? game,
-}) => GuessResult(
-  roundId: roundId,
-  roundNumber: number,
-  timedOut: timedOut,
-  guess: timedOut ? null : GuessEcho(year: 1900, point: const GeoPoint(39, 35)),
-  score: ScoreBreakdown(
-    yearScore: timedOut ? 0 : yearScore,
-    locationScore: timedOut ? 0 : locationScore,
-    hintPenalty: 0,
-    roundScore: timedOut ? 0 : yearScore + locationScore,
-    yearError: 5,
-    distanceKm: 321,
-    distanceScaleKm: 1500,
-  ),
-  answer: const RoundAnswer(
-    yearMin: 1905,
-    yearMax: 1905,
-    point: GeoPoint(41, 29),
-    acceptanceRadiusKm: 10,
-    locationLabelTr: 'İstanbul',
-    locationLabelEn: 'Istanbul',
-    resultTitleTr: 'Galata Köprüsü',
-    resultTitleEn: 'Galata Bridge',
-    sourceUrl: null,
-    author: null,
-    license: null,
-    aiModel: null,
-    aiGeneratedOn: null,
-  ),
-  game: game ?? makeGame(total: 7000, played: 1),
-);
+}) {
+  final year = timedOut ? 0 : yearScore;
+  final location = timedOut ? 0 : locationScore;
+  final total = timedOut ? 0 : (year + location - hintPenalty).clamp(0, 10000);
+  return GuessResult(
+    roundId: roundId,
+    roundNumber: number,
+    timedOut: timedOut,
+    guess: timedOut ? null : GuessEcho(year: guessYear, point: guessPoint),
+    score: ScoreBreakdown(
+      yearScore: year,
+      locationScore: location,
+      hintPenalty: hintPenalty,
+      roundScore: total,
+      yearError: 5,
+      distanceKm: distanceKm,
+      distanceScaleKm: 1500,
+    ),
+    answer: RoundAnswer(
+      yearMin: yearMin,
+      yearMax: yearMax,
+      point: answerPoint,
+      acceptanceRadiusKm: acceptanceRadiusKm,
+      locationLabelTr: 'İstanbul',
+      locationLabelEn: 'Istanbul',
+      resultTitleTr: titleTr,
+      resultTitleEn: titleEn,
+      sourceUrl: null,
+      author: author,
+      license: license,
+      aiModel: null,
+      aiGeneratedOn: null,
+    ),
+    game: game ?? makeGame(total: 7000, played: 1),
+  );
+}
 
 /// Provider overrides shared by controller and screen tests.
 List<Override> guessOverrides({
   required FakeGameApi api,
   required FakeClock clock,
   FakeTicker? ticker,
+  int placeRetries = 0,
 }) => [
   gameApiProvider.overrideWithValue(api),
+  placeLookupRetriesProvider.overrideWithValue(placeRetries),
   clockProvider.overrideWithValue(clock.call),
   if (ticker != null) tickSchedulerProvider.overrideWithValue(ticker.scheduler),
   sessionProvider.overrideWith(

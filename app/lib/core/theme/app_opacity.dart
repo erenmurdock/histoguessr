@@ -5,4 +5,7 @@ abstract final class AppOpacity {
   static const double panelShadow = 0.5;
   static const double halo = 0.25;
   static const double subLabel = 0.8;
+
+  /// Light halo under the result line (A5.4).
+  static const double resultLineHalo = 0.65;
 }

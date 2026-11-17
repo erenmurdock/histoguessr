@@ -7,6 +7,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../theme/card_density.dart';
 import '../year/year_scale.dart';
 import 'app_button.dart';
 import 'app_card.dart';
@@ -53,6 +54,7 @@ class YearSliderCard extends StatefulWidget {
     required this.maxYear,
     required this.labels,
     this.compact = false,
+    this.density = CardDensity.normal,
   });
 
   final int year;
@@ -62,6 +64,11 @@ class YearSliderCard extends StatefulWidget {
 
   /// Short windows: leaves out the slider hint line.
   final bool compact;
+
+  /// Short windows (A5.4): see [CardDensity]. [CardDensity.compact] and up
+  /// also hide the slider hint; tight = less spacing; tiny = small year
+  /// digits and 40 px step buttons.
+  final CardDensity density;
 
   @override
   State<YearSliderCard> createState() => _YearSliderCardState();
@@ -150,7 +157,10 @@ class _YearSliderCardState extends State<YearSliderCard> {
     final atMin = year <= YearScale.minYear;
     final atMax = year >= scale.maxYear;
 
+    final d = widget.density;
+    final gap = SizedBox(height: d.innerGap);
     return AppCard(
+      padding: EdgeInsets.all(d.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -160,7 +170,10 @@ class _YearSliderCardState extends State<YearSliderCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(l.title, style: AppTextStyles.title2),
+              Text(
+                l.title,
+                style: d.isTiny ? AppTextStyles.title3 : AppTextStyles.title2,
+              ),
               Text(
                 l.maxPoints,
                 style: AppTextStyles.caption.copyWith(
@@ -169,7 +182,7 @@ class _YearSliderCardState extends State<YearSliderCard> {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s14),
+          gap,
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -179,18 +192,23 @@ class _YearSliderCardState extends State<YearSliderCard> {
                 style: AppTextStyles.label.copyWith(color: AppColors.accent),
               ),
               const SizedBox(width: AppSpacing.s8),
-              Text('${shown.number}', style: AppTextStyles.yearDisplay),
+              Text(
+                '${shown.number}',
+                style: d.isTiny
+                    ? AppTextStyles.yearDisplayCompact
+                    : AppTextStyles.yearDisplay,
+              ),
             ],
           ),
-          const SizedBox(height: AppSpacing.s14),
-          if (!widget.compact)
+          gap,
+          if (!widget.compact && !d.hidesHints)
             Text(
               l.sliderHint,
               style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
             ),
-          _slider(scale, year, l),
+          _slider(scale, year, l, hintHidden: widget.compact || d.hidesHints),
           _scaleLabels(scale, l),
-          const SizedBox(height: AppSpacing.s14),
+          gap,
           Row(
             children: [
               _stepButton('−10', l.back10, -10, atMin),
@@ -207,11 +225,18 @@ class _YearSliderCardState extends State<YearSliderCard> {
     );
   }
 
-  Widget _slider(YearScale scale, int year, YearSliderLabels l) {
+  Widget _slider(
+    YearScale scale,
+    int year,
+    YearSliderLabels l, {
+    required bool hintHidden,
+  }) {
     return Semantics(
       container: true,
       slider: true,
       label: l.semanticLabel,
+      // A hidden hint line stays available to screen readers.
+      hint: hintHidden ? l.sliderHint : null,
       value: l.format(year),
       increasedValue: l.format(scale.stepYear(year, 1)),
       decreasedValue: l.format(scale.stepYear(year, -1)),
@@ -322,6 +347,7 @@ class _YearSliderCardState extends State<YearSliderCard> {
         semanticLabel: semantic,
         variant: AppButtonVariant.tonal,
         size: AppButtonSize.small,
+        dense: widget.density.isTiny,
         fullWidth: true,
         onPressed: disabled ? null : () => _step(delta),
       ),

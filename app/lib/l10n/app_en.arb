@@ -119,31 +119,9 @@
   "guessSubmitting": "Submitting…",
   "guessSelectionLabel": "Your pick:",
   "guessSelectionNoPin": "no pin dropped",
-  "guessResultTitle": "Round result",
   "guessResultTimedOut": "Time is up",
   "guessResultTimedOutBody": "No guess was recorded for this round; 0 points.",
-  "guessResultRoundScore": "Round score",
-  "guessResultYear": "Year",
-  "guessResultLocation": "Location",
-  "guessResultHintPenalty": "Hint penalty",
-  "guessResultCorrectYear": "Correct year: {range}",
-  "@guessResultCorrectYear": {
-    "placeholders": {
-      "range": {
-        "type": "String"
-      }
-    }
-  },
-  "guessResultDistance": "Distance: {km} km",
-  "@guessResultDistance": {
-    "placeholders": {
-      "km": {
-        "type": "String"
-      }
-    }
-  },
   "guessNextRound": "Next round",
-  "guessFinish": "Finish game",
   "guessFinishedTitle": "Game over",
   "guessFinishedBody": "Total score: {score}",
   "@guessFinishedBody": {
@@ -155,5 +133,143 @@
   },
   "guessLoading": "Loading round",
   "guessRetry": "Try again",
-  "guessConfigErrorTitle": "The app is not configured"
+  "guessConfigErrorTitle": "The app is not configured",
+  "guessCorrectAnswer": "CORRECT ANSWER",
+  "guessRoundCompleted": "Round {current} / {total} complete",
+  "@guessRoundCompleted": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreGain": "+{points}",
+  "@guessScoreGain": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "guessScoreGainSemantic": "{points} points gained this round",
+  "@guessScoreGainSemantic": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultThisRound": "This round",
+  "guessResultOutOf": "/ 10,000 points",
+  "guessResultHintPenaltyLine": "Hint penalty −{penalty}",
+  "@guessResultHintPenaltyLine": {
+    "placeholders": {
+      "penalty": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultTimeTitle": "Time",
+  "guessResultPlaceTitle": "Location",
+  "guessResultPartOf": "{score} / 5,000",
+  "@guessResultPartOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultTimeBarSemantic": "Time score",
+  "guessResultPlaceBarSemantic": "Location score",
+  "guessTimelineGuess": "Guess",
+  "guessTimelineActual": "Actual",
+  "guessYearsOff": "{count, plural, =1{1 year off.} other{{count} years off.}}",
+  "@guessYearsOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHit": "Spot on!",
+  "guessInRange": "You are within the correct range.",
+  "guessRecentTolerance": "For recent periods the tolerance is narrower.",
+  "guessMapGuessCaption": "Your guess",
+  "guessMapActualCaption": "Actual",
+  "guessMapCaptionWithPlace": "{label} · {place}",
+  "@guessMapCaptionWithPlace": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "guessDistanceAway": "Your guess is about {km} km from the correct location.",
+  "@guessDistanceAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessDistancePill": "≈ {km} km",
+  "@guessDistancePill": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessNoGuess": "No guess was made.",
+  "guessSeeResults": "See results",
+  "guessResultHintsTitle": "Hints for this photo",
+  "guessSourceCredit": "Source: {credit}",
+  "@guessSourceCredit": {
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultSemanticFull": "This round {score} points; time {time}, location {location}; your guess is {km} km away. {years}",
+  "@guessResultSemanticFull": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      },
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultSemanticNoGuess": "This round {score} points; time {time}, location {location}; no guess was made.",
+  "@guessResultSemanticNoGuess": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultMapSemantic": "Result map: your guess and the correct location"
 }

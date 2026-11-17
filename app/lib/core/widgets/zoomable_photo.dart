@@ -36,7 +36,9 @@ class ZoomablePhoto extends StatefulWidget {
     required this.labels,
     this.semanticLabel,
     this.topLeft,
+    this.caption,
     this.controlsAtLeft = false,
+    this.controlsAtTop = false,
   });
 
   static const double _step = 1.5;
@@ -50,9 +52,16 @@ class ZoomablePhoto extends StatefulWidget {
   /// Overlay at the top left (e.g. an [ImageKindBadge]).
   final Widget? topLeft;
 
+  /// Text on a dark fade at the bottom (e.g. the round result's answer).
+  final Widget? caption;
+
   /// true = the zoom / full-screen buttons sit at the bottom left, stacked
   /// (the enlarged map panel covers the bottom right).
   final bool controlsAtLeft;
+
+  /// true = the buttons sit at the top right instead (the round result: the
+  /// answer caption owns the bottom). Wins over [controlsAtLeft].
+  final bool controlsAtTop;
 
   @override
   State<ZoomablePhoto> createState() => _ZoomablePhotoState();
@@ -129,8 +138,14 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
     );
     return PhotoFrame(
       topLeft: widget.topLeft,
-      bottomRight: widget.controlsAtLeft ? null : controls(Axis.horizontal),
-      bottomLeft: widget.controlsAtLeft ? controls(Axis.vertical) : null,
+      caption: widget.caption,
+      topRight: widget.controlsAtTop ? controls(Axis.horizontal) : null,
+      bottomRight: widget.controlsAtTop || widget.controlsAtLeft
+          ? null
+          : controls(Axis.horizontal),
+      bottomLeft: widget.controlsAtLeft && !widget.controlsAtTop
+          ? controls(Axis.vertical)
+          : null,
       child: InteractiveViewer(
         key: _viewerKey,
         transformationController: _transform,

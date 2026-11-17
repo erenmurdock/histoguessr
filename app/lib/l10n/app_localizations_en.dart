@@ -266,9 +266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessSelectionNoPin => 'no pin dropped';
 
   @override
-  String get guessResultTitle => 'Round result';
-
-  @override
   String get guessResultTimedOut => 'Time is up';
 
   @override
@@ -276,32 +273,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No guess was recorded for this round; 0 points.';
 
   @override
-  String get guessResultRoundScore => 'Round score';
-
-  @override
-  String get guessResultYear => 'Year';
-
-  @override
-  String get guessResultLocation => 'Location';
-
-  @override
-  String get guessResultHintPenalty => 'Hint penalty';
-
-  @override
-  String guessResultCorrectYear(String range) {
-    return 'Correct year: $range';
-  }
-
-  @override
-  String guessResultDistance(String km) {
-    return 'Distance: $km km';
-  }
-
-  @override
   String get guessNextRound => 'Next round';
-
-  @override
-  String get guessFinish => 'Finish game';
 
   @override
   String get guessFinishedTitle => 'Game over';
@@ -319,4 +291,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessConfigErrorTitle => 'The app is not configured';
+
+  @override
+  String get guessCorrectAnswer => 'CORRECT ANSWER';
+
+  @override
+  String guessRoundCompleted(int current, int total) {
+    return 'Round $current / $total complete';
+  }
+
+  @override
+  String guessScoreGain(String points) {
+    return '+$points';
+  }
+
+  @override
+  String guessScoreGainSemantic(String points) {
+    return '$points points gained this round';
+  }
+
+  @override
+  String get guessResultThisRound => 'This round';
+
+  @override
+  String get guessResultOutOf => '/ 10,000 points';
+
+  @override
+  String guessResultHintPenaltyLine(String penalty) {
+    return 'Hint penalty −$penalty';
+  }
+
+  @override
+  String get guessResultTimeTitle => 'Time';
+
+  @override
+  String get guessResultPlaceTitle => 'Location';
+
+  @override
+  String guessResultPartOf(String score) {
+    return '$score / 5,000';
+  }
+
+  @override
+  String get guessResultTimeBarSemantic => 'Time score';
+
+  @override
+  String get guessResultPlaceBarSemantic => 'Location score';
+
+  @override
+  String get guessTimelineGuess => 'Guess';
+
+  @override
+  String get guessTimelineActual => 'Actual';
+
+  @override
+  String guessYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years off.',
+      one: '1 year off.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessExactHit => 'Spot on!';
+
+  @override
+  String get guessInRange => 'You are within the correct range.';
+
+  @override
+  String get guessRecentTolerance =>
+      'For recent periods the tolerance is narrower.';
+
+  @override
+  String get guessMapGuessCaption => 'Your guess';
+
+  @override
+  String get guessMapActualCaption => 'Actual';
+
+  @override
+  String guessMapCaptionWithPlace(String label, String place) {
+    return '$label · $place';
+  }
+
+  @override
+  String guessDistanceAway(String km) {
+    return 'Your guess is about $km km from the correct location.';
+  }
+
+  @override
+  String guessDistancePill(String km) {
+    return '≈ $km km';
+  }
+
+  @override
+  String get guessNoGuess => 'No guess was made.';
+
+  @override
+  String get guessSeeResults => 'See results';
+
+  @override
+  String get guessResultHintsTitle => 'Hints for this photo';
+
+  @override
+  String guessSourceCredit(String credit) {
+    return 'Source: $credit';
+  }
+
+  @override
+  String guessResultSemanticFull(
+    String score,
+    String time,
+    String location,
+    String km,
+    String years,
+  ) {
+    return 'This round $score points; time $time, location $location; your guess is $km km away. $years';
+  }
+
+  @override
+  String guessResultSemanticNoGuess(
+    String score,
+    String time,
+    String location,
+  ) {
+    return 'This round $score points; time $time, location $location; no guess was made.';
+  }
+
+  @override
+  String get guessResultMapSemantic =>
+      'Result map: your guess and the correct location';
 }

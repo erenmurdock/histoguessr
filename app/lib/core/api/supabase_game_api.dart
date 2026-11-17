@@ -13,11 +13,11 @@ typedef RpcInvoker = Future<dynamic> Function(
   Map<String, dynamic> params,
 );
 
-/// Reads the own `games` row (three columns); null when no row is visible.
+/// Reads the own `games` row (four columns); null when no row is visible.
 typedef GameRowReader = Future<Map<String, dynamic>?> Function(String gameId);
 
 /// [GameApi] over Supabase RPC. The only table read is [getGameMeta] (own
-/// `games` row, three columns, through the `games_select_own` policy).
+/// `games` row, four columns, through the `games_select_own` policy).
 class SupabaseGameApi implements GameApi {
   SupabaseGameApi(this._rpc, [this._gameRow]);
 
@@ -26,7 +26,7 @@ class SupabaseGameApi implements GameApi {
         (fn, params) => client.rpc(fn, params: params),
         (gameId) => client
             .from('games')
-            .select('mode,daily_date,filter_region_id')
+            .select('mode,daily_date,filter_region_id,total_score')
             .eq('id', gameId)
             .maybeSingle(),
       );

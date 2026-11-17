@@ -77,4 +77,41 @@ void main() {
     expect(o.fitBounds, isNotNull);
     expect(o.focusPoint, isNull);
   });
+
+  test('result mode: the straight line and the captions', () {
+    final o = buildMapOverlay(
+      selected: guess,
+      result: const WhereResult(
+        correct: correct,
+        guessLabel: 'Tahminin',
+        correctLabel: 'Gerçek · Ankara',
+        distanceLabel: '≈ 329 km',
+      ),
+    );
+    expect(o.linePath, hasLength(2));
+    expect(o.linePath!.first, guess);
+    expect(o.linePath!.last.lat, correct.lat);
+    expect(o.linePath!.last.lng, closeTo(correct.lng, 1e-9));
+    expect(o.guessLabel, 'Tahminin');
+    expect(o.correctLabel, 'Gerçek · Ankara');
+    expect(o.distanceLabel, '≈ 329 km');
+  });
+
+  test('no guess: no path and no distance label', () {
+    final o = buildMapOverlay(
+      result: const WhereResult(correct: correct, distanceLabel: '≈ 1 km'),
+    );
+    expect(o.linePath, isNull);
+    expect(o.distanceLabel, isNull);
+  });
+
+  test('across the antimeridian the fit box stays small', () {
+    final o = buildMapOverlay(
+      selected: const GeoPoint(10, 179),
+      result: const WhereResult(correct: GeoPoint(5, -178)),
+    );
+    final b = o.fitBounds!;
+    expect(b.east - b.west, lessThan(10)); // not ~357 degrees
+    expect(o.linePath!.last.lng, closeTo(182, 1e-9));
+  });
 }

@@ -28,6 +28,18 @@ class FakeMapProbe implements GuessMapDelegate {
   final List<Offset> pans = [];
   final List<GeoPoint> placeQueries = [];
 
+  /// Last values of the result animation (A5.4) and how often it was set.
+  double lineProgress = -1;
+  double revealProgress = -1;
+  int progressCalls = 0;
+
+  @override
+  void setResultProgress({required double line, required double reveal}) {
+    lineProgress = line;
+    revealProgress = reveal;
+    progressCalls++;
+  }
+
   @override
   void zoomIn() => zoomIns++;
 

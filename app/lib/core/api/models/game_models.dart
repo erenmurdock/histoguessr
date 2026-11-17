@@ -222,6 +222,7 @@ class GameMeta {
     required this.isDaily,
     required this.dailyDate,
     required this.regionId,
+    this.totalScore,
   });
 
   factory GameMeta.fromJson(Object? json) {
@@ -234,10 +235,15 @@ class GameMeta {
       isDaily: mode == 'daily',
       dailyDate: r.optString('daily_date'),
       regionId: r.optString('filter_region_id'),
+      totalScore: r.optInteger('total_score'),
     );
   }
 
   final bool isDaily;
+
+  /// `games.total_score` when the row was read (null in older fakes); lets the
+  /// finished view show the total after a reload (A5.4 follow-up).
+  final int? totalScore;
 
   /// ISO date (`2026-11-17`) for daily games, else null.
   final String? dailyDate;

@@ -17,6 +17,7 @@ class PhotoFrame extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.semanticLabel,
     this.topLeft,
+    this.topRight,
     this.bottomRight,
     this.bottomLeft,
     this.caption,
@@ -38,6 +39,7 @@ class PhotoFrame extends StatelessWidget {
   final BoxFit fit;
   final String? semanticLabel;
   final Widget? topLeft;
+  final Widget? topRight;
   final Widget? bottomRight;
   final Widget? bottomLeft;
   final Widget? caption;
@@ -76,6 +78,8 @@ class PhotoFrame extends StatelessWidget {
               ?child,
             if (topLeft != null)
               Positioned(left: _slotInset, top: _slotInset, child: topLeft!),
+            if (topRight != null)
+              Positioned(right: _slotInset, top: _slotInset, child: topRight!),
             if (bottomRight != null)
               Positioned(
                 right: _slotInset,
