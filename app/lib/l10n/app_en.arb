@@ -362,7 +362,6 @@
     }
   },
   "gameOverPlayFree": "Play free play",
-  "gameOverCreating": "Preparing game",
   "gameOverLoading": "Loading game summary",
   "gameOverScoreCardTitle": "Your score card",
   "gameOverModeDaily": "Daily Challenge",
@@ -444,5 +443,145 @@
   "gameOverCopyFailed": "Could not copy the text",
   "gameOverDownloadFailed": "Could not download the image",
   "gameOverShareOpenFailed": "Could not open the share page",
-  "gameOverShareNote": "The card shows no answers; your friends can still play the same photos unspoiled."
+  "gameOverShareNote": "The card shows no answers; your friends can still play the same photos unspoiled.",
+  "playTitle": "Free Play",
+  "playSubtitle": "Pick the era, region and image type. Every game is 5 rounds.",
+  "playTabDaily": "Daily",
+  "playTabFree": "Free",
+  "playTabsSemantic": "Game mode",
+  "playNavPlay": "Play",
+  "playNavDaily": "Daily",
+  "playEraTitle": "Era",
+  "playEraHint": "You can pick more than one",
+  "playEraAll": "All eras",
+  "playRegionTitle": "Region",
+  "playRegionHint": "Picking a region zooms the map there and narrows the scoring scale",
+  "playRegionWorld": "World",
+  "playKindTitle": "Image type",
+  "playKindAll": "All",
+  "playKindReal": "Real only",
+  "playKindAi": "AI only",
+  "playKindNote": "AI recreations are always labelled in the game.",
+  "playTimeTitle": "Round time",
+  "playTimeNone": "Untimed",
+  "playTime2m": "2 minutes",
+  "playTime1m": "1 minute",
+  "playTime30s": "30 seconds",
+  "playSummaryTitle": "Game summary",
+  "playRowRounds": "Rounds",
+  "playRowEra": "Era",
+  "playRowRegion": "Region",
+  "playRowKind": "Image type",
+  "playRowTime": "Time",
+  "playRowMax": "Top score",
+  "playPoolCount": "There are {count} images in the pool for these filters.",
+  "@playPoolCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "playPoolLoading": "Counting images",
+  "playPoolNotEnough": "Not enough images for a game with these filters. Widen the filters.",
+  "playPoolError": "Could not count the images. Change a filter and try again.",
+  "playStart": "Start game",
+  "playStarting": "Preparing game",
+  "playOptionsError": "Could not load the filter list.",
+  "playRetry": "Try again",
+  "eraAncient": "Ancient",
+  "eraAncientRange": "3000–500 BC",
+  "eraMedieval": "Middle Ages",
+  "eraMedievalRange": "500–1500",
+  "eraEarlyModern": "Early modern",
+  "eraEarlyModernRange": "1500–1800",
+  "eraNineteenthCentury": "19th century",
+  "eraNineteenthCenturyRange": "1800–1900",
+  "eraEarlyTwentieth": "1900–1950",
+  "eraModern": "1950–today",
+  "regionTurkey": "Türkiye",
+  "regionEurope": "Europe",
+  "regionMiddleEast": "Middle East",
+  "regionAsia": "Asia",
+  "regionAfrica": "Africa",
+  "regionAmericas": "Americas",
+  "regionOceania": "Oceania",
+  "dailyDateLine": "{date}",
+  "@dailyDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE · d MMMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dailyTitle": "Daily Challenge",
+  "dailySubtitle": "The same 5 photos for everyone. Playable once a day.",
+  "dailyTileRoundsTitle": "5 rounds",
+  "dailyTileRoundsBody": "Up to {max} points",
+  "@dailyTileRoundsBody": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTileTimeTitle": "2 minutes per round",
+  "dailyTileTimeBody": "Your guess is sent when time runs out",
+  "dailyTileHintsTitle": "No hints",
+  "dailyTileHintsBody": "Everyone plays on equal terms",
+  "dailyStart": "Start",
+  "dailyContinue": "Continue",
+  "dailyProgress": "{done} / {total} rounds completed",
+  "@dailyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotSemantic": "Round {n}",
+  "@dailySlotSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotDoneSemantic": "Round {n} completed",
+  "@dailySlotDoneSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyYourScore": "Your score today",
+  "dailyOutOf": "/ {max} points",
+  "@dailyOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyShare": "Share result",
+  "dailyViewAnswers": "See the answers",
+  "dailyNextIn": "Next challenge in",
+  "dailyCountdownSemantic": "{time} until the next daily",
+  "@dailyCountdownSemantic": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyWhileWaiting": "Play free while you wait",
+  "dailyRetry": "Try again",
+  "dailyLoading": "Loading today's status",
+  "dailyBackToDaily": "Back to the Daily page"
 }

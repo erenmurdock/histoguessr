@@ -376,7 +376,6 @@
     }
   },
   "gameOverPlayFree": "Serbest oyna",
-  "gameOverCreating": "Oyun hazırlanıyor",
   "gameOverLoading": "Oyun özeti yükleniyor",
   "gameOverScoreCardTitle": "Skor kartın",
   "gameOverModeDaily": "Günlük meydan okuma",
@@ -458,5 +457,145 @@
   "gameOverCopyFailed": "Metin kopyalanamadı",
   "gameOverDownloadFailed": "Görsel indirilemedi",
   "gameOverShareOpenFailed": "Paylaşım sayfası açılamadı",
-  "gameOverShareNote": "Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir."
+  "gameOverShareNote": "Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.",
+  "playTitle": "Serbest Oyun",
+  "playSubtitle": "Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.",
+  "playTabDaily": "Günlük",
+  "playTabFree": "Serbest",
+  "playTabsSemantic": "Oyun modu",
+  "playNavPlay": "Oyna",
+  "playNavDaily": "Günlük",
+  "playEraTitle": "Dönem",
+  "playEraHint": "Birden fazla seçebilirsin",
+  "playEraAll": "Tüm dönemler",
+  "playRegionTitle": "Bölge",
+  "playRegionHint": "Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır",
+  "playRegionWorld": "Dünya",
+  "playKindTitle": "Görsel türü",
+  "playKindAll": "Hepsi",
+  "playKindReal": "Sadece gerçek",
+  "playKindAi": "Sadece AI",
+  "playKindNote": "AI canlandırmalar oyunda her zaman etiketlenir.",
+  "playTimeTitle": "Tur süresi",
+  "playTimeNone": "Süresiz",
+  "playTime2m": "2 dakika",
+  "playTime1m": "1 dakika",
+  "playTime30s": "30 saniye",
+  "playSummaryTitle": "Oyun özeti",
+  "playRowRounds": "Tur",
+  "playRowEra": "Dönem",
+  "playRowRegion": "Bölge",
+  "playRowKind": "Görsel türü",
+  "playRowTime": "Süre",
+  "playRowMax": "En yüksek puan",
+  "playPoolCount": "Bu filtrelerle havuzda {count} görsel var.",
+  "@playPoolCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "playPoolLoading": "Görsel sayısı hesaplanıyor",
+  "playPoolNotEnough": "Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.",
+  "playPoolError": "Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.",
+  "playStart": "Oyunu başlat",
+  "playStarting": "Oyun hazırlanıyor",
+  "playOptionsError": "Filtre listesi yüklenemedi.",
+  "playRetry": "Tekrar dene",
+  "eraAncient": "Antik",
+  "eraAncientRange": "MÖ 3000–500",
+  "eraMedieval": "Orta Çağ",
+  "eraMedievalRange": "500–1500",
+  "eraEarlyModern": "Erken modern",
+  "eraEarlyModernRange": "1500–1800",
+  "eraNineteenthCentury": "19. yüzyıl",
+  "eraNineteenthCenturyRange": "1800–1900",
+  "eraEarlyTwentieth": "1900–1950",
+  "eraModern": "1950–bugün",
+  "regionTurkey": "Türkiye",
+  "regionEurope": "Avrupa",
+  "regionMiddleEast": "Orta Doğu",
+  "regionAsia": "Asya",
+  "regionAfrica": "Afrika",
+  "regionAmericas": "Amerika",
+  "regionOceania": "Okyanusya",
+  "dailyDateLine": "{date}",
+  "@dailyDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM y · EEEE",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dailyTitle": "Günlük Meydan Okuma",
+  "dailySubtitle": "Herkese aynı 5 kare. Günde bir kez oynanır.",
+  "dailyTileRoundsTitle": "5 tur",
+  "dailyTileRoundsBody": "En fazla {max} puan",
+  "@dailyTileRoundsBody": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTileTimeTitle": "Tur başına 2 dakika",
+  "dailyTileTimeBody": "Süre bitince tahminin gönderilir",
+  "dailyTileHintsTitle": "İpucu yok",
+  "dailyTileHintsBody": "Herkes eşit şartlarda oynar",
+  "dailyStart": "Başla",
+  "dailyContinue": "Devam et",
+  "dailyProgress": "{done} / {total} tur tamamlandı",
+  "@dailyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotSemantic": "Tur {n}",
+  "@dailySlotSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotDoneSemantic": "Tur {n} tamamlandı",
+  "@dailySlotDoneSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyYourScore": "Bugünkü skorun",
+  "dailyOutOf": "/ {max} puan",
+  "@dailyOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyShare": "Sonucu paylaş",
+  "dailyViewAnswers": "Cevapları gör",
+  "dailyNextIn": "Yeni oyuna kalan süre",
+  "dailyCountdownSemantic": "Yeni günlüğe {time} kaldı",
+  "@dailyCountdownSemantic": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyWhileWaiting": "Beklerken serbest oyna",
+  "dailyRetry": "Tekrar dene",
+  "dailyLoading": "Günlük durum yükleniyor",
+  "dailyBackToDaily": "Günlük sayfasına dön"
 }

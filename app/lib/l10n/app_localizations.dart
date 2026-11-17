@@ -904,12 +904,6 @@ abstract class AppLocalizations {
   /// **'Serbest oyna'**
   String get gameOverPlayFree;
 
-  /// No description provided for @gameOverCreating.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oyun hazırlanıyor'**
-  String get gameOverCreating;
-
   /// No description provided for @gameOverLoading.
   ///
   /// In tr, this message translates to:
@@ -1047,6 +1041,480 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.'**
   String get gameOverShareNote;
+
+  /// No description provided for @playTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest Oyun'**
+  String get playTitle;
+
+  /// No description provided for @playSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.'**
+  String get playSubtitle;
+
+  /// No description provided for @playTabDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get playTabDaily;
+
+  /// No description provided for @playTabFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest'**
+  String get playTabFree;
+
+  /// No description provided for @playTabsSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun modu'**
+  String get playTabsSemantic;
+
+  /// No description provided for @playNavPlay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyna'**
+  String get playNavPlay;
+
+  /// No description provided for @playNavDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get playNavDaily;
+
+  /// No description provided for @playEraTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem'**
+  String get playEraTitle;
+
+  /// No description provided for @playEraHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla seçebilirsin'**
+  String get playEraHint;
+
+  /// No description provided for @playEraAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dönemler'**
+  String get playEraAll;
+
+  /// No description provided for @playRegionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölge'**
+  String get playRegionTitle;
+
+  /// No description provided for @playRegionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır'**
+  String get playRegionHint;
+
+  /// No description provided for @playRegionWorld.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dünya'**
+  String get playRegionWorld;
+
+  /// No description provided for @playKindTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel türü'**
+  String get playKindTitle;
+
+  /// No description provided for @playKindAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsi'**
+  String get playKindAll;
+
+  /// No description provided for @playKindReal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece gerçek'**
+  String get playKindReal;
+
+  /// No description provided for @playKindAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece AI'**
+  String get playKindAi;
+
+  /// No description provided for @playKindNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI canlandırmalar oyunda her zaman etiketlenir.'**
+  String get playKindNote;
+
+  /// No description provided for @playTimeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur süresi'**
+  String get playTimeTitle;
+
+  /// No description provided for @playTimeNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süresiz'**
+  String get playTimeNone;
+
+  /// No description provided for @playTime2m.
+  ///
+  /// In tr, this message translates to:
+  /// **'2 dakika'**
+  String get playTime2m;
+
+  /// No description provided for @playTime1m.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 dakika'**
+  String get playTime1m;
+
+  /// No description provided for @playTime30s.
+  ///
+  /// In tr, this message translates to:
+  /// **'30 saniye'**
+  String get playTime30s;
+
+  /// No description provided for @playSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun özeti'**
+  String get playSummaryTitle;
+
+  /// No description provided for @playRowRounds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur'**
+  String get playRowRounds;
+
+  /// No description provided for @playRowEra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem'**
+  String get playRowEra;
+
+  /// No description provided for @playRowRegion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölge'**
+  String get playRowRegion;
+
+  /// No description provided for @playRowKind.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel türü'**
+  String get playRowKind;
+
+  /// No description provided for @playRowTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get playRowTime;
+
+  /// No description provided for @playRowMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek puan'**
+  String get playRowMax;
+
+  /// No description provided for @playPoolCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtrelerle havuzda {count} görsel var.'**
+  String playPoolCount(String count);
+
+  /// No description provided for @playPoolLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel sayısı hesaplanıyor'**
+  String get playPoolLoading;
+
+  /// No description provided for @playPoolNotEnough.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.'**
+  String get playPoolNotEnough;
+
+  /// No description provided for @playPoolError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.'**
+  String get playPoolError;
+
+  /// No description provided for @playStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunu başlat'**
+  String get playStart;
+
+  /// No description provided for @playStarting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun hazırlanıyor'**
+  String get playStarting;
+
+  /// No description provided for @playOptionsError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtre listesi yüklenemedi.'**
+  String get playOptionsError;
+
+  /// No description provided for @playRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get playRetry;
+
+  /// No description provided for @eraAncient.
+  ///
+  /// In tr, this message translates to:
+  /// **'Antik'**
+  String get eraAncient;
+
+  /// No description provided for @eraAncientRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'MÖ 3000–500'**
+  String get eraAncientRange;
+
+  /// No description provided for @eraMedieval.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta Çağ'**
+  String get eraMedieval;
+
+  /// No description provided for @eraMedievalRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'500–1500'**
+  String get eraMedievalRange;
+
+  /// No description provided for @eraEarlyModern.
+  ///
+  /// In tr, this message translates to:
+  /// **'Erken modern'**
+  String get eraEarlyModern;
+
+  /// No description provided for @eraEarlyModernRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'1500–1800'**
+  String get eraEarlyModernRange;
+
+  /// No description provided for @eraNineteenthCentury.
+  ///
+  /// In tr, this message translates to:
+  /// **'19. yüzyıl'**
+  String get eraNineteenthCentury;
+
+  /// No description provided for @eraNineteenthCenturyRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'1800–1900'**
+  String get eraNineteenthCenturyRange;
+
+  /// No description provided for @eraEarlyTwentieth.
+  ///
+  /// In tr, this message translates to:
+  /// **'1900–1950'**
+  String get eraEarlyTwentieth;
+
+  /// No description provided for @eraModern.
+  ///
+  /// In tr, this message translates to:
+  /// **'1950–bugün'**
+  String get eraModern;
+
+  /// No description provided for @regionTurkey.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkiye'**
+  String get regionTurkey;
+
+  /// No description provided for @regionEurope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avrupa'**
+  String get regionEurope;
+
+  /// No description provided for @regionMiddleEast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta Doğu'**
+  String get regionMiddleEast;
+
+  /// No description provided for @regionAsia.
+  ///
+  /// In tr, this message translates to:
+  /// **'Asya'**
+  String get regionAsia;
+
+  /// No description provided for @regionAfrica.
+  ///
+  /// In tr, this message translates to:
+  /// **'Afrika'**
+  String get regionAfrica;
+
+  /// No description provided for @regionAmericas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Amerika'**
+  String get regionAmericas;
+
+  /// No description provided for @regionOceania.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okyanusya'**
+  String get regionOceania;
+
+  /// No description provided for @dailyDateLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}'**
+  String dailyDateLine(DateTime date);
+
+  /// No description provided for @dailyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Meydan Okuma'**
+  String get dailyTitle;
+
+  /// No description provided for @dailySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese aynı 5 kare. Günde bir kez oynanır.'**
+  String get dailySubtitle;
+
+  /// No description provided for @dailyTileRoundsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 tur'**
+  String get dailyTileRoundsTitle;
+
+  /// No description provided for @dailyTileRoundsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} puan'**
+  String dailyTileRoundsBody(String max);
+
+  /// No description provided for @dailyTileTimeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur başına 2 dakika'**
+  String get dailyTileTimeTitle;
+
+  /// No description provided for @dailyTileTimeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre bitince tahminin gönderilir'**
+  String get dailyTileTimeBody;
+
+  /// No description provided for @dailyTileHintsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu yok'**
+  String get dailyTileHintsTitle;
+
+  /// No description provided for @dailyTileHintsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes eşit şartlarda oynar'**
+  String get dailyTileHintsBody;
+
+  /// No description provided for @dailyStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get dailyStart;
+
+  /// No description provided for @dailyContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get dailyContinue;
+
+  /// No description provided for @dailyProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} tur tamamlandı'**
+  String dailyProgress(int done, int total);
+
+  /// No description provided for @dailySlotSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {n}'**
+  String dailySlotSemantic(int n);
+
+  /// No description provided for @dailySlotDoneSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {n} tamamlandı'**
+  String dailySlotDoneSemantic(int n);
+
+  /// No description provided for @dailyYourScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü skorun'**
+  String get dailyYourScore;
+
+  /// No description provided for @dailyOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ {max} puan'**
+  String dailyOutOf(String max);
+
+  /// No description provided for @dailyShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonucu paylaş'**
+  String get dailyShare;
+
+  /// No description provided for @dailyViewAnswers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevapları gör'**
+  String get dailyViewAnswers;
+
+  /// No description provided for @dailyNextIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni oyuna kalan süre'**
+  String get dailyNextIn;
+
+  /// No description provided for @dailyCountdownSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni günlüğe {time} kaldı'**
+  String dailyCountdownSemantic(String time);
+
+  /// No description provided for @dailyWhileWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklerken serbest oyna'**
+  String get dailyWhileWaiting;
+
+  /// No description provided for @dailyRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get dailyRetry;
+
+  /// No description provided for @dailyLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük durum yükleniyor'**
+  String get dailyLoading;
+
+  /// No description provided for @dailyBackToDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sayfasına dön'**
+  String get dailyBackToDaily;
 }
 
 class _AppLocalizationsDelegate

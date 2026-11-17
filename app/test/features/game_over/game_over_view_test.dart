@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/widgets/rounds_table.dart';
@@ -318,56 +319,45 @@ void main() {
     });
   });
 
+  group('Back to the Daily page (A6.2)', () {
+    testWidgets('a daily game shows the link and it opens /gunluk', (
+      tester,
+    ) async {
+      env.api.summary = makeFinishedGame(daily: true, dailyDate: '2026-11-18');
+      env.api.dailyStatuses.add(makeDailyStatus());
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Günlük sayfasına dön'), findsOneWidget);
+      await tester.tap(find.text('Günlük sayfasına dön'));
+      await env.settle(tester);
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.daily,
+      );
+    });
+
+    testWidgets('a free game has no such link', (tester) async {
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Günlük sayfasına dön'), findsNothing);
+      expect(find.text('Serbest oyna'), findsOneWidget);
+    });
+  });
+
   group('Play free play', () {
-    testWidgets('creates a game with default settings and opens it', (
+    testWidgets('opens the setup screen and creates no game (A6.1)', (
       tester,
     ) async {
       env.gameIsOver();
-      env.api.createdGames.add(createdGame('g2'));
-      env.api.startRounds.add(makeStart(makeRound()));
       await env.open(tester);
       await tester.tap(find.text('Serbest oyna'));
       await env.settle(tester);
-      expect(env.api.calls, contains('createFreeGame'));
+      expect(env.api.calls, isNot(contains('createFreeGame')));
       expect(
         env.router.routerDelegate.currentConfiguration.uri.path,
-        '/oyun/g2',
+        AppRoutes.play,
       );
-      expect(find.text('Ne zaman?'), findsOneWidget);
-      expect(find.text('Oyun bitti'), findsNothing);
-    });
-
-    testWidgets('an error is shown and the button works again', (tester) async {
-      env.gameIsOver();
-      env.api.createdGames.add(const NotEnoughImages());
-      await env.open(tester);
-      await tester.tap(find.text('Serbest oyna'));
-      await env.settle(tester);
-      expect(
-        find.text('Bu filtreyle yeterli görsel yok. Filtreleri genişletin.'),
-        findsOneWidget,
-        reason: 'errorNotEnoughImages text',
-      );
-      expect(isEnabled(tester, 'Serbest oyna'), isTrue);
-      expect(
-        env.router.routerDelegate.currentConfiguration.uri.path,
-        '/oyun/g1',
-      );
-    });
-
-    testWidgets('a second tap while creating does nothing', (tester) async {
-      env.gameIsOver();
-      env.api.createGate = Completer();
-      env.api.createdGames.add(createdGame('g2'));
-      env.api.startRounds.add(makeStart(makeRound()));
-      await env.open(tester);
-      await tester.tap(find.text('Serbest oyna'));
-      await tester.pump();
-      expect(find.text('Oyun hazırlanıyor'), findsOneWidget);
-      expect(isEnabled(tester, 'Oyun hazırlanıyor'), isFalse);
-      env.api.createGate!.complete();
-      await env.settle(tester);
-      expect(env.api.calls.where((c) => c == 'createFreeGame'), hasLength(1));
+      expect(find.text('Serbest Oyun'), findsOneWidget);
     });
   });
 

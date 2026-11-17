@@ -8,4 +8,7 @@ abstract final class AppOpacity {
 
   /// Light halo under the result line (A5.4).
   static const double resultLineHalo = 0.65;
+
+  /// Soft glow of the decorative Daily slots (A6.2).
+  static const double dailySlotGlow = 0.45;
 }

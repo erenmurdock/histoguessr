@@ -33,7 +33,11 @@ class HistoGuessrApp extends StatefulWidget {
 
 class _HistoGuessrAppState extends State<HistoGuessrApp> {
   Locale _locale = const Locale('tr');
-  late final GoRouter _router = buildRouter(home: (_) => _home());
+  late final GoRouter _router = buildRouter(
+    home: (_) => _home(),
+    // No DEV_PAGE: the site opens on the play screen (home page: A9.2).
+    redirectHomeToPlay: _devPage.isEmpty,
+  );
 
   Widget _home() => switch (_devPage) {
     'storage' => const StorageCheckPage(),

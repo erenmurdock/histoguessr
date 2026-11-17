@@ -28,6 +28,7 @@ class InteractiveSurface extends StatefulWidget {
     this.radius = 0,
     this.focusRingInset = EdgeInsets.zero,
     this.focusNode,
+    this.toggled,
   });
 
   /// Builds the visual. `hovered` is always false while disabled.
@@ -47,6 +48,10 @@ class InteractiveSurface extends StatefulWidget {
 
   /// Optional external focus node (lets a parent move focus here).
   final FocusNode? focusNode;
+
+  /// On/off state of a multi-select toggle (announced as a toggle button);
+  /// null = not a toggle. Use instead of [selected].
+  final bool? toggled;
 
   @override
   State<InteractiveSurface> createState() => _InteractiveSurfaceState();
@@ -132,6 +137,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       inMutuallyExclusiveGroup: isRadio ? true : null,
       checked: isRadio ? (widget.selected ?? false) : null,
       selected: isRadio ? null : widget.selected,
+      toggled: widget.toggled,
       onTap: widget.onTap,
       child: FocusableActionDetector(
         enabled: enabled,

@@ -10,7 +10,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/app_router.dart';
 import '../../core/api/game_error.dart';
-import '../../core/api/models/game_models.dart';
 import '../../core/api/models/summary_models.dart';
 import '../../core/format/score_format.dart';
 import '../../core/providers.dart';
@@ -60,8 +59,6 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
   static const double _skeletonTableHeight = 420;
 
   final GlobalKey _cardKey = GlobalKey(debugLabel: 'share-card');
-  bool _creating = false;
-  GameError? _playError;
   bool _notFinishedHandled = false;
 
   AppLocalizations get _l => AppLocalizations.of(context);
@@ -205,18 +202,18 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppButton(
-                label: _creating ? l.gameOverCreating : l.gameOverPlayFree,
+                label: l.gameOverPlayFree,
                 size: AppButtonSize.large,
                 leadingIcon: LucideIcons.play,
-                onPressed: _creating ? null : _playFree,
+                onPressed: _playFree,
               ),
-              if (_playError != null) ...[
-                const SizedBox(height: AppSpacing.s12),
-                Text(
-                  l.messageFor(_playError!),
-                  style: AppTextStyles.body.copyWith(color: AppColors.danger),
+              if (game.isDaily)
+                AppButton(
+                  label: l.dailyBackToDaily,
+                  size: AppButtonSize.large,
+                  variant: AppButtonVariant.text,
+                  onPressed: () => context.go(AppRoutes.daily),
                 ),
-              ],
             ],
           ),
         ),
@@ -464,23 +461,6 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
 
   // ---- new game -----------------------------------------------------------
 
-  Future<void> _playFree() async {
-    if (_creating) return;
-    setState(() {
-      _creating = true;
-      _playError = null;
-    });
-    try {
-      final created = await ref
-          .read(gameApiProvider)
-          .createFreeGame(const FreeGameFilters());
-      if (!mounted) return;
-      context.go(AppRoutes.game(created.gameId));
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() => _playError = GameError.fromException(e));
-    } finally {
-      if (mounted) setState(() => _creating = false);
-    }
-  }
+  /// "Play free" opens the setup screen (A6.1); no game is created here.
+  void _playFree() => context.go(AppRoutes.play);
 }

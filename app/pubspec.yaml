@@ -51,6 +51,8 @@ dependencies:
   # Share buttons (A5.5): open WhatsApp / X in a new tab; PNG download on web.
   url_launcher: 6.3.3
   web: 1.1.2
+  # Remembers the Free Play setup in the browser (A6.1).
+  shared_preferences: 2.5.6
 
 dev_dependencies:
   flutter_test:

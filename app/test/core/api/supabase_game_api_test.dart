@@ -101,4 +101,32 @@ void main() {
       throwsA(isA<NotEnoughImages>()),
     );
   });
+
+  group('getFilterOptions order', () {
+    // A reader that answers newest-first, like postgrest-dart's default
+    // (descending) order does.
+    SupabaseGameApi withRows(Map<String, List<Map<String, dynamic>>> t) =>
+        SupabaseGameApi((_, _) async => null, null, (table) async => t[table]!);
+
+    test(
+      'is ascending by sort_order whatever order the rows arrive in',
+      () async {
+        final r = await withRows({
+          'eras': [
+            {'id': 'modern', 'sort_order': 6},
+            {'id': 'early_twentieth', 'sort_order': 5},
+            {'id': 'medieval', 'sort_order': 2},
+            {'id': 'ancient', 'sort_order': 1},
+          ],
+          'regions': [
+            {'id': 'oceania', 'sort_order': 7},
+            {'id': 'europe', 'sort_order': 2},
+            {'id': 'turkey', 'sort_order': 1},
+          ],
+        }).getFilterOptions();
+        expect(r.eraIds, ['ancient', 'medieval', 'early_twentieth', 'modern']);
+        expect(r.regionIds, ['turkey', 'europe', 'oceania']);
+      },
+    );
+  });
 }

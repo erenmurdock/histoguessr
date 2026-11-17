@@ -15,6 +15,10 @@ abstract interface class GameApi {
     int? roundTimeLimitSeconds,
   });
 
+  /// Active eras and regions in display order (own-readable lookup tables,
+  /// A2.2 `eras_select_all` / `regions_select_all`; no RPC).
+  Future<FilterOptions> getFilterOptions();
+
   Future<RoundStart> startRound(String gameId);
 
   Future<HintReveal> revealHint(String roundId);
