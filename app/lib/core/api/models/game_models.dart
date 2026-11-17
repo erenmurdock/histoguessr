@@ -213,3 +213,35 @@ class DailyStatus {
   final DateTime nextDailyStartsAt;
   final DateTime serverNow;
 }
+
+/// Own `games` row, three columns only (read through the `games_select_own`
+/// policy; no RPC): enough to label and configure the guess screen after a
+/// reload or a direct URL.
+class GameMeta {
+  const GameMeta({
+    required this.isDaily,
+    required this.dailyDate,
+    required this.regionId,
+  });
+
+  factory GameMeta.fromJson(Object? json) {
+    final r = JsonReader.root(json);
+    final mode = r.string('mode');
+    if (mode != 'free' && mode != 'daily') {
+      throw ApiParseException('mode', 'free | daily');
+    }
+    return GameMeta(
+      isDaily: mode == 'daily',
+      dailyDate: r.optString('daily_date'),
+      regionId: r.optString('filter_region_id'),
+    );
+  }
+
+  final bool isDaily;
+
+  /// ISO date (`2026-11-17`) for daily games, else null.
+  final String? dailyDate;
+
+  /// Free-play region filter; null = world (always null for daily).
+  final String? regionId;
+}

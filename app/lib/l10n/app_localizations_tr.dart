@@ -155,4 +155,149 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorUnknownGameError => 'Beklenmeyen bir hata oluştu.';
+
+  @override
+  String get guessSubtitleFree => 'Serbest oyun';
+
+  @override
+  String guessSubtitleDaily(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Günlük meydan okuma · $dateString';
+  }
+
+  @override
+  String get guessRoundLabel => 'Tur';
+
+  @override
+  String guessRoundValue(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get guessRoundProgressSemantic => 'Tur ilerlemesi';
+
+  @override
+  String get guessScoreLabel => 'Puan';
+
+  @override
+  String guessTimeSemantic(int minutes, int seconds) {
+    return 'Kalan süre $minutes dakika $seconds saniye';
+  }
+
+  @override
+  String get guessPhotoTip =>
+      'Kıyafetlere, mimariye, araçlara ve fotoğrafın dokusuna dikkat et. Konum ve tarih tur sonunda açıklanır.';
+
+  @override
+  String get guessPhotoSemantic => 'Tahmin edilecek tarihi görsel';
+
+  @override
+  String get guessImageLoading => 'Görsel yükleniyor';
+
+  @override
+  String get guessImageError => 'Görsel yüklenemedi.';
+
+  @override
+  String get guessKindReal => 'Gerçek arşiv fotoğrafı';
+
+  @override
+  String get guessKindAi => 'Yapay zekâ canlandırması';
+
+  @override
+  String get guessZoomIn => 'Fotoğrafı yakınlaştır';
+
+  @override
+  String get guessZoomOut => 'Fotoğrafı uzaklaştır';
+
+  @override
+  String get guessFullscreen => 'Tam ekran';
+
+  @override
+  String get guessCloseFullscreen => 'Tam ekranı kapat';
+
+  @override
+  String get guessHintButton => 'İpucu';
+
+  @override
+  String get guessHintCost => '−500';
+
+  @override
+  String get guessHintsTitle => 'Açılan ipuçları';
+
+  @override
+  String guessHintSemantic(int number, String title, String body) {
+    return 'İpucu $number: $title. $body';
+  }
+
+  @override
+  String get guessSubmit => 'Tahmini gönder';
+
+  @override
+  String get guessSubmitting => 'Gönderiliyor…';
+
+  @override
+  String get guessSelectionLabel => 'Seçimin:';
+
+  @override
+  String get guessSelectionNoPin => 'iğne bırakılmadı';
+
+  @override
+  String get guessResultTitle => 'Tur sonucu';
+
+  @override
+  String get guessResultTimedOut => 'Süre doldu';
+
+  @override
+  String get guessResultTimedOutBody =>
+      'Bu tur için tahmin kaydedilmedi; 0 puan.';
+
+  @override
+  String get guessResultRoundScore => 'Tur puanı';
+
+  @override
+  String get guessResultYear => 'Yıl';
+
+  @override
+  String get guessResultLocation => 'Konum';
+
+  @override
+  String get guessResultHintPenalty => 'İpucu cezası';
+
+  @override
+  String guessResultCorrectYear(String range) {
+    return 'Doğru yıl: $range';
+  }
+
+  @override
+  String guessResultDistance(String km) {
+    return 'Uzaklık: $km km';
+  }
+
+  @override
+  String get guessNextRound => 'Sonraki tur';
+
+  @override
+  String get guessFinish => 'Oyunu bitir';
+
+  @override
+  String get guessFinishedTitle => 'Oyun bitti';
+
+  @override
+  String guessFinishedBody(String score) {
+    return 'Toplam puan: $score';
+  }
+
+  @override
+  String get guessLoading => 'Tur yükleniyor';
+
+  @override
+  String get guessRetry => 'Tekrar dene';
+
+  @override
+  String get guessConfigErrorTitle => 'Uygulama yapılandırması eksik';
 }

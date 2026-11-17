@@ -1,0 +1,86 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_theme.dart';
+import 'package:histoguessr/core/widgets/app_button.dart';
+import 'package:histoguessr/core/widgets/input_modality.dart';
+import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/guess/guess_screen.dart';
+import 'package:histoguessr/l10n/app_localizations.dart';
+
+import '../../helpers/fake_game_api.dart';
+import '../../helpers/fake_guess_map.dart';
+
+/// A 1x1 sand-colored PNG: stands in for the photo (scaled by BoxFit.cover).
+final Uint8List fakePhotoBytes = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
+
+class GuessTestEnv {
+  GuessTestEnv({this.locale = const Locale('tr'), this.realTicker = false});
+
+  /// true = the production periodic Timer (driven by `tester.pump`).
+  final bool realTicker;
+
+  final FakeGameApi api = FakeGameApi();
+  final FakeClock clock = FakeClock(t0);
+  final FakeTicker ticker = FakeTicker();
+  final FakeMapProbe probe = FakeMapProbe();
+  final Locale locale;
+
+  Widget app() => ProviderScope(
+    overrides: [
+      ...guessOverrides(
+        api: api,
+        clock: clock,
+        ticker: realTicker ? null : ticker,
+      ),
+      guessMapBuilderProvider.overrideWithValue(probe.build),
+      guessImageProviderProvider.overrideWithValue(
+        (_) => MemoryImage(fakePhotoBytes),
+      ),
+    ],
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const GuessScreen(gameId: 'g1'),
+    ),
+  );
+
+  /// Opens the screen at [size]; settles the loading futures (no infinite
+  /// animations are running once a round is shown).
+  Future<void> pump(
+    WidgetTester tester, {
+    Size size = const Size(1440, 1400),
+  }) async {
+    InputModality.reset();
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(app());
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+}
+
+Finder buttonLabeled(String label) => find.byWidgetPredicate(
+  (w) => w is AppButton && w.label == label,
+  description: 'AppButton "$label"',
+);
+
+bool isEnabled(WidgetTester tester, String label) =>
+    tester.widget<AppButton>(buttonLabeled(label)).onPressed != null;

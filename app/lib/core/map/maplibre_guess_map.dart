@@ -235,6 +235,29 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   // ---- overlay (pin, correct point, line, ring) ----------------------------
 
+  /// A pin symbol. maplibre_gl's symbol layer reads every text/sort property
+  /// from the feature (`['get', ...]`) and a missing one is `null`, which
+  /// MapLibre GL JS logs as "Expected value to be of type string, but found
+  /// null". The pins have no text, so these are neutral valid values (the
+  /// look does not change).
+  SymbolOptions _pinSymbol(LatLng at, String image) => SymbolOptions(
+    geometry: at,
+    iconImage: image,
+    iconAnchor: 'bottom',
+    iconSize: 1,
+    iconRotate: 0,
+    iconOffset: const Offset(0, 0),
+    textMaxWidth: 10,
+    textRotate: 0,
+    textTransform: 'none',
+    textSize: 16,
+    textLetterSpacing: 0,
+    textJustify: 'center',
+    textAnchor: 'center',
+    textOffset: const Offset(0, 0),
+    zIndex: 0,
+  );
+
   GuessMapOverlay? _shown;
   bool _cameraDoneForOverlay = false;
 
@@ -256,12 +279,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
       if (o.guess != null) {
         _guessSymbol = await c.addSymbol(
-          SymbolOptions(
-            geometry: _latLng(o.guess!),
-            iconImage: 'pin-guess',
-            iconAnchor: 'bottom',
-            iconSize: 1,
-          ),
+          _pinSymbol(_latLng(o.guess!), 'pin-guess'),
         );
       }
     }
@@ -273,12 +291,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
       if (o.correct != null) {
         _correctSymbol = await c.addSymbol(
-          SymbolOptions(
-            geometry: _latLng(o.correct!),
-            iconImage: 'pin-correct',
-            iconAnchor: 'bottom',
-            iconSize: 1,
-          ),
+          _pinSymbol(_latLng(o.correct!), 'pin-correct'),
         );
       }
     }

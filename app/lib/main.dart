@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
 
+import 'app/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'dev/api/api_bootstrap.dart';
 import 'dev/gallery/gallery_page.dart';
@@ -16,6 +19,8 @@ import 'l10n/app_localizations.dart';
 const String _devPage = String.fromEnvironment('DEV_PAGE');
 
 void main() {
+  // /oyun/<id> must open straight from the address bar (no #/ prefix).
+  usePathUrlStrategy();
   runApp(const ProviderScope(child: HistoGuessrApp()));
 }
 
@@ -28,6 +33,7 @@ class HistoGuessrApp extends StatefulWidget {
 
 class _HistoGuessrAppState extends State<HistoGuessrApp> {
   Locale _locale = const Locale('tr');
+  late final GoRouter _router = buildRouter(home: (_) => _home());
 
   Widget _home() => switch (_devPage) {
     'storage' => const StorageCheckPage(),
@@ -41,7 +47,7 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'HistoGuessr',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
@@ -55,7 +61,7 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: _home(),
+      routerConfig: _router,
     );
   }
 }

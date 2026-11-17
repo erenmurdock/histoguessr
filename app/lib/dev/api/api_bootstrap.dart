@@ -1,9 +1,8 @@
 // Developer-only start-up for DEV_PAGE=api: validates the config (refusing
 // secret keys), initialises Supabase, then shows the API page.
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
-import '../../core/config/supabase_config.dart';
+import '../../app/supabase_init.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -15,13 +14,7 @@ class ApiBootstrap extends StatefulWidget {
   /// Injected in tests; defaults to config validation + Supabase.initialize.
   final Future<void> Function()? init;
 
-  static Future<void> defaultInit() async {
-    final config = SupabaseConfig.fromEnvironment();
-    await sb.Supabase.initialize(
-      url: config.url,
-      publishableKey: config.publishableKey,
-    );
-  }
+  static Future<void> defaultInit() => ensureSupabaseInitialized();
 
   @override
   State<ApiBootstrap> createState() => _ApiBootstrapState();

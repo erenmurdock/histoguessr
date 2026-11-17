@@ -59,5 +59,109 @@
   "errorModeNotSupported": "Bu oyun modu desteklenmiyor.",
   "errorNetworkError": "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.",
   "errorParseError": "Sunucudan beklenmeyen bir yanıt geldi.",
-  "errorUnknownGameError": "Beklenmeyen bir hata oluştu."
+  "errorUnknownGameError": "Beklenmeyen bir hata oluştu.",
+  "guessSubtitleFree": "Serbest oyun",
+  "guessSubtitleDaily": "Günlük meydan okuma · {date}",
+  "@guessSubtitleDaily": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "guessRoundLabel": "Tur",
+  "guessRoundValue": "{current} / {total}",
+  "@guessRoundValue": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessRoundProgressSemantic": "Tur ilerlemesi",
+  "guessScoreLabel": "Puan",
+  "guessTimeSemantic": "Kalan süre {minutes} dakika {seconds} saniye",
+  "@guessTimeSemantic": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "guessPhotoTip": "Kıyafetlere, mimariye, araçlara ve fotoğrafın dokusuna dikkat et. Konum ve tarih tur sonunda açıklanır.",
+  "guessPhotoSemantic": "Tahmin edilecek tarihi görsel",
+  "guessImageLoading": "Görsel yükleniyor",
+  "guessImageError": "Görsel yüklenemedi.",
+  "guessKindReal": "Gerçek arşiv fotoğrafı",
+  "guessKindAi": "Yapay zekâ canlandırması",
+  "guessZoomIn": "Fotoğrafı yakınlaştır",
+  "guessZoomOut": "Fotoğrafı uzaklaştır",
+  "guessFullscreen": "Tam ekran",
+  "guessCloseFullscreen": "Tam ekranı kapat",
+  "guessHintButton": "İpucu",
+  "guessHintCost": "−500",
+  "guessHintsTitle": "Açılan ipuçları",
+  "guessHintSemantic": "İpucu {number}: {title}. {body}",
+  "@guessHintSemantic": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "guessSubmit": "Tahmini gönder",
+  "guessSubmitting": "Gönderiliyor…",
+  "guessSelectionLabel": "Seçimin:",
+  "guessSelectionNoPin": "iğne bırakılmadı",
+  "guessResultTitle": "Tur sonucu",
+  "guessResultTimedOut": "Süre doldu",
+  "guessResultTimedOutBody": "Bu tur için tahmin kaydedilmedi; 0 puan.",
+  "guessResultRoundScore": "Tur puanı",
+  "guessResultYear": "Yıl",
+  "guessResultLocation": "Konum",
+  "guessResultHintPenalty": "İpucu cezası",
+  "guessResultCorrectYear": "Doğru yıl: {range}",
+  "@guessResultCorrectYear": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultDistance": "Uzaklık: {km} km",
+  "@guessResultDistance": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessNextRound": "Sonraki tur",
+  "guessFinish": "Oyunu bitir",
+  "guessFinishedTitle": "Oyun bitti",
+  "guessFinishedBody": "Toplam puan: {score}",
+  "@guessFinishedBody": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessLoading": "Tur yükleniyor",
+  "guessRetry": "Tekrar dene",
+  "guessConfigErrorTitle": "Uygulama yapılandırması eksik"
 }

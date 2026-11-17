@@ -80,6 +80,9 @@ class WhereCard extends StatefulWidget {
     this.regionId,
     this.result,
     this.controller,
+    this.onPlaceChanged,
+    this.mapAspectRatio = 2,
+    this.showHint = true,
   });
 
   final GeoPoint? selected;
@@ -98,6 +101,17 @@ class WhereCard extends StatefulWidget {
 
   /// Optional external handle (tests, or a parent that wants to drive zoom).
   final GuessMapController? controller;
+
+  /// Called (after the frame) with the info-row place text, or null when
+  /// there is no pin or no place; lets a parent echo the selection.
+  final ValueChanged<String?>? onPlaceChanged;
+
+  /// Width / height of the map box (design: 2:1). A parent short on height
+  /// may pass a wider ratio.
+  final double mapAspectRatio;
+
+  /// Short windows: leaves out the explanatory sentence under the title.
+  final bool showHint;
 
   @override
   State<WhereCard> createState() => _WhereCardState();
@@ -155,6 +169,7 @@ class _WhereCardState extends State<WhereCard> {
     final token = ++_resolveToken;
     if (point == null) {
       if (_place != null) setState(() => _place = null);
+      _notifyPlace();
       return;
     }
     final candidates = await _controller.placesNear(point);
@@ -166,6 +181,16 @@ class _WhereCardState extends State<WhereCard> {
         candidates,
         languageCode: widget.languageCode,
       );
+    });
+    _notifyPlace();
+  }
+
+  void _notifyPlace() {
+    final callback = widget.onPlaceChanged;
+    if (callback == null) return;
+    final text = _placeText();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) callback(text);
     });
   }
 
@@ -256,11 +281,13 @@ class _WhereCardState extends State<WhereCard> {
             ],
           ),
           const SizedBox(height: AppSpacing.s12),
-          Text(
-            l.hint,
-            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
-          ),
-          const SizedBox(height: AppSpacing.s12),
+          if (widget.showHint) ...[
+            Text(
+              l.hint,
+              style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            ),
+            const SizedBox(height: AppSpacing.s12),
+          ],
           _mapBox(config),
           const SizedBox(height: AppSpacing.s12),
           _infoRow(),
@@ -281,7 +308,7 @@ class _WhereCardState extends State<WhereCard> {
       child: Focus(
         focusNode: _mapFocus,
         child: AspectRatio(
-          aspectRatio: 2,
+          aspectRatio: widget.mapAspectRatio,
           child: Stack(
             clipBehavior: Clip.none,
             children: [

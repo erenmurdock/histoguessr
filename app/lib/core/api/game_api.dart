@@ -28,4 +28,8 @@ abstract interface class GameApi {
   Future<DailyGame> startDailyGame();
 
   Future<DailyStatus> getDailyStatus();
+
+  /// Mode, daily date and region filter of the player's own game. Throws
+  /// [GameNotFound] when the game does not exist or belongs to someone else.
+  Future<GameMeta> getGameMeta(String gameId);
 }

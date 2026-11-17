@@ -4,7 +4,9 @@
 //   flutter run -d chrome --dart-define-from-file=config/dev.local.json --dart-define=DEV_PAGE=api
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/app_router.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/game_models.dart';
 import '../../core/api/models/round_models.dart';
@@ -82,6 +84,9 @@ class _ApiPageState extends ConsumerState<ApiPage> {
 
   FreeGameFilters get _filters => const FreeGameFilters();
 
+  /// Round time limit for create_free_game: null (untimed), 30, 60 or 120.
+  int? _timeLimit;
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -124,10 +129,26 @@ class _ApiPageState extends ConsumerState<ApiPage> {
                     return {'count': r.count, 'enough': r.enough};
                   }),
                 ),
+                DropdownButton<int?>(
+                  key: const ValueKey('time-limit'),
+                  value: _timeLimit,
+                  items: const [
+                    DropdownMenuItem(value: null, child: Text('Süresiz')),
+                    DropdownMenuItem(value: 30, child: Text('30 sn')),
+                    DropdownMenuItem(value: 60, child: Text('60 sn')),
+                    DropdownMenuItem(value: 120, child: Text('120 sn')),
+                  ],
+                  onChanged: disabled
+                      ? null
+                      : (v) => setState(() => _timeLimit = v),
+                ),
                 btn(
                   'Serbest oyun oluştur',
                   () => _run('create_free_game', () async {
-                    final r = await api.createFreeGame(_filters);
+                    final r = await api.createFreeGame(
+                      _filters,
+                      roundTimeLimitSeconds: _timeLimit,
+                    );
                     setState(() => _gameId = r.gameId);
                     return {
                       'game_id': r.gameId,
@@ -142,6 +163,14 @@ class _ApiPageState extends ConsumerState<ApiPage> {
                       },
                     };
                   }),
+                ),
+                btn(
+                  'Ekranda aç',
+                  _gameId == null
+                      ? null
+                      : () =>
+                            GoRouter.maybeOf(context)
+                                ?.go(AppRoutes.game(_gameId!)),
                 ),
                 btn(
                   'Tur başlat',

@@ -156,4 +156,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknownGameError => 'An unexpected error occurred.';
+
+  @override
+  String get guessSubtitleFree => 'Free play';
+
+  @override
+  String guessSubtitleDaily(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Daily challenge · $dateString';
+  }
+
+  @override
+  String get guessRoundLabel => 'Round';
+
+  @override
+  String guessRoundValue(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get guessRoundProgressSemantic => 'Round progress';
+
+  @override
+  String get guessScoreLabel => 'Score';
+
+  @override
+  String guessTimeSemantic(int minutes, int seconds) {
+    return 'Time left $minutes minutes $seconds seconds';
+  }
+
+  @override
+  String get guessPhotoTip =>
+      'Look at the clothing, architecture, vehicles and the texture of the photo. The place and date are revealed at the end of the round.';
+
+  @override
+  String get guessPhotoSemantic => 'Historical image to guess';
+
+  @override
+  String get guessImageLoading => 'Loading image';
+
+  @override
+  String get guessImageError => 'The image could not be loaded.';
+
+  @override
+  String get guessKindReal => 'Real archive photo';
+
+  @override
+  String get guessKindAi => 'AI recreation';
+
+  @override
+  String get guessZoomIn => 'Zoom photo in';
+
+  @override
+  String get guessZoomOut => 'Zoom photo out';
+
+  @override
+  String get guessFullscreen => 'Full screen';
+
+  @override
+  String get guessCloseFullscreen => 'Close full screen';
+
+  @override
+  String get guessHintButton => 'Hint';
+
+  @override
+  String get guessHintCost => '−500';
+
+  @override
+  String get guessHintsTitle => 'Revealed hints';
+
+  @override
+  String guessHintSemantic(int number, String title, String body) {
+    return 'Hint $number: $title. $body';
+  }
+
+  @override
+  String get guessSubmit => 'Submit guess';
+
+  @override
+  String get guessSubmitting => 'Submitting…';
+
+  @override
+  String get guessSelectionLabel => 'Your pick:';
+
+  @override
+  String get guessSelectionNoPin => 'no pin dropped';
+
+  @override
+  String get guessResultTitle => 'Round result';
+
+  @override
+  String get guessResultTimedOut => 'Time is up';
+
+  @override
+  String get guessResultTimedOutBody =>
+      'No guess was recorded for this round; 0 points.';
+
+  @override
+  String get guessResultRoundScore => 'Round score';
+
+  @override
+  String get guessResultYear => 'Year';
+
+  @override
+  String get guessResultLocation => 'Location';
+
+  @override
+  String get guessResultHintPenalty => 'Hint penalty';
+
+  @override
+  String guessResultCorrectYear(String range) {
+    return 'Correct year: $range';
+  }
+
+  @override
+  String guessResultDistance(String km) {
+    return 'Distance: $km km';
+  }
+
+  @override
+  String get guessNextRound => 'Next round';
+
+  @override
+  String get guessFinish => 'Finish game';
+
+  @override
+  String get guessFinishedTitle => 'Game over';
+
+  @override
+  String guessFinishedBody(String score) {
+    return 'Total score: $score';
+  }
+
+  @override
+  String get guessLoading => 'Loading round';
+
+  @override
+  String get guessRetry => 'Try again';
+
+  @override
+  String get guessConfigErrorTitle => 'The app is not configured';
 }

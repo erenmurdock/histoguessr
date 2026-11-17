@@ -22,6 +22,11 @@ abstract final class AppSizes {
   /// Height of the tick-label row under the year slider (A5.1).
   static const double scaleLabelRowHeight = 16;
 
+  /// Guess screen (A5.3b): side column width and the width below which the
+  /// two columns stack.
+  static const double guessSidebarWidth = 380;
+  static const double guessStackBreakpoint = 900;
+
   static const double maxContentWidth = 1440;
   static const double pagePaddingDesktop = 32;
   static const double pagePaddingMobile = 16;

@@ -373,6 +373,252 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Beklenmeyen bir hata oluştu.'**
   String get errorUnknownGameError;
+
+  /// No description provided for @guessSubtitleFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest oyun'**
+  String get guessSubtitleFree;
+
+  /// No description provided for @guessSubtitleDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük meydan okuma · {date}'**
+  String guessSubtitleDaily(DateTime date);
+
+  /// No description provided for @guessRoundLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur'**
+  String get guessRoundLabel;
+
+  /// No description provided for @guessRoundValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{current} / {total}'**
+  String guessRoundValue(int current, int total);
+
+  /// No description provided for @guessRoundProgressSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur ilerlemesi'**
+  String get guessRoundProgressSemantic;
+
+  /// No description provided for @guessScoreLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan'**
+  String get guessScoreLabel;
+
+  /// No description provided for @guessTimeSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan süre {minutes} dakika {seconds} saniye'**
+  String guessTimeSemantic(int minutes, int seconds);
+
+  /// No description provided for @guessPhotoTip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kıyafetlere, mimariye, araçlara ve fotoğrafın dokusuna dikkat et. Konum ve tarih tur sonunda açıklanır.'**
+  String get guessPhotoTip;
+
+  /// No description provided for @guessPhotoSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin edilecek tarihi görsel'**
+  String get guessPhotoSemantic;
+
+  /// No description provided for @guessImageLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yükleniyor'**
+  String get guessImageLoading;
+
+  /// No description provided for @guessImageError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yüklenemedi.'**
+  String get guessImageError;
+
+  /// No description provided for @guessKindReal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek arşiv fotoğrafı'**
+  String get guessKindReal;
+
+  /// No description provided for @guessKindAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ canlandırması'**
+  String get guessKindAi;
+
+  /// No description provided for @guessZoomIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı yakınlaştır'**
+  String get guessZoomIn;
+
+  /// No description provided for @guessZoomOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı uzaklaştır'**
+  String get guessZoomOut;
+
+  /// No description provided for @guessFullscreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran'**
+  String get guessFullscreen;
+
+  /// No description provided for @guessCloseFullscreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekranı kapat'**
+  String get guessCloseFullscreen;
+
+  /// No description provided for @guessHintButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu'**
+  String get guessHintButton;
+
+  /// No description provided for @guessHintCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'−500'**
+  String get guessHintCost;
+
+  /// No description provided for @guessHintsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılan ipuçları'**
+  String get guessHintsTitle;
+
+  /// No description provided for @guessHintSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu {number}: {title}. {body}'**
+  String guessHintSemantic(int number, String title, String body);
+
+  /// No description provided for @guessSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmini gönder'**
+  String get guessSubmit;
+
+  /// No description provided for @guessSubmitting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiliyor…'**
+  String get guessSubmitting;
+
+  /// No description provided for @guessSelectionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimin:'**
+  String get guessSelectionLabel;
+
+  /// No description provided for @guessSelectionNoPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'iğne bırakılmadı'**
+  String get guessSelectionNoPin;
+
+  /// No description provided for @guessResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur sonucu'**
+  String get guessResultTitle;
+
+  /// No description provided for @guessResultTimedOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu'**
+  String get guessResultTimedOut;
+
+  /// No description provided for @guessResultTimedOutBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur için tahmin kaydedilmedi; 0 puan.'**
+  String get guessResultTimedOutBody;
+
+  /// No description provided for @guessResultRoundScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur puanı'**
+  String get guessResultRoundScore;
+
+  /// No description provided for @guessResultYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıl'**
+  String get guessResultYear;
+
+  /// No description provided for @guessResultLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get guessResultLocation;
+
+  /// No description provided for @guessResultHintPenalty.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu cezası'**
+  String get guessResultHintPenalty;
+
+  /// No description provided for @guessResultCorrectYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğru yıl: {range}'**
+  String guessResultCorrectYear(String range);
+
+  /// No description provided for @guessResultDistance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaklık: {km} km'**
+  String guessResultDistance(String km);
+
+  /// No description provided for @guessNextRound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki tur'**
+  String get guessNextRound;
+
+  /// No description provided for @guessFinish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunu bitir'**
+  String get guessFinish;
+
+  /// No description provided for @guessFinishedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun bitti'**
+  String get guessFinishedTitle;
+
+  /// No description provided for @guessFinishedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam puan: {score}'**
+  String guessFinishedBody(String score);
+
+  /// No description provided for @guessLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur yükleniyor'**
+  String get guessLoading;
+
+  /// No description provided for @guessRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get guessRetry;
+
+  /// No description provided for @guessConfigErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama yapılandırması eksik'**
+  String get guessConfigErrorTitle;
 }
 
 class _AppLocalizationsDelegate

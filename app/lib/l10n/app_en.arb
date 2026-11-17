@@ -45,5 +45,109 @@
   "errorModeNotSupported": "This game mode is not supported.",
   "errorNetworkError": "Could not connect. Check your internet connection and try again.",
   "errorParseError": "The server sent an unexpected response.",
-  "errorUnknownGameError": "An unexpected error occurred."
+  "errorUnknownGameError": "An unexpected error occurred.",
+  "guessSubtitleFree": "Free play",
+  "guessSubtitleDaily": "Daily challenge · {date}",
+  "@guessSubtitleDaily": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "guessRoundLabel": "Round",
+  "guessRoundValue": "{current} / {total}",
+  "@guessRoundValue": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessRoundProgressSemantic": "Round progress",
+  "guessScoreLabel": "Score",
+  "guessTimeSemantic": "Time left {minutes} minutes {seconds} seconds",
+  "@guessTimeSemantic": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "guessPhotoTip": "Look at the clothing, architecture, vehicles and the texture of the photo. The place and date are revealed at the end of the round.",
+  "guessPhotoSemantic": "Historical image to guess",
+  "guessImageLoading": "Loading image",
+  "guessImageError": "The image could not be loaded.",
+  "guessKindReal": "Real archive photo",
+  "guessKindAi": "AI recreation",
+  "guessZoomIn": "Zoom photo in",
+  "guessZoomOut": "Zoom photo out",
+  "guessFullscreen": "Full screen",
+  "guessCloseFullscreen": "Close full screen",
+  "guessHintButton": "Hint",
+  "guessHintCost": "−500",
+  "guessHintsTitle": "Revealed hints",
+  "guessHintSemantic": "Hint {number}: {title}. {body}",
+  "@guessHintSemantic": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "guessSubmit": "Submit guess",
+  "guessSubmitting": "Submitting…",
+  "guessSelectionLabel": "Your pick:",
+  "guessSelectionNoPin": "no pin dropped",
+  "guessResultTitle": "Round result",
+  "guessResultTimedOut": "Time is up",
+  "guessResultTimedOutBody": "No guess was recorded for this round; 0 points.",
+  "guessResultRoundScore": "Round score",
+  "guessResultYear": "Year",
+  "guessResultLocation": "Location",
+  "guessResultHintPenalty": "Hint penalty",
+  "guessResultCorrectYear": "Correct year: {range}",
+  "@guessResultCorrectYear": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "guessResultDistance": "Distance: {km} km",
+  "@guessResultDistance": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessNextRound": "Next round",
+  "guessFinish": "Finish game",
+  "guessFinishedTitle": "Game over",
+  "guessFinishedBody": "Total score: {score}",
+  "@guessFinishedBody": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessLoading": "Loading round",
+  "guessRetry": "Try again",
+  "guessConfigErrorTitle": "The app is not configured"
 }

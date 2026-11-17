@@ -52,12 +52,16 @@ class YearSliderCard extends StatefulWidget {
     required this.onChanged,
     required this.maxYear,
     required this.labels,
+    this.compact = false,
   });
 
   final int year;
   final ValueChanged<int> onChanged;
   final int maxYear;
   final YearSliderLabels labels;
+
+  /// Short windows: leaves out the slider hint line.
+  final bool compact;
 
   @override
   State<YearSliderCard> createState() => _YearSliderCardState();
@@ -179,10 +183,11 @@ class _YearSliderCardState extends State<YearSliderCard> {
             ],
           ),
           const SizedBox(height: AppSpacing.s14),
-          Text(
-            l.sliderHint,
-            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
-          ),
+          if (!widget.compact)
+            Text(
+              l.sliderHint,
+              style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            ),
           _slider(scale, year, l),
           _scaleLabels(scale, l),
           const SizedBox(height: AppSpacing.s14),

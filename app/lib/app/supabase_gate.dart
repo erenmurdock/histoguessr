@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
+import '../core/theme/app_text_styles.dart';
+import '../core/widgets/app_card.dart';
+import '../l10n/app_localizations.dart';
+import 'supabase_init.dart';
+
+/// Shows [child] once Supabase is initialised; a clear error page when the
+/// configuration is missing or forbidden (the app does not start then).
+class SupabaseGate extends StatefulWidget {
+  const SupabaseGate({super.key, required this.child, this.init});
+
+  final Widget child;
+
+  /// Injected in tests; defaults to [ensureSupabaseInitialized].
+  final Future<void> Function()? init;
+
+  @override
+  State<SupabaseGate> createState() => _SupabaseGateState();
+}
+
+class _SupabaseGateState extends State<SupabaseGate> {
+  late final Future<void> _ready = (widget.init ?? ensureSupabaseInitialized)();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _ready,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            backgroundColor: AppColors.background,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snap.hasError) {
+          final l = AppLocalizations.of(context);
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.s24),
+                  child: AppCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            l.guessConfigErrorTitle,
+                            style: AppTextStyles.title2,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.s12),
+                        Text(
+                          '${snap.error}',
+                          key: const ValueKey('config-error'),
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.danger,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        return widget.child;
+      },
+    );
+  }
+}

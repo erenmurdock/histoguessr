@@ -13,14 +13,26 @@ typedef RpcInvoker = Future<dynamic> Function(
   Map<String, dynamic> params,
 );
 
-/// [GameApi] over Supabase RPC. No table access.
+/// Reads the own `games` row (three columns); null when no row is visible.
+typedef GameRowReader = Future<Map<String, dynamic>?> Function(String gameId);
+
+/// [GameApi] over Supabase RPC. The only table read is [getGameMeta] (own
+/// `games` row, three columns, through the `games_select_own` policy).
 class SupabaseGameApi implements GameApi {
-  SupabaseGameApi(this._rpc);
+  SupabaseGameApi(this._rpc, [this._gameRow]);
 
   factory SupabaseGameApi.fromClient(sb.SupabaseClient client) =>
-      SupabaseGameApi((fn, params) => client.rpc(fn, params: params));
+      SupabaseGameApi(
+        (fn, params) => client.rpc(fn, params: params),
+        (gameId) => client
+            .from('games')
+            .select('mode,daily_date,filter_region_id')
+            .eq('id', gameId)
+            .maybeSingle(),
+      );
 
   final RpcInvoker _rpc;
+  final GameRowReader? _gameRow;
 
   Future<T> _call<T>(
     String fn,
@@ -83,4 +95,19 @@ class SupabaseGameApi implements GameApi {
   @override
   Future<DailyStatus> getDailyStatus() =>
       _call('get_daily_status', const {}, DailyStatus.fromJson);
+
+  @override
+  Future<GameMeta> getGameMeta(String gameId) async {
+    final read = _gameRow;
+    if (read == null) throw const UnknownGameError('no_game_reader');
+    try {
+      final row = await read(gameId);
+      if (row == null) throw const GameNotFound();
+      return GameMeta.fromJson(row);
+    } on GameError {
+      rethrow;
+    } on Object catch (e) {
+      throw GameError.fromException(e);
+    }
+  }
 }

@@ -22,6 +22,8 @@ class AppButton extends StatelessWidget {
     this.trailingIcon,
     this.fullWidth = false,
     this.semanticLabel,
+    this.suffixLabel,
+    this.leadingIconColor,
   });
 
   final String label;
@@ -34,6 +36,12 @@ class AppButton extends StatelessWidget {
   final IconData? trailingIcon;
   final bool fullWidth;
   final String? semanticLabel;
+
+  /// Muted text after the label (e.g. a cost such as "-500").
+  final String? suffixLabel;
+
+  /// Overrides the leading icon colour (default: the label colour).
+  final Color? leadingIconColor;
 
   double get _height => switch (size) {
     AppButtonSize.small => AppSizes.buttonHeight44,
@@ -86,7 +94,11 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (leadingIcon != null) ...[
-                Icon(leadingIcon, size: AppSizes.icon18, color: iconColor),
+                Icon(
+                  leadingIcon,
+                  size: AppSizes.icon18,
+                  color: leadingIconColor ?? iconColor,
+                ),
                 const SizedBox(width: AppSpacing.s8),
               ],
               Flexible(
@@ -97,6 +109,17 @@ class AppButton extends StatelessWidget {
                   style: _textStyle.copyWith(color: fg),
                 ),
               ),
+              if (suffixLabel != null) ...[
+                const SizedBox(width: AppSpacing.s8),
+                Text(
+                  suffixLabel!,
+                  maxLines: 1,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
               if (trailingIcon != null) ...[
                 const SizedBox(width: AppSpacing.s8),
                 Icon(trailingIcon, size: AppSizes.icon18, color: iconColor),
