@@ -85,4 +85,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coordWest => 'W';
+
+  @override
+  String get errorNotAuthenticated =>
+      'Could not sign in. Reload the page and try again.';
+
+  @override
+  String get errorGameNotFound => 'Game not found.';
+
+  @override
+  String get errorRoundNotFound => 'Round not found.';
+
+  @override
+  String get errorInvalidEra => 'The selected era is not valid.';
+
+  @override
+  String get errorInvalidRegion => 'The selected region is not valid.';
+
+  @override
+  String get errorInvalidKind => 'The selected image type is not valid.';
+
+  @override
+  String get errorInvalidTimeLimit => 'The selected time limit is not valid.';
+
+  @override
+  String get errorInvalidYear => 'The year is not valid.';
+
+  @override
+  String get errorInvalidLatitude => 'The location is not valid (latitude).';
+
+  @override
+  String get errorInvalidLongitude => 'The location is not valid (longitude).';
+
+  @override
+  String get errorGuessIncomplete =>
+      'A guess needs both a year and a location.';
+
+  @override
+  String get errorGameFinished => 'This game is finished.';
+
+  @override
+  String get errorRoundAlreadyGuessed => 'You already guessed this round.';
+
+  @override
+  String get errorRoundClosed => 'This round is closed.';
+
+  @override
+  String get errorNoMoreHints => 'There are no more hints.';
+
+  @override
+  String get errorHintsDisabled =>
+      'Hints are not available in the Daily Challenge.';
+
+  @override
+  String get errorNotEnoughImages =>
+      'Not enough images match these filters. Widen them.';
+
+  @override
+  String get errorRoundUnavailable => 'This round is not available right now.';
+
+  @override
+  String get errorModeNotSupported => 'This game mode is not supported.';
+
+  @override
+  String get errorNetworkError =>
+      'Could not connect. Check your internet connection and try again.';
+
+  @override
+  String get errorParseError => 'The server sent an unexpected response.';
+
+  @override
+  String get errorUnknownGameError => 'An unexpected error occurred.';
 }

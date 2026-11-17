@@ -31,6 +31,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `supabase/dev_seed/` – YALNIZCA dev projesi için geliştirme verisi (migration değildir, canlıda çalıştırılmaz): `a3_4_dev_seed.sql` (12 sentetik görsel) ve `a3_4_dev_seed_cleanup.sql`
 - `supabase/tests/api/` – gerçek HTTP API üzerinden hile denemesi (`a3_4_api_cheat_check.py`, yalnızca Python stdlib; publishable anahtar ortam değişkeniyle, service_role asla)
 - `docs/security/` – hile kontrol listesi (`anti-cheat-checklist.md`)
+- `app/config/` – `dev.example.json` (boş şablon); `dev.local.json` git dışı (A5.3a)
 
 ## Mimari ve güvenlik kuralları
 
@@ -182,8 +183,22 @@ Kurallar:
 - Görünüm: Liberty açık stil; `poi_*` katmanları gizlenir (ülke/şehir/ilçe/mahalle/sokak adları kalır); harita dili uygulama diline (`setMapLanguage`).
 - Sonuç modu (A5.4 için hazır): `result` verilince tahmin iğnesi (accent) + doğru konum (`AppColors.success`, halkalı simge) + çizgi (accent) + isteğe bağlı kabul yarıçapı halkası; kamera hepsini sığdırır; tıklama iğneyi değiştirmez (pan/zoom serbest).
 - Erişilebilirlik: harita kutusu Semantics (etiket, değer = yer + koordinat, tıklama eylemi "iğneyi merkeze bırak"), Tab durağı, odak halkası yalnızca klavyede (`InputModality`); odaktayken Enter/Boşluk = iğne harita merkezine, oklar = kaydırma, `+`/`-` = zoom. +/− düğmeleri Tab ile ulaşılır.
-- Dev sayfası: `lib/dev/map/map_page.dart` (l10n muaf kendi kontrolleri): bölge seçici (World + 7 kimlik), Guess / Result (Ankara, 100 km) düğmesi, iğneyi temizle, TR/EN. `flutter run -d chrome --dart-define=DEV_PAGE=map --dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`
+- Dev sayfası: `lib/dev/map/map_page.dart` (l10n muaf kendi kontrolleri): bölge seçici (World + 7 kimlik), Guess / Result (Ankara, 100 km) düğmesi, iğneyi temizle, TR/EN. `flutter run -d chrome --dart-define-from-file=config/dev.local.json --dart-define=DEV_PAGE=map` (`MAP_STYLE_URL` dev.local.json'dan gelir)
 - Testler: `test/core/map/*` (birim), `test/core/widgets/where_card_test.dart` (sahte haritayla), golden: `test/goldens/where_card_golden_test.dart` (`where_card_empty|pin|result`, sahte harita; güncelleme YALNIZCA `flutter test --update-goldens test/goldens/where_card_golden_test.dart`).
+
+## Supabase bağlantı katmanı (A5.3a)
+
+Ekran yok; oyun ekranları (A5.3b) bunun üstüne kurulur. Paketler (tam sürüm): `supabase_flutter` 2.18.3, `flutter_riverpod` 3.5.0 (kod üretimi yok). `go_router` A5.3b'de.
+
+- Yapılandırma: `lib/core/config/supabase_config.dart` (`SupabaseConfig`). `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY` yalnızca `--dart-define` ile gelir. Eksik ya da bozuk URL → `SupabaseConfigException`; anahtar `sb_secret_` ile başlıyorsa ya da JWT içinde `role=service_role` varsa → `ForbiddenKeyException` (uygulama BAŞLAMAZ, anahtar değeri mesaja yazılmaz). Gizli anahtar asla istemciye girmez.
+- Çalıştırma ayarları: `app/config/dev.local.json` (git'e GİRMEZ, `.gitignore`'da; kullanıcı doldurur; anahtarlar `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `R2_PUBLIC_BASE_URL`, `MAP_STYLE_URL`). Repoda yalnızca boş `app/config/dev.example.json` var. Komut (app/ içinde): `flutter run -d chrome --dart-define-from-file=config/dev.local.json --dart-define=DEV_PAGE=api`.
+- Kimlik: `lib/core/auth/auth_gateway.dart`. `AuthGateway` soyutlaması (testte sahte), `ensureSession`: oturum yoksa `signInAnonymously`, varsa çağrılmaz; hata `AuthFailure`. `SupabaseAuthGateway` supabase_flutter'ın varsayılan saklamasını kullanır. `SessionInfo.shortId` = kullanıcı kimliğinin ilk 8 karakteri.
+- API: `lib/core/api/` `GameApi` (arayüz) + `SupabaseGameApi` (yalnızca 7 RPC, `RpcInvoker` tek giriş noktası; tablo sorgusu YOK). `submitGuess(year: null, point: null)` = "süre doldu" bildirimi. İstemci zaman/puan/ipucu sayısı/D göndermez.
+- Modeller (`api/models/`, değişmez, `JsonReader` ile katı ayrıştırma; eksik/yanlış alan → `ApiParseException(yol)`): `game_models.dart` (filtre, sayım, oyun özeti, günlük), `round_models.dart` (`RoundView`, `RoundStart` [oyun bitince `round: null`], `HintCard`, `RoundImage.urlFor(ImageUrlBuilder, variant)`), `guess_models.dart` (`GuessResult`; cevap `RoundAnswer` YALNIZCA burada; zaman aşımında `guess` null). Yıllar astronomik int, koordinatlar `GeoPoint`. Yanıt şekilleri A3.2/A3.3 migration SQL'inden doğrulandı.
+- Hata eşleme (`api/game_error.dart`, `sealed GameError`): PostgREST `message` = sabit kod → tip: not_authenticated (ayrıca Postgres'in kendi 42501'i), game_not_found, round_not_found, invalid_era/region/kind/time_limit/year/latitude/longitude, guess_incomplete, game_finished, round_already_guessed, round_closed, no_more_hints, hints_disabled, not_enough_images, round_unavailable, mode_not_supported; bilinmeyen → `UnknownGameError(code, sqlState)`. Ağ (SocketException/ClientException/Timeout) → `NetworkError`; sözleşme dışı yanıt → `ParseError`; `AuthException`/`AuthFailure` → `NotAuthenticated`. Kullanıcı metni: `AppLocalizations.messageFor(GameError)` (`lib/l10n/game_error_l10n.dart`, TR/EN, `errorXxx` anahtarları).
+- Riverpod (`lib/core/providers.dart`): `supabaseConfigProvider`, `supabaseClientProvider`, `authGatewayProvider`, `sessionProvider` (anonim girişi tetikler), `gameApiProvider`, `imageUrlBuilderProvider`; testlerde `overrideWithValue` ile sahte. `main.dart` `ProviderScope` ile sarılır; `Supabase.initialize` yalnızca `DEV_PAGE=api` yolunda (`lib/dev/api/api_bootstrap.dart`) çağrılır, diğer sayfalar Supabase istemez.
+- Dev sayfası: `DEV_PAGE=api` (`lib/dev/api/api_page.dart`, l10n muaf): oturum (kimlik ilk 8 karakter, anonim mi), sayım, serbest oyun, tur, ipucu, örnek tahmin (1900, Ankara), günlük başlat/durum; yanıt okunur biçimde, görsel varsa thumb önizleme, hata olursa tür + kod.
+- Testler: `test/core/api/*`, `test/core/config/*`, `test/core/auth/*`, `test/core/providers_test.dart`, `test/dev/api_page_test.dart` (hepsi ağsız).
 
 ## Tasarım
 
@@ -240,10 +255,12 @@ Kurallar:
 - A5.1 – Yıl kaydırıcısı yazıldı (dal: a5-oyun-cekirdegi): `YearSliderCard`, `YearScale`, minimum l10n, DEV_PAGE=year, birim/widget/golden testleri. Oyun ekranına henüz bağlanmadı.
 - A5.2a – Harita denemesi (OpenFreeMap varsayılan, PMTiles yedek) tamamlandı.
 - A5.2b – "Nerede?" kartı (`WhereCard`) ve harita soyutlaması yazıldı (dal: a5-oyun-cekirdegi): saf mantık + sahte haritalı widget/golden testleri temiz; gerçek harita derlendi ama tarayıcıda henüz denenmedi (POI gizleme, yer adı sorgusu, klavye/odak, pointer_interceptor, sonuç modu çizimi). Oyun ekranına bağlanmadı.
+- A5.3a – Supabase bağlantı katmanı yazıldı (dal: a5-oyun-cekirdegi): yapılandırma + gizli anahtar koruması, anonim kimlik, `GameApi`/`SupabaseGameApi`, modeller, `GameError`, Riverpod sağlayıcıları, `DEV_PAGE=api`. Ağsız testler, analyze ve format temiz; gerçek dev veritabanına karşı dev sayfasıyla henüz denenmedi. Ekran/router yok.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
 
+- A5.3a: `DEV_PAGE=api` gerçek dev veritabanına karşı denenmedi (anonim giriş, RPC'ler, görsel önizleme). Anonim girişe Turnstile/CAPTCHA ileride (A5'te); eklenince `signInAnonymously` jetonla çağrılmalı. RPC'lerde zaman aşımı/yeniden deneme yok; oturum süresi dolması/yenileme hatası yalnızca `NotAuthenticated` olarak görünür. `GameError.fromException` ağ hatasını tür adıyla ayırır (web'de dart:io yok). `Supabase.initialize` yalnızca dev sayfası yolunda; A5.3b'de uygulama açılışına taşınacak.
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
 - Admin'in günlük meydan okumayı elle oluşturması/düzenlemesi (A8) tek işlemde yapılmalı (deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle olmaz); bunun için A8'de ayrı bir RPC gerekir. Otomatik üretim A3.3'te var.

@@ -85,4 +85,74 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get coordWest => 'B';
+
+  @override
+  String get errorNotAuthenticated =>
+      'Oturum açılamadı. Sayfayı yenileyip tekrar deneyin.';
+
+  @override
+  String get errorGameNotFound => 'Oyun bulunamadı.';
+
+  @override
+  String get errorRoundNotFound => 'Tur bulunamadı.';
+
+  @override
+  String get errorInvalidEra => 'Seçilen dönem geçersiz.';
+
+  @override
+  String get errorInvalidRegion => 'Seçilen bölge geçersiz.';
+
+  @override
+  String get errorInvalidKind => 'Seçilen görsel türü geçersiz.';
+
+  @override
+  String get errorInvalidTimeLimit => 'Seçilen süre geçersiz.';
+
+  @override
+  String get errorInvalidYear => 'Yıl geçersiz.';
+
+  @override
+  String get errorInvalidLatitude => 'Konum geçersiz (enlem).';
+
+  @override
+  String get errorInvalidLongitude => 'Konum geçersiz (boylam).';
+
+  @override
+  String get errorGuessIncomplete => 'Tahmin için hem yıl hem konum gerekli.';
+
+  @override
+  String get errorGameFinished => 'Bu oyun bitti.';
+
+  @override
+  String get errorRoundAlreadyGuessed =>
+      'Bu tur için zaten tahmin gönderdiniz.';
+
+  @override
+  String get errorRoundClosed => 'Bu tur kapandı.';
+
+  @override
+  String get errorNoMoreHints => 'Açılacak başka ipucu yok.';
+
+  @override
+  String get errorHintsDisabled => 'Günlük Meydan Okuma\'da ipucu yok.';
+
+  @override
+  String get errorNotEnoughImages =>
+      'Bu filtreyle yeterli görsel yok. Filtreleri genişletin.';
+
+  @override
+  String get errorRoundUnavailable => 'Bu tur şu an kullanılamıyor.';
+
+  @override
+  String get errorModeNotSupported => 'Bu oyun modu desteklenmiyor.';
+
+  @override
+  String get errorNetworkError =>
+      'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.';
+
+  @override
+  String get errorParseError => 'Sunucudan beklenmeyen bir yanıt geldi.';
+
+  @override
+  String get errorUnknownGameError => 'Beklenmeyen bir hata oluştu.';
 }

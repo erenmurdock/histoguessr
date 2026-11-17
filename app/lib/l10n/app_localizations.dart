@@ -241,6 +241,138 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'B'**
   String get coordWest;
+
+  /// No description provided for @errorNotAuthenticated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum açılamadı. Sayfayı yenileyip tekrar deneyin.'**
+  String get errorNotAuthenticated;
+
+  /// No description provided for @errorGameNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun bulunamadı.'**
+  String get errorGameNotFound;
+
+  /// No description provided for @errorRoundNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur bulunamadı.'**
+  String get errorRoundNotFound;
+
+  /// No description provided for @errorInvalidEra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dönem geçersiz.'**
+  String get errorInvalidEra;
+
+  /// No description provided for @errorInvalidRegion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen bölge geçersiz.'**
+  String get errorInvalidRegion;
+
+  /// No description provided for @errorInvalidKind.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen görsel türü geçersiz.'**
+  String get errorInvalidKind;
+
+  /// No description provided for @errorInvalidTimeLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen süre geçersiz.'**
+  String get errorInvalidTimeLimit;
+
+  /// No description provided for @errorInvalidYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıl geçersiz.'**
+  String get errorInvalidYear;
+
+  /// No description provided for @errorInvalidLatitude.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum geçersiz (enlem).'**
+  String get errorInvalidLatitude;
+
+  /// No description provided for @errorInvalidLongitude.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum geçersiz (boylam).'**
+  String get errorInvalidLongitude;
+
+  /// No description provided for @errorGuessIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin için hem yıl hem konum gerekli.'**
+  String get errorGuessIncomplete;
+
+  /// No description provided for @errorGameFinished.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oyun bitti.'**
+  String get errorGameFinished;
+
+  /// No description provided for @errorRoundAlreadyGuessed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur için zaten tahmin gönderdiniz.'**
+  String get errorRoundAlreadyGuessed;
+
+  /// No description provided for @errorRoundClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur kapandı.'**
+  String get errorRoundClosed;
+
+  /// No description provided for @errorNoMoreHints.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılacak başka ipucu yok.'**
+  String get errorNoMoreHints;
+
+  /// No description provided for @errorHintsDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Meydan Okuma\'da ipucu yok.'**
+  String get errorHintsDisabled;
+
+  /// No description provided for @errorNotEnoughImages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtreyle yeterli görsel yok. Filtreleri genişletin.'**
+  String get errorNotEnoughImages;
+
+  /// No description provided for @errorRoundUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur şu an kullanılamıyor.'**
+  String get errorRoundUnavailable;
+
+  /// No description provided for @errorModeNotSupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oyun modu desteklenmiyor.'**
+  String get errorModeNotSupported;
+
+  /// No description provided for @errorNetworkError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.'**
+  String get errorNetworkError;
+
+  /// No description provided for @errorParseError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucudan beklenmeyen bir yanıt geldi.'**
+  String get errorParseError;
+
+  /// No description provided for @errorUnknownGameError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklenmeyen bir hata oluştu.'**
+  String get errorUnknownGameError;
 }
 
 class _AppLocalizationsDelegate

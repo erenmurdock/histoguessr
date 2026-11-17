@@ -1,0 +1,133 @@
+import '../../map/geo_point.dart';
+import '../json_reader.dart';
+import 'game_models.dart';
+
+/// The guess as the server recorded it. Null on a timed-out round.
+class GuessEcho {
+  const GuessEcho({required this.year, required this.point});
+
+  final int year;
+  final GeoPoint point;
+}
+
+class ScoreBreakdown {
+  const ScoreBreakdown({
+    required this.yearScore,
+    required this.locationScore,
+    required this.hintPenalty,
+    required this.roundScore,
+    required this.yearError,
+    required this.distanceKm,
+    required this.distanceScaleKm,
+  });
+
+  factory ScoreBreakdown.fromJson(JsonReader r) => ScoreBreakdown(
+    yearScore: r.integer('year_score'),
+    locationScore: r.integer('location_score'),
+    hintPenalty: r.integer('hint_penalty'),
+    roundScore: r.integer('round_score'),
+    yearError: r.optNumber('year_error'),
+    distanceKm: r.optNumber('distance_km'),
+    distanceScaleKm: r.optNumber('distance_scale_km'),
+  );
+
+  final int yearScore;
+  final int locationScore;
+  final int hintPenalty;
+  final int roundScore;
+
+  /// Null on a timed-out round.
+  final double? yearError;
+  final double? distanceKm;
+  final double? distanceScaleKm;
+}
+
+/// The hidden answer; exists only inside a [GuessResult] (after the guess).
+class RoundAnswer {
+  const RoundAnswer({
+    required this.yearMin,
+    required this.yearMax,
+    required this.point,
+    required this.acceptanceRadiusKm,
+    required this.locationLabelTr,
+    required this.locationLabelEn,
+    required this.resultTitleTr,
+    required this.resultTitleEn,
+    required this.sourceUrl,
+    required this.author,
+    required this.license,
+    required this.aiModel,
+    required this.aiGeneratedOn,
+  });
+
+  factory RoundAnswer.fromJson(JsonReader r) => RoundAnswer(
+    yearMin: r.integer('year_min'),
+    yearMax: r.integer('year_max'),
+    point: GeoPoint(r.number('lat'), r.number('lng')),
+    acceptanceRadiusKm: r.number('acceptance_radius_km'),
+    locationLabelTr: r.optString('location_label_tr'),
+    locationLabelEn: r.optString('location_label_en'),
+    resultTitleTr: r.optString('result_title_tr'),
+    resultTitleEn: r.optString('result_title_en'),
+    sourceUrl: r.optString('source_url'),
+    author: r.optString('author'),
+    license: r.optString('license'),
+    aiModel: r.optString('ai_model'),
+    aiGeneratedOn: r.optString('ai_generated_on'),
+  );
+
+  /// Astronomical years (1 BC = 0).
+  final int yearMin;
+  final int yearMax;
+  final GeoPoint point;
+  final double acceptanceRadiusKm;
+  final String? locationLabelTr;
+  final String? locationLabelEn;
+  final String? resultTitleTr;
+  final String? resultTitleEn;
+  final String? sourceUrl;
+  final String? author;
+  final String? license;
+  final String? aiModel;
+  final String? aiGeneratedOn;
+}
+
+/// `submit_guess` result.
+class GuessResult {
+  const GuessResult({
+    required this.roundId,
+    required this.roundNumber,
+    required this.timedOut,
+    required this.guess,
+    required this.score,
+    required this.answer,
+    required this.game,
+  });
+
+  factory GuessResult.fromJson(Object? json) {
+    final r = JsonReader.root(json);
+    final g = r.object('guess');
+    final year = g.optInteger('year');
+    final lat = g.optNumber('lat');
+    final lng = g.optNumber('lng');
+    return GuessResult(
+      roundId: r.string('round_id'),
+      roundNumber: r.integer('round_number'),
+      timedOut: r.boolean('timed_out'),
+      guess: (year == null || lat == null || lng == null)
+          ? null
+          : GuessEcho(year: year, point: GeoPoint(lat, lng)),
+      score: ScoreBreakdown.fromJson(r.object('score')),
+      answer: RoundAnswer.fromJson(r.object('answer')),
+      game: GameSummary.fromJson(r.object('game')),
+    );
+  }
+
+  final String roundId;
+  final int roundNumber;
+  final bool timedOut;
+  final GuessEcho? guess;
+  final ScoreBreakdown score;
+  final RoundAnswer answer;
+  final GameSummary game;
+}

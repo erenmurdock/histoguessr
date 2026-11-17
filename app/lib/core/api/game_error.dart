@@ -1,0 +1,165 @@
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
+import '../auth/auth_gateway.dart';
+import 'json_reader.dart';
+
+/// Typed failure of a game API call. [code] is the server's constant message
+/// (or a client-side tag) and is safe to show in dev tools.
+sealed class GameError implements Exception {
+  const GameError(this.code, {this.sqlState});
+
+  final String code;
+  final String? sqlState;
+
+  /// Constant code (server `message`) -> error, e.g. `round_closed`.
+  static const Map<String, GameError Function()> _byCode = {
+    'not_authenticated': NotAuthenticated.new,
+    'game_not_found': GameNotFound.new,
+    'round_not_found': RoundNotFound.new,
+    'invalid_era': InvalidEra.new,
+    'invalid_region': InvalidRegion.new,
+    'invalid_kind': InvalidKind.new,
+    'invalid_time_limit': InvalidTimeLimit.new,
+    'invalid_year': InvalidYear.new,
+    'invalid_latitude': InvalidLatitude.new,
+    'invalid_longitude': InvalidLongitude.new,
+    'guess_incomplete': GuessIncomplete.new,
+    'game_finished': GameFinished.new,
+    'round_already_guessed': RoundAlreadyGuessed.new,
+    'round_closed': RoundClosed.new,
+    'no_more_hints': NoMoreHints.new,
+    'hints_disabled': HintsDisabled.new,
+    'not_enough_images': NotEnoughImages.new,
+    'round_unavailable': RoundUnavailable.new,
+    'mode_not_supported': ModeNotSupported.new,
+  };
+
+  /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
+  factory GameError.fromPostgrest(String? sqlState, String? message) {
+    final known = _byCode[message];
+    if (known != null) return known();
+    // Postgres' own "permission denied" (no EXECUTE) is also 42501.
+    if (sqlState == '42501') return const NotAuthenticated();
+    return UnknownGameError(message ?? 'unknown', sqlState: sqlState);
+  }
+
+  /// Maps anything thrown by a call.
+  factory GameError.fromException(Object error) {
+    if (error is GameError) return error;
+    if (error is sb.PostgrestException) {
+      return GameError.fromPostgrest(error.code, error.message);
+    }
+    if (error is ApiParseException) return ParseError(error.toString());
+    if (error is sb.AuthException || error is AuthFailure) {
+      return const NotAuthenticated();
+    }
+    if (error is TimeoutException) return const NetworkError();
+    // dart:io's SocketException and package:http's ClientException cannot be
+    // imported on every platform; match them by name.
+    final type = error.runtimeType.toString();
+    if (type.contains('SocketException') || type.contains('ClientException')) {
+      return const NetworkError();
+    }
+    return UnknownGameError(type);
+  }
+
+  @override
+  String toString() =>
+      '$runtimeType($code${sqlState == null ? '' : ', $sqlState'})';
+}
+
+class NotAuthenticated extends GameError {
+  const NotAuthenticated() : super('not_authenticated', sqlState: '42501');
+}
+
+class GameNotFound extends GameError {
+  const GameNotFound() : super('game_not_found', sqlState: 'P0002');
+}
+
+class RoundNotFound extends GameError {
+  const RoundNotFound() : super('round_not_found', sqlState: 'P0002');
+}
+
+class InvalidEra extends GameError {
+  const InvalidEra() : super('invalid_era', sqlState: '22023');
+}
+
+class InvalidRegion extends GameError {
+  const InvalidRegion() : super('invalid_region', sqlState: '22023');
+}
+
+class InvalidKind extends GameError {
+  const InvalidKind() : super('invalid_kind', sqlState: '22023');
+}
+
+class InvalidTimeLimit extends GameError {
+  const InvalidTimeLimit() : super('invalid_time_limit', sqlState: '22023');
+}
+
+class InvalidYear extends GameError {
+  const InvalidYear() : super('invalid_year', sqlState: '22023');
+}
+
+class InvalidLatitude extends GameError {
+  const InvalidLatitude() : super('invalid_latitude', sqlState: '22023');
+}
+
+class InvalidLongitude extends GameError {
+  const InvalidLongitude() : super('invalid_longitude', sqlState: '22023');
+}
+
+class GuessIncomplete extends GameError {
+  const GuessIncomplete() : super('guess_incomplete', sqlState: '22023');
+}
+
+class GameFinished extends GameError {
+  const GameFinished() : super('game_finished', sqlState: '55000');
+}
+
+class RoundAlreadyGuessed extends GameError {
+  const RoundAlreadyGuessed()
+    : super('round_already_guessed', sqlState: '55000');
+}
+
+class RoundClosed extends GameError {
+  const RoundClosed() : super('round_closed', sqlState: '55000');
+}
+
+class NoMoreHints extends GameError {
+  const NoMoreHints() : super('no_more_hints', sqlState: '55000');
+}
+
+class HintsDisabled extends GameError {
+  const HintsDisabled() : super('hints_disabled', sqlState: '55000');
+}
+
+class NotEnoughImages extends GameError {
+  const NotEnoughImages() : super('not_enough_images', sqlState: '55000');
+}
+
+class RoundUnavailable extends GameError {
+  const RoundUnavailable() : super('round_unavailable', sqlState: '55000');
+}
+
+class ModeNotSupported extends GameError {
+  const ModeNotSupported() : super('mode_not_supported', sqlState: '55000');
+}
+
+/// No connection / timeout; the request may or may not have reached the server.
+class NetworkError extends GameError {
+  const NetworkError() : super('network_error');
+}
+
+/// The response did not match the RPC contract.
+class ParseError extends GameError {
+  const ParseError(this.detail) : super('parse_error');
+
+  final String detail;
+}
+
+/// A code this client does not know (kept for diagnostics).
+class UnknownGameError extends GameError {
+  const UnknownGameError(super.code, {super.sqlState});
+}

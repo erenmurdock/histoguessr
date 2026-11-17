@@ -42,6 +42,9 @@ dependencies:
   maplibre_gl: 0.28.0
   # Keeps clicks on Flutter overlays from reaching the map platform view (web).
   pointer_interceptor: 0.10.1+3
+  # Backend connection layer (A5.3a); exact versions, no code generation.
+  supabase_flutter: 2.18.3
+  flutter_riverpod: 3.5.0
 
 dev_dependencies:
   flutter_test:

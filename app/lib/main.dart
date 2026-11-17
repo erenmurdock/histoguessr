@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
+import 'dev/api/api_bootstrap.dart';
 import 'dev/gallery/gallery_page.dart';
 import 'dev/map/map_page.dart';
 import 'dev/storage/storage_check_page.dart';
@@ -9,11 +11,12 @@ import 'dev/year/year_slider_page.dart';
 import 'l10n/app_localizations.dart';
 
 /// `--dart-define=DEV_PAGE=storage` opens the R2 check page, `DEV_PAGE=year`
-/// the year slider page, `DEV_PAGE=map` the map trial page (dev only).
+/// the year slider page, `DEV_PAGE=map` the map trial page, `DEV_PAGE=api`
+/// the Supabase API check page (dev only).
 const String _devPage = String.fromEnvironment('DEV_PAGE');
 
 void main() {
-  runApp(const HistoGuessrApp());
+  runApp(const ProviderScope(child: HistoGuessrApp()));
 }
 
 class HistoGuessrApp extends StatefulWidget {
@@ -28,6 +31,7 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
 
   Widget _home() => switch (_devPage) {
     'storage' => const StorageCheckPage(),
+    'api' => const ApiBootstrap(),
     'map' => MapPage(onLocaleChanged: (l) => setState(() => _locale = l)),
     'year' => YearSliderPage(
       onLocaleChanged: (l) => setState(() => _locale = l),
