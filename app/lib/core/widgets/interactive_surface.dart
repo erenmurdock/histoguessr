@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_opacity.dart';
 import '../theme/app_sizes.dart';
+import 'input_modality.dart';
 
 enum SurfaceRole { button, link, radio }
 
@@ -26,6 +27,7 @@ class InteractiveSurface extends StatefulWidget {
     this.selected,
     this.radius = 0,
     this.focusRingInset = EdgeInsets.zero,
+    this.focusNode,
   });
 
   /// Builds the visual. `hovered` is always false while disabled.
@@ -43,6 +45,9 @@ class InteractiveSurface extends StatefulWidget {
   /// Shrinks the focus ring relative to the hit area.
   final EdgeInsets focusRingInset;
 
+  /// Optional external focus node (lets a parent move focus here).
+  final FocusNode? focusNode;
+
   @override
   State<InteractiveSurface> createState() => _InteractiveSurfaceState();
 }
@@ -50,6 +55,24 @@ class InteractiveSurface extends StatefulWidget {
 class _InteractiveSurfaceState extends State<InteractiveSurface> {
   bool _hovered = false;
   bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    InputModality.attach();
+    InputModality.keyboardActive.addListener(_onModality);
+  }
+
+  void _onModality() {
+    if (_focused && mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    InputModality.keyboardActive.removeListener(_onModality);
+    InputModality.detach();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +88,8 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       clipBehavior: Clip.none,
       children: [
         widget.builder(context, enabled && _hovered),
-        if (enabled && _focused)
+        // Ring only after keyboard input, like :focus-visible (InputModality).
+        if (enabled && _focused && InputModality.keyboardActive.value)
           Positioned(
             key: const ValueKey('focus-ring'),
             left: inset.left - offset,
@@ -111,6 +135,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       onTap: widget.onTap,
       child: FocusableActionDetector(
         enabled: enabled,
+        focusNode: widget.focusNode,
         mouseCursor: enabled
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,

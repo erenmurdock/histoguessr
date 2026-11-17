@@ -1,0 +1,122 @@
+import '../../core/api/game_error.dart';
+import '../../core/api/models/game_models.dart';
+import '../../core/api/models/guess_models.dart';
+import '../../core/api/models/round_models.dart';
+import '../../core/map/geo_point.dart';
+
+enum GuessPhase {
+  /// Waiting for `start_round` (also while moving to the next round).
+  loading,
+
+  /// A round is open and the player can act.
+  playing,
+
+  /// `submit_guess` is in flight.
+  submitting,
+
+  /// Round finished: [GuessState.result] (or the time-up view when null).
+  result,
+
+  /// `start_round` said the game is over.
+  finished,
+
+  /// Loading failed; [GuessState.error] + retry.
+  failed,
+}
+
+const Object _unset = Object();
+
+/// Immutable state of the guess screen.
+class GuessState {
+  const GuessState({
+    this.phase = GuessPhase.loading,
+    this.meta,
+    this.round,
+    this.game,
+    this.year = defaultYear,
+    this.pin,
+    this.hints = const [],
+    this.remaining,
+    this.result,
+    this.error,
+    this.actionError,
+    this.revealingHint = false,
+  });
+
+  static const int defaultYear = 1900;
+  static const int maxHints = 3;
+
+  final GuessPhase phase;
+  final GameMeta? meta;
+  final RoundView? round;
+  final GameSummary? game;
+  final int year;
+  final GeoPoint? pin;
+  final List<HintCard> hints;
+
+  /// Time left in the round; null when untimed.
+  final Duration? remaining;
+
+  /// Server result of the round; null in [GuessPhase.result] means the round
+  /// was closed by time (0 points, no answer shown).
+  final GuessResult? result;
+
+  /// Why loading failed ([GuessPhase.failed]).
+  final GameError? error;
+
+  /// Non-fatal error of the last action (hint, submit), shown inline.
+  final GameError? actionError;
+  final bool revealingHint;
+
+  bool get isTimed => round?.deadlineAt != null;
+
+  bool get canRevealHint =>
+      phase == GuessPhase.playing &&
+      !revealingHint &&
+      (round?.hintsAvailable ?? 0) > 0 &&
+      hints.length < maxHints;
+
+  bool get showHintButton => (round?.hintsAvailable ?? 0) > 0;
+
+  bool get canSubmit => phase == GuessPhase.playing && pin != null;
+
+  bool get isLastRound {
+    final r = round;
+    final g = game;
+    return r != null && g != null && r.roundNumber >= g.roundCount;
+  }
+
+  GuessState copyWith({
+    GuessPhase? phase,
+    GameMeta? meta,
+    Object? round = _unset,
+    Object? game = _unset,
+    int? year,
+    Object? pin = _unset,
+    List<HintCard>? hints,
+    Object? remaining = _unset,
+    Object? result = _unset,
+    Object? error = _unset,
+    Object? actionError = _unset,
+    bool? revealingHint,
+  }) {
+    return GuessState(
+      phase: phase ?? this.phase,
+      meta: meta ?? this.meta,
+      round: identical(round, _unset) ? this.round : round as RoundView?,
+      game: identical(game, _unset) ? this.game : game as GameSummary?,
+      year: year ?? this.year,
+      pin: identical(pin, _unset) ? this.pin : pin as GeoPoint?,
+      hints: hints ?? this.hints,
+      remaining: identical(remaining, _unset)
+          ? this.remaining
+          : remaining as Duration?,
+      result: identical(result, _unset) ? this.result : result as GuessResult?,
+      error: identical(error, _unset) ? this.error : error as GameError?,
+      actionError: identical(actionError, _unset)
+          ? this.actionError
+          : actionError as GameError?,
+      revealingHint: revealingHint ?? this.revealingHint,
+    );
+  }
+}

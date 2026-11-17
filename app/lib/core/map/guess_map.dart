@@ -1,0 +1,99 @@
+import 'package:flutter/widgets.dart';
+
+import 'geo_point.dart';
+import 'map_overlay.dart';
+import 'nearest_place.dart';
+
+/// Everything the map needs from the card. The map is a platform view, so the
+/// card only talks to this abstraction; widget tests plug in a fake.
+class GuessMapConfig {
+  const GuessMapConfig({
+    required this.overlay,
+    required this.tapEnabled,
+    required this.languageCode,
+    required this.onTap,
+    this.initialBounds,
+  });
+
+  /// Region box to open on; null = world view.
+  final MapBounds? initialBounds;
+  final GuessMapOverlay overlay;
+
+  /// false in the result view: a click must not move the pin.
+  final bool tapEnabled;
+
+  /// App language ("tr", "en") for place names on the map.
+  final String languageCode;
+  final ValueChanged<GeoPoint> onTap;
+}
+
+/// What a concrete map offers to the card.
+abstract class GuessMapDelegate {
+  void zoomIn();
+  void zoomOut();
+  void panBy(double dx, double dy);
+
+  /// Current map centre, null before the map is ready.
+  GeoPoint? center();
+
+  /// Place labels drawn near [point] (no network, from the loaded map data).
+  Future<List<PlaceCandidate>> placesNear(GeoPoint point);
+
+  /// Result animation (A5.4): how much of the guess -> answer line is drawn
+  /// (0..1) and how far the answer pin / captions have appeared (0..1).
+  void setResultProgress({required double line, required double reveal});
+}
+
+/// Camera of the map (centre + zoom), kept across a rebuild of the platform
+/// view (A5.3c: the map moves between the card and the enlarged panel).
+class GuessCameraSnapshot {
+  const GuessCameraSnapshot(this.center, this.zoom);
+
+  final GeoPoint center;
+  final double zoom;
+}
+
+/// Handle the card holds; the map attaches its [GuessMapDelegate] to it.
+class GuessMapController {
+  GuessMapDelegate? _delegate;
+
+  /// Last camera written by the map when it went away; a new map instance
+  /// opens there instead of on the region box. Null until a map is disposed.
+  GuessCameraSnapshot? savedCamera;
+
+  /// Last result animation values; a map that attaches later (the single map
+  /// moves between the card and the enlarged panel) starts from these.
+  /// Defaults = fully drawn, so a map that never animates shows everything.
+  double resultLineProgress = 1;
+  double resultReveal = 1;
+
+  bool get isAttached => _delegate != null;
+
+  void attach(GuessMapDelegate delegate) => _delegate = delegate;
+
+  void detach(GuessMapDelegate delegate) {
+    if (identical(_delegate, delegate)) _delegate = null;
+  }
+
+  void zoomIn() => _delegate?.zoomIn();
+  void zoomOut() => _delegate?.zoomOut();
+  void panBy(double dx, double dy) => _delegate?.panBy(dx, dy);
+  GeoPoint? center() => _delegate?.center();
+
+  /// Sets the result animation values and forwards them to the map.
+  void setResultProgress({required double line, required double reveal}) {
+    resultLineProgress = line;
+    resultReveal = reveal;
+    _delegate?.setResultProgress(line: line, reveal: reveal);
+  }
+
+  Future<List<PlaceCandidate>> placesNear(GeoPoint point) async =>
+      await _delegate?.placesNear(point) ?? const [];
+}
+
+/// Builds the map widget; it must attach itself to [controller].
+typedef GuessMapBuilder = Widget Function(
+  BuildContext context,
+  GuessMapConfig config,
+  GuessMapController controller,
+);

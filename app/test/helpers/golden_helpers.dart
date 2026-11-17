@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
+import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 bool _fontsLoaded = false;
@@ -64,6 +65,7 @@ Future<void> pumpGolden(
 }) async {
   await loadGoldenFonts();
   useTraditionalFocusHighlight();
+  InputModality.reset();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);

@@ -22,6 +22,10 @@ class AppButton extends StatelessWidget {
     this.trailingIcon,
     this.fullWidth = false,
     this.semanticLabel,
+    this.suffixLabel,
+    this.leadingIconColor,
+    this.focusNode,
+    this.dense = false,
   });
 
   final String label;
@@ -35,12 +39,26 @@ class AppButton extends StatelessWidget {
   final bool fullWidth;
   final String? semanticLabel;
 
-  double get _height => switch (size) {
-    AppButtonSize.small => AppSizes.buttonHeight44,
-    AppButtonSize.medium => AppSizes.buttonHeight48,
-    AppButtonSize.large => AppSizes.buttonHeight52,
-    AppButtonSize.xlarge => AppSizes.buttonHeight56,
-  };
+  /// Muted text after the label (e.g. a cost such as "-500").
+  final String? suffixLabel;
+
+  /// Overrides the leading icon colour (default: the label colour).
+  final Color? leadingIconColor;
+
+  /// Lets a parent move the focus to this button (e.g. "Next round").
+  final FocusNode? focusNode;
+
+  /// 40 px high instead of the size's height (short desktop windows, A5.4).
+  final bool dense;
+
+  double get _height => dense
+      ? AppSizes.buttonHeight40
+      : switch (size) {
+          AppButtonSize.small => AppSizes.buttonHeight44,
+          AppButtonSize.medium => AppSizes.buttonHeight48,
+          AppButtonSize.large => AppSizes.buttonHeight52,
+          AppButtonSize.xlarge => AppSizes.buttonHeight56,
+        };
 
   double get _radius => switch (size) {
     AppButtonSize.small || AppButtonSize.medium => AppRadius.r10,
@@ -65,6 +83,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InteractiveSurface(
       semanticLabel: semanticLabel ?? label,
+      focusNode: focusNode,
       onTap: onPressed,
       radius: _radius,
       builder: (context, hovered) {
@@ -86,7 +105,11 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (leadingIcon != null) ...[
-                Icon(leadingIcon, size: AppSizes.icon18, color: iconColor),
+                Icon(
+                  leadingIcon,
+                  size: AppSizes.icon18,
+                  color: leadingIconColor ?? iconColor,
+                ),
                 const SizedBox(width: AppSpacing.s8),
               ],
               Flexible(
@@ -97,6 +120,17 @@ class AppButton extends StatelessWidget {
                   style: _textStyle.copyWith(color: fg),
                 ),
               ),
+              if (suffixLabel != null) ...[
+                const SizedBox(width: AppSpacing.s8),
+                Text(
+                  suffixLabel!,
+                  maxLines: 1,
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
               if (trailingIcon != null) ...[
                 const SizedBox(width: AppSpacing.s8),
                 Icon(trailingIcon, size: AppSizes.icon18, color: iconColor),

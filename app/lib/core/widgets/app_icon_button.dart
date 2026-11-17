@@ -19,6 +19,7 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
     this.variant = AppIconButtonVariant.overlay,
     this.size = AppIconButtonSize.medium44,
+    this.focusNode,
   });
 
   final IconData icon;
@@ -28,6 +29,9 @@ class AppIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppIconButtonVariant variant;
   final AppIconButtonSize size;
+
+  /// Optional external focus node.
+  final FocusNode? focusNode;
 
   double get _side => size == AppIconButtonSize.small36 ? 36 : 44;
   double get _radius =>
@@ -40,6 +44,7 @@ class AppIconButton extends StatelessWidget {
       excludeFromSemantics: true,
       child: InteractiveSurface(
         semanticLabel: semanticLabel,
+        focusNode: focusNode,
         onTap: onPressed,
         radius: _radius,
         builder: (context, hovered) {

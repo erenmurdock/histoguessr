@@ -13,6 +13,8 @@ class InfoPill extends StatelessWidget {
     required this.value,
     this.icon,
     this.highlighted = false,
+    this.semanticLabel,
+    this.delta,
   });
 
   static const double _horizontalPadding = 14;
@@ -22,11 +24,18 @@ class InfoPill extends StatelessWidget {
   final IconData? icon;
   final bool highlighted;
 
+  /// Overrides the spoken text (default: "label value"). An empty [label]
+  /// shows only the value (e.g. the countdown pill).
+  final String? semanticLabel;
+
+  /// Small success-colored gain next to the value ("+6.969", A5.4); null = none.
+  final String? delta;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: '$label $value',
+      label: semanticLabel ?? '$label $value',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -48,15 +57,17 @@ class InfoPill extends StatelessWidget {
               Icon(icon, size: AppSizes.icon16, color: AppColors.accent),
               const SizedBox(width: AppSpacing.s8),
             ],
-            Text(
-              label,
-              maxLines: 1,
-              style: AppTextStyles.labelSmall.copyWith(
-                fontWeight: FontWeight.w400,
-                color: AppColors.textMuted,
+            if (label.isNotEmpty) ...[
+              Text(
+                label,
+                maxLines: 1,
+                style: AppTextStyles.labelSmall.copyWith(
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textMuted,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.s8),
+              const SizedBox(width: AppSpacing.s8),
+            ],
             Text(
               value,
               maxLines: 1,
@@ -68,6 +79,19 @@ class InfoPill extends StatelessWidget {
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
+            if (delta != null) ...[
+              const SizedBox(width: AppSpacing.s8),
+              Text(
+                delta!,
+                key: const ValueKey('score-gain'),
+                maxLines: 1,
+                style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.success,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -1,0 +1,90 @@
+{
+  "version": 8,
+  "name": "HistoGuessr trial (A5.2a)",
+  "glyphs": "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
+  "sources": {
+    "protomaps": {
+      "type": "vector",
+      "url": "pmtiles://{{PMTILES_URL}}",
+      "attribution": "<a href=\"https://protomaps.com\">Protomaps</a> &copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "{{SEA}}" }
+    },
+    {
+      "id": "earth",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "earth",
+      "paint": {
+        "fill-color": "{{LAND}}",
+        "fill-outline-color": "{{STROKE}}"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "protomaps",
+      "source-layer": "water",
+      "paint": { "fill-color": "{{SEA}}" }
+    },
+    {
+      "id": "boundaries-country",
+      "type": "line",
+      "source": "protomaps",
+      "source-layer": "boundaries",
+      "filter": ["==", ["get", "kind"], "country"],
+      "layout": { "line-join": "round" },
+      "paint": {
+        "line-color": "{{STROKE}}",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 7, 1.6]
+      }
+    },
+    {
+      "id": "places-locality",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "minzoom": 3,
+      "filter": [
+        "all",
+        ["==", ["get", "kind"], "locality"],
+        ["<=", ["get", "min_zoom"], 6]
+      ],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 3, 10, 7, 13],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "{{TEXT_SECONDARY}}",
+        "text-halo-color": "{{HALO}}",
+        "text-halo-width": 1.2
+      }
+    },
+    {
+      "id": "places-country",
+      "type": "symbol",
+      "source": "protomaps",
+      "source-layer": "places",
+      "filter": ["==", ["get", "kind"], "country"],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+        "text-font": ["Noto Sans Medium"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 1, 10, 4, 14, 7, 18],
+        "text-max-width": 7,
+        "text-letter-spacing": 0.08
+      },
+      "paint": {
+        "text-color": "{{TEXT_PRIMARY}}",
+        "text-halo-color": "{{HALO}}",
+        "text-halo-width": 1.4
+      }
+    }
+  ]
+}

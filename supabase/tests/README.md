@@ -15,6 +15,8 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a3_3_schema_check.sql` | A3.3 sonrası şema: `a3_2_schema_check` kontrollerinin tamamı + 7 RPC yalnızca authenticated'a açık, Günlük yardımcıları (İstanbul tarihi, 120 sn, tek-günlük indeksi) | A3.3 gönderildikten sonra (`a3_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
 | `a3_3_daily_rpc_tests.sql` | Günlük Meydan Okuma: tarih sınırları, set üretimi (tek kez, aynı sıra, hiç kullanılmamış öncelikli), tek deneme, ipucu yok, 120 sn + tolerans, D = 1500, serbest oyundan dışlama ve set önce oluşturma, `get_daily_status` anahtar kümesi/sızıntı, yetkiler, misafir, yayında < 5 görsel, admin'in günü, kural 4 (İstanbul) | A3.3 gönderildikten sonra | `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped` |
 | `a3_2_game_rpc_tests.sql` | 5 oyun RPC'si: iki kullanıcıyla hile denemeleri, cevap sızıntısı (yanıt alanları birebir + gizli işaretçiler), tek tahmin, sunucu süresi (tolerans, zaman aşımı, terk edilen tur), sıra, görsel seçimi, sayım ↔ oluşturma tutarlılığı, girdi doğrulama, yetkiler | A3.2 gönderildikten sonra | `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped` |
+| `a5_5_schema_check.sql` | A5.5 sonrası: `get_game_summary` özellikleri/yetkileri, istemcinin gizli tablolara hâlâ erişemediği, politika/RLS sayısı, authenticated'ın çalıştırabildiği tam 8 RPC (`a3_3_schema_check` bu 8. RPC'yi "diğer fonksiyon" diye `ok = false` listeler; beklenen) | A5.5 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
+| `a5_5_game_summary_tests.sql` | `get_game_summary`: bitmemiş/terk edilmiş oyunda `55000 game_not_finished` (veri yok), başkasının/olmayan oyun aynı `P0002`, anon/service_role reddi, serbest ve günlük oyun özeti, anahtar kümesi, sızıntı (prompt/model/iç başlık/ipucu/kaynak), puanların `guesses` ile eşitliği, ipucu cezası, yıl farkı, zaman aşımı turu | A5.5 gönderildikten sonra | `A5.5 game summary tests: N passed, 0 failed, 0 skipped` |
 | `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
 
 ## A3.4 API hile denemesi
@@ -126,6 +128,12 @@ Push öncesi sıra: (1) `python supabase	ests3_1_scoring_vectors.py --check`, (
 8. `a3_3_daily_rpc_tests.sql` → `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped`
 
 Not: `a3_3_daily_rpc_tests.sql` işlem içinde (geri alınır) tüm günlük satırlarını siler ve mevcut görselleri `draft` yapar; kalıcı hiçbir şey değişmez.
+
+## A5.5 kuru deneme ve test sırası
+
+Kuru deneme (push öncesi, SQL Editor): `begin;` → `20261118100000_a5_5_game_summary_rpc.sql` → `20261118100100_a5_5_security_assert.sql` (Messages: `A5.5 security assertion passed.`) → aynı işlemde `a5_5_game_summary_tests.sql` (kendi `begin;`/`rollback;` satırlarını çıkar; bilinçli hatayla biter, hepsini geri alır) → ardından `select to_regprocedure('public.get_game_summary(uuid)')` boş dönmeli (rollback kontrolü; fonksiyon henüz yok). Sonra kullanıcı `supabase db push --remote` çalıştırır ve push sonrası sırayla: `a5_5_schema_check.sql` → `a5_5_game_summary_tests.sql` (+ isteğe bağlı eski testlerin tekrarı).
+
+Not: `a5_5_game_summary_tests.sql` işlem içinde (geri alınır) günlük satırlarını siler ve mevcut görselleri `draft` yapar.
 
 ## A3.3 isteğe bağlı elle eşzamanlılık denemesi (günün seti)
 

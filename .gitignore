@@ -13,3 +13,7 @@ content/_local/
 # Python virtualenv and caches
 .venv/
 __pycache__/
+
+# Local run config (A5.3a): real values stay out of git
+app/config/dev.local.json
+app/test/goldens/failures/

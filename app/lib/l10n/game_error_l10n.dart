@@ -1,0 +1,31 @@
+import '../core/api/game_error.dart';
+import 'app_localizations.dart';
+
+extension GameErrorL10n on AppLocalizations {
+  /// User-facing text for a [GameError] (exhaustive over the sealed class).
+  String messageFor(GameError error) => switch (error) {
+    NotAuthenticated() => errorNotAuthenticated,
+    GameNotFound() => errorGameNotFound,
+    RoundNotFound() => errorRoundNotFound,
+    InvalidEra() => errorInvalidEra,
+    InvalidRegion() => errorInvalidRegion,
+    InvalidKind() => errorInvalidKind,
+    InvalidTimeLimit() => errorInvalidTimeLimit,
+    InvalidYear() => errorInvalidYear,
+    InvalidLatitude() => errorInvalidLatitude,
+    InvalidLongitude() => errorInvalidLongitude,
+    GuessIncomplete() => errorGuessIncomplete,
+    GameFinished() => errorGameFinished,
+    GameNotFinished() => errorGameNotFinished,
+    RoundAlreadyGuessed() => errorRoundAlreadyGuessed,
+    RoundClosed() => errorRoundClosed,
+    NoMoreHints() => errorNoMoreHints,
+    HintsDisabled() => errorHintsDisabled,
+    NotEnoughImages() => errorNotEnoughImages,
+    RoundUnavailable() => errorRoundUnavailable,
+    ModeNotSupported() => errorModeNotSupported,
+    NetworkError() => errorNetworkError,
+    ParseError() => errorParseError,
+    UnknownGameError() => errorUnknownGameError,
+  };
+}
