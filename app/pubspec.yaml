@@ -38,6 +38,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   lucide_icons_flutter: ^4.0.3
+  # Pinned exactly (A5.2a trial); the plugin loads MapLibre GL JS itself.
+  maplibre_gl: 0.28.0
+  # Keeps clicks on Flutter overlays from reaching the map platform view (web).
+  pointer_interceptor: 0.10.1+3
 
 dev_dependencies:
   flutter_test:
@@ -60,6 +64,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/map/style.json
   generate: true
 
   fonts:

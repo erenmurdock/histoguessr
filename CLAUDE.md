@@ -163,6 +163,17 @@ Kurallar:
 - Formül artık tek yerde: `private.score_round_with_scale(<A3.1'in 9 argümanı>, p_distance_scale_km)` (D null, ≤ 0, NaN, ∞ → 22023). `private.score_round` (A3.1 imzası) bunu `private.world_scoring_scale_km()` (= 1500) ile çağıran sarmalayıcıdır; sonuçları değişmedi. Üçü de A3.1 private kurallarında (IMMUTABLE, SECURITY DEFINER, search_path '', yalnızca sahip).
 - Testler: `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 A3.1 vektörü D = 1500 ile, 768 girdide sarmalayıcı eşitliği, geçersiz D, bölge CHECK'i, yetkiler).
 
+## Harita denemesi (A5.2a)
+
+**Karar: varsayılan harita OpenFreeMap (herkese açık sunucu, hazır "Liberty" stili); kendi Protomaps PMTiles + R2 yolu yedek olarak kodda duruyor.** Amaç: GeoGuessr gibi mahalle düzeyine yakınlaşma ve Google Haritalar'a benzer açık görünüm. Paket: `maplibre_gl` 0.28.0 (tam sürüm sabit). `flutter_map`/`vector_map_tiles_pmtiles` kullanılmıyor. Deneme, nihai bileşen değil.
+- Yol seçimi tek ayarla: `--dart-define=MAP_SOURCE=openfreemap` (varsayılan) ya da `=pmtiles` (`lib/dev/map/map_config.dart`).
+- OpenFreeMap yolu: `--dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty` (kodda sabit değil; yoksa sayfa anlaşılır hata gösterir). Stil yüklenince `setMapLanguage('tr')` (maplibre_gl belgesindeki yol) yer adı katmanlarını `name:tr` → `name:latin` → `name` sırasına çevirir. Şemada `name:tr` var (OpenMapTiles: place, poi, transportation_name, water_name, waterway, aerodrome_label, mountain_peak).
+- Atıf ZORUNLU: "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" (MapLibre kendi atıf denetimini otomatik ekler; OpenFreeMap kısmını göstermek zorunlu değil ama iyi olur). Dev sayfasında ayrıca sabit metin olarak da görünür; gerçek oyun haritasında da görünür kalmalı. Ticari kullanım serbest (OpenFreeMap SSS). Ek CORS ayarı gerekmez (stil, TileJSON ve tile yanıtlarında `access-control-allow-origin: *`).
+- Yedek yol (PMTiles): `content/_local/maps/protomaps-world-z7-20261116.pmtiles` (Protomaps build 20261116, v4.15.2, `--maxzoom=7`, ~190 MB; gzip), araç `content/_local/tools/go-pmtiles/` (1.31.2); ikisi git dışı. Kendi stilimiz `app/assets/map/style.json` (renkler `lib/dev/map/map_style.dart` içinde `AppColors`'tan: mapSea, mapLand, mapLandStroke), `pmtiles://` protokolü Dart'ta kaydedilir (`pmtiles_protocol_web.dart`), `web/index.html`'de yalnızca `pmtiles.js` (4.4.0, unpkg) etiketi var. Dosyayı R2'ye kullanıcı yükler; `MAP_PMTILES_URL` ile verilir.
+- Web: MapLibre GL JS'yi eklenti kendisi yükler (index.html'e maplibre etiketi KONMAZ).
+- Dev sayfası: `lib/dev/map/`; `flutter run -d chrome --dart-define=DEV_PAGE=map --dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`. İğne MapLibre sembolü (kamerayla senkron; görüntü `dart:ui` ile çizilir). Harita widget'ı test/golden'a girmez.
+- Harita üstündeki Flutter denetimleri (`+/−`, koordinat kartı) `pointer_interceptor` 0.10.1+3 ile sarılır; maplibre_gl belgesi bu konuda bir yol önermiyor (paket kaynağında ve belgelerde geçmiyor), web'de platform view'a sızan tıklamayı flutter.dev'in resmi paketi çözer.
+
 ## Tasarım
 
 - Ekranların tasarımı hazırdır; uygulama tasarıma birebir benzemelidir. Tasarım değerleri promptlarda verilir.
@@ -216,6 +227,7 @@ Kurallar:
 - A3.4 – API hile denemesi ve hile kontrol listesi yazıldı (dal: a3-puanlama): `supabase/dev_seed/a3_4_dev_seed*.sql`, `supabase/tests/api/a3_4_api_cheat_check.py`, `docs/security/anti-cheat-checklist.md`. Betik yalnızca dev'e karşı, kullanıcı tarafından çalıştırılır (sıra: seed → betik → temizlik, bkz. supabase/tests/README.md); `N passed, 0 failed` görülünce tamamlanmış sayılır. Henüz çalıştırılmadı; betik ve SQL'ler yalnızca sözdizimi ve migration'larla elle karşılaştırıldı.
 - A4.1 – Görsel yükleme betiği yazıldı (dal: a4-icerik): `content/tools/upload/`. 40 ağsız birim testi geçti, sentetik görselle dry-run denendi. Gerçek R2'ye yükleme ve SQL'in dev'de çalıştırılması kullanıcı tarafından yapılınca tamamlanmış sayılır; henüz yapılmadı.
 - A5.1 – Yıl kaydırıcısı yazıldı (dal: a5-oyun-cekirdegi): `YearSliderCard`, `YearScale`, minimum l10n, DEV_PAGE=year, birim/widget/golden testleri. Oyun ekranına henüz bağlanmadı.
+- A5.2a – Harita denemesi (dal: a5-oyun-cekirdegi): varsayılan OpenFreeMap Liberty (Türkçe etiketler, `MAP_STYLE_URL`), yedek Protomaps PMTiles/R2 (`MAP_SOURCE=pmtiles`), `DEV_PAGE=map`. Önceki PMTiles yolu yerel sunucuyla tarayıcıda doğrulanmıştı; OpenFreeMap yolu ve pointer_interceptor derlendi ama tarayıcıda henüz denenmedi (kullanıcı deneyecek).
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
@@ -238,3 +250,8 @@ Kurallar:
 - A3.4 betiği her çalışmada dev'de 2 anonim kullanıcı ve bugünün günlük setini bırakır; kimlikleri çıktıda listelenir, temizlik README'de.
 - A4.1 betiği gerçek R2 ve gerçek SQL Editor çalıştırmasıyla denenmedi. HEIC desteklenmiyor; durum her zaman `published` (taslak/düzenleme/silme yok, A8'de admin paneli); CMYK/özel profilli görseller yalnızca sentetik testlerle doğrulandı. Gerçek R2 yüklemesinde boto3 sürümünün R2 ile uyumu (checksum başlıkları) ilk gerçek çalıştırmada görülecek.
 - Canlı R2 bucket'ı, kendi alan adı ve canlı CORS ayarı A10'da.
+- Harita: OpenFreeMap herkese açık sunucusu ücretsiz ve bağışla yürüyor; SLA/destek yok, kullanım şartlarında "istediği zaman kapatabilir" yazıyor (tos). Canlıdan önce karar: (a) bu yolla devam + ileride Pro plan/destek, ya da (b) geçiş yolu: aynı OpenMapTiles şemasıyla kendi barındırma (OpenFreeMap haftalık planet PMTiles/MBTiles indirmesi veriyor; R2'ye PMTiles + kendi stilimiz/Liberty kopyası) ya da Protomaps yedek yolu. Geçiş `MAP_SOURCE` ayarıyla kodda hazır; Liberty stilini kendi adresimizden sunmak için stil JSON'u barındırılmalı (glyph/sprite adresleri `tiles.openfreemap.org` olduğundan onlar da taşınmalı).
+- Harita: stil, glyph, sprite ve tile OpenFreeMap'ten; MapLibre GL JS 6.16.0 (ve PMTiles yolunda pmtiles.js 4.4.0) unpkg CDN'den yükleniyor; canlıda kendimiz barındıracağız (`MapLibreMap.webLibrarySource`; CSP ve .mjs MIME türü gözden geçirilecek).
+- Harita: PMTiles yedek yolunun glyph'leri Protomaps'in kamuya açık adresinden (`protomaps.github.io/basemaps-assets`) geliyor; yedek canlıya alınırsa R2'ye taşınmalı. R2 CORS'ta `AllowedHeaders: Range` ve `ExposeHeaders: Content-Range, Content-Length, ETag, Accept-Ranges` gerekir.
+- Harita: `setMapLanguage('tr')` yedek zinciri `name:tr → name:latin → name` (yerel ad yerine Latin harfli ad); yalnızca yerel ad isteniyorsa katman başına `text-field` özelleştirilmeli.
+- Harita: `pointer_interceptor` düzeltmesi derlendi ama tarayıcıda denenmedi.

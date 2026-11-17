@@ -3,12 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'dev/gallery/gallery_page.dart';
+import 'dev/map/map_page.dart';
 import 'dev/storage/storage_check_page.dart';
 import 'dev/year/year_slider_page.dart';
 import 'l10n/app_localizations.dart';
 
 /// `--dart-define=DEV_PAGE=storage` opens the R2 check page, `DEV_PAGE=year`
-/// the year slider page (dev only).
+/// the year slider page, `DEV_PAGE=map` the map trial page (dev only).
 const String _devPage = String.fromEnvironment('DEV_PAGE');
 
 void main() {
@@ -27,6 +28,7 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
 
   Widget _home() => switch (_devPage) {
     'storage' => const StorageCheckPage(),
+    'map' => const MapPage(),
     'year' => YearSliderPage(
       onLocaleChanged: (l) => setState(() => _locale = l),
     ),
