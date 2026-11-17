@@ -27,6 +27,15 @@ abstract final class AppSizes {
   static const double guessSidebarWidth = 380;
   static const double guessStackBreakpoint = 900;
 
+  /// Enlarged map panel (A5.3c): fractions of the photo area (width and
+  /// height), the level used first, the gap to the photo corner, the size
+  /// change animation and the shadow.
+  static const List<double> guessMapPanelFractions = [0.5, 0.65, 0.85];
+  static const int guessMapPanelDefaultLevel = 1;
+  static const double guessMapPanelInset = 12;
+  static const Duration guessMapPanelAnimation = Duration(milliseconds: 200);
+  static const double guessMapPanelShadowBlur = 24;
+
   static const double maxContentWidth = 1440;
   static const double pagePaddingDesktop = 32;
   static const double pagePaddingMobile = 16;

@@ -36,6 +36,7 @@ class ZoomablePhoto extends StatefulWidget {
     required this.labels,
     this.semanticLabel,
     this.topLeft,
+    this.controlsAtLeft = false,
   });
 
   static const double _step = 1.5;
@@ -48,6 +49,10 @@ class ZoomablePhoto extends StatefulWidget {
 
   /// Overlay at the top left (e.g. an [ImageKindBadge]).
   final Widget? topLeft;
+
+  /// true = the zoom / full-screen buttons sit at the bottom left, stacked
+  /// (the enlarged map panel covers the bottom right).
+  final bool controlsAtLeft;
 
   @override
   State<ZoomablePhoto> createState() => _ZoomablePhotoState();
@@ -94,30 +99,38 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
   @override
   Widget build(BuildContext context) {
     final l = widget.labels;
+    final buttons = [
+      AppIconButton(
+        icon: LucideIcons.zoomIn,
+        semanticLabel: l.zoomIn,
+        onPressed: () => _zoomBy(ZoomablePhoto._step),
+      ),
+      AppIconButton(
+        icon: LucideIcons.zoomOut,
+        semanticLabel: l.zoomOut,
+        onPressed: () => _zoomBy(1 / ZoomablePhoto._step),
+      ),
+      AppIconButton(
+        icon: LucideIcons.maximize,
+        semanticLabel: l.fullscreen,
+        onPressed: _openFullscreen,
+      ),
+    ];
+    const gap = SizedBox(width: AppSpacing.s8, height: AppSpacing.s8);
+    Widget controls(Axis axis) => Flex(
+      direction: axis,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < buttons.length; i++) ...[
+          if (i > 0) gap,
+          buttons[i],
+        ],
+      ],
+    );
     return PhotoFrame(
       topLeft: widget.topLeft,
-      bottomRight: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppIconButton(
-            icon: LucideIcons.zoomIn,
-            semanticLabel: l.zoomIn,
-            onPressed: () => _zoomBy(ZoomablePhoto._step),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          AppIconButton(
-            icon: LucideIcons.zoomOut,
-            semanticLabel: l.zoomOut,
-            onPressed: () => _zoomBy(1 / ZoomablePhoto._step),
-          ),
-          const SizedBox(width: AppSpacing.s8),
-          AppIconButton(
-            icon: LucideIcons.maximize,
-            semanticLabel: l.fullscreen,
-            onPressed: _openFullscreen,
-          ),
-        ],
-      ),
+      bottomRight: widget.controlsAtLeft ? null : controls(Axis.horizontal),
+      bottomLeft: widget.controlsAtLeft ? controls(Axis.vertical) : null,
       child: InteractiveViewer(
         key: _viewerKey,
         transformationController: _transform,

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../map/coordinate_format.dart';
 import '../map/geo_point.dart';
@@ -16,8 +14,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_card.dart';
 import 'app_icon_button.dart';
-import 'input_modality.dart';
-import 'interactive_surface.dart';
+import 'where_map_box.dart';
 
 /// Already-localized texts of [WhereCard].
 class WhereLabels {
@@ -33,6 +30,8 @@ class WhereLabels {
     required this.nearPlace,
     required this.nearestPlace,
     required this.coordinates,
+    this.expand,
+    this.expandedPlaceholder,
   });
 
   final String title;
@@ -56,6 +55,31 @@ class WhereLabels {
   /// "En yakın: NAME" / "Nearest: NAME".
   final String Function(String name) nearestPlace;
   final CoordinateLabels coordinates;
+
+  /// "Enlarge map" (null = the card has no such button).
+  final String? expand;
+
+  /// Text of the placeholder shown while the map is enlarged.
+  final String? expandedPlaceholder;
+}
+
+/// Map configuration shared by the card's map and the enlarged panel's map.
+GuessMapConfig buildWhereMapConfig({
+  required GeoPoint? selected,
+  required WhereResult? result,
+  required String? regionId,
+  required String languageCode,
+  required ValueChanged<GeoPoint> onChanged,
+}) {
+  return GuessMapConfig(
+    initialBounds: boundsForRegion(regionId),
+    overlay: buildMapOverlay(selected: selected, result: result),
+    tapEnabled: result == null,
+    languageCode: languageCode,
+    onTap: (p) {
+      if (result == null) onChanged(p);
+    },
+  );
 }
 
 /// "Where?" card: map with a single pin, zoom buttons and an info row with the
@@ -83,6 +107,10 @@ class WhereCard extends StatefulWidget {
     this.onPlaceChanged,
     this.mapAspectRatio = 2,
     this.showHint = true,
+    this.mapKey,
+    this.mapExpanded = false,
+    this.onExpand,
+    this.expandFocusNode,
   });
 
   final GeoPoint? selected;
@@ -113,19 +141,28 @@ class WhereCard extends StatefulWidget {
   /// Short windows: leaves out the explanatory sentence under the title.
   final bool showHint;
 
+  /// Key of the [WhereMapBox]; the same key on the enlarged panel's box lets
+  /// the single map instance move between the two (A5.3c).
+  final GlobalKey? mapKey;
+
+  /// true while the map lives in the enlarged panel: a quiet placeholder is
+  /// shown instead.
+  final bool mapExpanded;
+
+  /// "Enlarge map" button at the map's top left; null = no button.
+  final VoidCallback? onExpand;
+
+  /// Focus node of the "Enlarge map" button (focus returns here on close).
+  final FocusNode? expandFocusNode;
+
   @override
   State<WhereCard> createState() => _WhereCardState();
 }
 
 class _WhereCardState extends State<WhereCard> {
-  static const double _panStep = 80;
-
   GuessMapController? _ownController;
   GuessMapController get _controller =>
       widget.controller ?? (_ownController ??= GuessMapController());
-
-  late final FocusNode _mapFocus = FocusNode(onKeyEvent: _onKey);
-  bool _showRing = false;
 
   NearestPlace? _place;
   int _resolveToken = 0;
@@ -135,9 +172,6 @@ class _WhereCardState extends State<WhereCard> {
   @override
   void initState() {
     super.initState();
-    InputModality.attach();
-    _mapFocus.addListener(_updateRing);
-    InputModality.keyboardActive.addListener(_updateRing);
     if (widget.selected != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _resolvePlace());
     }
@@ -147,21 +181,6 @@ class _WhereCardState extends State<WhereCard> {
   void didUpdateWidget(WhereCard old) {
     super.didUpdateWidget(old);
     if (old.selected != widget.selected) _resolvePlace();
-  }
-
-  @override
-  void dispose() {
-    _mapFocus.removeListener(_updateRing);
-    _mapFocus.dispose();
-    InputModality.keyboardActive.removeListener(_updateRing);
-    InputModality.detach();
-    super.dispose();
-  }
-
-  // :focus-visible rule shared with the other components (InputModality).
-  void _updateRing() {
-    final show = _mapFocus.hasFocus && InputModality.keyboardActive.value;
-    if (show != _showRing) setState(() => _showRing = show);
   }
 
   Future<void> _resolvePlace() async {
@@ -194,47 +213,6 @@ class _WhereCardState extends State<WhereCard> {
     });
   }
 
-  void _onMapTap(GeoPoint point) {
-    if (_isResult) return;
-    widget.onChanged(point);
-  }
-
-  void _dropAtCenter() {
-    if (_isResult) return;
-    final c = _controller.center();
-    if (c != null) widget.onChanged(c);
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter ||
-        key == LogicalKeyboardKey.space) {
-      _dropAtCenter();
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.arrowLeft) {
-      _controller.panBy(-_panStep, 0);
-    } else if (key == LogicalKeyboardKey.arrowRight) {
-      _controller.panBy(_panStep, 0);
-    } else if (key == LogicalKeyboardKey.arrowUp) {
-      _controller.panBy(0, -_panStep);
-    } else if (key == LogicalKeyboardKey.arrowDown) {
-      _controller.panBy(0, _panStep);
-    } else if (key == LogicalKeyboardKey.add ||
-        key == LogicalKeyboardKey.numpadAdd ||
-        key == LogicalKeyboardKey.equal) {
-      _controller.zoomIn();
-    } else if (key == LogicalKeyboardKey.minus ||
-        key == LogicalKeyboardKey.numpadSubtract) {
-      _controller.zoomOut();
-    } else {
-      return KeyEventResult.ignored;
-    }
-    return KeyEventResult.handled;
-  }
-
   String _coordinateText(GeoPoint p) =>
       formatCoordinate(p, widget.labels.coordinates);
 
@@ -249,18 +227,6 @@ class _WhereCardState extends State<WhereCard> {
   @override
   Widget build(BuildContext context) {
     final l = widget.labels;
-    final overlay = buildMapOverlay(
-      selected: widget.selected,
-      result: widget.result,
-    );
-    final config = GuessMapConfig(
-      initialBounds: boundsForRegion(widget.regionId),
-      overlay: overlay,
-      tapEnabled: !_isResult,
-      languageCode: widget.languageCode,
-      onTap: _onMapTap,
-    );
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -288,7 +254,10 @@ class _WhereCardState extends State<WhereCard> {
             ),
             const SizedBox(height: AppSpacing.s12),
           ],
-          _mapBox(config),
+          AspectRatio(
+            aspectRatio: widget.mapAspectRatio,
+            child: widget.mapExpanded ? _placeholder() : _mapBox(),
+          ),
           const SizedBox(height: AppSpacing.s12),
           _infoRow(),
         ],
@@ -296,85 +265,55 @@ class _WhereCardState extends State<WhereCard> {
     );
   }
 
-  Widget _mapBox(GuessMapConfig config) {
+  Widget _mapBox() {
     final l = widget.labels;
-    const offset = AppSizes.focusRingWidth + AppSizes.focusRingGap;
-    return Semantics(
-      container: true,
-      label: l.mapSemanticLabel,
-      value: _semanticValue(),
-      onTap: _isResult ? null : _dropAtCenter,
-      onTapHint: _isResult ? null : l.mapSemanticHint,
-      child: Focus(
-        focusNode: _mapFocus,
-        child: AspectRatio(
-          aspectRatio: widget.mapAspectRatio,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fill(
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.r10),
-                    border: Border.all(
-                      width: AppSizes.borderWidth,
-                      color: AppColors.borderStrong,
-                    ),
-                  ),
-                  child: ExcludeSemantics(
-                    child: widget.mapBuilder(context, config, _controller),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: AppSpacing.s8,
-                right: AppSpacing.s8,
-                child: PointerInterceptor(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIconButton(
-                        icon: LucideIcons.plus,
-                        semanticLabel: l.zoomIn,
-                        size: AppIconButtonSize.small36,
-                        onPressed: _controller.zoomIn,
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      AppIconButton(
-                        icon: LucideIcons.minus,
-                        semanticLabel: l.zoomOut,
-                        size: AppIconButtonSize.small36,
-                        onPressed: _controller.zoomOut,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (_showRing)
-                Positioned(
-                  key: const ValueKey('where-map-focus-ring'),
-                  left: -offset,
-                  top: -offset,
-                  right: -offset,
-                  bottom: -offset,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          focusRingRadius(AppRadius.r10),
-                        ),
-                        border: Border.all(
-                          color: AppColors.accentLight,
-                          width: AppSizes.focusRingWidth,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+    final expandLabel = l.expand;
+    return WhereMapBox(
+      key: widget.mapKey,
+      config: buildWhereMapConfig(
+        selected: widget.selected,
+        result: widget.result,
+        regionId: widget.regionId,
+        languageCode: widget.languageCode,
+        onChanged: widget.onChanged,
+      ),
+      mapBuilder: widget.mapBuilder,
+      controller: _controller,
+      semanticLabel: l.mapSemanticLabel,
+      semanticValue: _semanticValue(),
+      semanticHint: l.mapSemanticHint,
+      zoomInLabel: l.zoomIn,
+      zoomOutLabel: l.zoomOut,
+      interactive: !_isResult,
+      onDropAtCenter: widget.onChanged,
+      expandButton: widget.onExpand == null || expandLabel == null
+          ? null
+          : AppIconButton(
+              icon: LucideIcons.maximize2,
+              semanticLabel: expandLabel,
+              size: AppIconButtonSize.small36,
+              focusNode: widget.expandFocusNode,
+              onPressed: widget.onExpand,
+            ),
+    );
+  }
+
+  /// Shown instead of the map while it lives in the enlarged panel.
+  Widget _placeholder() {
+    return Container(
+      key: const ValueKey('where-map-placeholder'),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadius.r10),
+        border: Border.all(
+          width: AppSizes.borderWidth,
+          color: AppColors.borderStrong,
         ),
+      ),
+      child: Text(
+        widget.labels.expandedPlaceholder ?? '',
+        style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
       ),
     );
   }

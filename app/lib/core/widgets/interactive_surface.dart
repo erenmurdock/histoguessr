@@ -27,6 +27,7 @@ class InteractiveSurface extends StatefulWidget {
     this.selected,
     this.radius = 0,
     this.focusRingInset = EdgeInsets.zero,
+    this.focusNode,
   });
 
   /// Builds the visual. `hovered` is always false while disabled.
@@ -43,6 +44,9 @@ class InteractiveSurface extends StatefulWidget {
 
   /// Shrinks the focus ring relative to the hit area.
   final EdgeInsets focusRingInset;
+
+  /// Optional external focus node (lets a parent move focus here).
+  final FocusNode? focusNode;
 
   @override
   State<InteractiveSurface> createState() => _InteractiveSurfaceState();
@@ -131,6 +135,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       onTap: widget.onTap,
       child: FocusableActionDetector(
         enabled: enabled,
+        focusNode: widget.focusNode,
         mouseCursor: enabled
             ? SystemMouseCursors.click
             : SystemMouseCursors.basic,

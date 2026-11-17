@@ -5,8 +5,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/round_models.dart';
 import '../../core/format/score_format.dart';
+import '../../core/map/coordinate_format.dart';
+import '../../core/map/guess_map.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -14,11 +17,13 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_header.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/expanded_map_panel.dart';
 import '../../core/widgets/hint_card_tile.dart';
 import '../../core/widgets/image_kind_badge.dart';
 import '../../core/widgets/info_pill.dart';
 import '../../core/widgets/round_progress_dots.dart';
 import '../../core/widgets/where_card.dart';
+import '../../core/widgets/where_map_box.dart';
 import '../../core/widgets/year_slider_card.dart';
 import '../../core/widgets/zoomable_photo.dart';
 import '../../core/year/year_scale.dart';
@@ -49,14 +54,57 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
   /// Sizes derived from the window height (set in build).
   _Metrics _metrics = const _Metrics.relaxed();
 
+  // Enlarged map panel (A5.3c). The level survives rounds (kept in memory for
+  // the whole game, nothing is persisted). One map instance: the GlobalKey
+  // moves the same WhereMapBox between the card and the panel.
+  bool _mapOpen = false;
+  int _mapLevel = AppSizes.guessMapPanelDefaultLevel;
+  final GlobalKey _mapKey = GlobalKey(debugLabel: 'where-map');
+  final GuessMapController _mapController = GuessMapController();
+  final FocusNode _expandFocus = FocusNode(debugLabel: 'expand-map');
+
   GuessController get _controller =>
       ref.read(guessControllerProvider(widget.gameId).notifier);
+
+  @override
+  void dispose() {
+    _expandFocus.dispose();
+    super.dispose();
+  }
+
+  bool _isWide(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= AppSizes.guessStackBreakpoint;
+
+  void _setMapLevel(int level) => setState(() => _mapLevel = level);
+
+  void _openMap() => setState(() => _mapOpen = true);
+
+  /// The player closes the panel: focus returns to "Enlarge map".
+  void _closeMap() {
+    if (!_mapOpen) return;
+    setState(() => _mapOpen = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _expandFocus.requestFocus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final s = ref.watch(guessControllerProvider(widget.gameId));
+
+    // Submitting (by hand or by the countdown), the result or a new round
+    // always closes the enlarged map.
+    ref.listen(guessControllerProvider(widget.gameId), (prev, next) {
+      if (next.phase != GuessPhase.playing && _mapOpen) {
+        setState(() => _mapOpen = false);
+      }
+      if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
+        _mapController.savedCamera = null; // next round starts on its region
+      }
+    });
+    final panelOpen = _mapOpen && s.phase == GuessPhase.playing;
 
     // Same side padding as AppHeader on a phone-width screen.
     final sidePadding =
@@ -72,34 +120,51 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
         children: [
           _header(l, lang, s),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, viewport) {
-                _metrics = _Metrics.forViewport(
-                  viewport.maxHeight,
-                  wide:
-                      MediaQuery.sizeOf(context).width >=
-                      AppSizes.guessStackBreakpoint,
-                );
-                return SingleChildScrollView(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppSizes.maxContentWidth,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          sidePadding,
-                          _Metrics.topPadding,
-                          sidePadding,
-                          _metrics.bottomPadding,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                LayoutBuilder(
+                  builder: (context, viewport) {
+                    _metrics = _Metrics.forViewport(
+                      viewport.maxHeight,
+                      wide:
+                          MediaQuery.sizeOf(context).width >=
+                          AppSizes.guessStackBreakpoint,
+                    );
+                    return SingleChildScrollView(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: AppSizes.maxContentWidth,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              sidePadding,
+                              _Metrics.topPadding,
+                              sidePadding,
+                              _metrics.bottomPadding,
+                            ),
+                            child: _body(context, l, lang, s),
+                          ),
                         ),
-                        child: _body(context, l, lang, s),
+                      ),
+                    );
+                  },
+                ),
+                // Narrow layout: the map fills the body, the header (with the
+                // clock) stays visible.
+                if (panelOpen && !_isWide(context))
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: AppColors.background,
+                      child: Padding(
+                        padding: EdgeInsets.all(sidePadding),
+                        child: _mapPanel(l, lang, s, fullscreen: true),
                       ),
                     ),
                   ),
-                );
-              },
+              ],
             ),
           ),
         ],
@@ -274,21 +339,16 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
             ],
           );
         }
+        final photoWidth = _metrics.photoWidth(
+          constraints.maxWidth - AppSizes.guessSidebarWidth - AppSpacing.s24,
+        );
+        // Photo + sidebar stay together (gap 24) and are centred as a block.
         return Row(
           key: const ValueKey('guess-columns'),
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) => Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox(
-                    width: _metrics.photoWidth(box.maxWidth),
-                    child: left,
-                  ),
-                ),
-              ),
-            ),
+            SizedBox(width: photoWidth, child: left),
             const SizedBox(width: AppSpacing.s24),
             SizedBox(width: AppSizes.guessSidebarWidth, child: right),
           ],
@@ -308,17 +368,46 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ZoomablePhoto(
-          key: ValueKey('photo-${round.roundId}'),
-          image: ref.watch(guessImageProviderProvider)(
-            round.image.urlFor(urls),
-          ),
-          labels: l.zoomablePhotoLabels,
-          semanticLabel: l.guessPhotoSemantic,
-          topLeft: ImageKindBadge(
-            kind: real ? ImageKind.real : ImageKind.ai,
-            label: real ? l.guessKindReal : l.guessKindAi,
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final wideOpen =
+                _mapOpen && s.phase == GuessPhase.playing && _isWide(context);
+            final fraction = AppSizes.guessMapPanelFractions[_mapLevel];
+            // PhotoFrame is 3:2; the panel is a fraction of the photo area.
+            final photoHeight = box.maxWidth / (3 / 2);
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                ZoomablePhoto(
+                  key: ValueKey('photo-${round.roundId}'),
+                  image: ref.watch(guessImageProviderProvider)(
+                    round.image.urlFor(urls),
+                  ),
+                  labels: l.zoomablePhotoLabels,
+                  semanticLabel: l.guessPhotoSemantic,
+                  controlsAtLeft: wideOpen,
+                  topLeft: ImageKindBadge(
+                    kind: real ? ImageKind.real : ImageKind.ai,
+                    label: real ? l.guessKindReal : l.guessKindAi,
+                  ),
+                ),
+                if (wideOpen)
+                  Positioned(
+                    right: AppSizes.guessMapPanelInset,
+                    bottom: AppSizes.guessMapPanelInset,
+                    child: _mapPanel(
+                      l,
+                      lang,
+                      s,
+                      size: Size(
+                        box.maxWidth * fraction,
+                        photoHeight * fraction,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.s12),
         Text(
@@ -397,6 +486,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
           mapAspectRatio: _metrics.mapAspectRatio,
           showHint: !_metrics.compact,
           regionId: s.meta?.regionId,
+          controller: _mapController,
+          mapKey: _mapKey,
+          mapExpanded: _mapOpen && s.phase == GuessPhase.playing,
+          expandFocusNode: _expandFocus,
+          onExpand: s.phase == GuessPhase.playing ? _openMap : null,
           onPlaceChanged: (text) {
             if (mounted && text != _place) setState(() => _place = text);
           },
@@ -448,6 +542,58 @@ class _GuessScreenState extends ConsumerState<GuessScreen> {
           _InlineError(error: s.actionError!),
         ],
       ],
+    );
+  }
+}
+
+extension on _GuessScreenState {
+  /// The enlarged panel: the same [WhereMapBox] (same GlobalKey) the card
+  /// shows while closed.
+  Widget _mapPanel(
+    AppLocalizations l,
+    String lang,
+    GuessState s, {
+    Size? size,
+    bool fullscreen = false,
+  }) {
+    final wl = l.whereLabels;
+    final pin = s.pin;
+    final String value;
+    if (pin == null) {
+      value = wl.noPin;
+    } else {
+      final coords = formatCoordinate(pin, wl.coordinates);
+      value = _place == null ? coords : '$_place, $coords';
+    }
+    final last = AppSizes.guessMapPanelFractions.length - 1;
+    return ExpandedMapPanel(
+      labels: l.expandedMapPanelLabels,
+      size: size,
+      showSizeButtons: !fullscreen,
+      onClose: _closeMap,
+      onLarger: _mapLevel < last ? () => _setMapLevel(_mapLevel + 1) : null,
+      onSmaller: _mapLevel > 0 ? () => _setMapLevel(_mapLevel - 1) : null,
+      child: WhereMapBox(
+        key: _mapKey,
+        config: buildWhereMapConfig(
+          selected: s.pin,
+          result: null,
+          regionId: s.meta?.regionId,
+          languageCode: lang,
+          onChanged: _controller.setPin,
+        ),
+        mapBuilder: ref.watch(guessMapBuilderProvider),
+        controller: _mapController,
+        semanticLabel: wl.mapSemanticLabel,
+        semanticValue: value,
+        semanticHint: wl.mapSemanticHint,
+        zoomInLabel: wl.zoomIn,
+        zoomOutLabel: wl.zoomOut,
+        interactive: true,
+        onDropAtCenter: _controller.setPin,
+        focusRingInside: true,
+        borderRadius: AppRadius.r14,
+      ),
     );
   }
 }

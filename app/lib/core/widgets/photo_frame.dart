@@ -18,6 +18,7 @@ class PhotoFrame extends StatelessWidget {
     this.semanticLabel,
     this.topLeft,
     this.bottomRight,
+    this.bottomLeft,
     this.caption,
   }) : assert(
          image == null || child == null,
@@ -38,6 +39,7 @@ class PhotoFrame extends StatelessWidget {
   final String? semanticLabel;
   final Widget? topLeft;
   final Widget? bottomRight;
+  final Widget? bottomLeft;
   final Widget? caption;
 
   @override
@@ -79,6 +81,12 @@ class PhotoFrame extends StatelessWidget {
                 right: _slotInset,
                 bottom: _slotInset,
                 child: bottomRight!,
+              ),
+            if (bottomLeft != null)
+              Positioned(
+                left: _slotInset,
+                bottom: _slotInset,
+                child: bottomLeft!,
               ),
             if (caption != null)
               Positioned(

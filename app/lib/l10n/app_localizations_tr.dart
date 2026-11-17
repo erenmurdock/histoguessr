@@ -62,6 +62,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get whereZoomOut => 'Uzaklaştır';
 
   @override
+  String get whereExpand => 'Haritayı büyüt';
+
+  @override
+  String get whereLarger => 'Daha büyük';
+
+  @override
+  String get whereSmaller => 'Daha küçük';
+
+  @override
+  String get whereClose => 'Haritayı kapat';
+
+  @override
+  String get whereExpandedPlaceholder => 'Harita büyütüldü';
+
+  @override
+  String get whereExpandedPanelSemantic => 'Büyütülmüş tahmin haritası';
+
+  @override
   String get whereNoPin => 'Henüz iğne bırakılmadı';
 
   @override

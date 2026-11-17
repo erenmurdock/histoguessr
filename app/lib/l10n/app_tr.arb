@@ -17,6 +17,12 @@
   "whereMapSemanticHint": "İğneyi harita merkezine bırak",
   "whereZoomIn": "Yakınlaştır",
   "whereZoomOut": "Uzaklaştır",
+  "whereExpand": "Haritayı büyüt",
+  "whereLarger": "Daha büyük",
+  "whereSmaller": "Daha küçük",
+  "whereClose": "Haritayı kapat",
+  "whereExpandedPlaceholder": "Harita büyütüldü",
+  "whereExpandedPanelSemantic": "Büyütülmüş tahmin haritası",
   "whereNoPin": "Henüz iğne bırakılmadı",
   "whereNearPlace": "{name} civarı",
   "@whereNearPlace": {

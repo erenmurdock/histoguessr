@@ -200,6 +200,42 @@ abstract class AppLocalizations {
   /// **'Uzaklaştır'**
   String get whereZoomOut;
 
+  /// No description provided for @whereExpand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı büyüt'**
+  String get whereExpand;
+
+  /// No description provided for @whereLarger.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha büyük'**
+  String get whereLarger;
+
+  /// No description provided for @whereSmaller.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha küçük'**
+  String get whereSmaller;
+
+  /// No description provided for @whereClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı kapat'**
+  String get whereClose;
+
+  /// No description provided for @whereExpandedPlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita büyütüldü'**
+  String get whereExpandedPlaceholder;
+
+  /// No description provided for @whereExpandedPanelSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyütülmüş tahmin haritası'**
+  String get whereExpandedPanelSemantic;
+
   /// No description provided for @whereNoPin.
   ///
   /// In tr, this message translates to:

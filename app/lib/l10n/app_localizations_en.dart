@@ -62,6 +62,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereZoomOut => 'Zoom out';
 
   @override
+  String get whereExpand => 'Enlarge map';
+
+  @override
+  String get whereLarger => 'Larger';
+
+  @override
+  String get whereSmaller => 'Smaller';
+
+  @override
+  String get whereClose => 'Close map';
+
+  @override
+  String get whereExpandedPlaceholder => 'Map enlarged';
+
+  @override
+  String get whereExpandedPanelSemantic => 'Enlarged guess map';
+
+  @override
   String get whereNoPin => 'No pin dropped yet';
 
   @override

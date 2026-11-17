@@ -40,9 +40,22 @@ abstract class GuessMapDelegate {
   Future<List<PlaceCandidate>> placesNear(GeoPoint point);
 }
 
+/// Camera of the map (centre + zoom), kept across a rebuild of the platform
+/// view (A5.3c: the map moves between the card and the enlarged panel).
+class GuessCameraSnapshot {
+  const GuessCameraSnapshot(this.center, this.zoom);
+
+  final GeoPoint center;
+  final double zoom;
+}
+
 /// Handle the card holds; the map attaches its [GuessMapDelegate] to it.
 class GuessMapController {
   GuessMapDelegate? _delegate;
+
+  /// Last camera written by the map when it went away; a new map instance
+  /// opens there instead of on the region box. Null until a map is disposed.
+  GuessCameraSnapshot? savedCamera;
 
   bool get isAttached => _delegate != null;
 

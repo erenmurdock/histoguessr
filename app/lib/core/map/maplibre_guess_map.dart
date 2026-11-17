@@ -114,6 +114,13 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   @override
   void dispose() {
+    final camera = _map?.cameraPosition;
+    if (_styleReady && camera != null) {
+      widget.controller.savedCamera = GuessCameraSnapshot(
+        GeoPoint(camera.target.latitude, camera.target.longitude),
+        camera.zoom,
+      );
+    }
     widget.controller.detach(this);
     super.dispose();
   }
@@ -186,7 +193,16 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       );
 
       _styleReady = true;
-      await _moveToInitial(animate: false);
+      final saved = widget.controller.savedCamera;
+      if (saved != null) {
+        // A previous map instance (card <-> enlarged panel) left its camera.
+        widget.controller.savedCamera = null;
+        await c.moveCamera(
+          CameraUpdate.newLatLngZoom(_latLng(saved.center), saved.zoom),
+        );
+      } else {
+        await _moveToInitial(animate: false);
+      }
       await _syncOverlay();
     });
   }

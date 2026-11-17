@@ -18,6 +18,7 @@ abstract final class AppColors {
   static const Color mapSea = Color(0xFF1E2A2A);
   static const Color mapLand = Color(0xFF5C4D38);
   static const Color mapLandStroke = Color(0xFF7A6648);
+  static const Color shadow = Color(0xFF000000);
   static const Color inactive = Color(0xFF4A3F32);
 
   static const Color scoreHigh = Color(0xFFE3A945);

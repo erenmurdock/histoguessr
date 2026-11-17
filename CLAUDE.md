@@ -218,9 +218,22 @@ Ekran yok; oyun ekranları (A5.3b) bunun üstüne kurulur. Paketler (tam sürüm
 - Testler (ağsız): `test/features/guess/guess_controller_test.dart` (sahte `GameApi`/saat/ticker: `test/helpers/fake_game_api.dart`), `guess_screen_test.dart` (sahte harita/görsel), `test/app/app_router_test.dart`, `test/core/api/game_meta_test.dart`, `test/core/widgets/guess_widgets_test.dart`, `test/core/format/score_format_test.dart`; golden: `test/goldens/guess_screen_golden_test.dart` (`guess_screen_desktop|result`, 1440×900; güncelleme YALNIZCA `flutter test --update-goldens test/goldens/guess_screen_golden_test.dart`).
 - Çalıştırma (app/ içinde): `flutter run -d chrome --dart-define-from-file=config/dev.local.json --dart-define=DEV_PAGE=api` (oyun oluştur → "Ekranda aç"); doğrudan: `flutter run -d chrome --dart-define-from-file=config/dev.local.json --web-port=5000` sonra `http://localhost:5000/oyun/<game_id>` (DEV_PAGE gerekmez).
 
+## Büyüyen harita paneli (A5.3c)
+
+Tahmin ekranında harita, fotoğrafın üstünde sağ alt köşeye sabitlenmiş bir panel olarak büyür (kullanıcı onaylı tasarım sapması).
+- Bileşenler: `lib/core/widgets/where_map_box.dart` (`WhereMapBox`: harita + +/− + klavye + odak halkası + Semantics; verilen alanı doldurur), `expanded_map_panel.dart` (`ExpandedMapPanel`: kabuk, üst kenar düğme grubu büyüt ↖ / küçült ↘ / kapat ✕, Esc kapatır, açılışta odak panele, boyut animasyonu 200 ms [`MediaQuery.disableAnimationsOf` ise yok]), `WhereCard` (yeni: `mapKey`, `mapExpanded`, `onExpand`, `expandFocusNode`; `WhereLabels.expand/expandedPlaceholder` null ise düğme yok), `buildWhereMapConfig` (kart ve panel aynı yapılandırmayı kullanır). "Haritayı büyüt" düğmesi (maximize-2) haritanın SOL ÜST köşesinde ayrı durur (+/− sütununa eklenmedi). `AppIconButton`/`InteractiveSurface` yeni isteğe bağlı `focusNode`; `PhotoFrame.bottomLeft`; `ZoomablePhoto.controlsAtLeft`.
+- Tek harita örneği: ekran bir `GlobalKey` + tek `GuessMapController` tutar; `WhereMapBox` aynı anahtarla kapalıyken kartta, açıkken panelde durur (aynı karede ebeveyn değişimi State'i korur, ikinci MapLibre örneği yok). Kartta harita yerine "Harita büyütüldü" yer tutucusu (aynı en-boy oranı). Yedek: platform view yine de yeniden oluşursa `GuessMapController.savedCamera` (merkez + zoom; `MapLibreGuessMap.dispose` yazar, stil yüklenince geri yüklenir; sonuç/yeni tur başında ekran sıfırlar). Resize: yalnızca MapLibre GL JS'in kendi ResizeObserver'ına güvenilir; kamera "dürtme" hilesi YOK.
+- Boyut: fotoğraf alanının %50 / %65 / %85'i (genişlik ve yükseklik; `AppSizes.guessMapPanelFractions`, başlangıç %65 = `guessMapPanelDefaultLevel`), köşeye boşluk `guessMapPanelInset` 12. Seçilen kademe ekran State'inde (bellekte, oyun boyunca, kalıcı depolama yok); uç kademede ilgili düğme devre dışı. Gölge/saydamlık token'ları: `AppColors.shadow`, `AppOpacity.panelShadow`.
+- Kapanma: Esc / ✕ (odak "Haritayı büyüt" düğmesine döner); gönderim (elle ya da süre bitince otomatik), ara sonuç, yeni tur ve oyun bitti paneli kapatır (`ref.listen`: faz `playing` dışına geçince). Ara sonuç/bitti/gönderim sırasında büyütme düğmesi yok. Panel açıkken yıl kartı, Gönder, süre hapı, özet satırı çalışır; fotoğrafın yakınlaştır/uzaklaştır/tam ekran düğmeleri fotoğrafın SOL ALTINA (dikey sütun) taşınır.
+- Dar düzen (< 900): düğme haritayı gövdeyi kaplayan tam ekran panel olarak açar (üst bar ve süre hapı görünür kalır; yalnızca ✕ ve Esc, kademe düğmesi yok).
+- Düzen düzeltmesi: ≥ 900 px'te fotoğraf + sağ sütun bloğu 24 aralıkla bitişik ve yatayda ortalı (`Row` `mainAxisAlignment.center`).
+- l10n anahtarları: `whereExpand`, `whereLarger`, `whereSmaller`, `whereClose`, `whereExpandedPlaceholder`, `whereExpandedPanelSemantic`.
+- Testler: `test/features/guess/guess_map_panel_test.dart` (sahte harita), golden `test/goldens/guess_screen_map_expanded_golden_test.dart` (`guess_screen_map_expanded`, orta kademe; güncelleme YALNIZCA bu dosya).
+
 ## Tasarım
 
 - Ekranların tasarımı hazırdır; uygulama tasarıma birebir benzemelidir. Tasarım değerleri promptlarda verilir.
+- KULLANICI ONAYLI SAPMA (A5.3c): tahmin ekranında harita büyütülebilir (GeoGuessr tarzı panel, aşağıda "Büyüyen harita paneli"). Tasarımda bu yok; bilinçli eklendi.
 - Renk, yazı tipi, boşluk ve köşe değerleri yalnızca tema dosyasında tanımlanır. Ekran kodunda doğrudan renk kodu ya da ölçü yazılmaz.
 - Ana renkler: zemin #15120E, kart #1F1A14, kenarlık #3A3127, vurgu #E3A945, metin #EFE7D6, ikincil metin #B5A88F. Yazı tipleri: başlıklar Fraunces (projede yalnızca 700/Bold var; başka ağırlık kullanma), metin Inter (400, 500, 600, 700).
 - Arayüz metinleri Türkçe ve İngilizce olarak dil dosyalarında tutulur; kodda sabit metin yazılmaz.
@@ -275,9 +288,17 @@ Ekran yok; oyun ekranları (A5.3b) bunun üstüne kurulur. Paketler (tam sürüm
 - A5.2b – "Nerede?" kartı (`WhereCard`) ve harita soyutlaması yazıldı (dal: a5-oyun-cekirdegi): saf mantık + sahte haritalı widget/golden testleri temiz; gerçek harita derlendi ama tarayıcıda henüz denenmedi (POI gizleme, yer adı sorgusu, klavye/odak, pointer_interceptor, sonuç modu çizimi). Oyun ekranına bağlanmadı.
 - A5.3a – Supabase bağlantı katmanı yazıldı (dal: a5-oyun-cekirdegi): yapılandırma + gizli anahtar koruması, anonim kimlik, `GameApi`/`SupabaseGameApi`, modeller, `GameError`, Riverpod sağlayıcıları, `DEV_PAGE=api`. Ağsız testler, analyze ve format temiz; gerçek dev veritabanına karşı dev sayfasıyla henüz denenmedi. Ekran/router yok.
 - A5.3b – Tahmin ekranı yazıldı (dal: a5-oyun-cekirdegi): `go_router` rotası `/oyun/:gameId`, `GuessScreen` + controller (süre, ipucu, gönderim, otomatik süre dolumu, ara sonuç), uygulama açılışında Supabase başlatma, `getGameMeta`. Ağsız testler, golden (yeni dosya), analyze ve format temiz; gerçek dev veritabanı ve tarayıcıda henüz denenmedi. Eski golden'lar değişmedi.
+- A5.3c – Büyüyen harita paneli yazıldı (dal: a5-oyun-cekirdegi): `WhereMapBox`, `ExpandedMapPanel`, tek harita örneği (GlobalKey), 3 kademe, Esc/odak, dar düzende tam ekran, fotoğraf+sütun bloğu düzeni. Ağsız testler, analyze ve format temiz; tarayıcıda henüz denenmedi. Not: `guess_screen_desktop` golden'ı değişti (haritanın sol üstüne yeni "Haritayı büyüt" düğmesi geldi); kullanıcı onayı bekleniyor, güncellenmedi.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
+
+- A5.3c: panel boyut değişiminde (kademe, kapat/aç, pencere boyutu) harita yeniden boyutlanması yalnızca MapLibre GL JS'in kendi ResizeObserver'ına dayanıyor; tarayıcıda doğrulanacak (boş/gerilmiş karo görülürse ayrıca ele alınır).
+- A5.3c: GlobalKey ile haritanın kart ↔ panel arasında taşınması (platform view State'inin korunması, kamera ve iğne) tarayıcıda denenmedi; yedek olarak kamera snapshot'ı kodda var.
+- A5.3c: MapLibre canvas DOM odağı alınca Esc/klavye olaylarının Flutter `Focus`'a ulaşıp ulaşmadığı tarayıcıda denenmedi (A5.2b'deki aynı açık nokta).
+- A5.3c: fare üstüne gelince haritanın büyümesi YOK (sonra değerlendirilecek). Mobil (dar) düzenin birebir tasarımı sonraki parça; şimdilik tam ekran harita.
+- A5.3c: 85 % kademede panel fotoğrafın büyük kısmını kaplar; fotoğrafın sol altındaki düğme sütunu panelin soluna sığar ama çok dar fotoğrafta (≈ 320 px) panelle yaklaşabilir.
+- A5.3c: `guess_screen_desktop` golden'ı yeni düğme nedeniyle kırık; onaylanınca `flutter test --update-goldens test/goldens/guess_screen_golden_test.dart` ile güncellenecek.
 
 - A5.3b: tarayıcıda ve gerçek dev veritabanına karşı denenmedi (path URL ile doğrudan `/oyun/<id>`, yenileme, anonim oturumun hazır olması, süre sayacı, otomatik gönderim, ipucu, `games` tablosundan meta okuma, tam ekran fotoğraf, yakınlaştırma). `games_select_own` politikası migration'dan doğrulandı, canlı veritabanında çalıştırılmadı.
 - A5.3b: 1440×800 gibi alçak pencerelerde harita kutusu yassı (≈ 340×130) ve açıklama satırları gizli (kompakt mod); gerçek tarayıcıda kullanılabilirliği denenmedi.
