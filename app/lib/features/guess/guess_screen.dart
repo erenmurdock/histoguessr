@@ -250,12 +250,17 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     // Submitting (by hand or by the countdown), the result or a new round
     // always closes the enlarged map.
     ref.listen(guessControllerProvider(widget.gameId), (prev, next) {
-      if (prev?.phase != next.phase && _mapOpen) {
-        setState(() => _mapOpen = false);
+      final newRound =
+          next.round != null && prev?.round?.roundId != next.round?.roundId;
+      if ((prev?.phase != next.phase || newRound) && _mapOpen) {
+        setState(() => _mapOpen = false); // the level stays remembered
       }
       if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
-        _mapController.savedCamera = null; // next round starts on its region
+        _mapController.savedCamera = null;
       }
+      // A new round opens on the game's region (or the world), not where the
+      // previous round's map was left (the one map instance lives on).
+      if (newRound) _mapController.resetCamera();
       if (next.phase == GuessPhase.result && prev?.phase != GuessPhase.result) {
         _onResultShown(next);
       } else if (prev?.phase == GuessPhase.result &&

@@ -7,6 +7,12 @@ Never connects to the database. Credentials come only from environment
 variables and are never printed, logged or written to disk.
 
 Usage: python histo_upload.py [--inbox DIR] [--dry-run]
+
+Replace mode (A4.2): re-encode an already uploaded image (optionally cropped)
+and overwrite its full/ and thumb/ objects under the SAME storage_key; no new
+row, no answer data, no secret SQL:
+  python histo_upload.py --replace 16_kahire.jpg --crop 18,15,1010,768 [--dry-run]
+  python histo_upload.py --replace-csv content/_local/out/crops/replace.csv [--dry-run]
 """
 
 import argparse
@@ -285,7 +291,26 @@ class Processed:
     warnings: list = field(default_factory=list)
 
 
-def process_image(path):
+def parse_crop(text):
+    """'left,top,right,bottom' (pixels, right/bottom exclusive) -> 4 ints."""
+    try:
+        box = tuple(int(x) for x in str(text).split(","))
+    except ValueError:
+        raise RowError(f"kırpma kutusu 'sol,üst,sağ,alt' (tam sayı) olmalı: {text!r}")
+    if len(box) != 4:
+        raise RowError(f"kırpma kutusu 4 sayı olmalı: {text!r}")
+    return box
+
+
+def apply_crop(img, crop):
+    left, top, right, bottom = crop
+    w, h = img.size
+    if not (0 <= left < right <= w and 0 <= top < bottom <= h):
+        raise RowError(f"kırpma kutusu görsel dışında: {crop} (görsel {w}x{h}, yönlendirme uygulanmış)")
+    return img.crop(crop)
+
+
+def process_image(path, crop=None, min_edge=MIN_LONG_EDGE):
     try:
         img = Image.open(path)
         img.load()
@@ -294,13 +319,15 @@ def process_image(path):
         hint = " (HEIC/HEIF desteklenmiyor; JPEG ya da PNG'ye çevirin)" if ext in (".heic", ".heif") else ""
         raise RowError(f"görsel okunamadı{hint}: {type(ex).__name__}")
     with img:
-        long_edge = max(img.size)
-        if long_edge < MIN_LONG_EDGE:
-            raise RowError(f"görsel çok küçük: uzun kenar {long_edge} px (en az {MIN_LONG_EDGE})")
-        warnings = []
-        if long_edge < FULL_MAX:
-            warnings.append(f"uzun kenar {long_edge} px (1600'den küçük; büyütülmez)")
-        rgb = to_srgb_rgb(img)
+        rgb = to_srgb_rgb(img)  # orientation applied first: the crop box is in these pixels
+    if crop is not None:
+        rgb = apply_crop(rgb, crop)
+    long_edge = max(rgb.size)
+    if long_edge < min_edge:
+        raise RowError(f"görsel çok küçük: uzun kenar {long_edge} px (en az {min_edge})")
+    warnings = []
+    if long_edge < FULL_MAX:
+        warnings.append(f"uzun kenar {long_edge} px (1600'den küçük; büyütülmez)")
     full_img = _resized(rgb, FULL_MAX)
     thumb_img = _resized(rgb, THUMB_MAX)
     full, thumb = encode_webp(full_img, 82), encode_webp(thumb_img, 80)
@@ -550,14 +577,154 @@ def run(inbox, dry_run=False, client_factory=make_r2_client, out_dir=None, origi
     return (1 if stats["rejected"] else 0), stats, sql_path
 
 
+# ---------------------------------------------------------------- replace mode
+def read_replace_csv(path):
+    """Columns: name (manifest source file name), crop ('l,t,r,b', may be empty), file (optional path)."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if "name" not in (reader.fieldnames or []):
+            raise RowError("replace CSV'de 'name' sütunu yok (sütunlar: name, crop, file)")
+        items = []
+        for row in reader:
+            file = (row.get("file") or "").strip()
+            items.append({
+                "name": (row.get("name") or "").strip(),
+                "crop": (row.get("crop") or "").strip() or None,
+                "file": Path(path).parent / file if file else None,
+            })
+        return items
+
+
+def run_replace(items, dry_run=False, client_factory=make_r2_client, out_dir=None,
+                originals_dir=None, stdout=None, now=None, min_edge=MIN_LONG_EDGE):
+    """Overwrite full/ + thumb/ of already uploaded images (same storage_key).
+
+    The database row is untouched, except that width/height (full-size pixel
+    size) differ after a crop: the matching UPDATEs are printed and, outside
+    dry-run, written to out/replace_dims_<time>.sql (optional, no secrets).
+    """
+    out = stdout or sys.stdout
+    out_dir = Path(out_dir) if out_dir else LOCAL / "out"
+    originals_dir = Path(originals_dir) if originals_dir else LOCAL / "originals"
+    manifest_path = out_dir / "manifest.json"
+    stats = {"processed": 0, "replaced": 0, "rejected": 0}
+    updates = []
+
+    def say(msg):
+        print(msg, file=out)
+
+    manifest = load_manifest(manifest_path)
+    client = bucket = None
+    if not dry_run:
+        try:
+            client, bucket = client_factory()
+        except MissingCredentials as ex:
+            say(f"HATA: {ex}")
+            return 1, stats, None
+
+    seen = set()
+    for item in items:
+        name = item["name"]
+        label = f"değiştir ({name or '?'})"
+        try:
+            if not name:
+                raise RowError("name boş")
+            if name in seen:
+                raise RowError("aynı görsel birden çok kez listelenmiş")
+            seen.add(name)
+            matches = [m for m in manifest.values() if m.get("source_name") == name]
+            if len(matches) != 1:
+                raise RowError(f"manifest'te {len(matches)} kayıt bulundu (tam 1 olmalı); önce yüklenmiş olmalı")
+            entry = matches[0]
+            crop = parse_crop(item["crop"]) if item["crop"] else None
+            src = item["file"] or (originals_dir / name)
+            if not Path(src).is_file():
+                raise RowError(f"kaynak dosya bulunamadı: {src}")
+            proc = process_image(src, crop=crop, min_edge=min_edge)
+        except RowError as ex:
+            stats["rejected"] += 1
+            say(f"RED  {label}: {ex}")
+            continue
+        stats["processed"] += 1
+        for w in proc.warnings:
+            say(f"UYARI {label}: {w}")
+        key = entry["storage_key"]
+        box = ",".join(map(str, crop)) if crop else "yok"
+        changed = (proc.width, proc.height) != (entry["width"], entry["height"])
+        update = (
+            f"update public.images set width = {proc.width}, height = {proc.height} "
+            f"where storage_key = {q(key)};"
+        )
+        detail = (
+            f"{key}: kırpma {box}; boyut {entry['width']}x{entry['height']} -> "
+            f"{proc.width}x{proc.height}; full {len(proc.full)} B, thumb {len(proc.thumb)} B"
+        )
+        if dry_run:
+            say(f"TAMAM {label}: {detail} (dry-run)")
+            if changed:
+                updates.append(update)
+            continue
+        try:
+            client.head_object(Bucket=bucket, Key=f"full/{key}")  # must exist: never create orphans
+            upload_pair(client, bucket, key, proc)
+        except Exception as ex:  # noqa: BLE001 - never echo message bodies
+            stats["rejected"] += 1
+            say(f"HATA {label}: yükleme başarısız ({safe_error(ex)})")
+            continue
+        stats["replaced"] += 1
+        entry["width"], entry["height"] = proc.width, proc.height
+        entry["replaced_crop"] = box
+        save_manifest(manifest_path, manifest)
+        if changed:
+            updates.append(update)
+        say(f"DEĞİŞTİRİLDİ {label}: {detail}")
+
+    sql_path = None
+    if updates:
+        say("")
+        say("Boyut değişti: DB'deki images.width/height artık eski. İsteğe bağlı SQL (cevap verisi içermez):")
+        for u in updates:
+            say("  " + u)
+        if not dry_run:
+            stamp = (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y%m%d_%H%M%S")
+            sql_path = out_dir / f"replace_dims_{stamp}.sql"
+            sql_path.write_text("begin;\n" + "\n".join(updates) + "\ncommit;\n", encoding="utf-8")
+            say(f"SQL dosyası: {sql_path}")
+    say("")
+    say(
+        f"Özet: işlendi {stats['processed']}, değiştirildi {stats['replaced']}, "
+        f"reddedildi {stats['rejected']}" + (" (dry-run: yükleme yok)" if dry_run else "")
+    )
+    return (1 if stats["rejected"] else 0), stats, sql_path
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--inbox", default=str(DEFAULT_INBOX))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--replace", metavar="NAME", help="replace mode: manifest source file name")
+    ap.add_argument("--crop", metavar="L,T,R,B", help="replace mode: crop box in pixels (right/bottom exclusive)")
+    ap.add_argument("--replace-csv", metavar="FILE", help="replace mode: CSV with columns name,crop[,file]")
+    ap.add_argument("--min-edge", type=int, default=MIN_LONG_EDGE, help="replace mode: smallest long edge (px)")
     args = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    if args.replace or args.replace_csv:
+        if args.replace and args.replace_csv:
+            print("HATA: --replace ve --replace-csv birlikte kullanılamaz")
+            return 1
+        try:
+            items = (
+                read_replace_csv(args.replace_csv)
+                if args.replace_csv
+                else [{"name": args.replace, "crop": args.crop, "file": None}]
+            )
+        except (RowError, OSError) as ex:
+            print(f"HATA: {ex}")
+            return 1
+        code, _, _ = run_replace(items, dry_run=args.dry_run, min_edge=args.min_edge)
+        return code
     code, _, _ = run(args.inbox, dry_run=args.dry_run)
     return code
 

@@ -513,5 +513,120 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("Özet", buf.getvalue())
 
 
+class ReplaceClient(FakeClient):
+    def __init__(self, fail=False, missing=False):
+        super().__init__(fail)
+        self.missing = missing
+        self.heads = []
+
+    def head_object(self, **kw):
+        self.heads.append(kw["Key"])
+        if self.missing:
+            raise RuntimeError("NoSuchKey")
+
+
+class ReplaceModeTests(unittest.TestCase):
+    """--replace / --replace-csv (A4.2): same storage_key, cropped, no new row."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        inbox = write_inbox(self.root, [base_row()], {"a.jpg": jpeg_bytes((1800, 1200))})
+        code, _, _, out = run_pipeline(inbox, FakeClient())
+        self.assertEqual(code, 0, out)
+        self.out_dir = self.root / "out"
+        self.manifest = json.loads((self.out_dir / "manifest.json").read_text(encoding="utf-8"))
+        self.entry = next(iter(self.manifest.values()))
+
+    def replace(self, crop="100,50,1700,1150", client=None, dry_run=False, min_edge=1000, name="a.jpg"):
+        out = io.StringIO()
+        client = client or ReplaceClient()
+        code, stats, sql = hu.run_replace(
+            [{"name": name, "crop": crop, "file": None}], dry_run=dry_run,
+            client_factory=lambda: (client, "bucket"), out_dir=self.out_dir,
+            originals_dir=self.root / "originals", stdout=out, min_edge=min_edge,
+        )
+        return code, stats, sql, out.getvalue(), client
+
+    def test_parse_crop(self):
+        self.assertEqual(hu.parse_crop("1, 2,30,40"), (1, 2, 30, 40))
+        for bad in ("1,2,3", "a,b,c,d", ""):
+            with self.assertRaises(hu.RowError):
+                hu.parse_crop(bad)
+
+    def test_replaces_same_key_with_cropped_pair(self):
+        code, stats, sql, out, client = self.replace()
+        self.assertEqual((code, stats["replaced"]), (0, 1), out)
+        key = self.entry["storage_key"]
+        self.assertEqual([c["Key"] for c in client.calls], [f"full/{key}", f"thumb/{key}"])
+        self.assertEqual(client.heads, [f"full/{key}"])
+        with Image.open(io.BytesIO(client.calls[0]["Body"])) as im:
+            self.assertEqual(im.size, (1600, 1100))
+        for c in client.calls:
+            self.assertEqual(c["ContentType"], "image/webp")
+            self.assertNotIn(b"EXIF", hu.riff_chunks(c["Body"]))
+        # manifest updated, key unchanged, optional dimension SQL written (no answers)
+        m = json.loads((self.out_dir / "manifest.json").read_text(encoding="utf-8"))
+        e = next(iter(m.values()))
+        self.assertEqual((e["storage_key"], e["width"], e["height"]), (key, 1600, 1100))
+        text = sql.read_text(encoding="utf-8")
+        self.assertIn(f"where storage_key = '{key}'", text)
+        self.assertNotIn("image_answers", text)
+
+    def test_dry_run_uploads_and_writes_nothing(self):
+        before = (self.out_dir / "manifest.json").read_bytes()
+        code, stats, sql, out, client = self.replace(dry_run=True, client=None)
+        self.assertEqual((code, stats["processed"], stats["replaced"]), (0, 1, 0), out)
+        self.assertEqual(client.calls, [])
+        self.assertIsNone(sql)
+        self.assertEqual((self.out_dir / "manifest.json").read_bytes(), before)
+        self.assertIn("dry-run", out)
+        self.assertIn("1600x1067 -> 1600x1100", out)
+
+    def test_no_crop_keeps_size_and_needs_no_sql(self):
+        code, _, sql, out, client = self.replace(crop=None)
+        self.assertEqual(code, 0, out)
+        self.assertIsNone(sql)
+        self.assertEqual(len(client.calls), 2)
+
+    def test_rejections(self):
+        for kwargs, text in (
+            ({"crop": "0,0,5000,5000"}, "görsel dışında"),
+            ({"crop": "0,0,500,500"}, "çok küçük"),
+            ({"name": "nope.jpg"}, "0 kayıt"),
+            ({"crop": "10,10,5,5"}, "görsel dışında"),
+        ):
+            code, stats, _, out, client = self.replace(**kwargs)
+            self.assertEqual((code, stats["replaced"]), (1, 0), out)
+            self.assertIn(text, out)
+            self.assertEqual(client.calls, [])
+
+    def test_min_edge_override(self):
+        code, _, _, out, _ = self.replace(crop="0,0,900,700", min_edge=900)
+        self.assertEqual(code, 0, out)
+
+    def test_missing_object_is_not_created(self):
+        code, stats, _, out, client = self.replace(client=ReplaceClient(missing=True))
+        self.assertEqual((code, stats["replaced"]), (1, 0), out)
+        self.assertEqual(client.calls, [])
+
+    def test_upload_failure_does_not_leak_secrets(self):
+        code, _, _, out, _ = self.replace(client=ReplaceClient(fail=True))
+        self.assertEqual(code, 1)
+        self.assertNotIn(SECRET, out)
+
+    def test_cli_dry_run_csv(self):
+        csv_path = self.root / "replace.csv"
+        csv_path.write_text('name,crop,file\na.jpg,"100,50,1700,1150",\n', encoding="utf-8")
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = hu.main(["--replace-csv", str(csv_path), "--dry-run"])
+        # default manifest/originals are the real _local ones: a.jpg is not there
+        self.assertEqual(code, 1)
+        self.assertIn("RED", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

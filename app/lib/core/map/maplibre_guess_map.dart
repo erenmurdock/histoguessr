@@ -320,12 +320,25 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     }
   }
 
-  Future<void> _moveToInitial({required bool animate}) async {
+  @override
+  void resetCamera() {
+    if (!_styleReady) return; // the style-loaded step opens on the region
+    _enqueue(() => _moveToInitial(animate: false, forceWorld: true));
+  }
+
+  Future<void> _moveToInitial({
+    required bool animate,
+    bool forceWorld = false,
+  }) async {
     final b = widget.config.initialBounds;
     if (b != null) {
       await _fit(b, animate: animate);
-    } else if (!animate) {
+    } else if (!animate && !forceWorld) {
       return; // world view comes from initialCameraPosition
+    } else if (!animate) {
+      await _map?.moveCamera(
+        CameraUpdate.newLatLngZoom(const LatLng(20, 0), 1.5),
+      );
     } else {
       await _map?.animateCamera(
         CameraUpdate.newLatLngZoom(const LatLng(20, 0), 1.5),

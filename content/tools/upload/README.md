@@ -62,6 +62,21 @@ python -m venv .venv
 
 SQL'i çalıştırmayı unutursanız bir sonraki çalıştırma, henüz bir SQL dosyasına girmemiş yüklenmiş görselleri de yeni dosyaya ekler. Bir SQL dosyası çalıştırıldıktan sonra tekrar çalıştırılmamalıdır (storage_key benzersiz olduğundan zaten hata verir).
 
+## Mevcut görselin dosyasını değiştirme (A4.2)
+
+Yüklenmiş bir görseli (ör. kırpılmış hâliyle) AYNI storage_key ile yeniden yükler: `full/` ve `thumb/` nesneleri üzerine yazılır, yeni satır ya da cevap verisi yoktur. Görsel `manifest.json`'daki `source_name` ile bulunur; kaynak varsayılan olarak `content/_local/originals/<ad>`.
+
+```powershell
+# tek görsel, kırpma kutusu komut satırından (sol,üst,sağ,alt; sağ/alt dahil değil; EXIF yönü uygulanmış pikseller)
+.\.venv\Scripts\python content\tools\upload\histo_upload.py --replace 16_kahire.jpg --crop 18,15,1010,768 --dry-run
+# birden çok görsel: CSV sütunları name,crop[,file]
+.\.venv\Scripts\python content\tools\upload\histo_upload.py --replace-csv content\_local\out\crops\replace.csv --dry-run
+```
+
+- `--min-edge N`: uzun kenar alt sınırı (varsayılan 1000); kırpma sonrası küçülen görseller için.
+- Gerçek çalıştırmada nesne önce `head_object` ile doğrulanır (yoksa oluşturulmaz). Kırpma boyutu değiştirirse `images.width/height` eskir: betik `out/replace_dims_<zaman>.sql` (yalnızca `update images set width, height`) yazar; çalıştırmak isteğe bağlıdır.
+- Nesneler `immutable` önbellek başlığıyla yüklendiğinden, aynı adresi önbelleğe almış tarayıcı/CDN eski görseli gösterebilir (gerekirse Cloudflare'de purge).
+
 ## Testler (ağsız)
 
 ```powershell
