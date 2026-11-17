@@ -172,6 +172,16 @@ Kurallar:
 - İkonlar yalnızca Lucide'dan kullanılır.
 - Ekranlar yalnızca lib/core/widgets bileşenleriyle kurulur; yeni bir ortak görünüm gerekirse önce bileşen olarak eklenir.
 
+### Yıl kaydırıcısı ve yıl gösterimi (A5.1)
+
+- Yıl gösterim kuralı (her yerde): yıllar astronomik tamsayı (0 = MÖ 1, −1 = MÖ 2, 1 = MS 1). Ekranda "MS 0" ASLA görünmez. Yıl ≤ 0 → "MÖ", sayı 1 − yıl; yıl ≥ 1 → "MS", sayı yıl. Dönem etiketi l10n'dan (`eraBc`/`eraAd`: MÖ/MS, BC/AD). Yıl sayısında binlik ayırıcı YOK (1909; ileride puanlarda binlik ayırıcı olacak, yıllara uygulanmaz). Tek biçimlendirici: `lib/core/year/year_scale.dart` (`displayYear`, `formatYear`).
+- `YearScale(maxYear)` (aynı dosya, Flutter'sız): alt sınır −2999 (MÖ 3000), üst sınır içinde bulunulan yıl (`YearScale.forClock` ile saat enjekte edilebilir). Kaydırıcı konumu 0..1000, doğrusal olmayan: [0–200] MÖ 3000→0, [200–450] 0→1500, [450–700] 1500→1900, [700–1000] 1900→üst sınır. `positionToYear`, `yearToPosition`, `clampYear`, `stepYear`.
+- `lib/core/widgets/year_slider_card.dart` → `YearSliderCard` ("Ne zaman?" kartı): kontrollü (`year`, `onChanged`, `maxYear`, `labels`); metinler `YearSliderLabels` ile hazır gelir (l10n'dan: `AppLocalizations.yearSliderLabels`, lib/l10n/year_slider_labels_l10n.dart). −10/−1/+1/+10 düğmeleri (AppButton tonal small), sınırda devre dışı; ok tuşları ±1; Semantics (etiket, "MS 1909" değeri, artır/azalt).
+- Yeni tema token'ları: `AppSpacing.s14`, `AppSizes.yearSliderHeight` (28), `AppSizes.scaleLabelRowHeight` (16), `AppTextStyles.yearDisplay` (Fraunces 56/700, tabular).
+- l10n (A5.1'de minimum kuruldu): `app/l10n.yaml`, `lib/l10n/app_tr.arb` (şablon) + `app_en.arb`; üretilen `app_localizations*.dart` lib/l10n içinde, git'e girer. Anahtar ekleyince `flutter gen-l10n` (ya da `flutter pub get`/build) çalıştırılır. MaterialApp delegeleri `main.dart`'ta. Şimdilik yalnızca yıl kartı anahtarları var; diğer ekranlar kendi parçalarında ekler.
+- Dev sayfası: `flutter run -d chrome --dart-define=DEV_PAGE=year` (lib/dev/year, l10n muaf; TR/EN ve sahte üst sınır düğmeleri).
+- Golden'lar ayrı dosyada: `test/goldens/year_slider_golden_test.dart` (`year_slider_ad`, `year_slider_bc`). Güncelleme YALNIZCA `flutter test --update-goldens test/goldens/year_slider_golden_test.dart`; `components_golden_test.dart` asla `--update-goldens` ile çalıştırılmaz.
+
 ## Çalışma kuralları
 
 - Kullanıcıyla Türkçe konuş. Kod, değişken ve dosya adları İngilizce olsun.
@@ -205,6 +215,7 @@ Kurallar:
 - A3.3 – Günlük Meydan Okuma RPC'leri yazıldı (dal: a3-puanlama): `start_daily_game`, `get_daily_status`, günün seti otomatik üretimi, serbest oyundan dışlama, günlükte ipucu yok. Yerelde (PostgreSQL 18, taklit auth) migration'lar ve tüm test betikleri geçti; dev projeye push edilip SQL Editor testleri çalıştırılınca tamamlanmış sayılır.
 - A3.4 – API hile denemesi ve hile kontrol listesi yazıldı (dal: a3-puanlama): `supabase/dev_seed/a3_4_dev_seed*.sql`, `supabase/tests/api/a3_4_api_cheat_check.py`, `docs/security/anti-cheat-checklist.md`. Betik yalnızca dev'e karşı, kullanıcı tarafından çalıştırılır (sıra: seed → betik → temizlik, bkz. supabase/tests/README.md); `N passed, 0 failed` görülünce tamamlanmış sayılır. Henüz çalıştırılmadı; betik ve SQL'ler yalnızca sözdizimi ve migration'larla elle karşılaştırıldı.
 - A4.1 – Görsel yükleme betiği yazıldı (dal: a4-icerik): `content/tools/upload/`. 40 ağsız birim testi geçti, sentetik görselle dry-run denendi. Gerçek R2'ye yükleme ve SQL'in dev'de çalıştırılması kullanıcı tarafından yapılınca tamamlanmış sayılır; henüz yapılmadı.
+- A5.1 – Yıl kaydırıcısı yazıldı (dal: a5-oyun-cekirdegi): `YearSliderCard`, `YearScale`, minimum l10n, DEV_PAGE=year, birim/widget/golden testleri. Oyun ekranına henüz bağlanmadı.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular

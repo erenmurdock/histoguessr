@@ -1,18 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/app_theme.dart';
 import 'dev/gallery/gallery_page.dart';
 import 'dev/storage/storage_check_page.dart';
+import 'dev/year/year_slider_page.dart';
+import 'l10n/app_localizations.dart';
 
-/// `--dart-define=DEV_PAGE=storage` opens the R2 check page (dev only).
+/// `--dart-define=DEV_PAGE=storage` opens the R2 check page, `DEV_PAGE=year`
+/// the year slider page (dev only).
 const String _devPage = String.fromEnvironment('DEV_PAGE');
 
 void main() {
   runApp(const HistoGuessrApp());
 }
 
-class HistoGuessrApp extends StatelessWidget {
+class HistoGuessrApp extends StatefulWidget {
   const HistoGuessrApp({super.key});
+
+  @override
+  State<HistoGuessrApp> createState() => _HistoGuessrAppState();
+}
+
+class _HistoGuessrAppState extends State<HistoGuessrApp> {
+  Locale _locale = const Locale('tr');
+
+  Widget _home() => switch (_devPage) {
+    'storage' => const StorageCheckPage(),
+    'year' => YearSliderPage(
+      onLocaleChanged: (l) => setState(() => _locale = l),
+    ),
+    _ => const GalleryPage(),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +41,15 @@ class HistoGuessrApp extends StatelessWidget {
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
-      home: _devPage == 'storage'
-          ? const StorageCheckPage()
-          : const GalleryPage(),
+      locale: _locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: _home(),
     );
   }
 }

@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "yearSliderTitle": "When?",
+  "yearSliderMaxPoints": "5,000 points",
+  "yearSliderHint": "Year slider (recent eras are wider)",
+  "yearSliderSemanticLabel": "Guessed year",
+  "yearSliderBack10": "Back 10 years",
+  "yearSliderBack1": "Back 1 year",
+  "yearSliderForward1": "Forward 1 year",
+  "yearSliderForward10": "Forward 10 years",
+  "eraBc": "BC",
+  "eraAd": "AD"
+}

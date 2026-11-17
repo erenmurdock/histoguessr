@@ -51,6 +51,7 @@ void main() {
         4,
         8,
         12,
+        14,
         16,
         20,
         24,
@@ -70,6 +71,8 @@ void main() {
 
     test('sizes', () {
       expect(AppSizes.minTouchTarget, 44);
+      expect(AppSizes.yearSliderHeight, 28);
+      expect(AppSizes.scaleLabelRowHeight, 16);
       expect(AppSizes.maxContentWidth, 1440);
       expect(AppSizes.pagePaddingDesktop, 32);
       expect(AppSizes.pagePaddingMobile, 16);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
+import 'package:histoguessr/core/widgets/input_modality.dart';
 
 Future<void> pumpApp(
   WidgetTester tester,
@@ -13,6 +14,7 @@ Future<void> pumpApp(
   FocusManager.instance.highlightStrategy =
       FocusHighlightStrategy.alwaysTraditional;
   addTearDown(() => FocusManager.instance.highlightStrategy = previousStrategy);
+  InputModality.reset();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);

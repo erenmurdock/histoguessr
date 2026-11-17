@@ -1,0 +1,13 @@
+{
+  "@@locale": "tr",
+  "yearSliderTitle": "Ne zaman?",
+  "yearSliderMaxPoints": "5.000 puan",
+  "yearSliderHint": "Yıl kaydırıcısı (yakın dönemler daha geniş)",
+  "yearSliderSemanticLabel": "Tahmin edilen yıl",
+  "yearSliderBack10": "10 yıl geri",
+  "yearSliderBack1": "1 yıl geri",
+  "yearSliderForward1": "1 yıl ileri",
+  "yearSliderForward10": "10 yıl ileri",
+  "eraBc": "MÖ",
+  "eraAd": "MS"
+}

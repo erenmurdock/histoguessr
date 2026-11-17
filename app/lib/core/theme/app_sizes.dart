@@ -16,6 +16,12 @@ abstract final class AppSizes {
   static const double buttonHeight52 = 52;
   static const double buttonHeight56 = 56;
 
+  /// Height of the year slider control (A5.1).
+  static const double yearSliderHeight = 28;
+
+  /// Height of the tick-label row under the year slider (A5.1).
+  static const double scaleLabelRowHeight = 16;
+
   static const double maxContentWidth = 1440;
   static const double pagePaddingDesktop = 32;
   static const double pagePaddingMobile = 16;

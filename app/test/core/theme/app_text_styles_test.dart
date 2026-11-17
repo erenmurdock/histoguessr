@@ -71,6 +71,14 @@ void main() {
           1.0,
           null,
         ),
+        'yearDisplay': (
+          AppTextStyles.yearDisplay,
+          'Fraunces',
+          FontWeight.w700,
+          56,
+          1.0,
+          null,
+        ),
         'bodyLarge': (
           AppTextStyles.bodyLarge,
           'Inter',
@@ -142,6 +150,13 @@ void main() {
         expect(s.letterSpacing, c.$6);
         expect(s.color, AppColors.textPrimary);
       });
+    });
+
+    test('yearDisplay uses tabular figures', () {
+      expect(
+        AppTextStyles.yearDisplay.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
     });
 
     test('scoreHero uses tabular figures', () {

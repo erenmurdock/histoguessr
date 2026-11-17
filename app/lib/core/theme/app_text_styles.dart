@@ -65,6 +65,16 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// Big year readout of the year slider (A5.1).
+  static const TextStyle yearDisplay = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 56,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.textPrimary,
+  );
+
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: fontFamilyBody,
     fontWeight: FontWeight.w400,
