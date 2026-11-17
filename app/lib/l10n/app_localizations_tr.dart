@@ -142,6 +142,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorGameFinished => 'Bu oyun bitti.';
 
   @override
+  String get errorGameNotFinished => 'Bu oyun henüz bitmedi.';
+
+  @override
   String get errorRoundAlreadyGuessed =>
       'Bu tur için zaten tahmin gönderdiniz.';
 
@@ -259,12 +262,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessSubmitting => 'Gönderiliyor…';
 
   @override
-  String get guessSelectionLabel => 'Seçimin:';
-
-  @override
-  String get guessSelectionNoPin => 'iğne bırakılmadı';
-
-  @override
   String get guessResultTimedOut => 'Süre doldu';
 
   @override
@@ -273,14 +270,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessNextRound => 'Sonraki tur';
-
-  @override
-  String get guessFinishedTitle => 'Oyun bitti';
-
-  @override
-  String guessFinishedBody(String score) {
-    return 'Toplam puan: $score';
-  }
 
   @override
   String get guessLoading => 'Tur yükleniyor';
@@ -421,4 +410,193 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessResultMapSemantic => 'Sonuç haritası: tahmin ve doğru konum';
+
+  @override
+  String get gameOverTitle => 'Oyun bitti';
+
+  @override
+  String gameOverSummaryBest(String best) {
+    return 'En iyi turun: $best.';
+  }
+
+  @override
+  String gameOverSummaryBestHardest(String best, String hardest) {
+    return 'En iyi turun: $best. En zorlandığın: $hardest.';
+  }
+
+  @override
+  String gameOverOutOf(String max) {
+    return '/ $max';
+  }
+
+  @override
+  String gameOverRoundN(int n) {
+    return 'Tur $n';
+  }
+
+  @override
+  String get gameOverRoundsTitle => 'Turlar';
+
+  @override
+  String get gameOverColPhoto => 'KARE';
+
+  @override
+  String get gameOverColAnswer => 'DOĞRU CEVAP';
+
+  @override
+  String get gameOverColGuess => 'TAHMİNİN';
+
+  @override
+  String get gameOverColYear => 'YIL';
+
+  @override
+  String get gameOverColLocation => 'KONUM';
+
+  @override
+  String get gameOverColTotal => 'TOPLAM';
+
+  @override
+  String get gameOverKindReal => 'Gerçek fotoğraf';
+
+  @override
+  String get gameOverKindAi => 'AI canlandırma';
+
+  @override
+  String get gameOverNoGuess => 'Tahmin yok';
+
+  @override
+  String gameOverYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gameOverKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String gameOverRowSemantic(
+    int round,
+    String title,
+    String answerYears,
+    String guess,
+    String yearScore,
+    String locationScore,
+    String total,
+  ) {
+    return 'Tur $round: $title, $answerYears. $guess Yıl $yearScore puan, konum $locationScore puan, toplam $total puan.';
+  }
+
+  @override
+  String gameOverGuessSemantic(String year, String detail) {
+    return 'Tahminin $year, $detail.';
+  }
+
+  @override
+  String get gameOverPlayFree => 'Serbest oyna';
+
+  @override
+  String get gameOverCreating => 'Oyun hazırlanıyor';
+
+  @override
+  String get gameOverLoading => 'Oyun özeti yükleniyor';
+
+  @override
+  String get gameOverScoreCardTitle => 'Skor kartın';
+
+  @override
+  String get gameOverModeDaily => 'Günlük meydan okuma';
+
+  @override
+  String get gameOverModeFree => 'Serbest oyun';
+
+  @override
+  String gameOverDateLong(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String gameOverDateShort(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String gameOverShareHeadingDaily(String date) {
+    return 'HistoGuessr · Günlük · $date';
+  }
+
+  @override
+  String get gameOverShareHeadingFree => 'HistoGuessr · Serbest oyun';
+
+  @override
+  String gameOverCardSubtitle(String max, String mode) {
+    return '/ $max · $mode';
+  }
+
+  @override
+  String gameOverCardFooter(String site) {
+    return '$site · Sen de dene';
+  }
+
+  @override
+  String gameOverCardSemantic(String date, String score) {
+    return 'Paylaşılabilir skor kartı: $date, $score puan';
+  }
+
+  @override
+  String gameOverSquareSemantic(String score) {
+    return '$score puan';
+  }
+
+  @override
+  String get gameOverLabelYear => 'Yıl';
+
+  @override
+  String get gameOverLabelLocation => 'Konum';
+
+  @override
+  String get gameOverCopyText => 'Metni kopyala';
+
+  @override
+  String get gameOverDownload => 'Görseli indir';
+
+  @override
+  String get gameOverWhatsapp => 'WhatsApp';
+
+  @override
+  String get gameOverX => 'X';
+
+  @override
+  String get gameOverCopied => 'Metin kopyalandı';
+
+  @override
+  String get gameOverCopyFailed => 'Metin kopyalanamadı';
+
+  @override
+  String get gameOverDownloadFailed => 'Görsel indirilemedi';
+
+  @override
+  String get gameOverShareOpenFailed => 'Paylaşım sayfası açılamadı';
+
+  @override
+  String get gameOverShareNote =>
+      'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.';
 }

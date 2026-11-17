@@ -2,8 +2,9 @@ import '../map/geo_point.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/round_models.dart';
+import 'models/summary_models.dart';
 
-/// The only way the app talks to game logic: the 7 server RPCs (A3.2/A3.3).
+/// The only way the app talks to game logic: the 8 server RPCs (A3.2/A3.3/A5.5).
 /// Every method throws [GameError] (never a raw exception).
 abstract interface class GameApi {
   Future<FreeGameCount> countFreeGameImages(FreeGameFilters filters);
@@ -28,6 +29,11 @@ abstract interface class GameApi {
   Future<DailyGame> startDailyGame();
 
   Future<DailyStatus> getDailyStatus();
+
+  /// The finished game of the player, round by round (A5.5). Throws
+  /// [GameNotFinished] while the game is still open and [GameNotFound] when it
+  /// does not exist or belongs to someone else.
+  Future<FinishedGame> getGameSummary(String gameId);
 
   /// Mode, daily date and region filter of the player's own game. Throws
   /// [GameNotFound] when the game does not exist or belongs to someone else.

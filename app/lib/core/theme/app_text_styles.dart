@@ -35,6 +35,15 @@ abstract final class AppTextStyles {
     height: 1.2,
     color: AppColors.textPrimary,
   );
+
+  /// "Game over" heading of the summary card (A5.5).
+  static const TextStyle gameOverTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 36,
+    height: 1.2,
+    color: AppColors.textPrimary,
+  );
   static const TextStyle title1 = TextStyle(
     fontFamily: fontFamilyDisplay,
     fontWeight: FontWeight.w700,

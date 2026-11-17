@@ -350,6 +350,12 @@ abstract class AppLocalizations {
   /// **'Bu oyun bitti.'**
   String get errorGameFinished;
 
+  /// No description provided for @errorGameNotFinished.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oyun henüz bitmedi.'**
+  String get errorGameNotFinished;
+
   /// No description provided for @errorRoundAlreadyGuessed.
   ///
   /// In tr, this message translates to:
@@ -548,18 +554,6 @@ abstract class AppLocalizations {
   /// **'Gönderiliyor…'**
   String get guessSubmitting;
 
-  /// No description provided for @guessSelectionLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Seçimin:'**
-  String get guessSelectionLabel;
-
-  /// No description provided for @guessSelectionNoPin.
-  ///
-  /// In tr, this message translates to:
-  /// **'iğne bırakılmadı'**
-  String get guessSelectionNoPin;
-
   /// No description provided for @guessResultTimedOut.
   ///
   /// In tr, this message translates to:
@@ -577,18 +571,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sonraki tur'**
   String get guessNextRound;
-
-  /// No description provided for @guessFinishedTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oyun bitti'**
-  String get guessFinishedTitle;
-
-  /// No description provided for @guessFinishedBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Toplam puan: {score}'**
-  String guessFinishedBody(String score);
 
   /// No description provided for @guessLoading.
   ///
@@ -793,6 +775,278 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sonuç haritası: tahmin ve doğru konum'**
   String get guessResultMapSemantic;
+
+  /// No description provided for @gameOverTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun bitti'**
+  String get gameOverTitle;
+
+  /// No description provided for @gameOverSummaryBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi turun: {best}.'**
+  String gameOverSummaryBest(String best);
+
+  /// No description provided for @gameOverSummaryBestHardest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi turun: {best}. En zorlandığın: {hardest}.'**
+  String gameOverSummaryBestHardest(String best, String hardest);
+
+  /// No description provided for @gameOverOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ {max}'**
+  String gameOverOutOf(String max);
+
+  /// No description provided for @gameOverRoundN.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {n}'**
+  String gameOverRoundN(int n);
+
+  /// No description provided for @gameOverRoundsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turlar'**
+  String get gameOverRoundsTitle;
+
+  /// No description provided for @gameOverColPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'KARE'**
+  String get gameOverColPhoto;
+
+  /// No description provided for @gameOverColAnswer.
+  ///
+  /// In tr, this message translates to:
+  /// **'DOĞRU CEVAP'**
+  String get gameOverColAnswer;
+
+  /// No description provided for @gameOverColGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'TAHMİNİN'**
+  String get gameOverColGuess;
+
+  /// No description provided for @gameOverColYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'YIL'**
+  String get gameOverColYear;
+
+  /// No description provided for @gameOverColLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'KONUM'**
+  String get gameOverColLocation;
+
+  /// No description provided for @gameOverColTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'TOPLAM'**
+  String get gameOverColTotal;
+
+  /// No description provided for @gameOverKindReal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek fotoğraf'**
+  String get gameOverKindReal;
+
+  /// No description provided for @gameOverKindAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI canlandırma'**
+  String get gameOverKindAi;
+
+  /// No description provided for @gameOverNoGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin yok'**
+  String get gameOverNoGuess;
+
+  /// No description provided for @gameOverYearsOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 yıl} other{{count} yıl}}'**
+  String gameOverYearsOff(int count);
+
+  /// No description provided for @gameOverKm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km'**
+  String gameOverKm(String km);
+
+  /// No description provided for @gameOverRowSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {round}: {title}, {answerYears}. {guess} Yıl {yearScore} puan, konum {locationScore} puan, toplam {total} puan.'**
+  String gameOverRowSemantic(
+    int round,
+    String title,
+    String answerYears,
+    String guess,
+    String yearScore,
+    String locationScore,
+    String total,
+  );
+
+  /// No description provided for @gameOverGuessSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahminin {year}, {detail}.'**
+  String gameOverGuessSemantic(String year, String detail);
+
+  /// No description provided for @gameOverPlayFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest oyna'**
+  String get gameOverPlayFree;
+
+  /// No description provided for @gameOverCreating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun hazırlanıyor'**
+  String get gameOverCreating;
+
+  /// No description provided for @gameOverLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun özeti yükleniyor'**
+  String get gameOverLoading;
+
+  /// No description provided for @gameOverScoreCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skor kartın'**
+  String get gameOverScoreCardTitle;
+
+  /// No description provided for @gameOverModeDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük meydan okuma'**
+  String get gameOverModeDaily;
+
+  /// No description provided for @gameOverModeFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest oyun'**
+  String get gameOverModeFree;
+
+  /// No description provided for @gameOverDateLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}'**
+  String gameOverDateLong(DateTime date);
+
+  /// No description provided for @gameOverDateShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}'**
+  String gameOverDateShort(DateTime date);
+
+  /// No description provided for @gameOverShareHeadingDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'HistoGuessr · Günlük · {date}'**
+  String gameOverShareHeadingDaily(String date);
+
+  /// No description provided for @gameOverShareHeadingFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'HistoGuessr · Serbest oyun'**
+  String get gameOverShareHeadingFree;
+
+  /// No description provided for @gameOverCardSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ {max} · {mode}'**
+  String gameOverCardSubtitle(String max, String mode);
+
+  /// No description provided for @gameOverCardFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'{site} · Sen de dene'**
+  String gameOverCardFooter(String site);
+
+  /// No description provided for @gameOverCardSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılabilir skor kartı: {date}, {score} puan'**
+  String gameOverCardSemantic(String date, String score);
+
+  /// No description provided for @gameOverSquareSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{score} puan'**
+  String gameOverSquareSemantic(String score);
+
+  /// No description provided for @gameOverLabelYear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıl'**
+  String get gameOverLabelYear;
+
+  /// No description provided for @gameOverLabelLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get gameOverLabelLocation;
+
+  /// No description provided for @gameOverCopyText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metni kopyala'**
+  String get gameOverCopyText;
+
+  /// No description provided for @gameOverDownload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseli indir'**
+  String get gameOverDownload;
+
+  /// No description provided for @gameOverWhatsapp.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp'**
+  String get gameOverWhatsapp;
+
+  /// No description provided for @gameOverX.
+  ///
+  /// In tr, this message translates to:
+  /// **'X'**
+  String get gameOverX;
+
+  /// No description provided for @gameOverCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin kopyalandı'**
+  String get gameOverCopied;
+
+  /// No description provided for @gameOverCopyFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin kopyalanamadı'**
+  String get gameOverCopyFailed;
+
+  /// No description provided for @gameOverDownloadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel indirilemedi'**
+  String get gameOverDownloadFailed;
+
+  /// No description provided for @gameOverShareOpenFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşım sayfası açılamadı'**
+  String get gameOverShareOpenFailed;
+
+  /// No description provided for @gameOverShareNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.'**
+  String get gameOverShareNote;
 }
 
 class _AppLocalizationsDelegate

@@ -26,7 +26,7 @@ class GuessLayout {
     required this.topPadding,
     required this.bottomPadding,
     required this.photoMaxHeight,
-    this.hintsMaxHeight = double.infinity,
+    this.contentHeight = double.infinity,
   });
 
   /// No limits: the design layout (narrow screens and tall windows).
@@ -35,7 +35,7 @@ class GuessLayout {
       topPadding = AppSpacing.s20,
       bottomPadding = AppSizes.pagePaddingDesktop,
       photoMaxHeight = double.infinity,
-      hintsMaxHeight = double.infinity;
+      contentHeight = double.infinity;
 
   final CardDensity density;
   final double topPadding;
@@ -44,22 +44,45 @@ class GuessLayout {
   /// Tallest photo that still fits with what sits under it.
   final double photoMaxHeight;
 
-  /// Height limit of the revealed-hints block under the photo while guessing
-  /// (the block scrolls inside itself beyond it); no limit when unset.
-  final double hintsMaxHeight;
+  /// Height of the page content area (window under the top bar minus the
+  /// page paddings): the right column is exactly this tall while guessing, so
+  /// the revealed hints get what is left under the buttons and scroll inside
+  /// it. Infinite when the layout is not height-bound.
+  final double contentHeight;
 
-  /// The same layout with the photo and the hints block sized for the hints
-  /// that are open (see `GuessScreen`).
-  GuessLayout withHints({
-    required double photoMaxHeight,
-    required double hintsMaxHeight,
-  }) => GuessLayout._(
+  /// The same layout with the photo sized for the result's hint card (see
+  /// `GuessScreen`).
+  GuessLayout withPhotoHeight(double photoMaxHeight) => GuessLayout._(
     density: density,
     topPadding: topPadding,
     bottomPadding: bottomPadding,
     photoMaxHeight: photoMaxHeight,
-    hintsMaxHeight: hintsMaxHeight,
+    contentHeight: contentHeight,
   );
+
+  /// Room kept for the revealed hints under the buttons (A5.5 deviation: the
+  /// hints sit in the right column): levels other than [CardDensity.tiny] are
+  /// only chosen when this much is left. Tiny takes whatever is left.
+  static const double hintsReserve = 120;
+
+  /// Least room the hints area keeps when the window is too low (page may
+  /// scroll then).
+  static const double hintsMinArea = 24;
+
+  /// Extra height for an inline error under the buttons.
+  static const double errorExtra = 64;
+
+  /// Height of the right column while guessing, never lower than the buttons
+  /// plus [hintsMinArea] (and an inline error).
+  double guessingColumnHeight({required bool hasError, bool hasHints = true}) {
+    final least =
+        _rightColumn[GuessLayoutPhase.guessing]![density]! +
+        (hasHints ? density.sectionGap + hintsMinArea : 0) +
+        (hasError ? errorExtra : 0);
+    return contentHeight.isInfinite || contentHeight < least
+        ? least
+        : contentHeight;
+  }
 
   /// Smallest photo height (the photo is never narrower than 320 px, 3:2).
   static const double minPhotoHeight = 320 / 1.5;
@@ -89,13 +112,15 @@ class GuessLayout {
     CardDensity.tight || CardDensity.tiny => AppSpacing.s12,
   };
 
-  /// Height of the whole right column per level and phase (see class doc).
+  /// Height of the right column per level and phase (see class doc). While
+  /// guessing it ends at the "Hint / Submit" row (the hints list is below,
+  /// see [hintsReserve]); the result column is whole.
   static const Map<GuessLayoutPhase, Map<CardDensity, double>> _rightColumn = {
     GuessLayoutPhase.guessing: {
-      CardDensity.normal: 784,
-      CardDensity.compact: 715,
-      CardDensity.tight: 663,
-      CardDensity.tiny: 557,
+      CardDensity.normal: 755,
+      CardDensity.compact: 686,
+      CardDensity.tight: 638,
+      CardDensity.tiny: 532,
     },
     GuessLayoutPhase.result: {
       CardDensity.normal: 810,
@@ -116,7 +141,8 @@ class GuessLayout {
     required bool hasHints,
   }) {
     if (phase == GuessLayoutPhase.guessing) {
-      // gap + room for two lines of tip text; hidden from tight on.
+      // gap + room for two lines of tip text; hidden from tight on. The hints
+      // do not touch the photo any more (they live in the right column).
       return d.isTight ? 0 : AppSpacing.s12 + 40;
     }
     if (!hasHints) return 0;
@@ -144,6 +170,7 @@ class GuessLayout {
       bottomPadding: bottom,
       photoMaxHeight:
           bodyHeight - top - bottom - photoExtras(d, phase, hasHints: hasHints),
+      contentHeight: bodyHeight - top - bottom,
     );
   }
 
@@ -154,6 +181,9 @@ class GuessLayout {
           headerHeight(d) +
           topPaddingFor(d) +
           _rightColumn[phase]![d]! +
+          (phase == GuessLayoutPhase.guessing && d != CardDensity.tiny
+              ? d.sectionGap + hintsReserve
+              : 0) +
           bottomPaddingFor(d);
       if (windowHeight >= needed) return d;
     }

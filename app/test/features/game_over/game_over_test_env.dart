@@ -1,0 +1,121 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/app/app_router.dart';
+import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/theme/app_theme.dart';
+import 'package:histoguessr/core/widgets/input_modality.dart';
+import 'package:histoguessr/features/game_over/game_over_providers.dart';
+import 'package:histoguessr/features/game_over/share_actions.dart';
+import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/l10n/app_localizations.dart';
+
+import '../../helpers/fake_game_api.dart';
+import '../../helpers/fake_guess_map.dart';
+import '../guess/guess_test_app.dart';
+
+class FakeShareActions implements ShareActions {
+  final List<String> copied = [];
+  final List<Uri> opened = [];
+  final List<({Uint8List bytes, String name})> saved = [];
+  bool copyFails = false;
+
+  @override
+  Future<void> copyText(String text) async {
+    if (copyFails) throw StateError('clipboard denied');
+    copied.add(text);
+  }
+
+  @override
+  Future<bool> openUrl(Uri url) async {
+    opened.add(url);
+    return true;
+  }
+
+  @override
+  Future<bool> savePng(Uint8List bytes, String fileName) async {
+    saved.add((bytes: bytes, name: fileName));
+    return true;
+  }
+}
+
+class GameOverEnv {
+  GameOverEnv({this.locale = const Locale('tr')});
+
+  final Locale locale;
+  final FakeGameApi api = FakeGameApi();
+  final FakeClock clock = FakeClock(t0);
+  final FakeTicker ticker = FakeTicker();
+  final FakeMapProbe probe = FakeMapProbe();
+  final FakeShareActions share = FakeShareActions();
+  late final router = buildRouter(
+    home: (_) => const SizedBox(),
+    gate: (child) => child,
+    initialLocation: AppRoutes.game('g1'),
+  );
+
+  /// The server says the game is over: `start_round` returns no round.
+  void gameIsOver({int total = 27000}) => api.startRounds.add(
+    makeStart(
+      null,
+      game: makeGame(status: 'completed', total: total, played: 5),
+    ),
+  );
+
+  Widget app() => ProviderScope(
+    overrides: [
+      ...guessOverrides(api: api, clock: clock, ticker: ticker),
+      guessMapBuilderProvider.overrideWithValue(probe.build),
+      guessImageProviderProvider.overrideWithValue(
+        (_) => MemoryImage(fakePhotoBytes),
+      ),
+      shareActionsProvider.overrideWithValue(share),
+      siteNameProvider.overrideWithValue('histoguessr.test'),
+    ],
+    child: MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      routerConfig: router,
+    ),
+  );
+
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(1440, 1400),
+  }) async {
+    InputModality.reset();
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(app());
+    await settle(tester);
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+}
+
+FreeGameCreated createdGame(String id) => FreeGameCreated(
+  gameId: id,
+  mode: 'free',
+  status: 'in_progress',
+  roundCount: 5,
+  roundTimeLimitSeconds: null,
+  filters: const FreeGameFilters(),
+  totalScore: 0,
+);

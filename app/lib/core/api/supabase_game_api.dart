@@ -6,6 +6,7 @@ import 'game_error.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/round_models.dart';
+import 'models/summary_models.dart';
 
 /// Calls one RPC by name. The single entry point to the server.
 typedef RpcInvoker = Future<dynamic> Function(
@@ -16,7 +17,7 @@ typedef RpcInvoker = Future<dynamic> Function(
 /// Reads the own `games` row (four columns); null when no row is visible.
 typedef GameRowReader = Future<Map<String, dynamic>?> Function(String gameId);
 
-/// [GameApi] over Supabase RPC. The only table read is [getGameMeta] (own
+/// [GameApi] over Supabase RPC (8 RPCs). The only table read is [getGameMeta] (own
 /// `games` row, four columns, through the `games_select_own` policy).
 class SupabaseGameApi implements GameApi {
   SupabaseGameApi(this._rpc, [this._gameRow]);
@@ -95,6 +96,10 @@ class SupabaseGameApi implements GameApi {
   @override
   Future<DailyStatus> getDailyStatus() =>
       _call('get_daily_status', const {}, DailyStatus.fromJson);
+
+  @override
+  Future<FinishedGame> getGameSummary(String gameId) =>
+      _call('get_game_summary', {'p_game_id': gameId}, FinishedGame.fromJson);
 
   @override
   Future<GameMeta> getGameMeta(String gameId) async {

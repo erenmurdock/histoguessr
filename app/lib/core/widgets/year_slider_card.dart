@@ -55,6 +55,7 @@ class YearSliderCard extends StatefulWidget {
     required this.labels,
     this.compact = false,
     this.density = CardDensity.normal,
+    this.showSteps = true,
   });
 
   final int year;
@@ -69,6 +70,10 @@ class YearSliderCard extends StatefulWidget {
   /// also hide the slider hint; tight = less spacing; tiny = small year
   /// digits and 40 px step buttons.
   final CardDensity density;
+
+  /// false = the -10/-1/+1/+10 row is left out (the lowest windows while
+  /// hints are open); the slider and the arrow keys still work.
+  final bool showSteps;
 
   @override
   State<YearSliderCard> createState() => _YearSliderCardState();
@@ -208,18 +213,20 @@ class _YearSliderCardState extends State<YearSliderCard> {
             ),
           _slider(scale, year, l, hintHidden: widget.compact || d.hidesHints),
           _scaleLabels(scale, l),
-          gap,
-          Row(
-            children: [
-              _stepButton('−10', l.back10, -10, atMin),
-              const SizedBox(width: AppSpacing.s8),
-              _stepButton('−1', l.back1, -1, atMin),
-              const SizedBox(width: AppSpacing.s8),
-              _stepButton('+1', l.forward1, 1, atMax),
-              const SizedBox(width: AppSpacing.s8),
-              _stepButton('+10', l.forward10, 10, atMax),
-            ],
-          ),
+          if (widget.showSteps) ...[
+            gap,
+            Row(
+              children: [
+                _stepButton('−10', l.back10, -10, atMin),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('−1', l.back1, -1, atMin),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('+1', l.forward1, 1, atMax),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('+10', l.forward10, 10, atMax),
+              ],
+            ),
+          ],
         ],
       ),
     );

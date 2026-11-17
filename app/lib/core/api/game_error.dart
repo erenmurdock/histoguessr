@@ -27,6 +27,7 @@ sealed class GameError implements Exception {
     'invalid_longitude': InvalidLongitude.new,
     'guess_incomplete': GuessIncomplete.new,
     'game_finished': GameFinished.new,
+    'game_not_finished': GameNotFinished.new,
     'round_already_guessed': RoundAlreadyGuessed.new,
     'round_closed': RoundClosed.new,
     'no_more_hints': NoMoreHints.new,
@@ -116,6 +117,11 @@ class GuessIncomplete extends GameError {
 
 class GameFinished extends GameError {
   const GameFinished() : super('game_finished', sqlState: '55000');
+}
+
+/// `get_game_summary` on a game that is not completed yet (A5.5).
+class GameNotFinished extends GameError {
+  const GameNotFinished() : super('game_not_finished', sqlState: '55000');
 }
 
 class RoundAlreadyGuessed extends GameError {

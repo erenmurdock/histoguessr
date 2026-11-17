@@ -16,6 +16,7 @@ extension GameErrorL10n on AppLocalizations {
     InvalidLongitude() => errorInvalidLongitude,
     GuessIncomplete() => errorGuessIncomplete,
     GameFinished() => errorGameFinished,
+    GameNotFinished() => errorGameNotFinished,
     RoundAlreadyGuessed() => errorRoundAlreadyGuessed,
     RoundClosed() => errorRoundClosed,
     NoMoreHints() => errorNoMoreHints,

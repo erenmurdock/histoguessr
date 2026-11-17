@@ -42,6 +42,7 @@
   "errorInvalidLongitude": "The location is not valid (longitude).",
   "errorGuessIncomplete": "A guess needs both a year and a location.",
   "errorGameFinished": "This game is finished.",
+  "errorGameNotFinished": "This game is not finished yet.",
   "errorRoundAlreadyGuessed": "You already guessed this round.",
   "errorRoundClosed": "This round is closed.",
   "errorNoMoreHints": "There are no more hints.",
@@ -117,20 +118,9 @@
   },
   "guessSubmit": "Submit guess",
   "guessSubmitting": "Submitting…",
-  "guessSelectionLabel": "Your pick:",
-  "guessSelectionNoPin": "no pin dropped",
   "guessResultTimedOut": "Time is up",
   "guessResultTimedOutBody": "No guess was recorded for this round; 0 points.",
   "guessNextRound": "Next round",
-  "guessFinishedTitle": "Game over",
-  "guessFinishedBody": "Total score: {score}",
-  "@guessFinishedBody": {
-    "placeholders": {
-      "score": {
-        "type": "String"
-      }
-    }
-  },
   "guessLoading": "Loading round",
   "guessRetry": "Try again",
   "guessConfigErrorTitle": "The app is not configured",
@@ -271,5 +261,188 @@
       }
     }
   },
-  "guessResultMapSemantic": "Result map: your guess and the correct location"
+  "guessResultMapSemantic": "Result map: your guess and the correct location",
+  "gameOverTitle": "Game over",
+  "gameOverSummaryBest": "Your best round: {best}.",
+  "@gameOverSummaryBest": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSummaryBestHardest": "Your best round: {best}. Your toughest: {hardest}.",
+  "@gameOverSummaryBestHardest": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "hardest": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverOutOf": "/ {max}",
+  "@gameOverOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverRoundN": "Round {n}",
+  "@gameOverRoundN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOverRoundsTitle": "Rounds",
+  "gameOverColPhoto": "PHOTO",
+  "gameOverColAnswer": "CORRECT ANSWER",
+  "gameOverColGuess": "YOUR GUESS",
+  "gameOverColYear": "YEAR",
+  "gameOverColLocation": "LOCATION",
+  "gameOverColTotal": "TOTAL",
+  "gameOverKindReal": "Real photo",
+  "gameOverKindAi": "AI recreation",
+  "gameOverNoGuess": "No guess",
+  "gameOverYearsOff": "{count, plural, =1{1 year} other{{count} years}}",
+  "@gameOverYearsOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOverKm": "{km} km",
+  "@gameOverKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverRowSemantic": "Round {round}: {title}, {answerYears}. {guess} Year {yearScore} points, location {locationScore} points, total {total} points.",
+  "@gameOverRowSemantic": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "answerYears": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "String"
+      },
+      "yearScore": {
+        "type": "String"
+      },
+      "locationScore": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverGuessSemantic": "Your guess {year}, {detail}.",
+  "@gameOverGuessSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverPlayFree": "Play free play",
+  "gameOverCreating": "Preparing game",
+  "gameOverLoading": "Loading game summary",
+  "gameOverScoreCardTitle": "Your score card",
+  "gameOverModeDaily": "Daily Challenge",
+  "gameOverModeFree": "Free play",
+  "gameOverDateLong": "{date}",
+  "@gameOverDateLong": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "gameOverDateShort": "{date}",
+  "@gameOverDateShort": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "gameOverShareHeadingDaily": "HistoGuessr · Daily · {date}",
+  "@gameOverShareHeadingDaily": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverShareHeadingFree": "HistoGuessr · Free play",
+  "gameOverCardSubtitle": "/ {max} · {mode}",
+  "@gameOverCardSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverCardFooter": "{site} · Try it yourself",
+  "@gameOverCardFooter": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverCardSemantic": "Shareable score card: {date}, {score} points",
+  "@gameOverCardSemantic": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSquareSemantic": "{score} points",
+  "@gameOverSquareSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverLabelYear": "Year",
+  "gameOverLabelLocation": "Location",
+  "gameOverCopyText": "Copy text",
+  "gameOverDownload": "Download image",
+  "gameOverWhatsapp": "WhatsApp",
+  "gameOverX": "X",
+  "gameOverCopied": "Text copied",
+  "gameOverCopyFailed": "Could not copy the text",
+  "gameOverDownloadFailed": "Could not download the image",
+  "gameOverShareOpenFailed": "Could not open the share page",
+  "gameOverShareNote": "The card shows no answers; your friends can still play the same photos unspoiled."
 }

@@ -143,6 +143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGameFinished => 'This game is finished.';
 
   @override
+  String get errorGameNotFinished => 'This game is not finished yet.';
+
+  @override
   String get errorRoundAlreadyGuessed => 'You already guessed this round.';
 
   @override
@@ -260,12 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessSubmitting => 'Submitting…';
 
   @override
-  String get guessSelectionLabel => 'Your pick:';
-
-  @override
-  String get guessSelectionNoPin => 'no pin dropped';
-
-  @override
   String get guessResultTimedOut => 'Time is up';
 
   @override
@@ -274,14 +271,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessNextRound => 'Next round';
-
-  @override
-  String get guessFinishedTitle => 'Game over';
-
-  @override
-  String guessFinishedBody(String score) {
-    return 'Total score: $score';
-  }
 
   @override
   String get guessLoading => 'Loading round';
@@ -423,4 +412,193 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guessResultMapSemantic =>
       'Result map: your guess and the correct location';
+
+  @override
+  String get gameOverTitle => 'Game over';
+
+  @override
+  String gameOverSummaryBest(String best) {
+    return 'Your best round: $best.';
+  }
+
+  @override
+  String gameOverSummaryBestHardest(String best, String hardest) {
+    return 'Your best round: $best. Your toughest: $hardest.';
+  }
+
+  @override
+  String gameOverOutOf(String max) {
+    return '/ $max';
+  }
+
+  @override
+  String gameOverRoundN(int n) {
+    return 'Round $n';
+  }
+
+  @override
+  String get gameOverRoundsTitle => 'Rounds';
+
+  @override
+  String get gameOverColPhoto => 'PHOTO';
+
+  @override
+  String get gameOverColAnswer => 'CORRECT ANSWER';
+
+  @override
+  String get gameOverColGuess => 'YOUR GUESS';
+
+  @override
+  String get gameOverColYear => 'YEAR';
+
+  @override
+  String get gameOverColLocation => 'LOCATION';
+
+  @override
+  String get gameOverColTotal => 'TOTAL';
+
+  @override
+  String get gameOverKindReal => 'Real photo';
+
+  @override
+  String get gameOverKindAi => 'AI recreation';
+
+  @override
+  String get gameOverNoGuess => 'No guess';
+
+  @override
+  String gameOverYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gameOverKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String gameOverRowSemantic(
+    int round,
+    String title,
+    String answerYears,
+    String guess,
+    String yearScore,
+    String locationScore,
+    String total,
+  ) {
+    return 'Round $round: $title, $answerYears. $guess Year $yearScore points, location $locationScore points, total $total points.';
+  }
+
+  @override
+  String gameOverGuessSemantic(String year, String detail) {
+    return 'Your guess $year, $detail.';
+  }
+
+  @override
+  String get gameOverPlayFree => 'Play free play';
+
+  @override
+  String get gameOverCreating => 'Preparing game';
+
+  @override
+  String get gameOverLoading => 'Loading game summary';
+
+  @override
+  String get gameOverScoreCardTitle => 'Your score card';
+
+  @override
+  String get gameOverModeDaily => 'Daily Challenge';
+
+  @override
+  String get gameOverModeFree => 'Free play';
+
+  @override
+  String gameOverDateLong(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String gameOverDateShort(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String gameOverShareHeadingDaily(String date) {
+    return 'HistoGuessr · Daily · $date';
+  }
+
+  @override
+  String get gameOverShareHeadingFree => 'HistoGuessr · Free play';
+
+  @override
+  String gameOverCardSubtitle(String max, String mode) {
+    return '/ $max · $mode';
+  }
+
+  @override
+  String gameOverCardFooter(String site) {
+    return '$site · Try it yourself';
+  }
+
+  @override
+  String gameOverCardSemantic(String date, String score) {
+    return 'Shareable score card: $date, $score points';
+  }
+
+  @override
+  String gameOverSquareSemantic(String score) {
+    return '$score points';
+  }
+
+  @override
+  String get gameOverLabelYear => 'Year';
+
+  @override
+  String get gameOverLabelLocation => 'Location';
+
+  @override
+  String get gameOverCopyText => 'Copy text';
+
+  @override
+  String get gameOverDownload => 'Download image';
+
+  @override
+  String get gameOverWhatsapp => 'WhatsApp';
+
+  @override
+  String get gameOverX => 'X';
+
+  @override
+  String get gameOverCopied => 'Text copied';
+
+  @override
+  String get gameOverCopyFailed => 'Could not copy the text';
+
+  @override
+  String get gameOverDownloadFailed => 'Could not download the image';
+
+  @override
+  String get gameOverShareOpenFailed => 'Could not open the share page';
+
+  @override
+  String get gameOverShareNote =>
+      'The card shows no answers; your friends can still play the same photos unspoiled.';
 }

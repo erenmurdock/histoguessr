@@ -6,6 +6,7 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
+import 'package:histoguessr/core/api/models/summary_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/map/geo_point.dart';
 import 'package:histoguessr/core/providers.dart';
@@ -30,6 +31,18 @@ class FakeGameApi implements GameApi {
   final List<Object> reveals = [];
   final List<Object> guessResults = [];
 
+  /// `get_game_summary` answer: a [FinishedGame] or a [GameError]. Default: a
+  /// finished 5-round game with 27.000 points.
+  Object? summary;
+  final List<Object> createdGames = [];
+  int summaryCalls = 0;
+
+  /// When set, `getGameSummary` waits for it (keeps the skeleton on screen).
+  Completer<void>? summaryGate;
+
+  /// When set, `createFreeGame` waits for it.
+  Completer<void>? createGate;
+
   /// When set, `submitGuess` waits for it (keeps a submission in flight).
   Completer<void>? submitGate;
 
@@ -46,6 +59,28 @@ class FakeGameApi implements GameApi {
     final e = metaError;
     if (e is GameError) throw e;
     return meta;
+  }
+
+  @override
+  Future<FinishedGame> getGameSummary(String gameId) async {
+    calls.add('getGameSummary');
+    summaryCalls++;
+    final gate = summaryGate;
+    if (gate != null) await gate.future;
+    final s = summary ?? makeFinishedGame(total: 27000);
+    if (s is GameError) throw s;
+    return s as FinishedGame;
+  }
+
+  @override
+  Future<FreeGameCreated> createFreeGame(
+    FreeGameFilters filters, {
+    int? roundTimeLimitSeconds,
+  }) async {
+    calls.add('createFreeGame');
+    final gate = createGate;
+    if (gate != null) await gate.future;
+    return _next(createdGames, 'createFreeGame') as FreeGameCreated;
   }
 
   @override
@@ -222,3 +257,88 @@ List<Override> guessOverrides({
     ImageUrlBuilder('https://img.example.test'),
   ),
 ];
+
+FinishedRound makeFinishedRound({
+  int number = 1,
+  String? titleTr = 'Galata Köprüsü',
+  String? titleEn = 'Galata Bridge',
+  int yearMin = 1905,
+  int yearMax = 1905,
+  int? guessYear = 1900,
+  GeoPoint? guessPoint = const GeoPoint(39, 35),
+  int yearScore = 4000,
+  int locationScore = 3000,
+  int hintPenalty = 0,
+  double? yearError = 5,
+  double? distanceKm = 303,
+  String kind = 'real',
+  String storageKey = fakeKey,
+}) {
+  final timedOut = guessYear == null;
+  final round = timedOut
+      ? 0
+      : (yearScore + locationScore - hintPenalty).clamp(0, 10000);
+  return FinishedRound(
+    roundNumber: number,
+    storageKey: storageKey,
+    kind: kind,
+    yearMin: yearMin,
+    yearMax: yearMax,
+    answerPoint: const GeoPoint(41, 29),
+    locationLabelTr: 'İstanbul',
+    locationLabelEn: 'Istanbul',
+    titleTr: titleTr,
+    titleEn: titleEn,
+    guess: timedOut ? null : GuessEcho(year: guessYear, point: guessPoint!),
+    timedOut: timedOut,
+    yearScore: timedOut ? 0 : yearScore,
+    locationScore: timedOut ? 0 : locationScore,
+    hintPenalty: hintPenalty,
+    roundScore: round,
+    yearError: timedOut ? null : yearError,
+    distanceKm: timedOut ? null : distanceKm,
+  );
+}
+
+/// A finished 5-round game; [rounds] defaults to five rounds that add up to
+/// [total] (the first four 4000 + 3000 - nothing, the rest is the fifth).
+FinishedGame makeFinishedGame({
+  int total = 27000,
+  bool daily = false,
+  String? dailyDate,
+  List<FinishedRound>? rounds,
+  DateTime? finishedAt,
+}) {
+  final rs =
+      rounds ??
+      [
+        makeFinishedRound(number: 1, titleTr: 'Birinci', titleEn: 'First'),
+        makeFinishedRound(
+          number: 2,
+          titleTr: 'İkinci',
+          titleEn: 'Second',
+          yearScore: 5000,
+          locationScore: 4900,
+        ),
+        makeFinishedRound(
+          number: 3,
+          titleTr: 'Üçüncü',
+          titleEn: 'Third',
+          yearScore: 100,
+          locationScore: 200,
+        ),
+        makeFinishedRound(number: 4, titleTr: 'Dördüncü', titleEn: 'Fourth'),
+        makeFinishedRound(number: 5, titleTr: 'Beşinci', titleEn: 'Fifth'),
+      ];
+  return FinishedGame(
+    gameId: 'g1',
+    isDaily: daily,
+    dailyDate: daily ? (dailyDate ?? '2026-11-17') : null,
+    regionId: null,
+    kind: null,
+    totalScore: total,
+    roundCount: 5,
+    finishedAt: finishedAt ?? DateTime.utc(2026, 11, 17, 12),
+    rounds: rs,
+  );
+}

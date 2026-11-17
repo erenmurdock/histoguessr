@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/theme/card_density.dart';
@@ -7,7 +8,6 @@ import 'package:histoguessr/core/widgets/app_header.dart';
 import 'package:histoguessr/core/widgets/where_card.dart';
 import 'package:histoguessr/core/widgets/year_slider_card.dart';
 import 'package:histoguessr/features/guess/guess_layout.dart';
-import 'package:histoguessr/features/guess/hints_block.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
@@ -21,6 +21,14 @@ HintCard _longHint(int n) => HintCard(
       'Bu ipucunun açıklaması bilerek çok uzun tutuldu; fotoğrafın çekildiği '
       'dönemi, yeri ve kullanılan tekniği ayrıntılı biçimde anlatan birkaç '
       'cümleden oluşuyor ve birden çok satıra yayılıyor.',
+  bodyEn: 'x',
+);
+
+HintCard _mediumHint(int n) => HintCard(
+  position: n,
+  titleTr: 'Orta ipucu $n',
+  titleEn: 'Medium hint $n',
+  bodyTr: 'Bu ipucunun metni iki satırlık orta uzunlukta tutuldu, daha fazla değil.',
   bodyEn: 'x',
 );
 
@@ -118,18 +126,20 @@ void main() {
             lessThanOrEqualTo(GuessLayout.headerHeight(d) + 1),
             reason: 'top bar',
           );
-          final right = tester
-              .getSize(
-                find
-                    .descendant(
-                      of: find.byKey(const ValueKey('guess-columns')),
-                      matching: find.byWidgetPredicate(
-                        (w) => w is SizedBox && w.width == 380,
-                      ),
-                    )
-                    .first,
+          final sidebar = find
+              .descendant(
+                of: find.byKey(const ValueKey('guess-columns')),
+                matching: find.byWidgetPredicate(
+                  (w) => w is SizedBox && w.width == 380,
+                ),
               )
-              .height;
+              .first;
+          // Guessing: the column ends at the "Hint / Submit" row (the hints
+          // list below it is flexible); result: the whole column.
+          final right = result
+              ? tester.getSize(sidebar).height
+              : tester.getRect(buttonLabeled('Tahmini gönder')).bottom -
+                    tester.getTopLeft(sidebar).dy;
           expect(
             right,
             lessThanOrEqualTo(
@@ -139,6 +149,20 @@ void main() {
               ),
             ),
             reason: 'right column of ${d.name} grew: update the table',
+          );
+          // and the table is not generous either (stays within 8 px)
+          expect(
+            right,
+            greaterThan(
+              GuessLayout.rightColumnHeight(
+                    d,
+                    result
+                        ? GuessLayoutPhase.result
+                        : GuessLayoutPhase.guessing,
+                  ) -
+                  8,
+            ),
+            reason: 'measured $right for ${d.name}: lower the table',
           );
         });
       }
@@ -226,16 +250,28 @@ void main() {
       }
     });
 
-    test('1440x900 guessing is the existing "compact" look', () {
-      expect(
-        GuessLayout.levelFor(900, GuessLayoutPhase.guessing),
-        CardDensity.compact,
-      );
+    test('guessing keeps 120 px for the hints under the buttons', () {
+      for (var h = 650.0; h <= 1200; h += 5) {
+        final d = GuessLayout.levelFor(h, GuessLayoutPhase.guessing);
+        if (d == CardDensity.tiny) continue;
+        final left =
+            h -
+            GuessLayout.headerHeight(d) -
+            GuessLayout.topPaddingFor(d) -
+            GuessLayout.bottomPaddingFor(d) -
+            GuessLayout.rightColumnHeight(d, GuessLayoutPhase.guessing) -
+            d.sectionGap;
+        expect(
+          left,
+          greaterThanOrEqualTo(GuessLayout.hintsReserve),
+          reason: '$h',
+        );
+      }
     });
 
     test('tall windows keep the design (normal)', () {
       expect(
-        GuessLayout.levelFor(1000, GuessLayoutPhase.guessing),
+        GuessLayout.levelFor(1030, GuessLayoutPhase.guessing),
         CardDensity.normal,
       );
       expect(
@@ -428,100 +464,134 @@ void main() {
     });
   });
 
-  group('hints opened while guessing (A5.4 follow-up)', () {
+  group('hints opened while guessing (A5.5: in the right column)', () {
     final threeLong = [_longHint(1), _longHint(2), _longHint(3)];
-    final veryLong = HintCard(
-      position: 1,
-      titleTr: 'Aşırı uzun ipucu',
-      titleEn: 'Extremely long hint',
-      bodyTr: List.filled(40, _longHint(1).bodyTr).join(' '),
-      bodyEn: 'x',
-    );
 
-    for (final size in const [Size(1440, 800), Size(1366, 650)]) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}: 3 long hints, '
-          'no page scroll, full text', (tester) async {
-        await open(tester, size: size, result: false, hints: threeLong);
-        expect(tester.takeException(), isNull);
-        expect(maxScroll(tester), 0, reason: 'the page must not scroll');
+    Finder sidebarFinder() => find
+        .descendant(
+          of: find.byKey(const ValueKey('guess-columns')),
+          matching: find.byWidgetPredicate(
+            (w) => w is SizedBox && w.width == 380,
+          ),
+        )
+        .first;
 
-        // every hint text is shown in full (no ellipsis, no cut)
-        for (final h in threeLong) {
-          final bodies = find.text(h.bodyTr);
-          expect(bodies, findsWidgets);
-          for (final text in tester.widgetList<Text>(bodies)) {
-            expect(text.maxLines, isNull);
-            expect(text.overflow, isNot(TextOverflow.ellipsis));
+    ScrollPosition innerPosition(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byKey(const ValueKey('hints-scroll')),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    for (final size in const [
+      Size(1920, 910),
+      Size(1440, 800),
+      Size(1366, 650),
+    ]) {
+      testWidgets(
+        '${size.width.toInt()}x${size.height.toInt()}: 0 / 1 / 3 long hints: '
+        'no page scroll, same photo, same button row, full text',
+        (tester) async {
+          final photos = <Rect>[];
+          final buttons = <Rect>[];
+          final cases = <List<HintCard>>[
+            const [],
+            [_longHint(1)],
+            threeLong,
+          ];
+          for (final hints in cases) {
+            // a fresh ProviderScope each time (the old one would be reused)
+            await tester.pumpWidget(const SizedBox());
+            await open(tester, size: size, result: false, hints: hints);
+            expect(tester.takeException(), isNull);
+            expect(
+              maxScroll(tester),
+              0,
+              reason: '${hints.length} hints: the page must not scroll',
+            );
+            photos.add(
+              tester.getRect(find.byKey(const ValueKey('photo-round-1'))),
+            );
+            final submit = tester.getRect(buttonLabeled('Tahmini gönder'));
+            buttons.add(submit);
+            expect(submit.bottom, lessThanOrEqualTo(size.height));
+
+            // every hint text is whole (no ellipsis, no line limit)
+            for (final h in hints) {
+              for (final t in tester.widgetList<Text>(find.text(h.bodyTr))) {
+                expect(t.maxLines, isNull);
+                expect(t.overflow, isNot(TextOverflow.ellipsis));
+              }
+              for (final t in tester.widgetList<Text>(find.text(h.titleTr))) {
+                expect(t.maxLines, isNull);
+              }
+            }
+            if (hints.isNotEmpty) {
+              // in the sidebar, under the button row, never under the photo
+              final side = tester.getRect(sidebarFinder());
+              final first = tester.getRect(
+                find.byKey(const ValueKey('hint-1')),
+              );
+              expect(first.top, greaterThanOrEqualTo(submit.bottom));
+              expect(first.left, greaterThanOrEqualTo(side.left));
+              expect(first.right, lessThanOrEqualTo(side.right));
+              expect(first.left, greaterThanOrEqualTo(photos.last.right));
+            }
           }
-        }
-        // and nothing needs the inner scroll
-        final inner = find.byKey(const ValueKey('hints-scroll'));
-        if (inner.evaluate().isNotEmpty) {
-          final pos = tester
-              .state<ScrollableState>(
-                find.descendant(of: inner, matching: find.byType(Scrollable)),
-              )
-              .position;
-          if (size.height >= 800) {
-            expect(pos.maxScrollExtent, 0, reason: 'hints fit without scroll');
-          }
-        }
-
-        // the hints are inside the left column and the window
-        final photo = tester.getRect(
-          find.byKey(const ValueKey('photo-round-1')),
-        );
-        final hint3 = tester.getRect(find.byKey(const ValueKey('hint-3')));
-        expect(hint3.top, greaterThanOrEqualTo(photo.bottom));
-        if (size.height >= 800) {
-          expect(hint3.bottom, lessThanOrEqualTo(size.height));
-        }
-        // Submit stays visible
-        expect(
-          tester.getRect(buttonLabeled('Tahmini gönder')).bottom,
-          lessThanOrEqualTo(size.height),
-        );
-      });
+          expect(photos[1], photos[0], reason: '1 hint: photo unchanged');
+          expect(photos[2], photos[0], reason: '3 hints: photo unchanged');
+        },
+      );
     }
 
-    testWidgets('1920x910: hints as wide as the photo, photo + sidebar '
-        'adjacent (24 px) and centred, no page scroll', (tester) async {
+    testWidgets('1920x910: the hints area keeps at least 120 px', (
+      tester,
+    ) async {
       await open(
         tester,
         size: const Size(1920, 910),
         result: false,
         hints: threeLong,
       );
-      expect(tester.takeException(), isNull);
-      expect(maxScroll(tester), 0);
-
-      final photo = tester.getRect(find.byKey(const ValueKey('photo-round-1')));
-      final grid = tester.getRect(find.byType(GuessHintsBlock));
-      expect(grid.width, closeTo(photo.width, 0.5));
-      expect(grid.left, closeTo(photo.left, 0.5));
-
-      final sidebar = tester.getRect(
-        find
-            .descendant(
-              of: find.byKey(const ValueKey('guess-columns')),
-              matching: find.byWidgetPredicate(
-                (w) => w is SizedBox && w.width == 380,
-              ),
-            )
-            .first,
-      );
-      expect(sidebar.left - photo.right, closeTo(24, 0.5));
-      // the block is centred (A5.3c rule)
-      expect(photo.left, closeTo(1920 - sidebar.right, 1));
-      // texts whole
-      for (final h in threeLong) {
-        for (final t in tester.widgetList<Text>(find.text(h.bodyTr))) {
-          expect(t.maxLines, isNull);
-        }
-      }
+      final area = tester.getSize(find.byKey(const ValueKey('hints-scroll')));
+      expect(area.height, greaterThanOrEqualTo(120));
     });
 
-    testWidgets('narrow photo: the grid drops to 2 or 1 columns, no cut', (
+    testWidgets('1440x800: long hints scroll inside the list, bar visible', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size: const Size(1440, 800),
+        result: false,
+        hints: threeLong,
+      );
+      await tester.pump();
+      expect(innerPosition(tester).maxScrollExtent, greaterThan(0));
+      expect(maxScroll(tester), 0);
+      final bar = tester.widget<Scrollbar>(find.byType(Scrollbar).last);
+      expect(bar.thumbVisibility, isTrue);
+    });
+
+    testWidgets('short hints in a tall window: no inner scroll, no bar', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size: const Size(1440, 1100),
+        result: false,
+        hints: [hintCard(1)],
+      );
+      await tester.pump();
+      expect(find.text('Gövde 1'), findsOneWidget);
+      expect(innerPosition(tester).maxScrollExtent, 0);
+      final bar = tester.widget<Scrollbar>(find.byType(Scrollbar).last);
+      expect(bar.thumbVisibility, isFalse);
+    });
+
+    testWidgets('keyboard: the list takes focus and the arrows scroll it', (
       tester,
     ) async {
       await open(
@@ -530,75 +600,160 @@ void main() {
         result: false,
         hints: threeLong,
       );
-      final photo = tester.getRect(find.byKey(const ValueKey('photo-round-1')));
-      final grid = tester.getRect(find.byType(GuessHintsBlock));
-      expect(grid.width, closeTo(photo.width, 0.5));
-      final a = tester.getTopLeft(find.byKey(const ValueKey('hint-1')));
-      final c = tester.getTopLeft(find.byKey(const ValueKey('hint-3')));
-      // either side by side (3 columns) or wrapped (2 / 1 columns)
-      expect(c.dy >= a.dy, isTrue);
-      expect(maxScroll(tester), 0);
+      await tester.pump();
+      final inner = find.byKey(const ValueKey('hints-scroll'));
+      Focus.of(tester.element(inner)).requestFocus();
+      await tester.pump();
+      expect(Focus.of(tester.element(inner)).hasFocus, isTrue);
+      expect(innerPosition(tester).pixels, 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(innerPosition(tester).pixels, greaterThan(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pump();
+      expect(
+        innerPosition(tester).pixels,
+        innerPosition(tester).maxScrollExtent,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pump();
+      expect(innerPosition(tester).pixels, 0);
     });
 
-    testWidgets('the photo gives way: smaller than the width allows', (
+    testWidgets('a new hint is shown whole (1366x650), page does not scroll', (
       tester,
     ) async {
       await open(
         tester,
-        size: const Size(1440, 901),
+        size: const Size(1366, 650),
         result: false,
-        hints: [hintCard(1)],
+        hints: [_mediumHint(1)],
       );
-      final photo = tester.getSize(find.byKey(const ValueKey('photo-round-1')));
-      // without hints the photo would be 3:2 at the full column width
-      // (~910 x 607 at 1440; the 1440x900 design golden showed 648 high)
-      expect(photo.height, lessThan(620));
-      expect(photo.width / photo.height, closeTo(1.5, 0.02));
-      // the hint card is wholly inside the window
-      final hint = tester.getRect(find.byKey(const ValueKey('hint-1')));
-      expect(hint.bottom, lessThanOrEqualTo(901));
+      env.api.reveals
+        ..add(
+          HintReveal(
+            roundId: 'round-1',
+            hintsRevealed: 2,
+            hint: _mediumHint(2),
+          ),
+        )
+        ..add(
+          HintReveal(
+            roundId: 'round-1',
+            hintsRevealed: 3,
+            hint: _mediumHint(3),
+          ),
+        );
+      for (var i = 2; i <= 3; i++) {
+        await tester.tap(buttonLabeled('İpucu'));
+        for (var k = 0; k < 6; k++) {
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        final view = tester.getRect(find.byKey(const ValueKey('hints-scroll')));
+        final card = tester.getRect(find.byKey(ValueKey('hint-$i')));
+        expect(card.top, greaterThanOrEqualTo(view.top - 0.5), reason: '$i');
+        expect(card.bottom, lessThanOrEqualTo(view.bottom + 0.5), reason: '$i');
+        expect(maxScroll(tester), 0);
+      }
+      // 3 cards do not fit 650 px: the list scrolls (the page does not)
+      expect(innerPosition(tester).maxScrollExtent, greaterThan(0));
+      // the previous card's title is not hidden more than needed: card 2 is
+      // still (at least partly) in view when card 3 is whole
+      final view = tester.getRect(find.byKey(const ValueKey('hints-scroll')));
+      final c2 = tester.getRect(find.byKey(const ValueKey('hint-2')));
+      expect(c2.bottom, greaterThan(view.top));
     });
 
-    for (final size in const [Size(1440, 800), Size(1366, 650)]) {
-      testWidgets(
-        '${size.width.toInt()}x${size.height.toInt()}: a huge hint text '
-        'scrolls inside the hints area only',
-        (tester) async {
-          await open(tester, size: size, result: false, hints: [veryLong]);
-          expect(tester.takeException(), isNull);
-          expect(maxScroll(tester), 0, reason: 'never the page');
-          final inner = find.byKey(const ValueKey('hints-scroll'));
-          expect(inner, findsOneWidget);
-          final pos = tester
-              .state<ScrollableState>(
-                find.descendant(of: inner, matching: find.byType(Scrollable)),
-              )
-              .position;
-          expect(pos.maxScrollExtent, greaterThan(0));
-          expect(
-            tester.getRect(buttonLabeled('Tahmini gönder')).bottom,
-            lessThanOrEqualTo(size.height),
-          );
-        },
-      );
-    }
-
-    testWidgets('a short hint at a tall window: its text is whole, no inner '
-        'scroll needed', (tester) async {
+    testWidgets('padding under the last card at the end of the list', (
+      tester,
+    ) async {
       await open(
         tester,
-        size: const Size(1440, 1100),
+        size: const Size(1366, 650),
         result: false,
-        hints: [hintCard(1)],
+        hints: threeLong,
       );
-      expect(find.text('Gövde 1'), findsOneWidget);
+      await tester.pump();
       final inner = find.byKey(const ValueKey('hints-scroll'));
-      final pos = tester
-          .state<ScrollableState>(
-            find.descendant(of: inner, matching: find.byType(Scrollable)),
-          )
-          .position;
-      expect(pos.maxScrollExtent, 0);
+      Focus.of(tester.element(inner)).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pump();
+      final view = tester.getRect(inner);
+      final last = tester.getRect(find.byKey(const ValueKey('hint-3')));
+      expect(view.bottom - last.bottom, greaterThanOrEqualTo(11));
+    });
+
+    testWidgets('1920x910: 3 medium hints fit without any scrolling', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size: const Size(1920, 910),
+        result: false,
+        hints: [_mediumHint(1), _mediumHint(2), _mediumHint(3)],
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(tester.takeException(), isNull);
+      expect(maxScroll(tester), 0);
+      expect(innerPosition(tester).maxScrollExtent, 0, reason: 'list fits');
+      // the photo is the size it has without hints
+      final photo = tester.getRect(find.byKey(const ValueKey('photo-round-1')));
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, size: const Size(1920, 910), result: false);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('photo-round-1'))),
+        photo,
+      );
+    });
+
+    testWidgets('1920x910: long hints still scroll inside the list only', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        size: const Size(1920, 910),
+        result: false,
+        hints: threeLong,
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(maxScroll(tester), 0);
+      expect(innerPosition(tester).maxScrollExtent, greaterThan(0));
+    });
+
+    testWidgets('the selection summary line is gone', (tester) async {
+      await open(
+        tester,
+        size: const Size(1440, 1000),
+        result: false,
+        hints: const [],
+      );
+      expect(find.byKey(const ValueKey('selection-line')), findsNothing);
+      expect(find.textContaining('Seçimin'), findsNothing);
+    });
+
+    testWidgets('narrow (<900): hints under the buttons in the normal flow, '
+        'no inner scroll, no overflow', (tester) async {
+      for (final width in [360.0, 400.0, 800.0]) {
+        await open(
+          tester,
+          size: Size(width, 2600),
+          result: false,
+          hints: threeLong,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const ValueKey('hints-scroll')), findsNothing);
+        final submit = tester.getRect(buttonLabeled('Tahmini gönder'));
+        final first = tester.getRect(find.byKey(const ValueKey('hint-1')));
+        final last = tester.getRect(find.byKey(const ValueKey('hint-3')));
+        expect(first.top, greaterThanOrEqualTo(submit.bottom));
+        expect(last.top, greaterThan(first.top));
+        expect(last.right, lessThanOrEqualTo(width));
+      }
     });
   });
 }

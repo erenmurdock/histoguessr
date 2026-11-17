@@ -23,6 +23,7 @@ void main() {
     'invalid_longitude': ('22023', InvalidLongitude),
     'guess_incomplete': ('22023', GuessIncomplete),
     'game_finished': ('55000', GameFinished),
+    'game_not_finished': ('55000', GameNotFinished),
     'round_already_guessed': ('55000', RoundAlreadyGuessed),
     'round_closed': ('55000', RoundClosed),
     'no_more_hints': ('55000', NoMoreHints),

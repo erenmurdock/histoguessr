@@ -15,6 +15,7 @@ class HintCardTile extends StatelessWidget {
     required this.title,
     required this.body,
     required this.semanticLabel,
+    this.compact = false,
   });
 
   static const double _badgeSize = 24;
@@ -25,6 +26,9 @@ class HintCardTile extends StatelessWidget {
 
   /// Spoken text, e.g. "Hint 1: title. body".
   final String semanticLabel;
+
+  /// Sidebar variant (guess screen): 13/600 title instead of 14/600.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +65,12 @@ class HintCardTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTextStyles.label),
+                  Text(
+                    title,
+                    style: compact
+                        ? AppTextStyles.labelSmall
+                        : AppTextStyles.label,
+                  ),
                   const SizedBox(height: AppSpacing.s4),
                   Text(
                     body,

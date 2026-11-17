@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/hint_card_tile.dart';
-import '../../core/widgets/hint_columns.dart';
+import '../../core/widgets/input_modality.dart';
 
 /// One revealed hint, already in the screen language.
 class HintLine {
@@ -20,163 +23,213 @@ class HintLine {
   final String semanticLabel;
 }
 
-/// The revealed hints under the photo while guessing (A5.4 follow-up): the
-/// title and the full hint cards (no text is cut), as wide as the photo. The
-/// grid has three, two or one column by its width ([hintColumns]). Its height
-/// is part of the left column: the photo gives way to it (see
-/// [HintsBlockMeasure]); only when even the smallest photo leaves too little
-/// room the block scrolls inside itself (never the page).
-class GuessHintsBlock extends StatelessWidget {
-  const GuessHintsBlock({
+/// The revealed hints while guessing: a compact list in the right column,
+/// under the "Hint / Submit" button row (a design deviation approved by the
+/// user). Each hint is a small card (badge, 13/600 title, 12 body; no text is
+/// ever cut), 8 px apart.
+///
+/// [scrollable] = the list lives in the height that is left in the column: it
+/// scrolls inside itself (visible scrollbar, keyboard: Tab to focus it, then
+/// arrows / Page / Home / End) and jumps to the bottom when a new hint arrives.
+/// Not scrollable (narrow layout) = plain content in the normal flow.
+class GuessHintsList extends StatefulWidget {
+  const GuessHintsList({
     super.key,
-    required this.title,
     required this.hints,
-    this.maxHeight = double.infinity,
+    required this.semanticTitle,
+    this.scrollable = true,
+    this.onOverflow,
   });
 
-  final String title;
   final List<HintLine> hints;
 
-  /// Height limit; longer content scrolls inside the block.
-  final double maxHeight;
+  /// Spoken name of the list.
+  final String semanticTitle;
+  final bool scrollable;
 
-  static const double gap = hintGridGap;
+  /// Called after a layout in which the list does not fit its area (it
+  /// scrolls): the screen then makes room (see `GuessScreen`).
+  final VoidCallback? onOverflow;
+
+  /// Room under the last card inside the scroll area.
+  static const double bottomPadding = AppSpacing.s12;
+
+  static const double gap = AppSpacing.s8;
+
+  @override
+  State<GuessHintsList> createState() => _GuessHintsListState();
+}
+
+class _GuessHintsListState extends State<GuessHintsList> {
+  static const double _lineStep = 40;
+
+  final ScrollController _controller = ScrollController();
+  final FocusNode _focus = FocusNode(debugLabel: 'hints-list');
+  bool _overflowing = false;
+  final Map<int, GlobalKey> _tileKeys = {};
+
+  @override
+  void initState() {
+    super.initState();
+    InputModality.attach();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterLayout(null));
+  }
+
+  @override
+  void didUpdateWidget(GuessHintsList old) {
+    super.didUpdateWidget(old);
+    final grew = widget.hints.length > old.hints.length;
+    final newest = grew ? widget.hints.last.number : null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterLayout(newest));
+  }
+
+  @override
+  void dispose() {
+    InputModality.detach();
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// [newest] = the number of a hint that was just added: the list scrolls
+  /// just far enough for that WHOLE card to show (a card taller than the area
+  /// shows its top), without pushing the previous card's title away more than
+  /// needed. When the card ends the list, the padding under it shows too.
+  void _afterLayout(int? newest) {
+    if (!mounted || !_controller.hasClients) return;
+    final pos = _controller.position;
+    // The padding only exists while the list scrolls: judge the content alone.
+    final padding = _overflowing ? GuessHintsList.bottomPadding : 0;
+    final overflowing = pos.maxScrollExtent - padding > 0.5;
+    if (newest != null && overflowing) {
+      final tile = _tileKeys[newest]?.currentContext;
+      if (tile != null) {
+        final box = tile.findRenderObject() as RenderBox?;
+        final tall = box != null && box.size.height > pos.viewportDimension - 2;
+        Scrollable.ensureVisible(
+          tile,
+          duration: Duration.zero,
+          alignmentPolicy: tall
+              ? ScrollPositionAlignmentPolicy.keepVisibleAtStart
+              : ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+        if (!tall &&
+            pos.maxScrollExtent - pos.pixels <= GuessHintsList.bottomPadding) {
+          _controller.jumpTo(pos.maxScrollExtent);
+        }
+      }
+    }
+    if (overflowing != _overflowing) setState(() => _overflowing = overflowing);
+    if (overflowing) widget.onOverflow?.call();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (!_controller.hasClients) return KeyEventResult.ignored;
+    final pos = _controller.position;
+    final page = pos.viewportDimension * 0.9;
+    final key = event.logicalKey;
+    double? target;
+    if (key == LogicalKeyboardKey.arrowDown) {
+      target = pos.pixels + _lineStep;
+    } else if (key == LogicalKeyboardKey.arrowUp) {
+      target = pos.pixels - _lineStep;
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      target = pos.pixels + page;
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      target = pos.pixels - page;
+    } else if (key == LogicalKeyboardKey.home) {
+      target = 0;
+    } else if (key == LogicalKeyboardKey.end) {
+      target = pos.maxScrollExtent;
+    }
+    if (target == null) return KeyEventResult.ignored;
+    _controller.jumpTo(target.clamp(0.0, pos.maxScrollExtent));
+    return KeyEventResult.handled;
+  }
+
+  Widget _content() {
+    final children = <Widget>[];
+    for (var i = 0; i < widget.hints.length; i++) {
+      final h = widget.hints[i];
+      if (i > 0) children.add(const SizedBox(height: GuessHintsList.gap));
+      children.add(
+        KeyedSubtree(
+          key: _tileKeys.putIfAbsent(h.number, GlobalKey.new),
+          child: HintCardTile(
+            key: ValueKey('hint-${h.number}'),
+            number: h.number,
+            title: h.title,
+            body: h.body,
+            semanticLabel: h.semanticLabel,
+            compact: true,
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(HintLine h) => HintCardTile(
-      key: ValueKey('hint-${h.number}'),
-      number: h.number,
-      title: h.title,
-      body: h.body,
-      semanticLabel: h.semanticLabel,
+    if (widget.hints.isEmpty) return const SizedBox.shrink();
+    final content = Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: widget.semanticTitle,
+      child: _content(),
     );
+    if (!widget.scrollable) return content;
 
-    final content = LayoutBuilder(
-      builder: (context, box) {
-        final columns = hintColumns(box.maxWidth, hints.length);
-        final rows = <Widget>[];
-        for (var i = 0; i < hints.length; i += columns) {
-          final slice = hints.sublist(
-            i,
-            i + columns < hints.length ? i + columns : hints.length,
+    return Focus(
+      focusNode: _focus,
+      canRequestFocus: _overflowing,
+      onKeyEvent: _onKey,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_focus, InputModality.keyboardActive]),
+        builder: (context, child) {
+          final ring = _focus.hasFocus && InputModality.keyboardActive.value;
+          return DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.r10),
+              border: ring
+                  ? Border.all(
+                      width: AppSizes.focusRingWidth,
+                      color: AppColors.accent,
+                    )
+                  : null,
+            ),
+            child: child,
           );
-          rows.add(
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var k = 0; k < columns; k++) ...[
-                    if (k > 0) const SizedBox(width: gap),
-                    Expanded(
-                      child: k < slice.length
-                          ? tile(slice[k])
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
+        },
+        child: ScrollbarTheme(
+          data: ScrollbarThemeData(
+            thumbColor: const WidgetStatePropertyAll(AppColors.borderStrong),
+            thickness: const WidgetStatePropertyAll(6),
+            radius: const Radius.circular(AppRadius.pill),
+          ),
+          child: Scrollbar(
+            controller: _controller,
+            thumbVisibility: _overflowing,
+            child: SingleChildScrollView(
+              key: const ValueKey('hints-scroll'),
+              controller: _controller,
+              padding: EdgeInsets.only(
+                right: _overflowing ? AppSpacing.s12 : 0,
+                bottom: _overflowing ? GuessHintsList.bottomPadding : 0,
               ),
+              child: content,
             ),
-          );
-          rows.add(const SizedBox(height: gap));
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: AppTextStyles.title3),
-            ),
-            const SizedBox(height: gap),
-            ...rows,
-          ],
-        );
-      },
-    );
-
-    if (maxHeight.isInfinite) return content;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: SingleChildScrollView(
-        key: const ValueKey('hints-scroll'),
-        child: content,
+          ),
+        ),
       ),
     );
-  }
-}
-
-/// Natural height of a [GuessHintsBlock] for a given width, measured with
-/// TextPainter (same styles and paddings as [HintCardTile]), so the photo can
-/// be sized before the block is laid out.
-abstract final class HintsBlockMeasure {
-  // HintCardTile: inset AppCard (padding 12 + border 1 per side), a 24 px
-  // badge and a 12 px gap before the text column.
-  static const double _tilePad = AppSpacing.s12 + 1;
-  static const double _badge = 24;
-
-  static double _textHeight(
-    BuildContext context,
-    String text,
-    TextStyle style,
-    double width,
-  ) {
-    // A Text widget merges its style into the inherited default (line height
-    // included); measure the same way.
-    final effective = DefaultTextStyle.of(context).style.merge(style);
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: effective),
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: width < 1 ? 1 : width);
-    final h = painter.height;
-    painter.dispose();
-    return h;
-  }
-
-  static double _tileHeight(
-    BuildContext context,
-    HintLine h,
-    double tileWidth,
-  ) {
-    final textWidth = tileWidth - 2 * _tilePad - _badge - AppSpacing.s12;
-    final titleH = _textHeight(
-      context,
-      h.title,
-      AppTextStyles.label,
-      textWidth,
-    );
-    final bodyH = _textHeight(
-      context,
-      h.body,
-      AppTextStyles.caption,
-      textWidth,
-    );
-    final content = titleH + AppSpacing.s4 + bodyH;
-    return 2 * _tilePad + (content > _badge ? content : _badge);
-  }
-
-  /// Height of the whole block (title included) at [width].
-  static double height({
-    required BuildContext context,
-    required String title,
-    required List<HintLine> hints,
-    required double width,
-  }) {
-    if (hints.isEmpty) return 0;
-    const gap = GuessHintsBlock.gap;
-    final header =
-        _textHeight(context, title, AppTextStyles.title3, width) + gap;
-    final columns = hintColumns(width, hints.length);
-    final tileWidth = (width - gap * (columns - 1)) / columns;
-    var total = header;
-    for (var i = 0; i < hints.length; i += columns) {
-      var tallest = 0.0;
-      for (var k = i; k < i + columns && k < hints.length; k++) {
-        final t = _tileHeight(context, hints[k], tileWidth);
-        if (t > tallest) tallest = t;
-      }
-      total += tallest + gap;
-    }
-    return total;
   }
 }

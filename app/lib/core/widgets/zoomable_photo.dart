@@ -27,6 +27,37 @@ class ZoomablePhotoLabels {
   final String error;
 }
 
+/// Keeps a zoom transform inside the frame: the pan part is limited so the
+/// photo never leaves a gap at an edge (scene [0..w]x[0..h] must cover the
+/// viewport), and at scale 1 the result is exactly the identity (centred).
+/// Every scale change goes through this (buttons, wheel, pinch).
+Matrix4 clampZoomTransform(Matrix4 m, Size size) {
+  final s = m.getMaxScaleOnAxis();
+  if (s <= 1.0001 || size.isEmpty) return Matrix4.identity();
+  final scale = s.clamp(ZoomablePhoto.minScale, ZoomablePhoto.maxScale);
+  final t = m.getTranslation();
+  final tx = t.x.clamp(size.width * (1 - scale), 0.0);
+  final ty = t.y.clamp(size.height * (1 - scale), 0.0);
+  return Matrix4.identity()
+    ..translateByDouble(tx, ty, 0, 1)
+    ..scaleByDouble(scale, scale, 1, 1);
+}
+
+/// Zooms [m] by [factor] around the viewport point [focal], then clamps.
+Matrix4 zoomAround(Matrix4 m, double factor, Offset focal, Size size) {
+  final current = m.getMaxScaleOnAxis();
+  final target = (current * factor).clamp(
+    ZoomablePhoto.minScale,
+    ZoomablePhoto.maxScale,
+  );
+  final applied = target / current;
+  final z = Matrix4.identity()
+    ..translateByDouble(focal.dx, focal.dy, 0, 1)
+    ..scaleByDouble(applied, applied, 1, 1)
+    ..translateByDouble(-focal.dx, -focal.dy, 0, 1);
+  return clampZoomTransform(z * m, size);
+}
+
 /// [PhotoFrame] with pinch/drag zoom, +/− buttons and a full-screen view.
 /// Shows a [SkeletonBox] while the image loads and a text on error.
 class ZoomablePhoto extends StatefulWidget {
@@ -42,8 +73,8 @@ class ZoomablePhoto extends StatefulWidget {
   });
 
   static const double _step = 1.5;
-  static const double _minScale = 1;
-  static const double _maxScale = 6;
+  static const double minScale = 1;
+  static const double maxScale = 6;
 
   final ImageProvider image;
   final ZoomablePhotoLabels labels;
@@ -77,20 +108,25 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
     super.dispose();
   }
 
+  /// Buttons zoom around the centre of the visible area.
   void _zoomBy(double factor) {
     final box = _viewerKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
-    final current = _transform.value.getMaxScaleOnAxis();
-    final target = (current * factor).clamp(
-      ZoomablePhoto._minScale,
-      ZoomablePhoto._maxScale,
+    _transform.value = zoomAround(
+      _transform.value,
+      factor,
+      box.size.center(Offset.zero),
+      box.size,
     );
-    final applied = target / current;
-    final center = box.size.center(Offset.zero);
-    _transform.value = _transform.value.clone()
-      ..translateByDouble(center.dx, center.dy, 0, 1)
-      ..scaleByDouble(applied, applied, 1, 1)
-      ..translateByDouble(-center.dx, -center.dy, 0, 1);
+  }
+
+  /// After a pinch / drag / wheel: keep the pan inside the frame, snap to the
+  /// identity at scale 1.
+  void _settle() {
+    final box = _viewerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final fixed = clampZoomTransform(_transform.value, box.size);
+    if (fixed != _transform.value) _transform.value = fixed;
   }
 
   void _openFullscreen() {
@@ -149,8 +185,9 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
       child: InteractiveViewer(
         key: _viewerKey,
         transformationController: _transform,
-        minScale: ZoomablePhoto._minScale,
-        maxScale: ZoomablePhoto._maxScale,
+        onInteractionEnd: (_) => _settle(),
+        minScale: ZoomablePhoto.minScale,
+        maxScale: ZoomablePhoto.maxScale,
         child: _PhotoImage(
           image: widget.image,
           labels: l,
@@ -212,7 +249,7 @@ class _PhotoImage extends StatelessWidget {
   }
 }
 
-class _FullscreenPhoto extends StatelessWidget {
+class _FullscreenPhoto extends StatefulWidget {
   const _FullscreenPhoto({
     required this.image,
     required this.labels,
@@ -224,15 +261,42 @@ class _FullscreenPhoto extends StatelessWidget {
   final String? semanticLabel;
 
   @override
+  State<_FullscreenPhoto> createState() => _FullscreenPhotoState();
+}
+
+class _FullscreenPhotoState extends State<_FullscreenPhoto> {
+  final TransformationController _transform = TransformationController();
+  final GlobalKey _viewerKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _settle() {
+    final box = _viewerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final fixed = clampZoomTransform(_transform.value, box.size);
+    if (fixed != _transform.value) _transform.value = fixed;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final image = widget.image;
+    final labels = widget.labels;
+    final semanticLabel = widget.semanticLabel;
     return Dialog.fullscreen(
       backgroundColor: AppColors.background,
       child: Stack(
         fit: StackFit.expand,
         children: [
           InteractiveViewer(
-            minScale: ZoomablePhoto._minScale,
-            maxScale: ZoomablePhoto._maxScale,
+            key: _viewerKey,
+            transformationController: _transform,
+            onInteractionEnd: (_) => _settle(),
+            minScale: ZoomablePhoto.minScale,
+            maxScale: ZoomablePhoto.maxScale,
             child: _PhotoImage(
               image: image,
               labels: labels,

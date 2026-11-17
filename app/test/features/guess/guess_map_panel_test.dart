@@ -155,10 +155,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('41.05'), findsWidgets);
-    expect(
-      find.textContaining('iğne bırakılmadı', findRichText: true),
-      findsNothing,
-    );
   });
 
   testWidgets('the map State survives the move (single instance)', (

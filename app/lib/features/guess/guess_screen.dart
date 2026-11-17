@@ -40,6 +40,7 @@ import '../../l10n/game_error_l10n.dart';
 import '../../l10n/where_card_labels_l10n.dart';
 import '../../l10n/year_slider_labels_l10n.dart';
 import '../../l10n/zoomable_photo_labels_l10n.dart';
+import '../game_over/game_over_view.dart';
 import 'guess_controller.dart';
 import 'guess_layout.dart';
 import 'guess_providers.dart';
@@ -65,8 +66,18 @@ class GuessScreen extends ConsumerStatefulWidget {
 
 class _GuessScreenState extends ConsumerState<GuessScreen>
     with SingleTickerProviderStateMixin {
-  /// Place text of the current pin, reported by the map card.
+  /// Place text of the current pin, reported by the map card (read by the
+  /// enlarged map panel's Semantics value).
   String? _place;
+
+  /// Room made for open hints (A5.5), sticky for the round: 0 = none, 1 = the
+  /// year and map cards use the small (tiny) sizes, 2 = (windows that are
+  /// already at the lowest level) also the step buttons and the pin info row
+  /// are left out. Raised only when the hints list does not fit and lowered
+  /// when the round changes or no hint is open. The photo and the page do
+  /// not depend on it.
+  int _squeeze = 0;
+  String? _squeezeRound;
 
   /// Sizes derived from the window height (set in build).
   GuessLayout _layout = const GuessLayout.relaxed();
@@ -211,6 +222,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// The enlarged map can be open while guessing and in the round result.
   bool _mapPhase(GuessState s) =>
       s.phase == GuessPhase.playing || s.phase == GuessPhase.result;
+
+  bool _isNarrow(BuildContext context) => !_isWide(context);
 
   bool _isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= AppSizes.guessStackBreakpoint;
@@ -461,22 +474,10 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           ),
         );
       case GuessPhase.finished:
-        return _CenteredCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(l.guessFinishedTitle, style: AppTextStyles.title1),
-              ),
-              const SizedBox(height: AppSpacing.s12),
-              Text(
-                l.guessFinishedBody(formatScore(s.game?.totalScore ?? 0, lang)),
-                style: AppTextStyles.bodyLarge,
-              ),
-            ],
-          ),
+        return GameOverView(
+          key: ValueKey('game-over-${widget.gameId}'),
+          gameId: widget.gameId,
+          onNotFinished: _controller.load,
         );
       case GuessPhase.loading:
         return _CenteredCard(
@@ -569,18 +570,19 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       ),
   ];
 
-  // Memo of the last hint sizing (it scans many widths; the screen rebuilds
-  // every countdown tick).
+  // Memo of the last result-hints sizing (it scans many widths; the screen
+  // rebuilds on every animation frame).
   Object? _hintSizingKey;
   GuessLayout? _hintSizing;
 
-  /// While guessing, the revealed hints under the photo belong to the left
-  /// column's height: they are exactly as wide as the photo (3, 2 or 1 column
-  /// by that width) and the photo shrinks to give them room. The two depend on
-  /// each other, so the widest photo width whose 3:2 height still leaves room
-  /// for the hints at that width is searched (from the full width down in 6 px
-  /// steps). When even the smallest photo (320 px) leaves too little room the
-  /// block scrolls inside itself, never the page.
+  /// Round result only: the hints card under the photo belongs to the left
+  /// column's height, it is exactly as wide as the photo (3, 2 or 1 column by
+  /// that width) and the photo shrinks to give it room. The two depend on each
+  /// other, so the widest photo width whose 3:2 height still leaves room for
+  /// the card at that width is searched (from the full width down in 6 px
+  /// steps, never below 320 px). While guessing, the revealed hints are NOT
+  /// here: they are listed in the right column (A5.5) and never change the
+  /// photo.
   void _sizeForOpenHints(
     BuildContext context,
     AppLocalizations l,
@@ -588,9 +590,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     GuessState s,
     double availableWidth,
   ) {
-    final result = s.phase == GuessPhase.result;
-    if (s.hints.isEmpty ||
-        (result && s.result == null) ||
+    if (s.phase != GuessPhase.result ||
+        s.hints.isEmpty ||
+        s.result == null ||
         _layout.photoMaxHeight.isInfinite) {
       return;
     }
@@ -600,7 +602,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       base.density,
       availableWidth,
       lang,
-      result,
       Object.hashAll([for (final h in s.hints) h.position]),
     );
     if (_hintSizingKey == key && _hintSizing != null) {
@@ -609,42 +610,24 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     }
 
     final room = base.photoMaxHeight;
-    final lead = result
-        ? (base.density.isTight ? AppSpacing.s12 : AppSpacing.s16)
-        : AppSpacing.s16;
+    final lead = base.density.isTight ? AppSpacing.s12 : AppSpacing.s16;
     const minWidth = 320.0;
-    // While guessing the block scrolls inside itself when it cannot fit; the
-    // result card has no inner scroll (the page may scroll, only far below
-    // 650 px or with absurd text).
-    final maxBlock = result
-        ? double.infinity
-        : (room - GuessLayout.minPhotoHeight).clamp(0.0, room);
-    final lines = result ? null : _hintLines(l, lang, s);
-    final resultHints = !result
-        ? null
-        : [
-            for (final hint in s.hints)
-              ResultHint(
-                title: lang == 'tr' ? hint.titleTr : hint.titleEn,
-                body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
-              ),
-          ];
+    final resultHints = [
+      for (final hint in s.hints)
+        ResultHint(
+          title: lang == 'tr' ? hint.titleTr : hint.titleEn,
+          body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
+        ),
+    ];
 
     double blockAt(double width) =>
-        (result
-            ? ResultHintsCard.measureHeight(
-                context,
-                title: l.guessResultHintsTitle,
-                hints: resultHints!,
-                width: width,
-                density: base.density,
-              )
-            : HintsBlockMeasure.height(
-                context: context,
-                title: l.guessHintsTitle,
-                hints: lines!,
-                width: width,
-              )) +
+        ResultHintsCard.measureHeight(
+          context,
+          title: l.guessResultHintsTitle,
+          hints: resultHints,
+          width: width,
+          density: base.density,
+        ) +
         lead;
 
     var width = availableWidth < minWidth ? minWidth : availableWidth;
@@ -655,13 +638,20 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       width = width - 6 < minWidth ? minWidth : width - 6;
       block = blockAt(width);
     }
-    final used = block < maxBlock ? block : maxBlock;
-    _layout = base.withHints(
-      photoMaxHeight: width / 1.5 < room - used ? width / 1.5 : room - used,
-      hintsMaxHeight: used - lead,
+    _layout = base.withPhotoHeight(
+      width / 1.5 < room - block ? width / 1.5 : room - block,
     );
     _hintSizingKey = key;
     _hintSizing = _layout;
+  }
+
+  /// The hints list does not fit its area: give it room by shrinking the year
+  /// and map cards; on the lowest windows also drop the step buttons and the
+  /// pin info row. Long texts / low windows still scroll inside the list.
+  void _makeRoomForHints() {
+    if (!mounted) return;
+    final target = _layout.density.isTiny ? 2 : 1;
+    if (_squeeze < target) setState(() => _squeeze = target);
   }
 
   Widget _leftColumn(
@@ -753,14 +743,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               ),
             ),
           ],
-          if (s.hints.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.s16),
-            GuessHintsBlock(
-              title: l.guessHintsTitle,
-              hints: _hintLines(l, lang, s),
-              maxHeight: _layout.hintsMaxHeight,
-            ),
-          ],
         ],
       ],
     );
@@ -799,15 +781,21 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
 
     final clock = ref.read(clockProvider);
     final submitting = s.phase == GuessPhase.submitting;
-    final yearText = formatYear(s.year, bcLabel: l.eraBc, adLabel: l.eraAd);
-    final selection = s.pin == null
-        ? '$yearText · ${l.guessSelectionNoPin}'
-        : (_place == null ? yearText : '$yearText · $_place');
+    final bounded = !_isNarrow(context);
 
     final d = _layout.density;
-    final gap = SizedBox(height: d.sectionGap);
-    final buttonSize = d.isTiny ? AppButtonSize.medium : AppButtonSize.large;
-    return Column(
+    if (_squeezeRound != s.round?.roundId || s.hints.isEmpty) {
+      _squeezeRound = s.round?.roundId;
+      _squeeze = 0;
+    }
+    final squeezed = bounded && _squeeze >= 1 && !d.isTiny;
+    final cardDensity = squeezed ? CardDensity.tiny : d;
+    final ultra = bounded && _squeeze >= 2 && d.isTiny;
+    final gap = SizedBox(height: cardDensity.sectionGap);
+    final buttonSize = cardDensity.isTiny
+        ? AppButtonSize.medium
+        : AppButtonSize.large;
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         YearSliderCard(
@@ -815,7 +803,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           maxYear: clock().year,
           onChanged: _controller.setYear,
           labels: l.yearSliderLabels,
-          density: _layout.density,
+          density: cardDensity,
+          showSteps: !ultra,
         ),
         gap,
         WhereCard(
@@ -824,7 +813,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           labels: l.whereLabels,
           languageCode: lang,
           mapBuilder: ref.watch(guessMapBuilderProvider),
-          density: _layout.density,
+          density: cardDensity,
+          showInfo: !ultra,
           regionId: s.meta?.regionId,
           controller: _mapController,
           mapKey: _mapKey,
@@ -861,27 +851,39 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             ),
           ],
         ),
-        SizedBox(height: d.isTight ? AppSpacing.s8 : AppSpacing.s12),
-        Text.rich(
-          TextSpan(
-            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
-            children: [
-              TextSpan(text: '${l.guessSelectionLabel} '),
-              TextSpan(
-                text: selection,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          key: const ValueKey('selection-line'),
-          maxLines: _layout.density.hidesHints ? 1 : null,
-          overflow: _layout.density.hidesHints ? TextOverflow.ellipsis : null,
-        ),
         if (s.actionError != null) ...[
           const SizedBox(height: AppSpacing.s12),
           _InlineError(error: s.actionError!),
         ],
+        // Revealed hints (A5.5): under the buttons. Wide: in the height that
+        // is left, scrolling inside itself; narrow: in the normal flow.
+        if (s.hints.isNotEmpty) ...[
+          gap,
+          if (bounded)
+            Expanded(
+              child: GuessHintsList(
+                hints: _hintLines(l, lang, s),
+                semanticTitle: l.guessHintsTitle,
+                onOverflow: _makeRoomForHints,
+              ),
+            )
+          else
+            GuessHintsList(
+              hints: _hintLines(l, lang, s),
+              semanticTitle: l.guessHintsTitle,
+              scrollable: false,
+            ),
+        ] else if (bounded)
+          const Spacer(),
       ],
+    );
+    if (!bounded) return column;
+    return SizedBox(
+      height: _layout.guessingColumnHeight(
+        hasError: s.actionError != null,
+        hasHints: s.hints.isNotEmpty,
+      ),
+      child: column,
     );
   }
 

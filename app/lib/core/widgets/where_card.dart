@@ -109,6 +109,7 @@ class WhereCard extends StatefulWidget {
     this.mapAspectRatio = 2,
     this.showHint = true,
     this.density = CardDensity.normal,
+    this.showInfo = true,
     this.mapKey,
     this.mapExpanded = false,
     this.onExpand,
@@ -146,6 +147,10 @@ class WhereCard extends StatefulWidget {
   /// Short windows (A5.4): see [CardDensity] (hint hidden from compact, less
   /// spacing from tight, a 160 px map and a flatter info row at tiny).
   final CardDensity density;
+
+  /// false = the pin / place info row under the map is left out (the lowest
+  /// windows while hints are open); the map's Semantics value keeps it.
+  final bool showInfo;
 
   /// Key of the [WhereMapBox]; the same key on the enlarged panel's box lets
   /// the single map instance move between the two (A5.3c).
@@ -288,8 +293,7 @@ class _WhereCardState extends State<WhereCard> {
               );
             },
           ),
-          gap,
-          _infoRow(),
+          if (widget.showInfo) ...[gap, _infoRow()],
         ],
       ),
     );

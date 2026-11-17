@@ -56,6 +56,7 @@
   "errorInvalidLongitude": "Konum geçersiz (boylam).",
   "errorGuessIncomplete": "Tahmin için hem yıl hem konum gerekli.",
   "errorGameFinished": "Bu oyun bitti.",
+  "errorGameNotFinished": "Bu oyun henüz bitmedi.",
   "errorRoundAlreadyGuessed": "Bu tur için zaten tahmin gönderdiniz.",
   "errorRoundClosed": "Bu tur kapandı.",
   "errorNoMoreHints": "Açılacak başka ipucu yok.",
@@ -131,20 +132,9 @@
   },
   "guessSubmit": "Tahmini gönder",
   "guessSubmitting": "Gönderiliyor…",
-  "guessSelectionLabel": "Seçimin:",
-  "guessSelectionNoPin": "iğne bırakılmadı",
   "guessResultTimedOut": "Süre doldu",
   "guessResultTimedOutBody": "Bu tur için tahmin kaydedilmedi; 0 puan.",
   "guessNextRound": "Sonraki tur",
-  "guessFinishedTitle": "Oyun bitti",
-  "guessFinishedBody": "Toplam puan: {score}",
-  "@guessFinishedBody": {
-    "placeholders": {
-      "score": {
-        "type": "String"
-      }
-    }
-  },
   "guessLoading": "Tur yükleniyor",
   "guessRetry": "Tekrar dene",
   "guessConfigErrorTitle": "Uygulama yapılandırması eksik",
@@ -285,5 +275,188 @@
       }
     }
   },
-  "guessResultMapSemantic": "Sonuç haritası: tahmin ve doğru konum"
+  "guessResultMapSemantic": "Sonuç haritası: tahmin ve doğru konum",
+  "gameOverTitle": "Oyun bitti",
+  "gameOverSummaryBest": "En iyi turun: {best}.",
+  "@gameOverSummaryBest": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSummaryBestHardest": "En iyi turun: {best}. En zorlandığın: {hardest}.",
+  "@gameOverSummaryBestHardest": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "hardest": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverOutOf": "/ {max}",
+  "@gameOverOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverRoundN": "Tur {n}",
+  "@gameOverRoundN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOverRoundsTitle": "Turlar",
+  "gameOverColPhoto": "KARE",
+  "gameOverColAnswer": "DOĞRU CEVAP",
+  "gameOverColGuess": "TAHMİNİN",
+  "gameOverColYear": "YIL",
+  "gameOverColLocation": "KONUM",
+  "gameOverColTotal": "TOPLAM",
+  "gameOverKindReal": "Gerçek fotoğraf",
+  "gameOverKindAi": "AI canlandırma",
+  "gameOverNoGuess": "Tahmin yok",
+  "gameOverYearsOff": "{count, plural, =1{1 yıl} other{{count} yıl}}",
+  "@gameOverYearsOff": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameOverKm": "{km} km",
+  "@gameOverKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverRowSemantic": "Tur {round}: {title}, {answerYears}. {guess} Yıl {yearScore} puan, konum {locationScore} puan, toplam {total} puan.",
+  "@gameOverRowSemantic": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "answerYears": {
+        "type": "String"
+      },
+      "guess": {
+        "type": "String"
+      },
+      "yearScore": {
+        "type": "String"
+      },
+      "locationScore": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverGuessSemantic": "Tahminin {year}, {detail}.",
+  "@gameOverGuessSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverPlayFree": "Serbest oyna",
+  "gameOverCreating": "Oyun hazırlanıyor",
+  "gameOverLoading": "Oyun özeti yükleniyor",
+  "gameOverScoreCardTitle": "Skor kartın",
+  "gameOverModeDaily": "Günlük meydan okuma",
+  "gameOverModeFree": "Serbest oyun",
+  "gameOverDateLong": "{date}",
+  "@gameOverDateLong": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "gameOverDateShort": "{date}",
+  "@gameOverDateShort": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "gameOverShareHeadingDaily": "HistoGuessr · Günlük · {date}",
+  "@gameOverShareHeadingDaily": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverShareHeadingFree": "HistoGuessr · Serbest oyun",
+  "gameOverCardSubtitle": "/ {max} · {mode}",
+  "@gameOverCardSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverCardFooter": "{site} · Sen de dene",
+  "@gameOverCardFooter": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverCardSemantic": "Paylaşılabilir skor kartı: {date}, {score} puan",
+  "@gameOverCardSemantic": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSquareSemantic": "{score} puan",
+  "@gameOverSquareSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverLabelYear": "Yıl",
+  "gameOverLabelLocation": "Konum",
+  "gameOverCopyText": "Metni kopyala",
+  "gameOverDownload": "Görseli indir",
+  "gameOverWhatsapp": "WhatsApp",
+  "gameOverX": "X",
+  "gameOverCopied": "Metin kopyalandı",
+  "gameOverCopyFailed": "Metin kopyalanamadı",
+  "gameOverDownloadFailed": "Görsel indirilemedi",
+  "gameOverShareOpenFailed": "Paylaşım sayfası açılamadı",
+  "gameOverShareNote": "Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir."
 }

@@ -26,35 +26,34 @@ void main() {
     await env.pump(tester, size: size);
   }
 
-  testWidgets('desktop: two columns, header, disabled submit, selection line', (
-    tester,
-  ) async {
-    await openPlaying(
-      tester,
-      game: makeGame(total: 6404),
-      round: makeRound(number: 2),
-    );
+  testWidgets(
+    'desktop: two columns, header, disabled submit, no summary line',
+    (tester) async {
+      await openPlaying(
+        tester,
+        game: makeGame(total: 6404),
+        round: makeRound(number: 2),
+      );
 
-    expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
-    expect(find.byKey(const ValueKey('guess-stacked')), findsNothing);
-    expect(find.text('Serbest oyun'), findsOneWidget);
-    expect(find.text('2 / 5'), findsOneWidget);
-    expect(find.text('6.404'), findsOneWidget); // thousands separator
-    expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
-    expect(find.text('Ne zaman?'), findsOneWidget);
-    expect(find.text('Nerede?'), findsOneWidget);
-    expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
-    expect(
-      find.textContaining('MS 1900 · iğne bırakılmadı', findRichText: true),
-      findsOneWidget,
-    );
-    // untimed: no countdown pill
-    expect(find.byIcon(Icons.access_time), findsNothing);
-    expect(
-      find.byWidgetPredicate((w) => w is InfoPill && w.highlighted),
-      findsNothing,
-    );
-  });
+      expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
+      expect(find.byKey(const ValueKey('guess-stacked')), findsNothing);
+      expect(find.text('Serbest oyun'), findsOneWidget);
+      expect(find.text('2 / 5'), findsOneWidget);
+      expect(find.text('6.404'), findsOneWidget); // thousands separator
+      expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
+      expect(find.text('Ne zaman?'), findsOneWidget);
+      expect(find.text('Nerede?'), findsOneWidget);
+      expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
+      // the "Seçimin: …" summary line was removed (A5.5)
+      expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
+      // untimed: no countdown pill
+      expect(find.byIcon(Icons.access_time), findsNothing);
+      expect(
+        find.byWidgetPredicate((w) => w is InfoPill && w.highlighted),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('narrow screen stacks into one column', (tester) async {
     await openPlaying(tester, size: const Size(800, 2200));
@@ -62,18 +61,12 @@ void main() {
     expect(find.byKey(const ValueKey('guess-columns')), findsNothing);
   });
 
-  testWidgets('dropping a pin enables submit and updates the line', (
-    tester,
-  ) async {
+  testWidgets('dropping a pin enables submit', (tester) async {
     await openPlaying(tester);
     await tester.tap(find.byKey(const ValueKey('fake-map')));
     await tester.pump(const Duration(milliseconds: 10));
 
     expect(isEnabled(tester, 'Tahmini gönder'), isTrue);
-    expect(
-      find.textContaining('iğne bırakılmadı', findRichText: true),
-      findsNothing,
-    );
   });
 
   testWidgets('submit shows the interim result, next round continues', (
@@ -147,7 +140,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(find.text('Oyun bitti'), findsOneWidget);
-    expect(find.text('Toplam puan: 27.000'), findsOneWidget);
+    expect(find.text('27.000'), findsWidgets);
   });
 
   group('hints', () {
@@ -316,12 +309,18 @@ void main() {
       }
     }
 
-    for (final size in const [Size(1440, 800), Size(1920, 900)]) {
+    // A5.5: the hints area under the buttons takes 120 px, so a low window
+    // steps down earlier (1440x800 is the tiny level: the 160 px map floor).
+    for (final e in const [
+      (Size(1440, 800), 160.0),
+      (Size(1920, 900), 200.0),
+    ]) {
+      final size = e.$1;
       testWidgets('${size.width.toInt()}x${size.height.toInt()}: map box is '
-          'never squashed below 200 px', (tester) async {
+          'never squashed below ${e.$2.toInt()} px', (tester) async {
         await openPlaying(tester, size: size);
         final box = tester.getSize(find.byType(WhereMapBox));
-        expect(box.height, greaterThanOrEqualTo(200));
+        expect(box.height, greaterThanOrEqualTo(e.$2));
         expect(tester.takeException(), isNull);
       });
     }
