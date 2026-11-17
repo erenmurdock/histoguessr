@@ -504,9 +504,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameOverPlayFree => 'Play free play';
 
   @override
-  String get gameOverCreating => 'Preparing game';
-
-  @override
   String get gameOverLoading => 'Loading game summary';
 
   @override
@@ -601,4 +598,175 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gameOverShareNote =>
       'The card shows no answers; your friends can still play the same photos unspoiled.';
+
+  @override
+  String get playTitle => 'Free Play';
+
+  @override
+  String get playSubtitle =>
+      'Pick the era, region and image type. Every game is 5 rounds.';
+
+  @override
+  String get playTabDaily => 'Daily';
+
+  @override
+  String get playTabFree => 'Free';
+
+  @override
+  String get playTabsSemantic => 'Game mode';
+
+  @override
+  String get playNavPlay => 'Play';
+
+  @override
+  String get playNavDaily => 'Daily';
+
+  @override
+  String get playEraTitle => 'Era';
+
+  @override
+  String get playEraHint => 'You can pick more than one';
+
+  @override
+  String get playEraAll => 'All eras';
+
+  @override
+  String get playRegionTitle => 'Region';
+
+  @override
+  String get playRegionHint =>
+      'Picking a region zooms the map there and narrows the scoring scale';
+
+  @override
+  String get playRegionWorld => 'World';
+
+  @override
+  String get playKindTitle => 'Image type';
+
+  @override
+  String get playKindAll => 'All';
+
+  @override
+  String get playKindReal => 'Real only';
+
+  @override
+  String get playKindAi => 'AI only';
+
+  @override
+  String get playKindNote => 'AI recreations are always labelled in the game.';
+
+  @override
+  String get playTimeTitle => 'Round time';
+
+  @override
+  String get playTimeNone => 'Untimed';
+
+  @override
+  String get playTime2m => '2 minutes';
+
+  @override
+  String get playTime1m => '1 minute';
+
+  @override
+  String get playTime30s => '30 seconds';
+
+  @override
+  String get playSummaryTitle => 'Game summary';
+
+  @override
+  String get playRowRounds => 'Rounds';
+
+  @override
+  String get playRowEra => 'Era';
+
+  @override
+  String get playRowRegion => 'Region';
+
+  @override
+  String get playRowKind => 'Image type';
+
+  @override
+  String get playRowTime => 'Time';
+
+  @override
+  String get playRowMax => 'Top score';
+
+  @override
+  String playPoolCount(String count) {
+    return 'There are $count images in the pool for these filters.';
+  }
+
+  @override
+  String get playPoolLoading => 'Counting images';
+
+  @override
+  String get playPoolNotEnough =>
+      'Not enough images for a game with these filters. Widen the filters.';
+
+  @override
+  String get playPoolError =>
+      'Could not count the images. Change a filter and try again.';
+
+  @override
+  String get playStart => 'Start game';
+
+  @override
+  String get playStarting => 'Preparing game';
+
+  @override
+  String get playOptionsError => 'Could not load the filter list.';
+
+  @override
+  String get playRetry => 'Try again';
+
+  @override
+  String get eraAncient => 'Ancient';
+
+  @override
+  String get eraAncientRange => '3000–500 BC';
+
+  @override
+  String get eraMedieval => 'Middle Ages';
+
+  @override
+  String get eraMedievalRange => '500–1500';
+
+  @override
+  String get eraEarlyModern => 'Early modern';
+
+  @override
+  String get eraEarlyModernRange => '1500–1800';
+
+  @override
+  String get eraNineteenthCentury => '19th century';
+
+  @override
+  String get eraNineteenthCenturyRange => '1800–1900';
+
+  @override
+  String get eraEarlyTwentieth => '1900–1950';
+
+  @override
+  String get eraModern => '1950–today';
+
+  @override
+  String get regionTurkey => 'Türkiye';
+
+  @override
+  String get regionEurope => 'Europe';
+
+  @override
+  String get regionMiddleEast => 'Middle East';
+
+  @override
+  String get regionAsia => 'Asia';
+
+  @override
+  String get regionAfrica => 'Africa';
+
+  @override
+  String get regionAmericas => 'Americas';
+
+  @override
+  String get regionOceania => 'Oceania';
 }

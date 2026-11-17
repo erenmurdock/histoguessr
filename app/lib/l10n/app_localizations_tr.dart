@@ -502,9 +502,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameOverPlayFree => 'Serbest oyna';
 
   @override
-  String get gameOverCreating => 'Oyun hazırlanıyor';
-
-  @override
   String get gameOverLoading => 'Oyun özeti yükleniyor';
 
   @override
@@ -599,4 +596,175 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get gameOverShareNote =>
       'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.';
+
+  @override
+  String get playTitle => 'Serbest Oyun';
+
+  @override
+  String get playSubtitle =>
+      'Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.';
+
+  @override
+  String get playTabDaily => 'Günlük';
+
+  @override
+  String get playTabFree => 'Serbest';
+
+  @override
+  String get playTabsSemantic => 'Oyun modu';
+
+  @override
+  String get playNavPlay => 'Oyna';
+
+  @override
+  String get playNavDaily => 'Günlük';
+
+  @override
+  String get playEraTitle => 'Dönem';
+
+  @override
+  String get playEraHint => 'Birden fazla seçebilirsin';
+
+  @override
+  String get playEraAll => 'Tüm dönemler';
+
+  @override
+  String get playRegionTitle => 'Bölge';
+
+  @override
+  String get playRegionHint =>
+      'Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır';
+
+  @override
+  String get playRegionWorld => 'Dünya';
+
+  @override
+  String get playKindTitle => 'Görsel türü';
+
+  @override
+  String get playKindAll => 'Hepsi';
+
+  @override
+  String get playKindReal => 'Sadece gerçek';
+
+  @override
+  String get playKindAi => 'Sadece AI';
+
+  @override
+  String get playKindNote => 'AI canlandırmalar oyunda her zaman etiketlenir.';
+
+  @override
+  String get playTimeTitle => 'Tur süresi';
+
+  @override
+  String get playTimeNone => 'Süresiz';
+
+  @override
+  String get playTime2m => '2 dakika';
+
+  @override
+  String get playTime1m => '1 dakika';
+
+  @override
+  String get playTime30s => '30 saniye';
+
+  @override
+  String get playSummaryTitle => 'Oyun özeti';
+
+  @override
+  String get playRowRounds => 'Tur';
+
+  @override
+  String get playRowEra => 'Dönem';
+
+  @override
+  String get playRowRegion => 'Bölge';
+
+  @override
+  String get playRowKind => 'Görsel türü';
+
+  @override
+  String get playRowTime => 'Süre';
+
+  @override
+  String get playRowMax => 'En yüksek puan';
+
+  @override
+  String playPoolCount(String count) {
+    return 'Bu filtrelerle havuzda $count görsel var.';
+  }
+
+  @override
+  String get playPoolLoading => 'Görsel sayısı hesaplanıyor';
+
+  @override
+  String get playPoolNotEnough =>
+      'Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.';
+
+  @override
+  String get playPoolError =>
+      'Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.';
+
+  @override
+  String get playStart => 'Oyunu başlat';
+
+  @override
+  String get playStarting => 'Oyun hazırlanıyor';
+
+  @override
+  String get playOptionsError => 'Filtre listesi yüklenemedi.';
+
+  @override
+  String get playRetry => 'Tekrar dene';
+
+  @override
+  String get eraAncient => 'Antik';
+
+  @override
+  String get eraAncientRange => 'MÖ 3000–500';
+
+  @override
+  String get eraMedieval => 'Orta Çağ';
+
+  @override
+  String get eraMedievalRange => '500–1500';
+
+  @override
+  String get eraEarlyModern => 'Erken modern';
+
+  @override
+  String get eraEarlyModernRange => '1500–1800';
+
+  @override
+  String get eraNineteenthCentury => '19. yüzyıl';
+
+  @override
+  String get eraNineteenthCenturyRange => '1800–1900';
+
+  @override
+  String get eraEarlyTwentieth => '1900–1950';
+
+  @override
+  String get eraModern => '1950–bugün';
+
+  @override
+  String get regionTurkey => 'Türkiye';
+
+  @override
+  String get regionEurope => 'Avrupa';
+
+  @override
+  String get regionMiddleEast => 'Orta Doğu';
+
+  @override
+  String get regionAsia => 'Asya';
+
+  @override
+  String get regionAfrica => 'Afrika';
+
+  @override
+  String get regionAmericas => 'Amerika';
+
+  @override
+  String get regionOceania => 'Okyanusya';
 }

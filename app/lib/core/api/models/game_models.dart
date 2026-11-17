@@ -20,6 +20,15 @@ class FreeGameFilters {
   final String? kind;
 }
 
+/// Active era and region ids for the Free Play setup (A6.1), in the server's
+/// `sort_order`. The tables hold only ids and order: names live in l10n.
+class FilterOptions {
+  const FilterOptions({required this.eraIds, required this.regionIds});
+
+  final List<String> eraIds;
+  final List<String> regionIds;
+}
+
 /// `count_free_game_images` result. No image data.
 class FreeGameCount {
   const FreeGameCount({required this.count, required this.enough});

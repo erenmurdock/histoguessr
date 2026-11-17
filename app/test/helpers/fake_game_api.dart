@@ -78,9 +78,77 @@ class FakeGameApi implements GameApi {
     int? roundTimeLimitSeconds,
   }) async {
     calls.add('createFreeGame');
+    createdFilters.add(filters);
+    createdTimeLimits.add(roundTimeLimitSeconds);
     final gate = createGate;
     if (gate != null) await gate.future;
     return _next(createdGames, 'createFreeGame') as FreeGameCreated;
+  }
+
+  FilterOptions options = const FilterOptions(
+    eraIds: [
+      'ancient',
+      'medieval',
+      'early_modern',
+      'nineteenth_century',
+      'early_twentieth',
+      'modern',
+    ],
+    regionIds: [
+      'turkey',
+      'europe',
+      'middle_east',
+      'asia',
+      'africa',
+      'americas',
+      'oceania',
+    ],
+  );
+  Object? optionsError;
+
+  /// When set, `getFilterOptions` waits for it (keeps the skeleton chips).
+  Completer<void>? optionsGate;
+
+  /// Scripted `count_free_game_images`: per call a [FreeGameCount] or error,
+  /// or [countFor] when the queue is empty.
+  final List<Object> counts = [];
+  FreeGameCount Function(FreeGameFilters filters)? countFor;
+  final List<FreeGameFilters> countedFilters = [];
+  final List<FreeGameFilters> createdFilters = [];
+  final List<int?> createdTimeLimits = [];
+
+  /// Per-call gate for `countFreeGameImages` (race tests): the n-th call waits.
+  final List<Completer<void>?> countGates = [];
+
+  final List<Object> dailyGames = [];
+
+  @override
+  Future<FilterOptions> getFilterOptions() async {
+    calls.add('getFilterOptions');
+    final gate = optionsGate;
+    if (gate != null) await gate.future;
+    final e = optionsError;
+    if (e is GameError) throw e;
+    return options;
+  }
+
+  @override
+  Future<FreeGameCount> countFreeGameImages(FreeGameFilters filters) async {
+    calls.add('countFreeGameImages');
+    final index = countedFilters.length;
+    countedFilters.add(filters);
+    final gate = index < countGates.length ? countGates[index] : null;
+    if (gate != null) await gate.future;
+    if (counts.isNotEmpty) return _next(counts, 'count') as FreeGameCount;
+    final f = countFor;
+    if (f != null) return f(filters);
+    return const FreeGameCount(count: 42, enough: true);
+  }
+
+  @override
+  Future<DailyGame> startDailyGame() async {
+    calls.add('startDailyGame');
+    return _next(dailyGames, 'startDailyGame') as DailyGame;
   }
 
   @override
