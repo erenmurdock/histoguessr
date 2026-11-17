@@ -1,0 +1,69 @@
+import 'package:flutter/widgets.dart';
+
+import 'geo_point.dart';
+import 'map_overlay.dart';
+import 'nearest_place.dart';
+
+/// Everything the map needs from the card. The map is a platform view, so the
+/// card only talks to this abstraction; widget tests plug in a fake.
+class GuessMapConfig {
+  const GuessMapConfig({
+    required this.overlay,
+    required this.tapEnabled,
+    required this.languageCode,
+    required this.onTap,
+    this.initialBounds,
+  });
+
+  /// Region box to open on; null = world view.
+  final MapBounds? initialBounds;
+  final GuessMapOverlay overlay;
+
+  /// false in the result view: a click must not move the pin.
+  final bool tapEnabled;
+
+  /// App language ("tr", "en") for place names on the map.
+  final String languageCode;
+  final ValueChanged<GeoPoint> onTap;
+}
+
+/// What a concrete map offers to the card.
+abstract class GuessMapDelegate {
+  void zoomIn();
+  void zoomOut();
+  void panBy(double dx, double dy);
+
+  /// Current map centre, null before the map is ready.
+  GeoPoint? center();
+
+  /// Place labels drawn near [point] (no network, from the loaded map data).
+  Future<List<PlaceCandidate>> placesNear(GeoPoint point);
+}
+
+/// Handle the card holds; the map attaches its [GuessMapDelegate] to it.
+class GuessMapController {
+  GuessMapDelegate? _delegate;
+
+  bool get isAttached => _delegate != null;
+
+  void attach(GuessMapDelegate delegate) => _delegate = delegate;
+
+  void detach(GuessMapDelegate delegate) {
+    if (identical(_delegate, delegate)) _delegate = null;
+  }
+
+  void zoomIn() => _delegate?.zoomIn();
+  void zoomOut() => _delegate?.zoomOut();
+  void panBy(double dx, double dy) => _delegate?.panBy(dx, dy);
+  GeoPoint? center() => _delegate?.center();
+
+  Future<List<PlaceCandidate>> placesNear(GeoPoint point) async =>
+      await _delegate?.placesNear(point) ?? const [];
+}
+
+/// Builds the map widget; it must attach itself to [controller].
+typedef GuessMapBuilder = Widget Function(
+  BuildContext context,
+  GuessMapConfig config,
+  GuessMapController controller,
+);

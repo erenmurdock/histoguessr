@@ -157,6 +157,90 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'MS'**
   String get eraAd;
+
+  /// No description provided for @whereTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nerede?'**
+  String get whereTitle;
+
+  /// No description provided for @whereMaxPoints.
+  ///
+  /// In tr, this message translates to:
+  /// **'5.000 puan'**
+  String get whereMaxPoints;
+
+  /// No description provided for @whereHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya tıkla, iğneni bırak. Yakınlaştırıp ince ayar yapabilirsin.'**
+  String get whereHint;
+
+  /// No description provided for @whereMapSemanticLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin haritası'**
+  String get whereMapSemanticLabel;
+
+  /// No description provided for @whereMapSemanticHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İğneyi harita merkezine bırak'**
+  String get whereMapSemanticHint;
+
+  /// No description provided for @whereZoomIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınlaştır'**
+  String get whereZoomIn;
+
+  /// No description provided for @whereZoomOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaklaştır'**
+  String get whereZoomOut;
+
+  /// No description provided for @whereNoPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz iğne bırakılmadı'**
+  String get whereNoPin;
+
+  /// No description provided for @whereNearPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} civarı'**
+  String whereNearPlace(String name);
+
+  /// No description provided for @whereNearestPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yakın: {name}'**
+  String whereNearestPlace(String name);
+
+  /// No description provided for @coordNorth.
+  ///
+  /// In tr, this message translates to:
+  /// **'K'**
+  String get coordNorth;
+
+  /// No description provided for @coordSouth.
+  ///
+  /// In tr, this message translates to:
+  /// **'G'**
+  String get coordSouth;
+
+  /// No description provided for @coordEast.
+  ///
+  /// In tr, this message translates to:
+  /// **'D'**
+  String get coordEast;
+
+  /// No description provided for @coordWest.
+  ///
+  /// In tr, this message translates to:
+  /// **'B'**
+  String get coordWest;
 }
 
 class _AppLocalizationsDelegate

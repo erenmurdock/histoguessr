@@ -15,7 +15,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - Backend: Supabase (Postgres, Auth, Edge Functions). Geliştirme projesi: `histoguessr-dev` (Frankfurt). Canlı proje yayına yakın açılacak.
 - Oyun mantığı Postgres içinde çalışır (Edge Function değil): `private` şemasında saf yardımcı fonksiyonlar + istemcinin çağırdığı SECURITY DEFINER RPC'ler (A3.2'den itibaren). Edge Function yalnızca dış servis gereken yerde kullanılır. Görsel yükleme şimdilik yerel Python betiğidir (A4.1); admin paneli (A8) düzenleme/onay için gelecek.
 - Görsel depolama: Cloudflare R2.
-- Harita: Protomaps (PMTiles, R2'de barındırılır), Flutter tarafında flutter_map.
+- Harita: MapLibre (`maplibre_gl`); varsayılan kaynak OpenFreeMap "Liberty" (herkese açık sunucu), yedek Protomaps PMTiles (R2'de barındırılır, `MAP_SOURCE=pmtiles`). Ayrıntı: "Harita" bölümü.
 - Yayınlama: Cloudflare Pages.
 - Yerel Supabase/Docker kullanılmıyor; geliştirme buluttaki dev projesine karşı yapılır.
 - Site ileride ticari olacak (abonelik). Seçilen tüm servis ve paketlerin lisansı ticari kullanıma uygun olmalı.
@@ -163,16 +163,27 @@ Kurallar:
 - Formül artık tek yerde: `private.score_round_with_scale(<A3.1'in 9 argümanı>, p_distance_scale_km)` (D null, ≤ 0, NaN, ∞ → 22023). `private.score_round` (A3.1 imzası) bunu `private.world_scoring_scale_km()` (= 1500) ile çağıran sarmalayıcıdır; sonuçları değişmedi. Üçü de A3.1 private kurallarında (IMMUTABLE, SECURITY DEFINER, search_path '', yalnızca sahip).
 - Testler: `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 A3.1 vektörü D = 1500 ile, 768 girdide sarmalayıcı eşitliği, geçersiz D, bölge CHECK'i, yetkiler).
 
-## Harita denemesi (A5.2a)
+## Harita (A5.2a deneme, A5.2b nihai bileşen)
 
-**Karar: varsayılan harita OpenFreeMap (herkese açık sunucu, hazır "Liberty" stili); kendi Protomaps PMTiles + R2 yolu yedek olarak kodda duruyor.** Amaç: GeoGuessr gibi mahalle düzeyine yakınlaşma ve Google Haritalar'a benzer açık görünüm. Paket: `maplibre_gl` 0.28.0 (tam sürüm sabit). `flutter_map`/`vector_map_tiles_pmtiles` kullanılmıyor. Deneme, nihai bileşen değil.
-- Yol seçimi tek ayarla: `--dart-define=MAP_SOURCE=openfreemap` (varsayılan) ya da `=pmtiles` (`lib/dev/map/map_config.dart`).
+**Karar: varsayılan harita OpenFreeMap (herkese açık sunucu, hazır "Liberty" stili); kendi Protomaps PMTiles + R2 yolu yedek olarak kodda duruyor.** Amaç: GeoGuessr gibi mahalle düzeyine yakınlaşma ve Google Haritalar'a benzer açık görünüm. Paket: `maplibre_gl` 0.28.0 (tam sürüm sabit). `flutter_map`/`vector_map_tiles_pmtiles` kullanılmıyor.
+- Yol seçimi tek ayarla: `--dart-define=MAP_SOURCE=openfreemap` (varsayılan) ya da `=pmtiles` (`lib/core/map/map_config.dart`).
 - OpenFreeMap yolu: `--dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty` (kodda sabit değil; yoksa sayfa anlaşılır hata gösterir). Stil yüklenince `setMapLanguage('tr')` (maplibre_gl belgesindeki yol) yer adı katmanlarını `name:tr` → `name:latin` → `name` sırasına çevirir. Şemada `name:tr` var (OpenMapTiles: place, poi, transportation_name, water_name, waterway, aerodrome_label, mountain_peak).
-- Atıf ZORUNLU: "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" (MapLibre kendi atıf denetimini otomatik ekler; OpenFreeMap kısmını göstermek zorunlu değil ama iyi olur). Dev sayfasında ayrıca sabit metin olarak da görünür; gerçek oyun haritasında da görünür kalmalı. Ticari kullanım serbest (OpenFreeMap SSS). Ek CORS ayarı gerekmez (stil, TileJSON ve tile yanıtlarında `access-control-allow-origin: *`).
-- Yedek yol (PMTiles): `content/_local/maps/protomaps-world-z7-20261116.pmtiles` (Protomaps build 20261116, v4.15.2, `--maxzoom=7`, ~190 MB; gzip), araç `content/_local/tools/go-pmtiles/` (1.31.2); ikisi git dışı. Kendi stilimiz `app/assets/map/style.json` (renkler `lib/dev/map/map_style.dart` içinde `AppColors`'tan: mapSea, mapLand, mapLandStroke), `pmtiles://` protokolü Dart'ta kaydedilir (`pmtiles_protocol_web.dart`), `web/index.html`'de yalnızca `pmtiles.js` (4.4.0, unpkg) etiketi var. Dosyayı R2'ye kullanıcı yükler; `MAP_PMTILES_URL` ile verilir.
+- Atıf ZORUNLU: "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" (OpenFreeMap kısmını göstermek zorunlu değil ama iyi olur). MapLibre'nin yerleşik atıf denetimi KAPALI (`attributionEnabled: false`, iki kez görünüp üst üste biniyordu); tek atıf `MapLibreGuessMap`'in sol altta her zaman gösterdiği sabit etiket: OpenFreeMap yolunda "OpenFreeMap © OpenMapTiles Data from OpenStreetMap", PMTiles yolunda "© OpenStreetMap contributors · Protomaps". Ticari kullanım serbest (OpenFreeMap SSS). Ek CORS ayarı gerekmez (stil, TileJSON ve tile yanıtlarında `access-control-allow-origin: *`).
+- Yedek yol (PMTiles): `content/_local/maps/protomaps-world-z7-20261116.pmtiles` (Protomaps build 20261116, v4.15.2, `--maxzoom=7`, ~190 MB; gzip), araç `content/_local/tools/go-pmtiles/` (1.31.2); ikisi git dışı. Kendi stilimiz `app/assets/map/style.json` (renkler `lib/core/map/map_style.dart` içinde `AppColors`'tan: mapSea, mapLand, mapLandStroke), `pmtiles://` protokolü Dart'ta kaydedilir (`pmtiles_protocol_web.dart`), `web/index.html`'de yalnızca `pmtiles.js` (4.4.0, unpkg) etiketi var. Dosyayı R2'ye kullanıcı yükler; `MAP_PMTILES_URL` ile verilir.
 - Web: MapLibre GL JS'yi eklenti kendisi yükler (index.html'e maplibre etiketi KONMAZ).
-- Dev sayfası: `lib/dev/map/`; `flutter run -d chrome --dart-define=DEV_PAGE=map --dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`. İğne MapLibre sembolü (kamerayla senkron; görüntü `dart:ui` ile çizilir). Harita widget'ı test/golden'a girmez.
-- Harita üstündeki Flutter denetimleri (`+/−`, koordinat kartı) `pointer_interceptor` 0.10.1+3 ile sarılır; maplibre_gl belgesi bu konuda bir yol önermiyor (paket kaynağında ve belgelerde geçmiyor), web'de platform view'a sızan tıklamayı flutter.dev'in resmi paketi çözer.
+- Harita üstündeki Flutter denetimleri `pointer_interceptor` 0.10.1+3 ile sarılır (web'de platform view'a sızan tıklamayı çözer; maplibre_gl belgesi bu konuda bir yol önermiyor).
+
+### "Nerede?" kartı (A5.2b)
+
+- Bileşen: `lib/core/widgets/where_card.dart` → `WhereCard` (kontrollü: `selected` + `onChanged`; `regionId`, `result`, `labels` = `WhereLabels` [l10n: `AppLocalizations.whereLabels`], `languageCode`, `mapBuilder`, isteğe bağlı `controller`). Düzen: `AppCard` standart, boşluk 12 (`AppSpacing.s10` yeni: bilgi satırı dikey iç boşluk); başlık "Nerede?" + "5.000 puan", açıklama, 2:1 harita kutusu (r10, `borderStrong`) + sağ üstte dikey +/− (`AppIconButton` small36 overlay, `PointerInterceptor`), altta bilgi satırı (Lucide `mapPin` accent + yer metni, sağda koordinat).
+- Harita bir soyutlama arkasında (platform view): `lib/core/map/guess_map.dart` (`GuessMapConfig`, `GuessMapDelegate`, `GuessMapController`, `GuessMapBuilder`). Gerçek: `lib/core/map/maplibre_guess_map.dart` (`MapLibreGuessMap.builder`, yalnızca bu dosya `maplibre_gl` import eder); testlerde `test/helpers/fake_guess_map.dart` (`FakeMapProbe`). Oyun ekranı testlerinde de sahte harita kullanılmalı; gerçek harita golden'a girmez.
+- Saf mantık (`lib/core/map/`, Flutter'sız, birim testli): `geo_point.dart` (`GeoPoint`, `MapBounds`, `haversineKm`), `coordinate_format.dart` (`formatCoordinate`: 2 ondalık + yön harfi, tr "41.05° K, 29.01° D", en "41.05° N, 29.01° E"; G/B = S/W, mutlak değer), `map_regions.dart` (`regionBounds`: 7 DB bölge kimliği → sınır kutusu; İLK TAHMİN, beta'da `scoring_scale_km` ile birlikte ayarlanır; `boundsForRegion`), `nearest_place.dart` (`PlaceCandidate`, `pickNearestPlace`; eşikler "civarı" için: mahalle/köy/ilçe ≤ 5 km, şehir ≤ 30 km, eyalet ≤ 300 km, ülke ≤ 1500 km, değilse "En yakın: …"; aday yoksa yalnızca koordinat), `map_overlay.dart` (`buildMapOverlay`, `WhereResult`: iğne / doğru nokta / çizgi / kabul halkası / kamera kutusu), `geo_circle.dart` (halka poligonu).
+- En yakın yer ağ servisi olmadan: tıklamada haritadaki yer etiketi katmanlarından (`label_*` Liberty, `places-*` yedek stil) `queryRenderedFeaturesInRect` (96 px kutu). Ad dile göre: `name:<dil>` → `name`.
+- Görünüm: Liberty açık stil; `poi_*` katmanları gizlenir (ülke/şehir/ilçe/mahalle/sokak adları kalır); harita dili uygulama diline (`setMapLanguage`).
+- Sonuç modu (A5.4 için hazır): `result` verilince tahmin iğnesi (accent) + doğru konum (`AppColors.success`, halkalı simge) + çizgi (accent) + isteğe bağlı kabul yarıçapı halkası; kamera hepsini sığdırır; tıklama iğneyi değiştirmez (pan/zoom serbest).
+- Erişilebilirlik: harita kutusu Semantics (etiket, değer = yer + koordinat, tıklama eylemi "iğneyi merkeze bırak"), Tab durağı, odak halkası yalnızca klavyede (`InputModality`); odaktayken Enter/Boşluk = iğne harita merkezine, oklar = kaydırma, `+`/`-` = zoom. +/− düğmeleri Tab ile ulaşılır.
+- Dev sayfası: `lib/dev/map/map_page.dart` (l10n muaf kendi kontrolleri): bölge seçici (World + 7 kimlik), Guess / Result (Ankara, 100 km) düğmesi, iğneyi temizle, TR/EN. `flutter run -d chrome --dart-define=DEV_PAGE=map --dart-define=MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty`
+- Testler: `test/core/map/*` (birim), `test/core/widgets/where_card_test.dart` (sahte haritayla), golden: `test/goldens/where_card_golden_test.dart` (`where_card_empty|pin|result`, sahte harita; güncelleme YALNIZCA `flutter test --update-goldens test/goldens/where_card_golden_test.dart`).
 
 ## Tasarım
 
@@ -227,12 +238,12 @@ Kurallar:
 - A3.4 – API hile denemesi ve hile kontrol listesi yazıldı (dal: a3-puanlama): `supabase/dev_seed/a3_4_dev_seed*.sql`, `supabase/tests/api/a3_4_api_cheat_check.py`, `docs/security/anti-cheat-checklist.md`. Betik yalnızca dev'e karşı, kullanıcı tarafından çalıştırılır (sıra: seed → betik → temizlik, bkz. supabase/tests/README.md); `N passed, 0 failed` görülünce tamamlanmış sayılır. Henüz çalıştırılmadı; betik ve SQL'ler yalnızca sözdizimi ve migration'larla elle karşılaştırıldı.
 - A4.1 – Görsel yükleme betiği yazıldı (dal: a4-icerik): `content/tools/upload/`. 40 ağsız birim testi geçti, sentetik görselle dry-run denendi. Gerçek R2'ye yükleme ve SQL'in dev'de çalıştırılması kullanıcı tarafından yapılınca tamamlanmış sayılır; henüz yapılmadı.
 - A5.1 – Yıl kaydırıcısı yazıldı (dal: a5-oyun-cekirdegi): `YearSliderCard`, `YearScale`, minimum l10n, DEV_PAGE=year, birim/widget/golden testleri. Oyun ekranına henüz bağlanmadı.
-- A5.2a – Harita denemesi (dal: a5-oyun-cekirdegi): varsayılan OpenFreeMap Liberty (Türkçe etiketler, `MAP_STYLE_URL`), yedek Protomaps PMTiles/R2 (`MAP_SOURCE=pmtiles`), `DEV_PAGE=map`. Önceki PMTiles yolu yerel sunucuyla tarayıcıda doğrulanmıştı; OpenFreeMap yolu ve pointer_interceptor derlendi ama tarayıcıda henüz denenmedi (kullanıcı deneyecek).
+- A5.2a – Harita denemesi (OpenFreeMap varsayılan, PMTiles yedek) tamamlandı.
+- A5.2b – "Nerede?" kartı (`WhereCard`) ve harita soyutlaması yazıldı (dal: a5-oyun-cekirdegi): saf mantık + sahte haritalı widget/golden testleri temiz; gerçek harita derlendi ama tarayıcıda henüz denenmedi (POI gizleme, yer adı sorgusu, klavye/odak, pointer_interceptor, sonuç modu çizimi). Oyun ekranına bağlanmadı.
 - Sıradaki parça: kullanıcı belirler.
 
 ## Bilinen eksikler ve açık sorular
 
-- Protomaps'in flutter_map ile çalışması A5.2'de küçük bir denemeyle doğrulanacak.
 - AI görsel üretimi için kullanılacak araç ve maliyeti belli değil.
 - Alan adı henüz seçilmedi.
 - Admin'in günlük meydan okumayı elle oluşturması/düzenlemesi (A8) tek işlemde yapılmalı (deferred 'tam 5' kuralı nedeniyle ayrı REST istekleriyle olmaz); bunun için A8'de ayrı bir RPC gerekir. Otomatik üretim A3.3'te var.
@@ -255,3 +266,5 @@ Kurallar:
 - Harita: PMTiles yedek yolunun glyph'leri Protomaps'in kamuya açık adresinden (`protomaps.github.io/basemaps-assets`) geliyor; yedek canlıya alınırsa R2'ye taşınmalı. R2 CORS'ta `AllowedHeaders: Range` ve `ExposeHeaders: Content-Range, Content-Length, ETag, Accept-Ranges` gerekir.
 - Harita: `setMapLanguage('tr')` yedek zinciri `name:tr → name:latin → name` (yerel ad yerine Latin harfli ad); yalnızca yerel ad isteniyorsa katman başına `text-field` özelleştirilmeli.
 - Harita: `pointer_interceptor` düzeltmesi derlendi ama tarayıcıda denenmedi.
+- Harita (A5.2b): tarayıcıda denenmemiş kısımlar: Liberty `poi_*` katmanlarının gizlenmesi, `queryRenderedFeaturesInRect` ile yer adı (yalnızca ekranda çizilen etiketler döner; uzaklaşınca küçük yerler bulunmaz), web'de MapLibre canvas DOM odağı alınca Flutter `Focus` klavye olaylarını görmeyebilir (Enter/ok/+/−), sonuç modundaki çizgi/halka/kamera sığdırma.
+- Harita (A5.2b): bölge sınır kutuları (`regionBounds`) ilk tahmin; kutular 2:1 harita kutusuna göre ayarlanmadı (beta'da bakılacak).

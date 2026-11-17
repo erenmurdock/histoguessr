@@ -28,7 +28,7 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
 
   Widget _home() => switch (_devPage) {
     'storage' => const StorageCheckPage(),
-    'map' => const MapPage(),
+    'map' => MapPage(onLocaleChanged: (l) => setState(() => _locale = l)),
     'year' => YearSliderPage(
       onLocaleChanged: (l) => setState(() => _locale = l),
     ),

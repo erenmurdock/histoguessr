@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:histoguessr/core/map/geo_point.dart';
+import 'package:histoguessr/core/map/guess_map.dart';
+import 'package:histoguessr/core/map/nearest_place.dart';
+import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+/// Records what the card asks of the map and answers for it.
+class FakeMapProbe implements GuessMapDelegate {
+  FakeMapProbe({
+    this.tapPoint = const GeoPoint(41.05, 29.01),
+    this.centerPoint = const GeoPoint(39.0, 35.0),
+    this.candidates = const [],
+  });
+
+  /// Where a click on the fake map "lands".
+  GeoPoint tapPoint;
+
+  /// What [center] answers.
+  GeoPoint? centerPoint;
+
+  /// What [placesNear] answers.
+  List<PlaceCandidate> candidates;
+
+  GuessMapConfig? lastConfig;
+  int zoomIns = 0;
+  int zoomOuts = 0;
+  final List<Offset> pans = [];
+  final List<GeoPoint> placeQueries = [];
+
+  @override
+  void zoomIn() => zoomIns++;
+
+  @override
+  void zoomOut() => zoomOuts++;
+
+  @override
+  void panBy(double dx, double dy) => pans.add(Offset(dx, dy));
+
+  @override
+  GeoPoint? center() => centerPoint;
+
+  @override
+  Future<List<PlaceCandidate>> placesNear(GeoPoint point) async {
+    placeQueries.add(point);
+    return candidates;
+  }
+
+  /// Use as `WhereCard.mapBuilder`.
+  Widget build(
+    BuildContext context,
+    GuessMapConfig config,
+    GuessMapController controller,
+  ) => FakeGuessMap(probe: this, config: config, controller: controller);
+}
+
+/// Stand-in for the platform-view map: a flat sea-colored box, a tap area and
+/// simple markers for the overlay it is given.
+class FakeGuessMap extends StatefulWidget {
+  const FakeGuessMap({
+    super.key,
+    required this.probe,
+    required this.config,
+    required this.controller,
+  });
+
+  final FakeMapProbe probe;
+  final GuessMapConfig config;
+  final GuessMapController controller;
+
+  @override
+  State<FakeGuessMap> createState() => _FakeGuessMapState();
+}
+
+class _FakeGuessMapState extends State<FakeGuessMap> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.attach(widget.probe);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.detach(widget.probe);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.probe.lastConfig = widget.config;
+    final o = widget.config.overlay;
+    return GestureDetector(
+      key: const ValueKey('fake-map'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (widget.config.tapEnabled) {
+          widget.config.onTap(widget.probe.tapPoint);
+        }
+      },
+      child: ColoredBox(
+        color: AppColors.mapSea,
+        child: Stack(
+          children: [
+            if (o.correct != null)
+              const Align(
+                alignment: Alignment(0.3, -0.2),
+                child: Icon(
+                  LucideIcons.mapPin,
+                  key: ValueKey('fake-correct'),
+                  color: AppColors.success,
+                  size: 28,
+                ),
+              ),
+            if (o.guess != null)
+              const Align(
+                alignment: Alignment(-0.2, 0.1),
+                child: Icon(
+                  LucideIcons.mapPin,
+                  key: ValueKey('fake-guess'),
+                  color: AppColors.accent,
+                  size: 28,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

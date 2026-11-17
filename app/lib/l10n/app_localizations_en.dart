@@ -38,4 +38,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eraAd => 'AD';
+
+  @override
+  String get whereTitle => 'Where?';
+
+  @override
+  String get whereMaxPoints => '5,000 points';
+
+  @override
+  String get whereHint =>
+      'Click the map to drop your pin. Zoom in to fine-tune it.';
+
+  @override
+  String get whereMapSemanticLabel => 'Guess map';
+
+  @override
+  String get whereMapSemanticHint => 'Drop the pin at the map centre';
+
+  @override
+  String get whereZoomIn => 'Zoom in';
+
+  @override
+  String get whereZoomOut => 'Zoom out';
+
+  @override
+  String get whereNoPin => 'No pin dropped yet';
+
+  @override
+  String whereNearPlace(String name) {
+    return 'Near $name';
+  }
+
+  @override
+  String whereNearestPlace(String name) {
+    return 'Nearest: $name';
+  }
+
+  @override
+  String get coordNorth => 'N';
+
+  @override
+  String get coordSouth => 'S';
+
+  @override
+  String get coordEast => 'E';
+
+  @override
+  String get coordWest => 'W';
 }

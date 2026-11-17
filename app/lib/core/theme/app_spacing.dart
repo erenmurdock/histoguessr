@@ -1,6 +1,7 @@
 abstract final class AppSpacing {
   static const double s4 = 4;
   static const double s8 = 8;
+  static const double s10 = 10;
   static const double s12 = 12;
   static const double s14 = 14;
   static const double s16 = 16;
@@ -17,6 +18,7 @@ abstract final class AppSpacing {
   static const List<double> all = [
     s4,
     s8,
+    s10,
     s12,
     s14,
     s16,

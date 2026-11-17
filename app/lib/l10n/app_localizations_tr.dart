@@ -38,4 +38,51 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get eraAd => 'MS';
+
+  @override
+  String get whereTitle => 'Nerede?';
+
+  @override
+  String get whereMaxPoints => '5.000 puan';
+
+  @override
+  String get whereHint =>
+      'Haritaya tıkla, iğneni bırak. Yakınlaştırıp ince ayar yapabilirsin.';
+
+  @override
+  String get whereMapSemanticLabel => 'Tahmin haritası';
+
+  @override
+  String get whereMapSemanticHint => 'İğneyi harita merkezine bırak';
+
+  @override
+  String get whereZoomIn => 'Yakınlaştır';
+
+  @override
+  String get whereZoomOut => 'Uzaklaştır';
+
+  @override
+  String get whereNoPin => 'Henüz iğne bırakılmadı';
+
+  @override
+  String whereNearPlace(String name) {
+    return '$name civarı';
+  }
+
+  @override
+  String whereNearestPlace(String name) {
+    return 'En yakın: $name';
+  }
+
+  @override
+  String get coordNorth => 'K';
+
+  @override
+  String get coordSouth => 'G';
+
+  @override
+  String get coordEast => 'D';
+
+  @override
+  String get coordWest => 'B';
 }

@@ -9,5 +9,19 @@
   "yearSliderForward1": "Forward 1 year",
   "yearSliderForward10": "Forward 10 years",
   "eraBc": "BC",
-  "eraAd": "AD"
+  "eraAd": "AD",
+  "whereTitle": "Where?",
+  "whereMaxPoints": "5,000 points",
+  "whereHint": "Click the map to drop your pin. Zoom in to fine-tune it.",
+  "whereMapSemanticLabel": "Guess map",
+  "whereMapSemanticHint": "Drop the pin at the map centre",
+  "whereZoomIn": "Zoom in",
+  "whereZoomOut": "Zoom out",
+  "whereNoPin": "No pin dropped yet",
+  "whereNearPlace": "Near {name}",
+  "whereNearestPlace": "Nearest: {name}",
+  "coordNorth": "N",
+  "coordSouth": "S",
+  "coordEast": "E",
+  "coordWest": "W"
 }

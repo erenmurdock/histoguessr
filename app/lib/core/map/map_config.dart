@@ -1,4 +1,4 @@
-// Developer-only (map trial), exempt from the l10n rule.
+// Map configuration, given at build time (never hard-coded).
 
 /// Which map path the trial page uses. One setting decides:
 /// `--dart-define=MAP_SOURCE=openfreemap` (default) or `=pmtiles`.
