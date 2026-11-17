@@ -397,34 +397,25 @@ void main() {
   });
 
   group('daily tab', () {
-    testWidgets('the Günlük tab starts the daily game and opens it', (
+    testWidgets('the Günlük tab opens /gunluk without starting a game', (
       tester,
     ) async {
-      env.api.dailyGames.add(dailyGame('d1'));
-      env.api.startRounds.add(makeStart(makeRound()));
+      env.api.dailyStatuses.add(makeDailyStatus());
       await env.open(tester);
       await tester.tap(find.text('Günlük').last);
       await env.settle(tester);
-      expect(env.api.calls, contains('startDailyGame'));
-      expect(env.path, '/oyun/d1');
+      expect(env.path, AppRoutes.daily);
+      expect(find.text('Günlük Meydan Okuma'), findsOneWidget);
+      expect(env.api.calls, isNot(contains('startDailyGame')));
     });
 
-    testWidgets('the Günlük link in the header does the same', (tester) async {
-      env.api.dailyGames.add(dailyGame('d2'));
-      env.api.startRounds.add(makeStart(makeRound()));
+    testWidgets('the Günlük link in the header opens /gunluk', (tester) async {
+      env.api.dailyStatuses.add(makeDailyStatus());
       await env.open(tester);
       await tester.tap(find.text('Günlük').first);
       await env.settle(tester);
-      expect(env.path, '/oyun/d2');
-    });
-
-    testWidgets('a daily error is shown', (tester) async {
-      env.api.dailyGames.add(const NotEnoughImages());
-      await env.open(tester);
-      await tester.tap(find.text('Günlük').last);
-      await env.settle(tester);
-      expect(env.path, AppRoutes.play);
-      expect(find.textContaining('yeterli görsel yok'), findsOneWidget);
+      expect(env.path, AppRoutes.daily);
+      expect(env.api.calls, isNot(contains('startDailyGame')));
     });
   });
 

@@ -46,7 +46,7 @@ class PoolCountFailed extends PoolCount {
 }
 
 /// What the screen is busy with (blocks double taps).
-enum PlayBusy { none, free, daily }
+enum PlayBusy { none, free }
 
 class PlaySetupState {
   const PlaySetupState({
@@ -205,24 +205,6 @@ class PlaySetupController extends Notifier<PlaySetupState> {
       // Stays busy: the screen navigates away right after, so a second tap
       // cannot open a second game.
       return created.gameId;
-    } on Object catch (e) {
-      if (ref.mounted) {
-        state = state.copyWith(
-          busy: PlayBusy.none,
-          actionError: GameError.fromException(e),
-        );
-      }
-      return null;
-    }
-  }
-
-  /// Opens (or resumes) today's daily game; returns its id or null.
-  Future<String?> startDaily() async {
-    if (state.busy != PlayBusy.none) return null;
-    state = state.copyWith(busy: PlayBusy.daily, clearActionError: true);
-    try {
-      final game = await ref.read(gameApiProvider).startDailyGame();
-      return game.gameId;
     } on Object catch (e) {
       if (ref.mounted) {
         state = state.copyWith(

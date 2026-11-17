@@ -122,6 +122,28 @@ class FakeGameApi implements GameApi {
 
   final List<Object> dailyGames = [];
 
+  /// `get_daily_status` answers (a [DailyStatus] or a [GameError]); the last
+  /// one repeats.
+  final List<Object> dailyStatuses = [];
+  int dailyStatusCalls = 0;
+
+  /// When set, `getDailyStatus` waits for it (keeps the skeleton).
+  Completer<void>? dailyStatusGate;
+
+  @override
+  Future<DailyStatus> getDailyStatus() async {
+    calls.add('getDailyStatus');
+    dailyStatusCalls++;
+    final gate = dailyStatusGate;
+    if (gate != null) await gate.future;
+    if (dailyStatuses.isEmpty) throw StateError('No scripted daily status');
+    final item = dailyStatuses.length > 1
+        ? dailyStatuses.removeAt(0)
+        : dailyStatuses.first;
+    if (item is GameError) throw item;
+    return item as DailyStatus;
+  }
+
   @override
   Future<FilterOptions> getFilterOptions() async {
     calls.add('getFilterOptions');
@@ -410,3 +432,30 @@ FinishedGame makeFinishedGame({
     rounds: rs,
   );
 }
+
+/// A `get_daily_status` answer. [rounds] = scores of the played rounds as
+/// (year, location) pairs.
+DailyStatus makeDailyStatus({
+  DailyState state = DailyState.notStarted,
+  List<(int, int)> rounds = const [],
+  DateTime? serverNow,
+  DateTime? next,
+  String date = '2026-11-18',
+}) => DailyStatus(
+  dailyDate: date,
+  state: state,
+  totalScore: [for (final r in rounds) r.$1 + r.$2].fold(0, (a, b) => a + b),
+  roundCount: 5,
+  rounds: [
+    for (var i = 0; i < rounds.length; i++)
+      DailyRoundResult(
+        roundNumber: i + 1,
+        yearScore: rounds[i].$1,
+        locationScore: rounds[i].$2,
+        roundScore: rounds[i].$1 + rounds[i].$2,
+        timedOut: false,
+      ),
+  ],
+  nextDailyStartsAt: next ?? DateTime.utc(2026, 11, 18, 21),
+  serverNow: serverNow ?? DateTime.utc(2026, 11, 18, 12),
+);

@@ -62,10 +62,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
     if (id != null && mounted) context.go(AppRoutes.game(id));
   }
 
-  Future<void> _startDaily() async {
-    final id = await _ctrl.startDaily();
-    if (id != null && mounted) context.go(AppRoutes.game(id));
-  }
+  void _openDaily() => context.go(AppRoutes.daily);
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +82,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             leading: BrandLogo(onTap: () => context.go(AppRoutes.play)),
             trailing: [
               NavLink(label: l.playNavPlay, active: true, onTap: () {}),
-              NavLink(label: l.playNavDaily, onTap: _startDaily),
+              NavLink(label: l.playNavDaily, onTap: _openDaily),
             ],
           ),
           Expanded(
@@ -161,7 +158,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             SegmentedOption(value: _tabFree, label: l.playTabFree),
           ],
           onChanged: (v) {
-            if (v == _tabDaily) _startDaily();
+            if (v == _tabDaily) _openDaily();
           },
         ),
       ],

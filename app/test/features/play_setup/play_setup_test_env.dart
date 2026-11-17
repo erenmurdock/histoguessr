@@ -8,6 +8,7 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
+import 'package:histoguessr/features/game_over/game_over_providers.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
 import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/play_setup/play_setup_state.dart';
@@ -15,6 +16,7 @@ import 'package:histoguessr/features/play_setup/play_setup_storage.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
 
 import '../../helpers/fake_game_api.dart';
+import '../game_over/game_over_test_env.dart' show FakeShareActions;
 import '../../helpers/fake_guess_map.dart';
 import '../guess/guess_test_app.dart';
 
@@ -79,6 +81,7 @@ class PlayEnv {
   final FakeClock clock = FakeClock(t0);
   final FakeTicker ticker = FakeTicker();
   final FakeMapProbe probe = FakeMapProbe();
+  final FakeShareActions share = FakeShareActions();
   late final GoRouter router;
 
   String get path => router.routerDelegate.currentConfiguration.uri.path;
@@ -86,6 +89,8 @@ class PlayEnv {
   List<Override> get overrides => [
     ...guessOverrides(api: api, clock: clock, ticker: ticker),
     playSetupStorageProvider.overrideWithValue(storage),
+    shareActionsProvider.overrideWithValue(share),
+    siteNameProvider.overrideWithValue('histoguessr.test'),
     guessMapBuilderProvider.overrideWithValue(probe.build),
     guessImageProviderProvider.overrideWithValue(
       (_) => MemoryImage(fakePhotoBytes),

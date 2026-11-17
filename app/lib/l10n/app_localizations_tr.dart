@@ -767,4 +767,96 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get regionOceania => 'Okyanusya';
+
+  @override
+  String dailyDateLine(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'd MMMM y · EEEE',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get dailyTitle => 'Günlük Meydan Okuma';
+
+  @override
+  String get dailySubtitle => 'Herkese aynı 5 kare. Günde bir kez oynanır.';
+
+  @override
+  String get dailyTileRoundsTitle => '5 tur';
+
+  @override
+  String dailyTileRoundsBody(String max) {
+    return 'En fazla $max puan';
+  }
+
+  @override
+  String get dailyTileTimeTitle => 'Tur başına 2 dakika';
+
+  @override
+  String get dailyTileTimeBody => 'Süre bitince tahminin gönderilir';
+
+  @override
+  String get dailyTileHintsTitle => 'İpucu yok';
+
+  @override
+  String get dailyTileHintsBody => 'Herkes eşit şartlarda oynar';
+
+  @override
+  String get dailyStart => 'Başla';
+
+  @override
+  String get dailyContinue => 'Devam et';
+
+  @override
+  String dailyProgress(int done, int total) {
+    return '$done / $total tur tamamlandı';
+  }
+
+  @override
+  String dailySlotSemantic(int n) {
+    return 'Tur $n';
+  }
+
+  @override
+  String dailySlotDoneSemantic(int n) {
+    return 'Tur $n tamamlandı';
+  }
+
+  @override
+  String get dailyYourScore => 'Bugünkü skorun';
+
+  @override
+  String dailyOutOf(String max) {
+    return '/ $max puan';
+  }
+
+  @override
+  String get dailyShare => 'Sonucu paylaş';
+
+  @override
+  String get dailyViewAnswers => 'Cevapları gör';
+
+  @override
+  String get dailyNextIn => 'Yeni oyuna kalan süre';
+
+  @override
+  String dailyCountdownSemantic(String time) {
+    return 'Yeni günlüğe $time kaldı';
+  }
+
+  @override
+  String get dailyWhileWaiting => 'Beklerken serbest oyna';
+
+  @override
+  String get dailyRetry => 'Tekrar dene';
+
+  @override
+  String get dailyLoading => 'Günlük durum yükleniyor';
+
+  @override
+  String get dailyBackToDaily => 'Günlük sayfasına dön';
 }

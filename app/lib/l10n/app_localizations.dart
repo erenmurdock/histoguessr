@@ -1371,6 +1371,150 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Okyanusya'**
   String get regionOceania;
+
+  /// No description provided for @dailyDateLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}'**
+  String dailyDateLine(DateTime date);
+
+  /// No description provided for @dailyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Meydan Okuma'**
+  String get dailyTitle;
+
+  /// No description provided for @dailySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese aynı 5 kare. Günde bir kez oynanır.'**
+  String get dailySubtitle;
+
+  /// No description provided for @dailyTileRoundsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 tur'**
+  String get dailyTileRoundsTitle;
+
+  /// No description provided for @dailyTileRoundsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} puan'**
+  String dailyTileRoundsBody(String max);
+
+  /// No description provided for @dailyTileTimeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur başına 2 dakika'**
+  String get dailyTileTimeTitle;
+
+  /// No description provided for @dailyTileTimeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre bitince tahminin gönderilir'**
+  String get dailyTileTimeBody;
+
+  /// No description provided for @dailyTileHintsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu yok'**
+  String get dailyTileHintsTitle;
+
+  /// No description provided for @dailyTileHintsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes eşit şartlarda oynar'**
+  String get dailyTileHintsBody;
+
+  /// No description provided for @dailyStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get dailyStart;
+
+  /// No description provided for @dailyContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get dailyContinue;
+
+  /// No description provided for @dailyProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} tur tamamlandı'**
+  String dailyProgress(int done, int total);
+
+  /// No description provided for @dailySlotSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {n}'**
+  String dailySlotSemantic(int n);
+
+  /// No description provided for @dailySlotDoneSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {n} tamamlandı'**
+  String dailySlotDoneSemantic(int n);
+
+  /// No description provided for @dailyYourScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü skorun'**
+  String get dailyYourScore;
+
+  /// No description provided for @dailyOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'/ {max} puan'**
+  String dailyOutOf(String max);
+
+  /// No description provided for @dailyShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonucu paylaş'**
+  String get dailyShare;
+
+  /// No description provided for @dailyViewAnswers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevapları gör'**
+  String get dailyViewAnswers;
+
+  /// No description provided for @dailyNextIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni oyuna kalan süre'**
+  String get dailyNextIn;
+
+  /// No description provided for @dailyCountdownSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni günlüğe {time} kaldı'**
+  String dailyCountdownSemantic(String time);
+
+  /// No description provided for @dailyWhileWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklerken serbest oyna'**
+  String get dailyWhileWaiting;
+
+  /// No description provided for @dailyRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get dailyRetry;
+
+  /// No description provided for @dailyLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük durum yükleniyor'**
+  String get dailyLoading;
+
+  /// No description provided for @dailyBackToDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sayfasına dön'**
+  String get dailyBackToDaily;
 }
 
 class _AppLocalizationsDelegate

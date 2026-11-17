@@ -505,5 +505,83 @@
   "regionAsia": "Asia",
   "regionAfrica": "Africa",
   "regionAmericas": "Americas",
-  "regionOceania": "Oceania"
+  "regionOceania": "Oceania",
+  "dailyDateLine": "{date}",
+  "@dailyDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "EEEE · d MMMM y",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dailyTitle": "Daily Challenge",
+  "dailySubtitle": "The same 5 photos for everyone. Playable once a day.",
+  "dailyTileRoundsTitle": "5 rounds",
+  "dailyTileRoundsBody": "Up to {max} points",
+  "@dailyTileRoundsBody": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTileTimeTitle": "2 minutes per round",
+  "dailyTileTimeBody": "Your guess is sent when time runs out",
+  "dailyTileHintsTitle": "No hints",
+  "dailyTileHintsBody": "Everyone plays on equal terms",
+  "dailyStart": "Start",
+  "dailyContinue": "Continue",
+  "dailyProgress": "{done} / {total} rounds completed",
+  "@dailyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotSemantic": "Round {n}",
+  "@dailySlotSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotDoneSemantic": "Round {n} completed",
+  "@dailySlotDoneSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyYourScore": "Your score today",
+  "dailyOutOf": "/ {max} points",
+  "@dailyOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyShare": "Share result",
+  "dailyViewAnswers": "See the answers",
+  "dailyNextIn": "Next challenge in",
+  "dailyCountdownSemantic": "{time} until the next daily",
+  "@dailyCountdownSemantic": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyWhileWaiting": "Play free while you wait",
+  "dailyRetry": "Try again",
+  "dailyLoading": "Loading today's status",
+  "dailyBackToDaily": "Back to the Daily page"
 }

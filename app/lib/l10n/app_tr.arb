@@ -519,5 +519,83 @@
   "regionAsia": "Asya",
   "regionAfrica": "Afrika",
   "regionAmericas": "Amerika",
-  "regionOceania": "Okyanusya"
+  "regionOceania": "Okyanusya",
+  "dailyDateLine": "{date}",
+  "@dailyDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "d MMMM y · EEEE",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "dailyTitle": "Günlük Meydan Okuma",
+  "dailySubtitle": "Herkese aynı 5 kare. Günde bir kez oynanır.",
+  "dailyTileRoundsTitle": "5 tur",
+  "dailyTileRoundsBody": "En fazla {max} puan",
+  "@dailyTileRoundsBody": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTileTimeTitle": "Tur başına 2 dakika",
+  "dailyTileTimeBody": "Süre bitince tahminin gönderilir",
+  "dailyTileHintsTitle": "İpucu yok",
+  "dailyTileHintsBody": "Herkes eşit şartlarda oynar",
+  "dailyStart": "Başla",
+  "dailyContinue": "Devam et",
+  "dailyProgress": "{done} / {total} tur tamamlandı",
+  "@dailyProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotSemantic": "Tur {n}",
+  "@dailySlotSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailySlotDoneSemantic": "Tur {n} tamamlandı",
+  "@dailySlotDoneSemantic": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyYourScore": "Bugünkü skorun",
+  "dailyOutOf": "/ {max} puan",
+  "@dailyOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyShare": "Sonucu paylaş",
+  "dailyViewAnswers": "Cevapları gör",
+  "dailyNextIn": "Yeni oyuna kalan süre",
+  "dailyCountdownSemantic": "Yeni günlüğe {time} kaldı",
+  "@dailyCountdownSemantic": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyWhileWaiting": "Beklerken serbest oyna",
+  "dailyRetry": "Tekrar dene",
+  "dailyLoading": "Günlük durum yükleniyor",
+  "dailyBackToDaily": "Günlük sayfasına dön"
 }

@@ -207,6 +207,13 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
                 leadingIcon: LucideIcons.play,
                 onPressed: _playFree,
               ),
+              if (game.isDaily)
+                AppButton(
+                  label: l.dailyBackToDaily,
+                  size: AppButtonSize.large,
+                  variant: AppButtonVariant.text,
+                  onPressed: () => context.go(AppRoutes.daily),
+                ),
             ],
           ),
         ),

@@ -221,19 +221,4 @@ void main() {
     expect(rig.state.actionError, isNull, reason: 'cleared by a new choice');
     await tester.pump(const Duration(milliseconds: 400)); // debounce done
   });
-
-  testWidgets('daily: returns the game id, errors are kept', (tester) async {
-    final rig = _Rig();
-    addTearDown(rig.close);
-    await rig.loaded(tester);
-    rig.api.dailyGames.add(dailyGame('d1'));
-    expect(await rig.ctrl.startDaily(), 'd1');
-    final rig2 = _Rig();
-    addTearDown(rig2.close);
-    await rig2.loaded(tester);
-    rig2.api.dailyGames.add(const NotEnoughImages());
-    expect(await rig2.ctrl.startDaily(), isNull);
-    expect(rig2.state.actionError, isA<NotEnoughImages>());
-    expect(rig2.state.busy, PlayBusy.none);
-  });
 }

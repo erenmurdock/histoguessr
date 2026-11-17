@@ -319,6 +319,31 @@ void main() {
     });
   });
 
+  group('Back to the Daily page (A6.2)', () {
+    testWidgets('a daily game shows the link and it opens /gunluk', (
+      tester,
+    ) async {
+      env.api.summary = makeFinishedGame(daily: true, dailyDate: '2026-11-18');
+      env.api.dailyStatuses.add(makeDailyStatus());
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Günlük sayfasına dön'), findsOneWidget);
+      await tester.tap(find.text('Günlük sayfasına dön'));
+      await env.settle(tester);
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.daily,
+      );
+    });
+
+    testWidgets('a free game has no such link', (tester) async {
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Günlük sayfasına dön'), findsNothing);
+      expect(find.text('Serbest oyna'), findsOneWidget);
+    });
+  });
+
   group('Play free play', () {
     testWidgets('opens the setup screen and creates no game (A6.1)', (
       tester,

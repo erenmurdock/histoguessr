@@ -769,4 +769,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regionOceania => 'Oceania';
+
+  @override
+  String dailyDateLine(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat(
+      'EEEE · d MMMM y',
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
+
+  @override
+  String get dailyTitle => 'Daily Challenge';
+
+  @override
+  String get dailySubtitle =>
+      'The same 5 photos for everyone. Playable once a day.';
+
+  @override
+  String get dailyTileRoundsTitle => '5 rounds';
+
+  @override
+  String dailyTileRoundsBody(String max) {
+    return 'Up to $max points';
+  }
+
+  @override
+  String get dailyTileTimeTitle => '2 minutes per round';
+
+  @override
+  String get dailyTileTimeBody => 'Your guess is sent when time runs out';
+
+  @override
+  String get dailyTileHintsTitle => 'No hints';
+
+  @override
+  String get dailyTileHintsBody => 'Everyone plays on equal terms';
+
+  @override
+  String get dailyStart => 'Start';
+
+  @override
+  String get dailyContinue => 'Continue';
+
+  @override
+  String dailyProgress(int done, int total) {
+    return '$done / $total rounds completed';
+  }
+
+  @override
+  String dailySlotSemantic(int n) {
+    return 'Round $n';
+  }
+
+  @override
+  String dailySlotDoneSemantic(int n) {
+    return 'Round $n completed';
+  }
+
+  @override
+  String get dailyYourScore => 'Your score today';
+
+  @override
+  String dailyOutOf(String max) {
+    return '/ $max points';
+  }
+
+  @override
+  String get dailyShare => 'Share result';
+
+  @override
+  String get dailyViewAnswers => 'See the answers';
+
+  @override
+  String get dailyNextIn => 'Next challenge in';
+
+  @override
+  String dailyCountdownSemantic(String time) {
+    return '$time until the next daily';
+  }
+
+  @override
+  String get dailyWhileWaiting => 'Play free while you wait';
+
+  @override
+  String get dailyRetry => 'Try again';
+
+  @override
+  String get dailyLoading => 'Loading today\'s status';
+
+  @override
+  String get dailyBackToDaily => 'Back to the Daily page';
 }

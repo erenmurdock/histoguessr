@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/daily/daily_screen.dart';
 import '../features/guess/guess_screen.dart';
 import '../features/play_setup/play_setup_screen.dart';
 import 'supabase_gate.dart';
@@ -11,6 +12,9 @@ abstract final class AppRoutes {
 
   /// Free Play setup (A6.1).
   static const String play = '/oyna';
+
+  /// Daily Challenge page (A6.2).
+  static const String daily = '/gunluk';
   static String game(String gameId) => '/oyun/$gameId';
 }
 
@@ -34,6 +38,10 @@ GoRouter buildRouter({
         : null,
     routes: [
       GoRoute(path: AppRoutes.home, builder: (context, state) => home(context)),
+      GoRoute(
+        path: AppRoutes.daily,
+        builder: (context, state) => guarded(const DailyScreen()),
+      ),
       GoRoute(
         path: AppRoutes.play,
         builder: (context, state) => guarded(const PlaySetupScreen()),
