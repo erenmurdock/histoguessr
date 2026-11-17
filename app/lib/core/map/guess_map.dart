@@ -33,6 +33,9 @@ abstract class GuessMapDelegate {
   void zoomOut();
   void panBy(double dx, double dy);
 
+  /// Back to the opening view (region box, else the world), without animation.
+  void resetCamera();
+
   /// Current map centre, null before the map is ready.
   GeoPoint? center();
 
@@ -78,6 +81,15 @@ class GuessMapController {
   void zoomIn() => _delegate?.zoomIn();
   void zoomOut() => _delegate?.zoomOut();
   void panBy(double dx, double dy) => _delegate?.panBy(dx, dy);
+
+  /// A new round starts: forget the saved camera (it is only for moving the
+  /// map between the card and the panel within ONE round) and send a live map
+  /// back to its opening view.
+  void resetCamera() {
+    savedCamera = null;
+    _delegate?.resetCamera();
+  }
+
   GeoPoint? center() => _delegate?.center();
 
   /// Sets the result animation values and forwards them to the map.

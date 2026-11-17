@@ -40,6 +40,12 @@ class FakeMapProbe implements GuessMapDelegate {
     progressCalls++;
   }
 
+  /// How often the card sent the camera back to its opening view.
+  int cameraResets = 0;
+
+  @override
+  void resetCamera() => cameraResets++;
+
   @override
   void zoomIn() => zoomIns++;
 
