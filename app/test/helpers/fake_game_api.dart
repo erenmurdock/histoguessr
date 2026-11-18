@@ -335,14 +335,29 @@ List<Override> guessOverrides({
   required FakeClock clock,
   FakeTicker? ticker,
   int placeRetries = 0,
+
+  /// false: leave `authSnapshotProvider` to a test-supplied gateway.
+  bool guestHeader = true,
+
+  /// false: `sessionProvider` runs for real (on a test-supplied gateway).
+  bool fakeSession = true,
 }) => [
   gameApiProvider.overrideWithValue(api),
   placeLookupRetriesProvider.overrideWithValue(placeRetries),
   clockProvider.overrideWithValue(clock.call),
   if (ticker != null) tickSchedulerProvider.overrideWithValue(ticker.scheduler),
-  sessionProvider.overrideWith(
-    (ref) async => const SessionInfo(userId: 'user-1234567', isAnonymous: true),
-  ),
+  if (fakeSession)
+    sessionProvider.overrideWith(
+      (ref) async =>
+          const SessionInfo(userId: 'user-1234567', isAnonymous: true),
+    ),
+  // Guests see the "Sign in" button in the top bar (A7.1a).
+  if (guestHeader)
+    authSnapshotProvider.overrideWith(
+      (ref) => Stream.value(
+        const AuthSnapshot(userId: 'user-1234567', isAnonymous: true),
+      ),
+    ),
   imageUrlBuilderProvider.overrideWithValue(
     ImageUrlBuilder('https://img.example.test'),
   ),

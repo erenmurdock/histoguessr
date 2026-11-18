@@ -1,0 +1,103 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/auth/return_path.dart';
+
+void main() {
+  group('sanitizeReturnPath (S1)', () {
+    test('accepts the known app paths', () {
+      expect(sanitizeReturnPath('/oyna'), '/oyna');
+      expect(sanitizeReturnPath('/gunluk'), '/gunluk');
+      expect(sanitizeReturnPath('/oyun/abc-123'), '/oyun/abc-123');
+      expect(
+        sanitizeReturnPath('/oyun/0b9d2a4e-1c3f-4d5a-8e7b-123456789abc'),
+        '/oyun/0b9d2a4e-1c3f-4d5a-8e7b-123456789abc',
+      );
+    });
+
+    test('drops query and fragment, keeps only the path', () {
+      expect(sanitizeReturnPath('/gunluk?x=1'), '/gunluk');
+      expect(sanitizeReturnPath('/oyna#frag'), '/oyna');
+      expect(sanitizeReturnPath('/oyun/abc?next=http://evil.com'), '/oyun/abc');
+    });
+
+    test('malicious and malformed values fall back to /oyna', () {
+      const bad = <String?>[
+        null,
+        '',
+        'http://evil.com',
+        'https://evil.com/oyna',
+        '//evil.com',
+        '//evil.com/oyna',
+        r'/\evil.com',
+        r'/\/evil.com',
+        r'\\evil.com',
+        'javascript:alert(1)',
+        'JaVaScRiPt:alert(1)',
+        'data:text/html,hi',
+        '%2F%2Fevil.com',
+        '/%2Fevil.com',
+        '/%5Cevil.com',
+        '/oyna%0d%0aSet-Cookie:x=1',
+        '/oyna\r\nX: y',
+        '/oyna x',
+        ' /oyna',
+        '/oyun/../../x',
+        '/oyun/',
+        '/oyun/a/b',
+        '/oyun/abc%2f..',
+        '/bilinmeyen',
+        '/',
+        'oyna',
+        '/giris',
+        '/giris?donus=/oyna',
+        '/giris/donus',
+        '/OYNA',
+      ];
+      for (final v in bad) {
+        expect(sanitizeReturnPath(v), defaultReturnPath, reason: '$v');
+      }
+    });
+
+    test('very long values fall back', () {
+      expect(sanitizeReturnPath('/oyun/${'a' * 300}'), defaultReturnPath);
+      expect(sanitizeReturnPath('/oyun/${'a' * 65}'), defaultReturnPath);
+    });
+
+    test('result is always an app path starting with a single slash', () {
+      for (final v in ['/oyna', '/gunluk', '/oyun/x', '//evil.com', 'x']) {
+        final r = sanitizeReturnPath(v);
+        expect(r.startsWith('/'), isTrue);
+        expect(r.startsWith('//'), isFalse);
+        expect(Uri.parse(r).hasAuthority, isFalse);
+        expect(Uri.parse(r).hasScheme, isFalse);
+      }
+    });
+  });
+
+  group('loginLocation', () {
+    test('encodes a safe path and sanitises first', () {
+      expect(loginLocation('/oyun/abc'), '/giris?donus=%2Foyun%2Fabc');
+      expect(loginLocation('//evil.com'), '/giris?donus=%2Foyna');
+      final back = Uri.parse(loginLocation('/gunluk')).queryParameters['donus'];
+      expect(back, '/gunluk');
+    });
+  });
+
+  group('hasAuthParams', () {
+    test('detects code, error and fragment parameters', () {
+      expect(
+        hasAuthParams(Uri.parse('https://a.test/giris/donus?code=x')),
+        true,
+      );
+      expect(
+        hasAuthParams(Uri.parse('https://a.test/giris/donus?error=denied')),
+        true,
+      );
+      expect(
+        hasAuthParams(Uri.parse('https://a.test/giris/donus#error_code=1')),
+        true,
+      );
+      expect(hasAuthParams(Uri.parse('https://a.test/giris/donus')), false);
+      expect(hasAuthParams(Uri.parse('https://a.test/giris/donus?x=1')), false);
+    });
+  });
+}

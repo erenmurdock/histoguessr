@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import 'api/game_api.dart';
 import 'api/supabase_game_api.dart';
 import 'auth/auth_gateway.dart';
+import 'auth/auth_service.dart';
+import 'auth/login_intent_storage.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
 
@@ -23,9 +25,40 @@ final authGatewayProvider = Provider<AuthGateway>(
 );
 
 /// Current session; signs in anonymously first when there is none.
+///
+/// No automatic retry (Riverpod 3 retries failed providers by default): a
+/// failed anonymous sign-in (429, network) must not hammer the auth endpoint;
+/// the user presses "Try again" (`SessionGate`).
 final sessionProvider = FutureProvider<SessionInfo>(
   (ref) => ensureSession(ref.watch(authGatewayProvider)),
+  retry: (retryCount, error) => null,
 );
+
+/// Login rules (A7.1a); tests override [authGatewayProvider].
+final authServiceProvider = Provider<AuthService>(
+  (ref) => AuthService(ref.watch(authGatewayProvider)),
+);
+
+/// The signed-in user for the UI (null = no session yet). Seeded with the
+/// current user, then follows every auth change.
+final authSnapshotProvider = StreamProvider<AuthSnapshot?>((ref) async* {
+  final gateway = ref.watch(authGatewayProvider);
+  yield gateway.snapshot;
+  yield* gateway.snapshotChanges;
+});
+
+final loginIntentStorageProvider = Provider<LoginIntentStorage>(
+  (ref) => const LoginIntentStorage(),
+);
+
+/// Where Google / the mail link return to: same origin, fixed path, no query
+/// (the return page is kept in [LoginIntentStorage], not in the URL).
+final authRedirectUrlProvider = Provider<String>(
+  (ref) => '${Uri.base.origin}/giris/donus',
+);
+
+/// The URL the callback page was opened with (tests inject one).
+final callbackUriProvider = Provider<Uri>((ref) => Uri.base);
 
 final gameApiProvider = Provider<GameApi>(
   (ref) => SupabaseGameApi.fromClient(ref.watch(supabaseClientProvider)),

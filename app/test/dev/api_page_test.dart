@@ -47,6 +47,9 @@ class _Auth implements AuthGateway {
 
   @override
   Future<void> signInAnonymously() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 void main() {

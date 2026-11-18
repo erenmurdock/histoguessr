@@ -862,4 +862,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyBackToDaily => 'Back to the Daily page';
+
+  @override
+  String get loginTitle => 'Save your score';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in and your games, your daily streak and your results by era build up in your profile.';
+
+  @override
+  String get loginGoogle => 'Continue with Google';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get loginEmailLabel => 'Your e-mail address';
+
+  @override
+  String get loginEmailHint => 'name@example.com';
+
+  @override
+  String get loginEmailInvalid => 'Enter a valid e-mail address.';
+
+  @override
+  String get loginSend => 'Send sign-in link';
+
+  @override
+  String get loginSending => 'Sending…';
+
+  @override
+  String loginSendCooldown(int seconds) {
+    return 'Send again ($seconds s)';
+  }
+
+  @override
+  String get loginNoPassword =>
+      'No password. A one-time sign-in link arrives in your e-mail.';
+
+  @override
+  String get loginGuestEmailNote =>
+      'If this address already belongs to an account, your guest games will not move to it (coming soon).';
+
+  @override
+  String get loginSentTitle => 'Link sent';
+
+  @override
+  String loginSentBody(String email) {
+    return 'We sent a sign-in link to $email. The link is valid for 15 minutes.';
+  }
+
+  @override
+  String get loginUseOther => 'Use a different address';
+
+  @override
+  String get loginGuest => 'Continue as a guest';
+
+  @override
+  String get loginLegal =>
+      'By continuing you confirm that you have read the Terms of Use and the Privacy Notice.';
+
+  @override
+  String get loginClose => 'Close';
+
+  @override
+  String get loginAlreadySignedIn => 'You are already signed in.';
+
+  @override
+  String get authCallbackWorking => 'Finishing sign-in…';
+
+  @override
+  String get authConflictTitle => 'This Google account is already registered';
+
+  @override
+  String get authConflictBody =>
+      'This Google account belongs to another HistoGuessr account. You can sign in with it instead.';
+
+  @override
+  String get authConflictWarning =>
+      'Your guest games will not move to this account (coming soon).';
+
+  @override
+  String get authConflictSignIn => 'Sign in with this account';
+
+  @override
+  String get authConflictCancel => 'Cancel';
+
+  @override
+  String get authFailedTitle => 'Sign-in could not be completed';
+
+  @override
+  String get authBackToLogin => 'Back to sign-in';
+
+  @override
+  String get authErrorRateLimited =>
+      'Too many attempts. Wait a little and try again.';
+
+  @override
+  String get authErrorInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get authErrorIdentityConflict =>
+      'This account belongs to another user.';
+
+  @override
+  String get authErrorExpiredLink =>
+      'The link has expired or was already used. Ask for a new one.';
+
+  @override
+  String get authErrorWrongBrowser =>
+      'Open the link in the browser and on the device where you asked for it.';
+
+  @override
+  String get authErrorCancelled => 'Sign-in was cancelled.';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'This sign-in method is not available right now.';
+
+  @override
+  String get authErrorNetwork =>
+      'Could not connect. Check your internet and try again.';
+
+  @override
+  String get authErrorUnknown => 'Could not sign in. Try again in a moment.';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authMenuLabel => 'Account menu';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String get authSavePrompt => 'Sign in to save your score';
+
+  @override
+  String get sessionErrorMessage => 'Could not connect. Try again in a moment.';
+
+  @override
+  String get sessionRetry => 'Try again';
+
+  @override
+  String get sessionLoading => 'Connecting';
 }

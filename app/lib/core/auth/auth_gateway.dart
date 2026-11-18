@@ -1,13 +1,82 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
-/// Identity flow behind an abstraction (fakes in tests).
+/// Identity flow behind an abstraction (fakes in tests). Only primitives live
+/// here; the login rules (guest linking, e-mail fallback, "sign out the other
+/// sessions") are in `AuthService` so they can be tested with a fake.
 abstract class AuthGateway {
   String? get currentUserId;
   bool get isAnonymous;
 
+  /// Signed-in user for the UI, or null without a session.
+  AuthSnapshot? get snapshot;
+
+  /// Emits on every sign-in, sign-out and user update.
+  Stream<AuthSnapshot?> get snapshotChanges;
+
   /// Creates an anonymous session.
   Future<void> signInAnonymously();
+
+  /// Adds Google to the current (guest) user; the page navigates away.
+  Future<void> startGoogleLink(String redirectTo);
+
+  /// Signs in with Google (new or existing account); the page navigates away.
+  Future<void> startGoogleSignIn(String redirectTo);
+
+  /// Adds an e-mail address to the current (guest) user; Supabase mails a
+  /// confirmation link. Throws `email_exists` when the address is taken.
+  Future<void> updateEmail(String email, String redirectTo);
+
+  /// Mails a one-time sign-in link.
+  Future<void> sendEmailOtp(
+    String email,
+    String redirectTo, {
+    required bool createUser,
+  });
+
+  /// Exchanges the redirect URL (PKCE `code`) for a session.
+  Future<void> exchangeFromUrl(Uri uri);
+
+  Future<void> refreshSession();
+
+  /// Local sign-out, or (with [others]) every session except this one.
+  Future<void> signOut({bool others = false});
 }
+
+/// What the UI needs to know about the signed-in user.
+class AuthSnapshot {
+  const AuthSnapshot({
+    required this.userId,
+    required this.isAnonymous,
+    this.email,
+    this.name,
+  });
+
+  final String userId;
+  final bool isAnonymous;
+  final String? email;
+
+  /// Name from the provider's profile (Google), if any.
+  final String? name;
+
+  /// One upper-case letter for the avatar: name, else e-mail, else "?".
+  String get initial {
+    for (final source in [name, email]) {
+      final t = source?.trim() ?? '';
+      if (t.isNotEmpty) return _upperTr(String.fromCharCodes(t.runes.take(1)));
+    }
+    return '?';
+  }
+}
+
+/// Upper case with the Turkish dotted/dotless i (Dart's default maps i to I).
+String _upperTr(String ch) => switch (ch) {
+  'i' => 'İ',
+  'ı' => 'I',
+  _ => ch.toUpperCase(),
+};
 
 /// Who is signed in; only a short id prefix is meant for display.
 class SessionInfo {
@@ -43,11 +112,66 @@ Future<SessionInfo> ensureSession(AuthGateway gateway) async {
   return SessionInfo(userId: id, isAnonymous: gateway.isAnonymous);
 }
 
+/// Auth options for `Supabase.initialize` (A7.1a, S6): PKCE, and no automatic
+/// URL handling: the `/giris/donus` screen exchanges the redirect itself, once.
+sb.FlutterAuthClientOptions buildAuthOptions() =>
+    const sb.FlutterAuthClientOptions(
+      authFlowType: sb.AuthFlowType.pkce,
+      detectSessionInUri: false,
+    );
+
+/// The display name comes from `user_metadata` (`full_name`, then `name`), and
+/// failing that from a linked identity's data (right after linking Google the
+/// metadata may not carry it yet).
+@visibleForTesting
+AuthSnapshot? authSnapshotFromUser(sb.User? user) {
+  if (user == null) return null;
+  String? nameIn(Map<String, dynamic>? data) {
+    final v = data?['full_name'] ?? data?['name'];
+    return v is String && v.trim().isNotEmpty ? v : null;
+  }
+
+  var name = nameIn(user.userMetadata);
+  for (final identity in user.identities ?? const <sb.UserIdentity>[]) {
+    name ??= nameIn(identity.identityData);
+  }
+  return AuthSnapshot(
+    userId: user.id,
+    isAnonymous: user.isAnonymous,
+    email: user.email,
+    name: name,
+  );
+}
+
+Stream<T> _mergeStreams<T>(Stream<T> a, Stream<T> b) {
+  late StreamController<T> out;
+  final subs = <StreamSubscription<T>>[];
+  out = StreamController<T>.broadcast(
+    onListen: () {
+      subs
+        ..add(a.listen(out.add, onError: out.addError))
+        ..add(b.listen(out.add, onError: out.addError));
+    },
+    onCancel: () async {
+      for (final s in subs) {
+        await s.cancel();
+      }
+      subs.clear();
+    },
+  );
+  return out.stream;
+}
+
 /// supabase_flutter implementation (default session persistence).
 class SupabaseAuthGateway implements AuthGateway {
   SupabaseAuthGateway(this._auth);
 
   final sb.GoTrueClient _auth;
+
+  final StreamController<AuthSnapshot?> _local =
+      StreamController<AuthSnapshot?>.broadcast();
+
+  static AuthSnapshot? _snapshotOf(sb.User? user) => authSnapshotFromUser(user);
 
   @override
   String? get currentUserId => _auth.currentUser?.id;
@@ -56,7 +180,67 @@ class SupabaseAuthGateway implements AuthGateway {
   bool get isAnonymous => _auth.currentUser?.isAnonymous ?? false;
 
   @override
+  AuthSnapshot? get snapshot => _snapshotOf(_auth.currentUser);
+
+  @override
+  Stream<AuthSnapshot?> get snapshotChanges => _mergeStreams(
+    _auth.onAuthStateChange.map((state) => _snapshotOf(state.session?.user)),
+    _local.stream,
+  );
+
+  @override
   Future<void> signInAnonymously() async {
     await _auth.signInAnonymously();
   }
+
+  @override
+  Future<void> startGoogleLink(String redirectTo) async {
+    await _auth.linkIdentity(sb.OAuthProvider.google, redirectTo: redirectTo);
+  }
+
+  @override
+  Future<void> startGoogleSignIn(String redirectTo) async {
+    await _auth.signInWithOAuth(
+      sb.OAuthProvider.google,
+      redirectTo: redirectTo,
+    );
+  }
+
+  @override
+  Future<void> updateEmail(String email, String redirectTo) async {
+    await _auth.updateUser(
+      sb.UserAttributes(email: email),
+      emailRedirectTo: redirectTo,
+    );
+  }
+
+  @override
+  Future<void> sendEmailOtp(
+    String email,
+    String redirectTo, {
+    required bool createUser,
+  }) async {
+    await _auth.signInWithOtp(
+      email: email,
+      emailRedirectTo: redirectTo,
+      shouldCreateUser: createUser,
+    );
+  }
+
+  @override
+  Future<void> exchangeFromUrl(Uri uri) async {
+    await _auth.getSessionFromUrl(uri);
+  }
+
+  @override
+  Future<void> refreshSession() async {
+    await _auth.refreshSession();
+    // The refreshed user carries the final profile (name, e-mail): tell the UI.
+    _local.add(_snapshotOf(_auth.currentUser));
+  }
+
+  @override
+  Future<void> signOut({bool others = false}) => _auth.signOut(
+    scope: others ? sb.SignOutScope.others : sb.SignOutScope.local,
+  );
 }

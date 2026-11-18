@@ -597,5 +597,62 @@
   "dailyWhileWaiting": "Beklerken serbest oyna",
   "dailyRetry": "Tekrar dene",
   "dailyLoading": "Günlük durum yükleniyor",
-  "dailyBackToDaily": "Günlük sayfasına dön"
+  "dailyBackToDaily": "Günlük sayfasına dön",
+  "loginTitle": "Skorunu kaydet",
+  "loginSubtitle": "Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.",
+  "loginGoogle": "Google ile devam et",
+  "loginOr": "veya",
+  "loginEmailLabel": "E-posta adresin",
+  "loginEmailHint": "ad@ornek.com",
+  "loginEmailInvalid": "Geçerli bir e-posta adresi yaz.",
+  "loginSend": "Giriş bağlantısı gönder",
+  "loginSending": "Gönderiliyor…",
+  "loginSendCooldown": "Tekrar gönder ({seconds} sn)",
+  "@loginSendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "loginNoPassword": "Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.",
+  "loginGuestEmailNote": "Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).",
+  "loginSentTitle": "Bağlantı gönderildi",
+  "loginSentBody": "{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.",
+  "@loginSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "loginUseOther": "Farklı bir adres kullan",
+  "loginGuest": "Misafir olarak devam et",
+  "loginLegal": "Devam ederek Kullanım Koşulları'nı ve KVKK Aydınlatma Metni'ni okuduğunu kabul edersin.",
+  "loginClose": "Kapat",
+  "loginAlreadySignedIn": "Zaten giriş yaptın.",
+  "authCallbackWorking": "Giriş tamamlanıyor…",
+  "authConflictTitle": "Bu Google hesabı zaten kayıtlı",
+  "authConflictBody": "Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.",
+  "authConflictWarning": "Misafir oyunların bu hesaba aktarılmayacak (yakında).",
+  "authConflictSignIn": "Bu hesapla giriş yap",
+  "authConflictCancel": "Vazgeç",
+  "authFailedTitle": "Giriş tamamlanamadı",
+  "authBackToLogin": "Giriş sayfasına dön",
+  "authErrorRateLimited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+  "authErrorInvalidEmail": "Geçerli bir e-posta adresi yaz.",
+  "authErrorIdentityConflict": "Bu hesap başka bir kullanıcıya bağlı.",
+  "authErrorExpiredLink": "Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.",
+  "authErrorWrongBrowser": "Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.",
+  "authErrorCancelled": "Giriş iptal edildi.",
+  "authErrorProviderUnavailable": "Bu giriş yöntemi şu an kullanılamıyor.",
+  "authErrorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+  "authErrorUnknown": "Giriş yapılamadı. Biraz sonra tekrar dene.",
+  "authSignIn": "Giriş yap",
+  "authMenuLabel": "Hesap menüsü",
+  "authSignOut": "Çıkış yap",
+  "authSavePrompt": "Skorunu kaydetmek için giriş yap",
+  "sessionErrorMessage": "Bağlantı kurulamadı. Biraz sonra tekrar dene.",
+  "sessionRetry": "Tekrar dene",
+  "sessionLoading": "Bağlanılıyor"
 }

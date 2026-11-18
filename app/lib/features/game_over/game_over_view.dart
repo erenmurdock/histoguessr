@@ -12,6 +12,7 @@ import '../../app/app_router.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/summary_models.dart';
 import '../../core/format/score_format.dart';
+import '../../core/auth/return_path.dart';
 import '../../core/providers.dart';
 import '../../core/storage/image_variant.dart';
 import '../../core/theme/app_colors.dart';
@@ -207,6 +208,15 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
                 leadingIcon: LucideIcons.play,
                 onPressed: _playFree,
               ),
+              if (ref.watch(authSnapshotProvider).value?.isAnonymous ?? false)
+                AppButton(
+                  label: l.authSavePrompt,
+                  size: AppButtonSize.large,
+                  variant: AppButtonVariant.text,
+                  leadingIcon: LucideIcons.logIn,
+                  onPressed: () =>
+                      context.go(loginLocation(AppRoutes.game(widget.gameId))),
+                ),
               if (game.isDaily)
                 AppButton(
                   label: l.dailyBackToDaily,

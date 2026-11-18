@@ -583,5 +583,62 @@
   "dailyWhileWaiting": "Play free while you wait",
   "dailyRetry": "Try again",
   "dailyLoading": "Loading today's status",
-  "dailyBackToDaily": "Back to the Daily page"
+  "dailyBackToDaily": "Back to the Daily page",
+  "loginTitle": "Save your score",
+  "loginSubtitle": "Sign in and your games, your daily streak and your results by era build up in your profile.",
+  "loginGoogle": "Continue with Google",
+  "loginOr": "or",
+  "loginEmailLabel": "Your e-mail address",
+  "loginEmailHint": "name@example.com",
+  "loginEmailInvalid": "Enter a valid e-mail address.",
+  "loginSend": "Send sign-in link",
+  "loginSending": "Sending…",
+  "loginSendCooldown": "Send again ({seconds} s)",
+  "@loginSendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "loginNoPassword": "No password. A one-time sign-in link arrives in your e-mail.",
+  "loginGuestEmailNote": "If this address already belongs to an account, your guest games will not move to it (coming soon).",
+  "loginSentTitle": "Link sent",
+  "loginSentBody": "We sent a sign-in link to {email}. The link is valid for 15 minutes.",
+  "@loginSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "loginUseOther": "Use a different address",
+  "loginGuest": "Continue as a guest",
+  "loginLegal": "By continuing you confirm that you have read the Terms of Use and the Privacy Notice.",
+  "loginClose": "Close",
+  "loginAlreadySignedIn": "You are already signed in.",
+  "authCallbackWorking": "Finishing sign-in…",
+  "authConflictTitle": "This Google account is already registered",
+  "authConflictBody": "This Google account belongs to another HistoGuessr account. You can sign in with it instead.",
+  "authConflictWarning": "Your guest games will not move to this account (coming soon).",
+  "authConflictSignIn": "Sign in with this account",
+  "authConflictCancel": "Cancel",
+  "authFailedTitle": "Sign-in could not be completed",
+  "authBackToLogin": "Back to sign-in",
+  "authErrorRateLimited": "Too many attempts. Wait a little and try again.",
+  "authErrorInvalidEmail": "Enter a valid e-mail address.",
+  "authErrorIdentityConflict": "This account belongs to another user.",
+  "authErrorExpiredLink": "The link has expired or was already used. Ask for a new one.",
+  "authErrorWrongBrowser": "Open the link in the browser and on the device where you asked for it.",
+  "authErrorCancelled": "Sign-in was cancelled.",
+  "authErrorProviderUnavailable": "This sign-in method is not available right now.",
+  "authErrorNetwork": "Could not connect. Check your internet and try again.",
+  "authErrorUnknown": "Could not sign in. Try again in a moment.",
+  "authSignIn": "Sign in",
+  "authMenuLabel": "Account menu",
+  "authSignOut": "Sign out",
+  "authSavePrompt": "Sign in to save your score",
+  "sessionErrorMessage": "Could not connect. Try again in a moment.",
+  "sessionRetry": "Try again",
+  "sessionLoading": "Connecting"
 }

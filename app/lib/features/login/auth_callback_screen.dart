@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/app_router.dart';
+import '../../core/auth/auth_error.dart';
+import '../../core/auth/login_intent_storage.dart';
+import '../../core/auth/return_path.dart';
+import '../../core/providers.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../core/widgets/app_button.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/auth_l10n.dart';
+import 'login_card.dart';
+
+/// `/giris/donus` (A7.1a): finishes the Google / mail-link redirect exactly
+/// once, then replaces itself with the safe return page so no code stays in
+/// the address bar or the history.
+class AuthCallbackScreen extends ConsumerStatefulWidget {
+  const AuthCallbackScreen({super.key});
+
+  @override
+  ConsumerState<AuthCallbackScreen> createState() => _AuthCallbackScreenState();
+}
+
+class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
+  bool _started = false;
+  AuthError? _error;
+  String _returnTo = defaultReturnPath;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  Future<void> _run() async {
+    if (_started || !mounted) return;
+    _started = true;
+    final uri = ref.read(callbackUriProvider);
+    final record = await ref.read(loginIntentStorageProvider).take();
+    _returnTo = record.returnTo;
+    if (!hasAuthParams(uri)) {
+      if (mounted) context.replace(loginLocation(_returnTo));
+      return;
+    }
+    try {
+      await ref.read(authServiceProvider).completeCallback(uri, record.intent);
+      ref.invalidate(sessionProvider);
+      if (mounted) context.replace(_returnTo);
+    } on AuthError catch (e) {
+      if (mounted) {
+        setState(() => _error = e);
+        _cleanUrl();
+      }
+    }
+  }
+
+  /// The error query (`?error=…&error_description=…`) must not stay in the
+  /// address bar; the page keeps showing the error.
+  void _cleanUrl() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.replace(AppRoutes.loginCallback);
+    });
+  }
+
+  Future<void> _signInInstead() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await ref
+        .read(loginIntentStorageProvider)
+        .save(
+          LoginIntentRecord(intent: LoginIntent.signIn, returnTo: _returnTo),
+        );
+    try {
+      await ref
+          .read(authServiceProvider)
+          .signInWithGoogleInstead(ref.read(authRedirectUrlProvider));
+    } on AuthError catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e;
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  void _backToLogin() => context.go(loginLocation(_returnTo));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final error = _error;
+    if (error == null) {
+      return LoginCardShell(
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.accent,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Flexible(
+                child: Text(
+                  l.authCallbackWorking,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final conflict = error.kind == AuthErrorKind.identityConflict;
+    return LoginCardShell(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              conflict ? l.authConflictTitle : l.authFailedTitle,
+              style: AppTextStyles.title1.copyWith(fontSize: 26),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s14),
+          Text(
+            conflict ? l.authConflictBody : l.messageForAuth(error),
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          ),
+          if (conflict) ...[
+            const SizedBox(height: AppSpacing.s12),
+            Text(
+              l.authConflictWarning,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s20),
+            AppButton(
+              label: l.authConflictSignIn,
+              size: AppButtonSize.large,
+              fullWidth: true,
+              onPressed: _busy ? null : _signInInstead,
+            ),
+            const SizedBox(height: AppSpacing.s8),
+            AppButton(
+              label: l.authConflictCancel,
+              variant: AppButtonVariant.text,
+              fullWidth: true,
+              onPressed: _backToLogin,
+            ),
+          ] else ...[
+            const SizedBox(height: AppSpacing.s20),
+            AppButton(
+              label: l.authBackToLogin,
+              size: AppButtonSize.large,
+              fullWidth: true,
+              onPressed: _backToLogin,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -10,6 +10,7 @@ import 'package:histoguessr/core/widgets/score_card.dart';
 import 'package:histoguessr/core/widgets/score_square.dart';
 import 'package:histoguessr/core/widgets/skeleton_box.dart';
 
+import '../../helpers/fake_auth_gateway.dart';
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../guess/guess_test_app.dart';
@@ -316,6 +317,41 @@ void main() {
       expect(env.api.calls.where((c) => c == 'startRound'), hasLength(2));
       expect(find.text('Oyun bitti'), findsNothing);
       expect(find.text('Ne zaman?'), findsOneWidget);
+    });
+  });
+
+  group('Sign-in links (A7.1a)', () {
+    testWidgets('a guest sees the save-score link and it opens the login', (
+      tester,
+    ) async {
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Giriş yap'), findsOneWidget);
+      expect(find.text('Skorunu kaydetmek için giriş yap'), findsOneWidget);
+      await tester.tap(find.text('Skorunu kaydetmek için giriş yap'));
+      await env.settle(tester);
+      final uri = env.router.routerDelegate.currentConfiguration.uri;
+      expect(uri.path, '/giris');
+      expect(uri.queryParameters['donus'], '/oyun/g1');
+    });
+
+    testWidgets('a permanent account sees neither', (tester) async {
+      env = GameOverEnv(
+        authGateway: FakeAuthGateway(anonymous: false, email: 'a@b.co'),
+      );
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Giriş yap'), findsNothing);
+      expect(find.text('Skorunu kaydetmek için giriş yap'), findsNothing);
+      expect(find.text('A'), findsOneWidget);
+    });
+
+    testWidgets('no sign-in button while the game is being played', (
+      tester,
+    ) async {
+      env.api.startRounds.add(makeStart(makeRound()));
+      await env.open(tester);
+      expect(find.text('Giriş yap'), findsNothing);
     });
   });
 

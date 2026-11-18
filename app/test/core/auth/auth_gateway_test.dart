@@ -20,6 +20,9 @@ class _FakeAuth implements AuthGateway {
     if (fail) throw StateError('boom');
     userId = '12345678-aaaa-bbbb-cccc-000000000000';
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 void main() {

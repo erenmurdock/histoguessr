@@ -1515,6 +1515,264 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Günlük sayfasına dön'**
   String get dailyBackToDaily;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skorunu kaydet'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google ile devam et'**
+  String get loginGoogle;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In tr, this message translates to:
+  /// **'veya'**
+  String get loginOr;
+
+  /// No description provided for @loginEmailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresin'**
+  String get loginEmailLabel;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ad@ornek.com'**
+  String get loginEmailHint;
+
+  /// No description provided for @loginEmailInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi yaz.'**
+  String get loginEmailInvalid;
+
+  /// No description provided for @loginSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş bağlantısı gönder'**
+  String get loginSend;
+
+  /// No description provided for @loginSending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderiliyor…'**
+  String get loginSending;
+
+  /// No description provided for @loginSendCooldown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar gönder ({seconds} sn)'**
+  String loginSendCooldown(int seconds);
+
+  /// No description provided for @loginNoPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.'**
+  String get loginNoPassword;
+
+  /// No description provided for @loginGuestEmailNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).'**
+  String get loginGuestEmailNote;
+
+  /// No description provided for @loginSentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı gönderildi'**
+  String get loginSentTitle;
+
+  /// No description provided for @loginSentBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.'**
+  String loginSentBody(String email);
+
+  /// No description provided for @loginUseOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı bir adres kullan'**
+  String get loginUseOther;
+
+  /// No description provided for @loginGuest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir olarak devam et'**
+  String get loginGuest;
+
+  /// No description provided for @loginLegal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam ederek Kullanım Koşulları\'nı ve KVKK Aydınlatma Metni\'ni okuduğunu kabul edersin.'**
+  String get loginLegal;
+
+  /// No description provided for @loginClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get loginClose;
+
+  /// No description provided for @loginAlreadySignedIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten giriş yaptın.'**
+  String get loginAlreadySignedIn;
+
+  /// No description provided for @authCallbackWorking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş tamamlanıyor…'**
+  String get authCallbackWorking;
+
+  /// No description provided for @authConflictTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Google hesabı zaten kayıtlı'**
+  String get authConflictTitle;
+
+  /// No description provided for @authConflictBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.'**
+  String get authConflictBody;
+
+  /// No description provided for @authConflictWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir oyunların bu hesaba aktarılmayacak (yakında).'**
+  String get authConflictWarning;
+
+  /// No description provided for @authConflictSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesapla giriş yap'**
+  String get authConflictSignIn;
+
+  /// No description provided for @authConflictCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get authConflictCancel;
+
+  /// No description provided for @authFailedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş tamamlanamadı'**
+  String get authFailedTitle;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş sayfasına dön'**
+  String get authBackToLogin;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorInvalidEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta adresi yaz.'**
+  String get authErrorInvalidEmail;
+
+  /// No description provided for @authErrorIdentityConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap başka bir kullanıcıya bağlı.'**
+  String get authErrorIdentityConflict;
+
+  /// No description provided for @authErrorExpiredLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.'**
+  String get authErrorExpiredLink;
+
+  /// No description provided for @authErrorWrongBrowser.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.'**
+  String get authErrorWrongBrowser;
+
+  /// No description provided for @authErrorCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş iptal edildi.'**
+  String get authErrorCancelled;
+
+  /// No description provided for @authErrorProviderUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu giriş yöntemi şu an kullanılamıyor.'**
+  String get authErrorProviderUnavailable;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yapılamadı. Biraz sonra tekrar dene.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @authSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get authSignIn;
+
+  /// No description provided for @authMenuLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap menüsü'**
+  String get authMenuLabel;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get authSignOut;
+
+  /// No description provided for @authSavePrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skorunu kaydetmek için giriş yap'**
+  String get authSavePrompt;
+
+  /// No description provided for @sessionErrorMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. Biraz sonra tekrar dene.'**
+  String get sessionErrorMessage;
+
+  /// No description provided for @sessionRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get sessionRetry;
+
+  /// No description provided for @sessionLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanılıyor'**
+  String get sessionLoading;
 }
 
 class _AppLocalizationsDelegate

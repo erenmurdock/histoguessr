@@ -14,6 +14,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_header.dart';
+import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/daily_slot_row.dart';
 import '../../core/widgets/info_tile.dart';
@@ -74,6 +75,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
                 onTap: () => context.go(AppRoutes.play),
               ),
               NavLink(label: l.playNavDaily, active: true, onTap: () {}),
+              const AuthHeaderAction(),
             ],
           ),
           Expanded(

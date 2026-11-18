@@ -859,4 +859,150 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dailyBackToDaily => 'Günlük sayfasına dön';
+
+  @override
+  String get loginTitle => 'Skorunu kaydet';
+
+  @override
+  String get loginSubtitle =>
+      'Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.';
+
+  @override
+  String get loginGoogle => 'Google ile devam et';
+
+  @override
+  String get loginOr => 'veya';
+
+  @override
+  String get loginEmailLabel => 'E-posta adresin';
+
+  @override
+  String get loginEmailHint => 'ad@ornek.com';
+
+  @override
+  String get loginEmailInvalid => 'Geçerli bir e-posta adresi yaz.';
+
+  @override
+  String get loginSend => 'Giriş bağlantısı gönder';
+
+  @override
+  String get loginSending => 'Gönderiliyor…';
+
+  @override
+  String loginSendCooldown(int seconds) {
+    return 'Tekrar gönder ($seconds sn)';
+  }
+
+  @override
+  String get loginNoPassword =>
+      'Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.';
+
+  @override
+  String get loginGuestEmailNote =>
+      'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).';
+
+  @override
+  String get loginSentTitle => 'Bağlantı gönderildi';
+
+  @override
+  String loginSentBody(String email) {
+    return '$email adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.';
+  }
+
+  @override
+  String get loginUseOther => 'Farklı bir adres kullan';
+
+  @override
+  String get loginGuest => 'Misafir olarak devam et';
+
+  @override
+  String get loginLegal =>
+      'Devam ederek Kullanım Koşulları\'nı ve KVKK Aydınlatma Metni\'ni okuduğunu kabul edersin.';
+
+  @override
+  String get loginClose => 'Kapat';
+
+  @override
+  String get loginAlreadySignedIn => 'Zaten giriş yaptın.';
+
+  @override
+  String get authCallbackWorking => 'Giriş tamamlanıyor…';
+
+  @override
+  String get authConflictTitle => 'Bu Google hesabı zaten kayıtlı';
+
+  @override
+  String get authConflictBody =>
+      'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.';
+
+  @override
+  String get authConflictWarning =>
+      'Misafir oyunların bu hesaba aktarılmayacak (yakında).';
+
+  @override
+  String get authConflictSignIn => 'Bu hesapla giriş yap';
+
+  @override
+  String get authConflictCancel => 'Vazgeç';
+
+  @override
+  String get authFailedTitle => 'Giriş tamamlanamadı';
+
+  @override
+  String get authBackToLogin => 'Giriş sayfasına dön';
+
+  @override
+  String get authErrorRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get authErrorInvalidEmail => 'Geçerli bir e-posta adresi yaz.';
+
+  @override
+  String get authErrorIdentityConflict =>
+      'Bu hesap başka bir kullanıcıya bağlı.';
+
+  @override
+  String get authErrorExpiredLink =>
+      'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
+
+  @override
+  String get authErrorWrongBrowser =>
+      'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.';
+
+  @override
+  String get authErrorCancelled => 'Giriş iptal edildi.';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'Bu giriş yöntemi şu an kullanılamıyor.';
+
+  @override
+  String get authErrorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get authErrorUnknown => 'Giriş yapılamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get authSignIn => 'Giriş yap';
+
+  @override
+  String get authMenuLabel => 'Hesap menüsü';
+
+  @override
+  String get authSignOut => 'Çıkış yap';
+
+  @override
+  String get authSavePrompt => 'Skorunu kaydetmek için giriş yap';
+
+  @override
+  String get sessionErrorMessage =>
+      'Bağlantı kurulamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get sessionRetry => 'Tekrar dene';
+
+  @override
+  String get sessionLoading => 'Bağlanılıyor';
 }

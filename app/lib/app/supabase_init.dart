@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../core/auth/auth_gateway.dart';
 import '../core/config/supabase_config.dart';
 
 Future<void>? _initialization;
@@ -23,5 +24,6 @@ Future<void> _start() async {
   await sb.Supabase.initialize(
     url: config.url,
     publishableKey: config.publishableKey,
+    authOptions: buildAuthOptions(),
   );
 }
