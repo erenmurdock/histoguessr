@@ -64,7 +64,7 @@ void main() {
       await tester.tap(find.text('E'));
       await tester.pump();
       expect(find.text('Çıkış yap'), findsOneWidget);
-      expect(find.text('Profil'), findsNothing);
+      expect(find.text('Profil'), findsOneWidget);
       await tester.tap(find.text('Çıkış yap'));
       await env.settle(tester);
       expect(gw.calls, ['signOut', 'signInAnonymously']);

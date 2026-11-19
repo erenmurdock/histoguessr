@@ -44,6 +44,37 @@ class AuthService {
     }
   }
 
+  /// Re-authentication of a signed-in permanent account (A7.3): a normal
+  /// Google sign-in (never a link, no transfer ticket).
+  Future<void> reauthWithGoogle(String redirectTo) async {
+    try {
+      if (_gateway.isAnonymous) throw const AuthError(AuthErrorKind.unknown);
+      await _gateway.startGoogleSignIn(redirectTo);
+    } on Object catch (e) {
+      throw AuthError.from(e);
+    }
+  }
+
+  /// Re-authentication by mail (A7.3): the link goes to the account's OWN
+  /// address only (taken from the session, never from the caller), and never
+  /// creates a user.
+  Future<void> reauthEmailLink(String redirectTo) async {
+    try {
+      final email = _gateway.snapshot?.email;
+      if (_gateway.isAnonymous || email == null || email.isEmpty) {
+        throw const AuthError(AuthErrorKind.invalidEmail);
+      }
+      await _gateway.sendEmailOtp(
+        email,
+        redirectTo,
+        createUser: false,
+        captchaToken: await _token('email_otp'),
+      );
+    } on Object catch (e) {
+      throw AuthError.from(e);
+    }
+  }
+
   /// After "identity already exists": sign in to that account, on purpose.
   Future<void> signInWithGoogleInstead(String redirectTo) async {
     try {

@@ -658,5 +658,113 @@
     }
   },
   "mergeSkippedDaily": "The daily game for the same day was not moved.",
-  "mergeFailed": "Your guest games could not be transferred."
+  "mergeFailed": "Your guest games could not be transferred.",
+  "errorConfirmMismatch": "The confirmation word is not right.",
+  "errorReauthRequired": "For security you need to sign in again.",
+  "errorAdminAccount": "Admin accounts cannot be deleted here. The admin role has to be removed first.",
+  "errorInvalidDisplayName": "The display name must be 2–30 characters without control characters.",
+  "loginReauthTitle": "Sign in again for security",
+  "loginReauthBody": "This action needs you to confirm your identity again. After signing in you return to your profile and start the action again.",
+  "authProfile": "Profile",
+  "accountDeleted": "Your account was deleted.",
+  "profileMemberSince": "Playing since {date}",
+  "@profileMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAvatarSemantic": "Profile picture",
+  "profileNoName": "Player",
+  "profileSettings": "Settings",
+  "profileDisplayName": "Display name",
+  "profileDisplayNameHint": "Your name",
+  "profileSave": "Save",
+  "profileSaving": "Saving…",
+  "profileSaved": "Saved.",
+  "profileNameTooShort": "It must be at least 2 characters.",
+  "profileNameTooLong": "It can be at most 30 characters.",
+  "profileNameControl": "Control characters are not allowed.",
+  "profileLanguage": "Language",
+  "profileLanguageTr": "Türkçe",
+  "profileLanguageEn": "English",
+  "profileExport": "Download my data",
+  "profileExporting": "Preparing…",
+  "profileExported": "Your data was downloaded.",
+  "profileExportFailed": "The file could not be downloaded. Try again.",
+  "profileDelete": "Delete my account",
+  "profileRetry": "Try again",
+  "profileStatGames": "Games played",
+  "profileStatAverage": "Average score",
+  "profileStatBest": "Best game",
+  "profileStatStreak": "Daily streak",
+  "profileStatStreakValue": "{count, plural, =1{1 day} other{{count} days}}",
+  "@profileStatStreakValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatNone": "—",
+  "profileEraTitle": "Your results by era",
+  "profileEraSubtitle": "Average score per round (max 10,000)",
+  "profileEraNoData": "—",
+  "profileEraBestWorst": "Your strongest era is {best} and your weakest is {worst}. A few games from the weak era will lift your average.",
+  "@profileEraBestWorst": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEraGeneric": "Play games from different eras and your strengths and weaknesses show up here.",
+  "profileRecentTitle": "Recent games",
+  "profileRecentDaily": "Daily Challenge",
+  "profileRecentFree": "Free Play · {filters}",
+  "@profileRecentFree": {
+    "placeholders": {
+      "filters": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRecentFilters": "{eras}, {region}",
+  "@profileRecentFilters": {
+    "placeholders": {
+      "eras": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRecentOpen": "Open the game result",
+  "profileEmptyTitle": "No finished games yet",
+  "profileEmptyBody": "Finish your first game and your stats, daily streak and results by era show up here.",
+  "profileEmptyPlay": "Play",
+  "profileDeleteTitle": "You are about to delete your account",
+  "profileDeleteBody": "This cannot be undone. The following is deleted for good:",
+  "profileDeleteItemProfile": "Your profile and display name",
+  "profileDeleteItemGames": "All your games, rounds and guesses",
+  "profileDeleteItemSessions": "Your sessions on every device",
+  "profileDeletePrompt": "To confirm, type {word} below.",
+  "@profileDeletePrompt": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeleteWord": "DELETE",
+  "profileDeleteField": "Confirmation word",
+  "profileDeleteConfirm": "Delete account",
+  "profileDeleteCancel": "Cancel",
+  "profileDeleting": "Deleting…",
+  "profileReauthPrompt": "Sign in again for security"
 }

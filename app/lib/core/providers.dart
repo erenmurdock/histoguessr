@@ -92,6 +92,22 @@ class MergeOutcomeNotifier extends Notifier<MergeOutcome?> {
   void set(MergeOutcome? outcome) => state = outcome;
 }
 
+/// One-off notices shown by the next page's top bar after an account change
+/// (A7.3). Null = nothing to say.
+enum AccountNotice { deleted }
+
+final accountNoticeProvider =
+    NotifierProvider<AccountNoticeNotifier, AccountNotice?>(
+      AccountNoticeNotifier.new,
+    );
+
+class AccountNoticeNotifier extends Notifier<AccountNotice?> {
+  @override
+  AccountNotice? build() => null;
+
+  void set(AccountNotice? notice) => state = notice;
+}
+
 /// The signed-in user for the UI (null = no session yet). Seeded with the
 /// current user, then follows every auth change.
 final authSnapshotProvider = StreamProvider<AuthSnapshot?>((ref) async* {

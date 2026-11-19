@@ -1051,4 +1051,209 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mergeFailed => 'Misafir oyunları aktarılamadı.';
+
+  @override
+  String get errorConfirmMismatch => 'Onay kelimesi doğru değil.';
+
+  @override
+  String get errorReauthRequired =>
+      'Güvenlik için tekrar giriş yapman gerekiyor.';
+
+  @override
+  String get errorAdminAccount =>
+      'Yönetici hesapları buradan silinemez. Önce yönetici yetkisinin kaldırılması gerekir.';
+
+  @override
+  String get errorInvalidDisplayName =>
+      'Görünen ad 2–30 karakter olmalı ve kontrol karakteri içermemeli.';
+
+  @override
+  String get loginReauthTitle => 'Güvenlik için tekrar giriş yap';
+
+  @override
+  String get loginReauthBody =>
+      'Bu işlem için kimliğini yeniden doğrulaman gerekiyor. Giriş yaptıktan sonra profiline dönersin ve işlemi sen tekrar başlatırsın.';
+
+  @override
+  String get authProfile => 'Profil';
+
+  @override
+  String get accountDeleted => 'Hesabın silindi.';
+
+  @override
+  String profileMemberSince(String date) {
+    return '$date\'dan beri oynuyor';
+  }
+
+  @override
+  String get profileAvatarSemantic => 'Profil resmi';
+
+  @override
+  String get profileNoName => 'Oyuncu';
+
+  @override
+  String get profileSettings => 'Ayarlar';
+
+  @override
+  String get profileDisplayName => 'Görünen ad';
+
+  @override
+  String get profileDisplayNameHint => 'Adın';
+
+  @override
+  String get profileSave => 'Kaydet';
+
+  @override
+  String get profileSaving => 'Kaydediliyor…';
+
+  @override
+  String get profileSaved => 'Kaydedildi.';
+
+  @override
+  String get profileNameTooShort => 'En az 2 karakter olmalı.';
+
+  @override
+  String get profileNameTooLong => 'En çok 30 karakter olabilir.';
+
+  @override
+  String get profileNameControl => 'Kontrol karakteri kullanılamaz.';
+
+  @override
+  String get profileLanguage => 'Dil';
+
+  @override
+  String get profileLanguageTr => 'Türkçe';
+
+  @override
+  String get profileLanguageEn => 'English';
+
+  @override
+  String get profileExport => 'Verilerimi indir';
+
+  @override
+  String get profileExporting => 'Hazırlanıyor…';
+
+  @override
+  String get profileExported => 'Verilerin indirildi.';
+
+  @override
+  String get profileExportFailed => 'Dosya indirilemedi. Tekrar dene.';
+
+  @override
+  String get profileDelete => 'Hesabımı sil';
+
+  @override
+  String get profileRetry => 'Tekrar dene';
+
+  @override
+  String get profileStatGames => 'Oynanan oyun';
+
+  @override
+  String get profileStatAverage => 'Ortalama puan';
+
+  @override
+  String get profileStatBest => 'En iyi oyun';
+
+  @override
+  String get profileStatStreak => 'Günlük seri';
+
+  @override
+  String profileStatStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatNone => '—';
+
+  @override
+  String get profileEraTitle => 'Dönemlere göre başarın';
+
+  @override
+  String get profileEraSubtitle => 'Tur başına ortalama puan (en çok 10.000)';
+
+  @override
+  String get profileEraNoData => '—';
+
+  @override
+  String profileEraBestWorst(String best, String worst) {
+    return 'En güçlü dönemin $best, en zayıf dönemin $worst. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.';
+  }
+
+  @override
+  String get profileEraGeneric =>
+      'Farklı dönemlerden oyunlar oynadıkça güçlü ve zayıf yönlerin burada görünür.';
+
+  @override
+  String get profileRecentTitle => 'Son oyunlar';
+
+  @override
+  String get profileRecentDaily => 'Günlük Meydan Okuma';
+
+  @override
+  String profileRecentFree(String filters) {
+    return 'Serbest · $filters';
+  }
+
+  @override
+  String profileRecentFilters(String eras, String region) {
+    return '$eras, $region';
+  }
+
+  @override
+  String get profileRecentOpen => 'Oyunun sonucunu aç';
+
+  @override
+  String get profileEmptyTitle => 'Henüz tamamlanmış oyunun yok';
+
+  @override
+  String get profileEmptyBody =>
+      'İlk oyununu bitirdiğinde istatistiklerin, günlük serin ve dönemlere göre başarın burada görünür.';
+
+  @override
+  String get profileEmptyPlay => 'Oyna';
+
+  @override
+  String get profileDeleteTitle => 'Hesabını silmek üzeresin';
+
+  @override
+  String get profileDeleteBody =>
+      'Bu işlem geri alınamaz. Şunlar kalıcı olarak silinir:';
+
+  @override
+  String get profileDeleteItemProfile => 'Profilin ve görünen adın';
+
+  @override
+  String get profileDeleteItemGames => 'Tüm oyunların, turların ve tahminlerin';
+
+  @override
+  String get profileDeleteItemSessions => 'Tüm cihazlardaki oturumların';
+
+  @override
+  String profileDeletePrompt(String word) {
+    return 'Onaylamak için aşağıya $word yaz.';
+  }
+
+  @override
+  String get profileDeleteWord => 'SİL';
+
+  @override
+  String get profileDeleteField => 'Onay kelimesi';
+
+  @override
+  String get profileDeleteConfirm => 'Hesabı sil';
+
+  @override
+  String get profileDeleteCancel => 'Vazgeç';
+
+  @override
+  String get profileDeleting => 'Siliniyor…';
+
+  @override
+  String get profileReauthPrompt => 'Güvenlik için tekrar giriş yap';
 }

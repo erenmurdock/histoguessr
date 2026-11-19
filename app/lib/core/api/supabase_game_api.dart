@@ -6,6 +6,7 @@ import 'game_error.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/merge_models.dart';
+import 'models/profile_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
@@ -18,6 +19,10 @@ typedef RpcInvoker = Future<dynamic> Function(
 /// Reads the own `games` row (four columns); null when no row is visible.
 typedef GameRowReader = Future<Map<String, dynamic>?> Function(String gameId);
 
+/// Updates one column pair of the caller's own `profiles` row (A7.3,
+/// `profiles_update_own`); returns the number of rows changed.
+typedef ProfileWriter = Future<int> Function(Map<String, dynamic> values);
+
 /// Counts the player's own `games` rows (`games_select_own`).
 typedef OwnGameCounter = Future<int> Function();
 
@@ -27,11 +32,17 @@ typedef LookupReader = Future<List<Map<String, dynamic>>> Function(
   String table,
 );
 
-/// [GameApi] over Supabase RPC (10 RPCs). Table reads: [getGameMeta] (own
+/// [GameApi] over Supabase RPC (13 RPCs). Table reads: [getGameMeta] (own
 /// `games` row, four columns, `games_select_own`) and [getFilterOptions]
 /// (`eras` / `regions` ids, `*_select_all`).
 class SupabaseGameApi implements GameApi {
-  SupabaseGameApi(this._rpc, [this._gameRow, this._lookup, this._ownCount]);
+  SupabaseGameApi(
+    this._rpc, [
+    this._gameRow,
+    this._lookup,
+    this._ownCount,
+    this._profileWrite,
+  ]);
 
   factory SupabaseGameApi.fromClient(sb.SupabaseClient client) =>
       SupabaseGameApi(
@@ -50,12 +61,23 @@ class SupabaseGameApi implements GameApi {
               .order('sort_order', ascending: true),
         ),
         () async => (await client.from('games').select('id').limit(1)).length,
+        (values) async {
+          final uid = client.auth.currentUser?.id;
+          if (uid == null) throw const NotAuthenticated();
+          final rows = await client
+              .from('profiles')
+              .update(values)
+              .eq('user_id', uid)
+              .select('user_id');
+          return rows.length;
+        },
       );
 
   final RpcInvoker _rpc;
   final GameRowReader? _gameRow;
   final LookupReader? _lookup;
   final OwnGameCounter? _ownCount;
+  final ProfileWriter? _profileWrite;
 
   @override
   Future<FilterOptions> getFilterOptions() async {
@@ -183,4 +205,44 @@ class SupabaseGameApi implements GameApi {
       throw GameError.fromException(e);
     }
   }
+
+  @override
+  Future<ProfileOverview> getProfileOverview() =>
+      _call('get_profile_overview', const {}, ProfileOverview.fromJson);
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() =>
+      _call('export_my_data', const {}, (json) {
+        if (json is Map) return Map<String, dynamic>.from(json);
+        throw const ParseError('export_my_data');
+      });
+
+  @override
+  Future<void> deleteMyAccount() => _call(
+    'delete_my_account',
+    // The constant the server expects, whatever language the user typed.
+    {'p_confirm': 'DELETE'},
+    (_) {},
+  );
+
+  Future<void> _writeProfile(Map<String, dynamic> values) async {
+    final write = _profileWrite;
+    if (write == null) throw const UnknownGameError('no_profile_writer');
+    try {
+      final changed = await write(values);
+      if (changed == 0) throw const NotAuthenticated();
+    } on GameError {
+      rethrow;
+    } on Object catch (e) {
+      throw GameError.fromException(e);
+    }
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) =>
+      _writeProfile({'display_name': name});
+
+  @override
+  Future<void> updateProfileLocale(String languageCode) =>
+      _writeProfile({'locale': languageCode});
 }

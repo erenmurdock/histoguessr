@@ -672,5 +672,113 @@
     }
   },
   "mergeSkippedDaily": "Aynı güne ait günlük oyun aktarılmadı.",
-  "mergeFailed": "Misafir oyunları aktarılamadı."
+  "mergeFailed": "Misafir oyunları aktarılamadı.",
+  "errorConfirmMismatch": "Onay kelimesi doğru değil.",
+  "errorReauthRequired": "Güvenlik için tekrar giriş yapman gerekiyor.",
+  "errorAdminAccount": "Yönetici hesapları buradan silinemez. Önce yönetici yetkisinin kaldırılması gerekir.",
+  "errorInvalidDisplayName": "Görünen ad 2–30 karakter olmalı ve kontrol karakteri içermemeli.",
+  "loginReauthTitle": "Güvenlik için tekrar giriş yap",
+  "loginReauthBody": "Bu işlem için kimliğini yeniden doğrulaman gerekiyor. Giriş yaptıktan sonra profiline dönersin ve işlemi sen tekrar başlatırsın.",
+  "authProfile": "Profil",
+  "accountDeleted": "Hesabın silindi.",
+  "profileMemberSince": "{date}'dan beri oynuyor",
+  "@profileMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAvatarSemantic": "Profil resmi",
+  "profileNoName": "Oyuncu",
+  "profileSettings": "Ayarlar",
+  "profileDisplayName": "Görünen ad",
+  "profileDisplayNameHint": "Adın",
+  "profileSave": "Kaydet",
+  "profileSaving": "Kaydediliyor…",
+  "profileSaved": "Kaydedildi.",
+  "profileNameTooShort": "En az 2 karakter olmalı.",
+  "profileNameTooLong": "En çok 30 karakter olabilir.",
+  "profileNameControl": "Kontrol karakteri kullanılamaz.",
+  "profileLanguage": "Dil",
+  "profileLanguageTr": "Türkçe",
+  "profileLanguageEn": "English",
+  "profileExport": "Verilerimi indir",
+  "profileExporting": "Hazırlanıyor…",
+  "profileExported": "Verilerin indirildi.",
+  "profileExportFailed": "Dosya indirilemedi. Tekrar dene.",
+  "profileDelete": "Hesabımı sil",
+  "profileRetry": "Tekrar dene",
+  "profileStatGames": "Oynanan oyun",
+  "profileStatAverage": "Ortalama puan",
+  "profileStatBest": "En iyi oyun",
+  "profileStatStreak": "Günlük seri",
+  "profileStatStreakValue": "{count, plural, =1{1 gün} other{{count} gün}}",
+  "@profileStatStreakValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatNone": "—",
+  "profileEraTitle": "Dönemlere göre başarın",
+  "profileEraSubtitle": "Tur başına ortalama puan (en çok 10.000)",
+  "profileEraNoData": "—",
+  "profileEraBestWorst": "En güçlü dönemin {best}, en zayıf dönemin {worst}. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.",
+  "@profileEraBestWorst": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "worst": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEraGeneric": "Farklı dönemlerden oyunlar oynadıkça güçlü ve zayıf yönlerin burada görünür.",
+  "profileRecentTitle": "Son oyunlar",
+  "profileRecentDaily": "Günlük Meydan Okuma",
+  "profileRecentFree": "Serbest · {filters}",
+  "@profileRecentFree": {
+    "placeholders": {
+      "filters": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRecentFilters": "{eras}, {region}",
+  "@profileRecentFilters": {
+    "placeholders": {
+      "eras": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRecentOpen": "Oyunun sonucunu aç",
+  "profileEmptyTitle": "Henüz tamamlanmış oyunun yok",
+  "profileEmptyBody": "İlk oyununu bitirdiğinde istatistiklerin, günlük serin ve dönemlere göre başarın burada görünür.",
+  "profileEmptyPlay": "Oyna",
+  "profileDeleteTitle": "Hesabını silmek üzeresin",
+  "profileDeleteBody": "Bu işlem geri alınamaz. Şunlar kalıcı olarak silinir:",
+  "profileDeleteItemProfile": "Profilin ve görünen adın",
+  "profileDeleteItemGames": "Tüm oyunların, turların ve tahminlerin",
+  "profileDeleteItemSessions": "Tüm cihazlardaki oturumların",
+  "profileDeletePrompt": "Onaylamak için aşağıya {word} yaz.",
+  "@profileDeletePrompt": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "profileDeleteWord": "SİL",
+  "profileDeleteField": "Onay kelimesi",
+  "profileDeleteConfirm": "Hesabı sil",
+  "profileDeleteCancel": "Vazgeç",
+  "profileDeleting": "Siliniyor…",
+  "profileReauthPrompt": "Güvenlik için tekrar giriş yap"
 }

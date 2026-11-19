@@ -17,10 +17,13 @@ import 'avatar_button.dart';
 
 /// Top-bar account control (A7.1a): a guest gets "Sign in" (to `/giris` with
 /// the current page as the return address), a permanent account gets its
-/// initial as an avatar with a menu ("Sign out"; "Profile" arrives in A7.3).
+/// initial as an avatar with a menu ("Profile", "Sign out"). With [active]
+/// (the profile page) the avatar is filled with the accent colour.
 /// Shows nothing until the session is known or when there is no router.
 class AuthHeaderAction extends ConsumerStatefulWidget {
-  const AuthHeaderAction({super.key});
+  const AuthHeaderAction({super.key, this.active = false});
+
+  final bool active;
 
   @override
   ConsumerState<AuthHeaderAction> createState() => _AuthHeaderActionState();
@@ -36,6 +39,29 @@ class _AuthHeaderActionState extends ConsumerState<AuthHeaderAction> {
       (_, outcome) => _announce(outcome),
       fireImmediately: true,
     );
+    // A7.3: "your account was deleted", once.
+    ref.listenManual(
+      accountNoticeProvider,
+      (_, notice) => _announceNotice(notice),
+      fireImmediately: true,
+    );
+  }
+
+  void _announceNotice(AccountNotice? notice) {
+    if (notice == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(accountNoticeProvider) == null) return;
+      ref.read(accountNoticeProvider.notifier).set(null);
+      final l = AppLocalizations.of(context);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: switch (notice) {
+            AccountNotice.deleted => Text(l.accountDeleted),
+          },
+        ),
+      );
+    });
   }
 
   void _announce(MergeOutcome? outcome) {
@@ -74,14 +100,15 @@ class _AuthHeaderActionState extends ConsumerState<AuthHeaderAction> {
         ),
       );
     }
-    return _AccountMenu(initial: snap.initial);
+    return _AccountMenu(initial: snap.initial, active: widget.active);
   }
 }
 
 class _AccountMenu extends ConsumerWidget {
-  const _AccountMenu({required this.initial});
+  const _AccountMenu({required this.initial, required this.active});
 
   final String initial;
+  final bool active;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,6 +133,16 @@ class _AccountMenu extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
             textStyle: AppTextStyles.label,
           ),
+          onPressed: () => context.go(AppRoutes.profile),
+          child: Text(l.authProfile),
+        ),
+        MenuItemButton(
+          style: MenuItemButton.styleFrom(
+            foregroundColor: AppColors.textPrimary,
+            minimumSize: const Size(160, AppSizes.minTouchTarget),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+            textStyle: AppTextStyles.label,
+          ),
           onPressed: () => signOutToGuest(context, ref),
           child: Text(l.authSignOut),
         ),
@@ -113,7 +150,7 @@ class _AccountMenu extends ConsumerWidget {
       builder: (context, controller, child) => AvatarButton(
         initials: initial,
         semanticLabel: l.authMenuLabel,
-        active: controller.isOpen,
+        active: active || controller.isOpen,
         onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );

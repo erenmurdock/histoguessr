@@ -16,6 +16,10 @@ abstract interface class ShareActions {
 
   /// Saves [bytes] as a file named [fileName]; false when it could not.
   Future<bool> savePng(Uint8List bytes, String fileName);
+
+  /// Saves [bytes] as a file named [fileName] with [mimeType] (A7.3: the JSON
+  /// data download); false when it could not.
+  Future<bool> saveFile(Uint8List bytes, String fileName, String mimeType);
 }
 
 class PlatformShareActions implements ShareActions {
@@ -31,4 +35,8 @@ class PlatformShareActions implements ShareActions {
   @override
   Future<bool> savePng(Uint8List bytes, String fileName) =>
       download.downloadBytes(bytes, fileName, 'image/png');
+
+  @override
+  Future<bool> saveFile(Uint8List bytes, String fileName, String mimeType) =>
+      download.downloadBytes(bytes, fileName, mimeType);
 }

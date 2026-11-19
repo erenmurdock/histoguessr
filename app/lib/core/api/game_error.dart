@@ -39,6 +39,9 @@ sealed class GameError implements Exception {
     'not_permanent': NotPermanent.new,
     'too_many_tickets': TooManyTickets.new,
     'ticket_invalid': TicketInvalid.new,
+    'confirm_mismatch': ConfirmMismatch.new,
+    'reauth_required': ReauthRequired.new,
+    'admin_account': AdminAccount.new,
   };
 
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
@@ -47,6 +50,8 @@ sealed class GameError implements Exception {
     if (known != null) return known();
     // Postgres' own "permission denied" (no EXECUTE) is also 42501.
     if (sqlState == '42501') return const NotAuthenticated();
+    // A `profiles` check constraint (display name rules, A7.3).
+    if (sqlState == '23514') return const InvalidDisplayName();
     return UnknownGameError(message ?? 'unknown', sqlState: sqlState);
   }
 
@@ -175,6 +180,27 @@ class TooManyTickets extends GameError {
 /// expired, own, source no longer a guest (A7.2). Never says which.
 class TicketInvalid extends GameError {
   const TicketInvalid() : super('ticket_invalid', sqlState: 'P0002');
+}
+
+/// `delete_my_account` without the constant confirmation (A7.3).
+class ConfirmMismatch extends GameError {
+  const ConfirmMismatch() : super('confirm_mismatch', sqlState: '22023');
+}
+
+/// The last sign-in is older than 15 minutes: sign in again first (A7.3).
+class ReauthRequired extends GameError {
+  const ReauthRequired() : super('reauth_required', sqlState: '55000');
+}
+
+/// An account with the admin role cannot be deleted here (A7.3).
+class AdminAccount extends GameError {
+  const AdminAccount() : super('admin_account', sqlState: '55000');
+}
+
+/// The display name broke the rules (trim, 2-30 characters, no control
+/// characters); checked on the client first, the database is the last word.
+class InvalidDisplayName extends GameError {
+  const InvalidDisplayName() : super('invalid_display_name', sqlState: '23514');
 }
 
 /// No connection / timeout; the request may or may not have reached the server.

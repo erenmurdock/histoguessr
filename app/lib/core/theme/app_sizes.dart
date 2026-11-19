@@ -30,6 +30,11 @@ abstract final class AppSizes {
   static const double guessSidebarWidth = 380;
   static const double guessStackBreakpoint = 900;
 
+  /// Profile page (A7.3): left column width and avatar size.
+  static const double profileSidebarWidth = 340;
+  static const double profileAvatar = 64;
+  static const double profileTwoColumnBreakpoint = 900;
+
   /// Enlarged map panel (A5.3c): fractions of the photo area (width and
   /// height), the level used first, the gap to the photo corner, the size
   /// change animation and the shadow.

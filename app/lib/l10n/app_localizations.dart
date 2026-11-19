@@ -1839,6 +1839,366 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Misafir oyunları aktarılamadı.'**
   String get mergeFailed;
+
+  /// No description provided for @errorConfirmMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay kelimesi doğru değil.'**
+  String get errorConfirmMismatch;
+
+  /// No description provided for @errorReauthRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik için tekrar giriş yapman gerekiyor.'**
+  String get errorReauthRequired;
+
+  /// No description provided for @errorAdminAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici hesapları buradan silinemez. Önce yönetici yetkisinin kaldırılması gerekir.'**
+  String get errorAdminAccount;
+
+  /// No description provided for @errorInvalidDisplayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen ad 2–30 karakter olmalı ve kontrol karakteri içermemeli.'**
+  String get errorInvalidDisplayName;
+
+  /// No description provided for @loginReauthTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik için tekrar giriş yap'**
+  String get loginReauthTitle;
+
+  /// No description provided for @loginReauthBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için kimliğini yeniden doğrulaman gerekiyor. Giriş yaptıktan sonra profiline dönersin ve işlemi sen tekrar başlatırsın.'**
+  String get loginReauthBody;
+
+  /// No description provided for @authProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get authProfile;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın silindi.'**
+  String get accountDeleted;
+
+  /// No description provided for @profileMemberSince.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}\'dan beri oynuyor'**
+  String profileMemberSince(String date);
+
+  /// No description provided for @profileAvatarSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil resmi'**
+  String get profileAvatarSemantic;
+
+  /// No description provided for @profileNoName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncu'**
+  String get profileNoName;
+
+  /// No description provided for @profileSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get profileSettings;
+
+  /// No description provided for @profileDisplayName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen ad'**
+  String get profileDisplayName;
+
+  /// No description provided for @profileDisplayNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adın'**
+  String get profileDisplayNameHint;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get profileSave;
+
+  /// No description provided for @profileSaving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor…'**
+  String get profileSaving;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi.'**
+  String get profileSaved;
+
+  /// No description provided for @profileNameTooShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 2 karakter olmalı.'**
+  String get profileNameTooShort;
+
+  /// No description provided for @profileNameTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok 30 karakter olabilir.'**
+  String get profileNameTooLong;
+
+  /// No description provided for @profileNameControl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol karakteri kullanılamaz.'**
+  String get profileNameControl;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get profileLanguage;
+
+  /// No description provided for @profileLanguageTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get profileLanguageTr;
+
+  /// No description provided for @profileLanguageEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'English'**
+  String get profileLanguageEn;
+
+  /// No description provided for @profileExport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerimi indir'**
+  String get profileExport;
+
+  /// No description provided for @profileExporting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlanıyor…'**
+  String get profileExporting;
+
+  /// No description provided for @profileExported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilerin indirildi.'**
+  String get profileExported;
+
+  /// No description provided for @profileExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya indirilemedi. Tekrar dene.'**
+  String get profileExportFailed;
+
+  /// No description provided for @profileDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabımı sil'**
+  String get profileDelete;
+
+  /// No description provided for @profileRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get profileRetry;
+
+  /// No description provided for @profileStatGames.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynanan oyun'**
+  String get profileStatGames;
+
+  /// No description provided for @profileStatAverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama puan'**
+  String get profileStatAverage;
+
+  /// No description provided for @profileStatBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi oyun'**
+  String get profileStatBest;
+
+  /// No description provided for @profileStatStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük seri'**
+  String get profileStatStreak;
+
+  /// No description provided for @profileStatStreakValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 gün} other{{count} gün}}'**
+  String profileStatStreakValue(int count);
+
+  /// No description provided for @profileStatNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'—'**
+  String get profileStatNone;
+
+  /// No description provided for @profileEraTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönemlere göre başarın'**
+  String get profileEraTitle;
+
+  /// No description provided for @profileEraSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur başına ortalama puan (en çok 10.000)'**
+  String get profileEraSubtitle;
+
+  /// No description provided for @profileEraNoData.
+  ///
+  /// In tr, this message translates to:
+  /// **'—'**
+  String get profileEraNoData;
+
+  /// No description provided for @profileEraBestWorst.
+  ///
+  /// In tr, this message translates to:
+  /// **'En güçlü dönemin {best}, en zayıf dönemin {worst}. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.'**
+  String profileEraBestWorst(String best, String worst);
+
+  /// No description provided for @profileEraGeneric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı dönemlerden oyunlar oynadıkça güçlü ve zayıf yönlerin burada görünür.'**
+  String get profileEraGeneric;
+
+  /// No description provided for @profileRecentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son oyunlar'**
+  String get profileRecentTitle;
+
+  /// No description provided for @profileRecentDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Meydan Okuma'**
+  String get profileRecentDaily;
+
+  /// No description provided for @profileRecentFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest · {filters}'**
+  String profileRecentFree(String filters);
+
+  /// No description provided for @profileRecentFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'{eras}, {region}'**
+  String profileRecentFilters(String eras, String region);
+
+  /// No description provided for @profileRecentOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunun sonucunu aç'**
+  String get profileRecentOpen;
+
+  /// No description provided for @profileEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz tamamlanmış oyunun yok'**
+  String get profileEmptyTitle;
+
+  /// No description provided for @profileEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk oyununu bitirdiğinde istatistiklerin, günlük serin ve dönemlere göre başarın burada görünür.'**
+  String get profileEmptyBody;
+
+  /// No description provided for @profileEmptyPlay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyna'**
+  String get profileEmptyPlay;
+
+  /// No description provided for @profileDeleteTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabını silmek üzeresin'**
+  String get profileDeleteTitle;
+
+  /// No description provided for @profileDeleteBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz. Şunlar kalıcı olarak silinir:'**
+  String get profileDeleteBody;
+
+  /// No description provided for @profileDeleteItemProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilin ve görünen adın'**
+  String get profileDeleteItemProfile;
+
+  /// No description provided for @profileDeleteItemGames.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm oyunların, turların ve tahminlerin'**
+  String get profileDeleteItemGames;
+
+  /// No description provided for @profileDeleteItemSessions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm cihazlardaki oturumların'**
+  String get profileDeleteItemSessions;
+
+  /// No description provided for @profileDeletePrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için aşağıya {word} yaz.'**
+  String profileDeletePrompt(String word);
+
+  /// No description provided for @profileDeleteWord.
+  ///
+  /// In tr, this message translates to:
+  /// **'SİL'**
+  String get profileDeleteWord;
+
+  /// No description provided for @profileDeleteField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay kelimesi'**
+  String get profileDeleteField;
+
+  /// No description provided for @profileDeleteConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı sil'**
+  String get profileDeleteConfirm;
+
+  /// No description provided for @profileDeleteCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get profileDeleteCancel;
+
+  /// No description provided for @profileDeleting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siliniyor…'**
+  String get profileDeleting;
+
+  /// No description provided for @profileReauthPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik için tekrar giriş yap'**
+  String get profileReauthPrompt;
 }
 
 class _AppLocalizationsDelegate

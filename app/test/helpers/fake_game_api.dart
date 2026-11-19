@@ -6,6 +6,7 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/merge_models.dart';
+import 'package:histoguessr/core/api/models/profile_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/api/models/summary_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
@@ -202,6 +203,80 @@ class FakeGameApi implements GameApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+
+  // ---- A7.3 profile ----
+
+  /// `get_profile_overview` answer (a [ProfileOverview] or a [GameError]).
+  Object overview = makeOverview();
+  int overviewCalls = 0;
+
+  /// When set, `getProfileOverview` waits for it (keeps the skeleton).
+  Completer<void>? overviewGate;
+
+  final List<String> savedNames = [];
+
+  /// Scripted `updateDisplayName` failure (a [GameError]); null = success.
+  Object? nameError;
+
+  /// `export_my_data` document (or a [GameError] via [exportError]).
+  Map<String, dynamic> exportData = {
+    'version': 1,
+    'account': {'email': 'eren@example.com'},
+  };
+  Object? exportError;
+
+  int deleteCalls = 0;
+
+  /// Scripted `deleteMyAccount` failure (a [GameError]); null = success.
+  Object? deleteError;
+
+  /// When set, `deleteMyAccount` waits for it.
+  Completer<void>? deleteGate;
+
+  final List<String> savedLocales = [];
+
+  @override
+  Future<ProfileOverview> getProfileOverview() async {
+    calls.add('getProfileOverview');
+    overviewCalls++;
+    final gate = overviewGate;
+    if (gate != null) await gate.future;
+    final v = overview;
+    if (v is GameError) throw v;
+    return v as ProfileOverview;
+  }
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async {
+    calls.add('exportMyData');
+    final e = exportError;
+    if (e is GameError) throw e;
+    return exportData;
+  }
+
+  @override
+  Future<void> deleteMyAccount() async {
+    calls.add('deleteMyAccount');
+    deleteCalls++;
+    final gate = deleteGate;
+    if (gate != null) await gate.future;
+    final e = deleteError;
+    if (e is GameError) throw e;
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) async {
+    calls.add('updateDisplayName');
+    final e = nameError;
+    if (e is GameError) throw e;
+    savedNames.add(name);
+  }
+
+  @override
+  Future<void> updateProfileLocale(String languageCode) async {
+    calls.add('updateProfileLocale');
+    savedLocales.add(languageCode);
+  }
 
   // ---- A7.2 merge tickets ----
 
@@ -522,4 +597,75 @@ DailyStatus makeDailyStatus({
   ],
   nextDailyStartsAt: next ?? DateTime.utc(2026, 11, 18, 21),
   serverNow: serverNow ?? DateTime.utc(2026, 11, 18, 12),
+);
+
+/// A [ProfileOverview] with sensible defaults (7 games, a 3-day streak, two
+/// eras with data).
+ProfileOverview makeOverview({
+  String? displayName = 'Ada Lovelace',
+  int gamesPlayed = 7,
+  int? averageScore = 24310,
+  int? bestScore = 38200,
+  int dailyStreak = 3,
+  List<EraAverage>? eras,
+  List<RecentGame>? recent,
+}) => ProfileOverview(
+  displayName: displayName,
+  memberSince: DateTime.utc(2026, 3, 14),
+  gamesPlayed: gamesPlayed,
+  averageScore: averageScore,
+  bestScore: bestScore,
+  dailyStreak: dailyStreak,
+  eras:
+      eras ??
+      const [
+        EraAverage(eraId: 'ancient', averageRoundScore: null, rounds: 0),
+        EraAverage(eraId: 'medieval', averageRoundScore: 3100, rounds: 4),
+        EraAverage(eraId: 'early_modern', averageRoundScore: null, rounds: 0),
+        EraAverage(
+          eraId: 'nineteenth_century',
+          averageRoundScore: 7400,
+          rounds: 6,
+        ),
+        EraAverage(
+          eraId: 'early_twentieth',
+          averageRoundScore: 5200,
+          rounds: 2,
+        ),
+        EraAverage(eraId: 'modern', averageRoundScore: null, rounds: 0),
+      ],
+  recent:
+      recent ??
+      [
+        RecentGame(
+          gameId: 'game-daily-1',
+          isDaily: true,
+          dailyDate: '2026-11-18',
+          finishedAt: DateTime.utc(2026, 11, 18, 10),
+          totalScore: 31000,
+          eraIds: const [],
+          regionId: null,
+          kind: null,
+        ),
+        RecentGame(
+          gameId: 'game-free-1',
+          isDaily: false,
+          dailyDate: null,
+          finishedAt: DateTime.utc(2026, 11, 17, 9),
+          totalScore: 18450,
+          eraIds: const ['ancient', 'medieval'],
+          regionId: 'europe',
+          kind: 'real',
+        ),
+        RecentGame(
+          gameId: 'game-free-2',
+          isDaily: false,
+          dailyDate: null,
+          finishedAt: DateTime.utc(2026, 11, 16, 9),
+          totalScore: 22000,
+          eraIds: const [],
+          regionId: null,
+          kind: null,
+        ),
+      ],
 );

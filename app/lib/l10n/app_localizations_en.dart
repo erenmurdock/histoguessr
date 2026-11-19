@@ -1053,4 +1053,209 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mergeFailed => 'Your guest games could not be transferred.';
+
+  @override
+  String get errorConfirmMismatch => 'The confirmation word is not right.';
+
+  @override
+  String get errorReauthRequired => 'For security you need to sign in again.';
+
+  @override
+  String get errorAdminAccount =>
+      'Admin accounts cannot be deleted here. The admin role has to be removed first.';
+
+  @override
+  String get errorInvalidDisplayName =>
+      'The display name must be 2–30 characters without control characters.';
+
+  @override
+  String get loginReauthTitle => 'Sign in again for security';
+
+  @override
+  String get loginReauthBody =>
+      'This action needs you to confirm your identity again. After signing in you return to your profile and start the action again.';
+
+  @override
+  String get authProfile => 'Profile';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String profileMemberSince(String date) {
+    return 'Playing since $date';
+  }
+
+  @override
+  String get profileAvatarSemantic => 'Profile picture';
+
+  @override
+  String get profileNoName => 'Player';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileDisplayName => 'Display name';
+
+  @override
+  String get profileDisplayNameHint => 'Your name';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaving => 'Saving…';
+
+  @override
+  String get profileSaved => 'Saved.';
+
+  @override
+  String get profileNameTooShort => 'It must be at least 2 characters.';
+
+  @override
+  String get profileNameTooLong => 'It can be at most 30 characters.';
+
+  @override
+  String get profileNameControl => 'Control characters are not allowed.';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileLanguageTr => 'Türkçe';
+
+  @override
+  String get profileLanguageEn => 'English';
+
+  @override
+  String get profileExport => 'Download my data';
+
+  @override
+  String get profileExporting => 'Preparing…';
+
+  @override
+  String get profileExported => 'Your data was downloaded.';
+
+  @override
+  String get profileExportFailed =>
+      'The file could not be downloaded. Try again.';
+
+  @override
+  String get profileDelete => 'Delete my account';
+
+  @override
+  String get profileRetry => 'Try again';
+
+  @override
+  String get profileStatGames => 'Games played';
+
+  @override
+  String get profileStatAverage => 'Average score';
+
+  @override
+  String get profileStatBest => 'Best game';
+
+  @override
+  String get profileStatStreak => 'Daily streak';
+
+  @override
+  String profileStatStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatNone => '—';
+
+  @override
+  String get profileEraTitle => 'Your results by era';
+
+  @override
+  String get profileEraSubtitle => 'Average score per round (max 10,000)';
+
+  @override
+  String get profileEraNoData => '—';
+
+  @override
+  String profileEraBestWorst(String best, String worst) {
+    return 'Your strongest era is $best and your weakest is $worst. A few games from the weak era will lift your average.';
+  }
+
+  @override
+  String get profileEraGeneric =>
+      'Play games from different eras and your strengths and weaknesses show up here.';
+
+  @override
+  String get profileRecentTitle => 'Recent games';
+
+  @override
+  String get profileRecentDaily => 'Daily Challenge';
+
+  @override
+  String profileRecentFree(String filters) {
+    return 'Free Play · $filters';
+  }
+
+  @override
+  String profileRecentFilters(String eras, String region) {
+    return '$eras, $region';
+  }
+
+  @override
+  String get profileRecentOpen => 'Open the game result';
+
+  @override
+  String get profileEmptyTitle => 'No finished games yet';
+
+  @override
+  String get profileEmptyBody =>
+      'Finish your first game and your stats, daily streak and results by era show up here.';
+
+  @override
+  String get profileEmptyPlay => 'Play';
+
+  @override
+  String get profileDeleteTitle => 'You are about to delete your account';
+
+  @override
+  String get profileDeleteBody =>
+      'This cannot be undone. The following is deleted for good:';
+
+  @override
+  String get profileDeleteItemProfile => 'Your profile and display name';
+
+  @override
+  String get profileDeleteItemGames => 'All your games, rounds and guesses';
+
+  @override
+  String get profileDeleteItemSessions => 'Your sessions on every device';
+
+  @override
+  String profileDeletePrompt(String word) {
+    return 'To confirm, type $word below.';
+  }
+
+  @override
+  String get profileDeleteWord => 'DELETE';
+
+  @override
+  String get profileDeleteField => 'Confirmation word';
+
+  @override
+  String get profileDeleteConfirm => 'Delete account';
+
+  @override
+  String get profileDeleteCancel => 'Cancel';
+
+  @override
+  String get profileDeleting => 'Deleting…';
+
+  @override
+  String get profileReauthPrompt => 'Sign in again for security';
 }

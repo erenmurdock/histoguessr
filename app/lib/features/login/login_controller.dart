@@ -88,6 +88,49 @@ class LoginController extends Notifier<LoginState> {
     }
   }
 
+  /// Re-authentication (A7.3): Google sign-in again, never a link.
+  Future<void> reauthGoogle(String returnTo) async {
+    if (state.googleBusy || state.phase == LoginPhase.sending) return;
+    state = state.copyWith(googleBusy: true, clearError: true);
+    await ref
+        .read(loginIntentStorageProvider)
+        .save(
+          LoginIntentRecord(intent: LoginIntent.signIn, returnTo: returnTo),
+        );
+    try {
+      await ref
+          .read(authServiceProvider)
+          .reauthWithGoogle(ref.read(authRedirectUrlProvider));
+    } on AuthError catch (e) {
+      state = state.copyWith(googleBusy: false, error: e);
+    }
+  }
+
+  /// Re-authentication (A7.3): the sign-in mail goes to the account's own
+  /// address (read from the session by the service, not from the form).
+  Future<void> reauthEmail(String returnTo) async {
+    if (state.phase == LoginPhase.sending || state.cooldownSeconds > 0) return;
+    state = state.copyWith(phase: LoginPhase.sending, clearError: true);
+    try {
+      await ref
+          .read(authServiceProvider)
+          .reauthEmailLink(ref.read(authRedirectUrlProvider));
+      await ref
+          .read(loginIntentStorageProvider)
+          .save(
+            LoginIntentRecord(intent: LoginIntent.signIn, returnTo: returnTo),
+          );
+      state = state.copyWith(
+        phase: LoginPhase.sent,
+        sentTo: ref.read(authGatewayProvider).snapshot?.email,
+      );
+      _startCooldown();
+    } on AuthError catch (e) {
+      state = state.copyWith(phase: LoginPhase.form, error: e);
+      if (e.kind == AuthErrorKind.rateLimited) _startCooldown();
+    }
+  }
+
   /// Mails the link. Same "sent" result whether or not the address is known.
   Future<void> sendEmail(String raw, String returnTo) async {
     if (state.phase == LoginPhase.sending || state.cooldownSeconds > 0) return;

@@ -42,6 +42,21 @@ class FakeShareActions implements ShareActions {
     saved.add((bytes: bytes, name: fileName));
     return true;
   }
+
+  /// Files saved through [saveFile] (A7.3 data download).
+  final List<({Uint8List bytes, String name, String mime})> files = [];
+  bool saveFails = false;
+
+  @override
+  Future<bool> saveFile(
+    Uint8List bytes,
+    String fileName,
+    String mimeType,
+  ) async {
+    if (saveFails) return false;
+    files.add((bytes: bytes, name: fileName, mime: mimeType));
+    return true;
+  }
 }
 
 class GameOverEnv {

@@ -23,9 +23,13 @@ import 'login_controller.dart';
 /// `/giris` (A7.1a): Google, e-mail link, guest. [returnTo] is the untrusted
 /// `?donus=` value; it is sanitised before any use.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key, this.returnTo});
+  const LoginScreen({super.key, this.returnTo, this.reauth = false});
 
   final String? returnTo;
+
+  /// `?dogrula=1` (A7.3): a signed-in permanent account signs in again (for a
+  /// sensitive action). Ignored for a guest or when nobody is signed in.
+  final bool reauth;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -33,12 +37,14 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final TextEditingController _email = TextEditingController();
+  final TextEditingController _account = TextEditingController();
   late final String _returnTo = sanitizeReturnPath(widget.returnTo);
   bool _leaving = false;
 
   @override
   void dispose() {
     _email.dispose();
+    _account.dispose();
     super.dispose();
   }
 
@@ -56,8 +62,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final snap = ref.watch(authSnapshotProvider).value;
     final isGuest = snap?.isAnonymous ?? false;
 
-    // A permanent account has nothing to do here.
-    if (snap != null && !snap.isAnonymous) {
+    final reauth = widget.reauth && snap != null && !snap.isAnonymous;
+    final ownEmail = reauth ? (snap.email ?? '') : '';
+
+    // A permanent account has nothing to do here (unless it re-authenticates).
+    if (snap != null && !snap.isAnonymous && !reauth) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _leave();
       });
@@ -96,13 +105,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Semantics(
               header: true,
               child: Text(
-                l.loginTitle,
+                reauth ? l.loginReauthTitle : l.loginTitle,
                 style: AppTextStyles.title1.copyWith(fontSize: 30),
               ),
             ),
             const SizedBox(height: AppSpacing.s18),
             Text(
-              l.loginSubtitle,
+              reauth ? l.loginReauthBody : l.loginSubtitle,
               style: AppTextStyles.body.copyWith(
                 fontSize: 15,
                 color: AppColors.textSecondary,
@@ -114,64 +123,75 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               icon: LucideIcons.logIn,
               onPressed: s.googleBusy || sending
                   ? null
-                  : () => ctrl.google(_returnTo),
+                  : () => reauth
+                        ? ctrl.reauthGoogle(_returnTo)
+                        : ctrl.google(_returnTo),
             ),
-            const SizedBox(height: AppSpacing.s18),
-            _OrDivider(label: l.loginOr),
-            const SizedBox(height: AppSpacing.s18),
-            if (sent)
-              _SentBox(
-                title: l.loginSentTitle,
-                body: l.loginSentBody(s.sentTo ?? ''),
-                actionLabel: l.loginUseOther,
-                onAction: ctrl.useOtherAddress,
-              )
-            else ...[
-              AppTextField(
-                label: l.loginEmailLabel,
-                controller: _email,
-                hintText: l.loginEmailHint,
-                errorText: fieldError,
-                enabled: !sending,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.send,
-                autofillHints: const [AutofillHints.email],
-                inputFormatters: [LengthLimitingTextInputFormatter(254)],
-                onSubmitted: (v) => ctrl.sendEmail(v, _returnTo),
-              ),
-              if (isGuest) ...[
-                const SizedBox(height: AppSpacing.s10),
+            if (!reauth || ownEmail.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.s18),
+              _OrDivider(label: l.loginOr),
+              const SizedBox(height: AppSpacing.s18),
+              if (sent)
+                _SentBox(
+                  title: l.loginSentTitle,
+                  body: l.loginSentBody(s.sentTo ?? ''),
+                  actionLabel: l.loginUseOther,
+                  onAction: ctrl.useOtherAddress,
+                  showAction: !reauth,
+                )
+              else ...[
+                AppTextField(
+                  label: l.loginEmailLabel,
+                  controller: reauth ? (_account..text = ownEmail) : _email,
+                  hintText: l.loginEmailHint,
+                  errorText: fieldError,
+                  enabled: !sending && !reauth,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.send,
+                  autofillHints: const [AutofillHints.email],
+                  inputFormatters: [LengthLimitingTextInputFormatter(254)],
+                  onSubmitted: (v) => reauth
+                      ? ctrl.reauthEmail(_returnTo)
+                      : ctrl.sendEmail(v, _returnTo),
+                ),
+                if (isGuest && !reauth) ...[
+                  const SizedBox(height: AppSpacing.s10),
+                  Text(
+                    l.loginGuestEmailNote,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.s18),
+                AppButton(
+                  label: sendLabel,
+                  size: AppButtonSize.large,
+                  fullWidth: true,
+                  onPressed: locked
+                      ? null
+                      : () => reauth
+                            ? ctrl.reauthEmail(_returnTo)
+                            : ctrl.sendEmail(_email.text, _returnTo),
+                ),
+                const SizedBox(height: AppSpacing.s18),
                 Text(
-                  l.loginGuestEmailNote,
+                  l.loginNoPassword,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.textMuted,
                   ),
                 ),
               ],
+            ],
+            if (!reauth) ...[
               const SizedBox(height: AppSpacing.s18),
               AppButton(
-                label: sendLabel,
-                size: AppButtonSize.large,
+                label: l.loginGuest,
+                variant: AppButtonVariant.text,
                 fullWidth: true,
-                onPressed: locked
-                    ? null
-                    : () => ctrl.sendEmail(_email.text, _returnTo),
-              ),
-              const SizedBox(height: AppSpacing.s18),
-              Text(
-                l.loginNoPassword,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textMuted,
-                ),
+                onPressed: _leave,
               ),
             ],
-            const SizedBox(height: AppSpacing.s18),
-            AppButton(
-              label: l.loginGuest,
-              variant: AppButtonVariant.text,
-              fullWidth: true,
-              onPressed: _leave,
-            ),
             const SizedBox(height: AppSpacing.s6),
             Text(
               l.loginLegal,
@@ -221,12 +241,14 @@ class _SentBox extends StatelessWidget {
     required this.body,
     required this.actionLabel,
     required this.onAction,
+    this.showAction = true,
   });
 
   final String title;
   final String body;
   final String actionLabel;
   final VoidCallback onAction;
+  final bool showAction;
 
   @override
   Widget build(BuildContext context) {
@@ -271,13 +293,15 @@ class _SentBox extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: AppSpacing.s8),
-            AppButton(
-              label: actionLabel,
-              variant: AppButtonVariant.text,
-              size: AppButtonSize.small,
-              onPressed: onAction,
-            ),
+            if (showAction) ...[
+              const SizedBox(height: AppSpacing.s8),
+              AppButton(
+                label: actionLabel,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
+                onPressed: onAction,
+              ),
+            ],
           ],
         ),
       ),

@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/auth/return_path.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/guess/guess_screen.dart';
 import '../features/login/auth_callback_screen.dart';
 import '../features/login/login_screen.dart';
 import '../features/play_setup/play_setup_screen.dart';
+import '../features/profile/profile_screen.dart';
 import 'session_gate.dart';
 import 'supabase_gate.dart';
 
@@ -22,6 +24,9 @@ abstract final class AppRoutes {
   /// Login page (`?donus=` = return path) and its redirect target (A7.1a).
   static const String login = '/giris';
   static const String loginCallback = '/giris/donus';
+
+  /// Profile page (A7.3, permanent accounts only).
+  static const String profile = '/profil';
   static String game(String gameId) => '/oyun/$gameId';
 }
 
@@ -60,9 +65,17 @@ GoRouter buildRouter({
         builder: (context, state) => guarded(const PlaySetupScreen()),
       ),
       GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) => guarded(const ProfileScreen()),
+      ),
+      GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) =>
-            guarded(LoginScreen(returnTo: state.uri.queryParameters['donus'])),
+        builder: (context, state) => guarded(
+          LoginScreen(
+            returnTo: state.uri.queryParameters['donus'],
+            reauth: isReauthQuery(state.uri.query),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.loginCallback,
