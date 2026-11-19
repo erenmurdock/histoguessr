@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
+import 'package:histoguessr/core/captcha/captcha_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../features/play_setup/play_setup_test_env.dart';
 import '../helpers/fake_auth_gateway.dart';
+import '../helpers/fake_captcha_provider.dart';
 import '../helpers/fake_game_api.dart';
 
 /// Every guarded route opens an anonymous session before its first data
@@ -122,5 +124,58 @@ void main() {
     );
     await env.open(tester);
     expect(gw.calls, isNot(contains('signInAnonymously')));
+  });
+
+  group('CAPTCHA (A7.1b)', () {
+    testWidgets('first visit: token, then sign-in, then data', (tester) async {
+      final gw = FakeAuthGateway(userId: null);
+      final captcha = FakeCaptchaProvider();
+      final env = PlayEnv(authGateway: gw, captcha: captcha);
+      env.api.dailyStatuses.add(makeDailyStatus());
+      await env.open(tester);
+      await env.settle(tester);
+      expect(captcha.actions, ['anonymous_signin']);
+      expect(gw.anonymousTokens, ['t1']);
+      expect(env.api.calls, isNotEmpty);
+    });
+
+    testWidgets('token failure: message, no sign-in, no data; retry works', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway(userId: null);
+      final captcha = FakeCaptchaProvider(
+        failure: const CaptchaException(CaptchaFailure.failed),
+      );
+      final env = PlayEnv(authGateway: gw, captcha: captcha);
+      env.api.dailyStatuses.add(makeDailyStatus());
+      await env.open(tester);
+      await env.settle(tester);
+      expect(
+        find.text(
+          'Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.',
+        ),
+        findsOneWidget,
+      );
+      expect(gw.calls, isEmpty);
+      expect(env.api.calls, isEmpty);
+
+      captcha.failure = null;
+      await tester.tap(find.text('Tekrar dene'));
+      await env.settle(tester);
+      expect(gw.anonymousTokens, ['t1']);
+      expect(find.text('Tekrar dene'), findsNothing);
+    });
+
+    testWidgets('blocked script gets its own hint', (tester) async {
+      final gw = FakeAuthGateway(userId: null);
+      final captcha = FakeCaptchaProvider(
+        failure: const CaptchaException(CaptchaFailure.scriptLoad),
+      );
+      final env = PlayEnv(authGateway: gw, captcha: captcha);
+      await env.open(tester);
+      await env.settle(tester);
+      expect(find.textContaining('engelleyici'), findsOneWidget);
+      expect(gw.calls, isEmpty);
+    });
   });
 }

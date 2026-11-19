@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../captcha/captcha_provider.dart';
 import 'auth_error.dart';
 import 'auth_gateway.dart';
 import 'login_intent_storage.dart';
@@ -7,9 +8,13 @@ import 'login_intent_storage.dart';
 /// Login rules on top of [AuthGateway] primitives (A7.1a). Every failure is
 /// thrown as an [AuthError] (no raw message, URL or token).
 class AuthService {
-  AuthService(this._gateway);
+  AuthService(this._gateway, [this._captcha = const DisabledCaptcha()]);
 
   final AuthGateway _gateway;
+  final CaptchaProvider _captcha;
+
+  /// A fresh single-use token for ONE protected call (never reused, C2).
+  Future<String?> _token(String action) => _captcha.getToken(action: action);
 
   /// True while the current user is a guest (anonymous session).
   bool get isGuest => _gateway.isAnonymous;
@@ -53,11 +58,21 @@ class AuthService {
           return LoginIntent.link;
         } on sb.AuthException catch (e) {
           if (!_isEmailTaken(e)) rethrow;
-          await _gateway.sendEmailOtp(email, redirectTo, createUser: false);
+          await _gateway.sendEmailOtp(
+            email,
+            redirectTo,
+            createUser: false,
+            captchaToken: await _token('email_otp'),
+          );
           return LoginIntent.signIn;
         }
       }
-      await _gateway.sendEmailOtp(email, redirectTo, createUser: true);
+      await _gateway.sendEmailOtp(
+        email,
+        redirectTo,
+        createUser: true,
+        captchaToken: await _token('email_otp'),
+      );
       return LoginIntent.signIn;
     } on Object catch (e) {
       throw AuthError.from(e);
@@ -90,7 +105,7 @@ class AuthService {
   Future<void> signOutToGuest() async {
     try {
       await _gateway.signOut();
-      await ensureSession(_gateway);
+      await ensureSession(_gateway, captcha: _captcha);
     } on Object catch (e) {
       throw AuthError.from(e is AuthFailure ? e.cause : e);
     }

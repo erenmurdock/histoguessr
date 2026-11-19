@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../captcha/captcha_provider.dart';
+
 /// Identity flow behind an abstraction (fakes in tests). Only primitives live
 /// here; the login rules (guest linking, e-mail fallback, "sign out the other
 /// sessions") are in `AuthService` so they can be tested with a fake.
@@ -16,8 +18,8 @@ abstract class AuthGateway {
   /// Emits on every sign-in, sign-out and user update.
   Stream<AuthSnapshot?> get snapshotChanges;
 
-  /// Creates an anonymous session.
-  Future<void> signInAnonymously();
+  /// Creates an anonymous session ([captchaToken]: single-use Turnstile token).
+  Future<void> signInAnonymously({String? captchaToken});
 
   /// Adds Google to the current (guest) user; the page navigates away.
   Future<void> startGoogleLink(String redirectTo);
@@ -34,6 +36,7 @@ abstract class AuthGateway {
     String email,
     String redirectTo, {
     required bool createUser,
+    String? captchaToken,
   });
 
   /// Exchanges the redirect URL (PKCE `code`) for a session.
@@ -98,11 +101,17 @@ class AuthFailure implements Exception {
   String toString() => 'AuthFailure: $cause';
 }
 
-/// Signs in anonymously only when there is no session yet.
-Future<SessionInfo> ensureSession(AuthGateway gateway) async {
+/// Signs in anonymously only when there is no session yet. A fresh CAPTCHA
+/// token is fetched right before the call (never when a session exists); if
+/// no token can be had, the sign-in is NOT attempted (A7.1b, C2, C3, C6).
+Future<SessionInfo> ensureSession(
+  AuthGateway gateway, {
+  CaptchaProvider captcha = const DisabledCaptcha(),
+}) async {
   if (gateway.currentUserId == null) {
     try {
-      await gateway.signInAnonymously();
+      final token = await captcha.getToken(action: 'anonymous_signin');
+      await gateway.signInAnonymously(captchaToken: token);
     } on Object catch (e) {
       throw AuthFailure(e);
     }
@@ -189,8 +198,8 @@ class SupabaseAuthGateway implements AuthGateway {
   );
 
   @override
-  Future<void> signInAnonymously() async {
-    await _auth.signInAnonymously();
+  Future<void> signInAnonymously({String? captchaToken}) async {
+    await _auth.signInAnonymously(captchaToken: captchaToken);
   }
 
   @override
@@ -219,11 +228,13 @@ class SupabaseAuthGateway implements AuthGateway {
     String email,
     String redirectTo, {
     required bool createUser,
+    String? captchaToken,
   }) async {
     await _auth.signInWithOtp(
       email: email,
       emailRedirectTo: redirectTo,
       shouldCreateUser: createUser,
+      captchaToken: captchaToken,
     );
   }
 

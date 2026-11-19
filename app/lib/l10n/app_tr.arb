@@ -654,5 +654,9 @@
   "authSavePrompt": "Skorunu kaydetmek için giriş yap",
   "sessionErrorMessage": "Bağlantı kurulamadı. Biraz sonra tekrar dene.",
   "sessionRetry": "Tekrar dene",
-  "sessionLoading": "Bağlanılıyor"
+  "sessionLoading": "Bağlanılıyor",
+  "captchaFailedMessage": "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.",
+  "captchaScriptBlocked": "Doğrulama kutusu yüklenemedi. Reklam/izleyici engelleyicini kapatıp sayfayı yenile.",
+  "captchaChallengeTitle": "Güvenlik doğrulaması",
+  "captchaChallengeSemantic": "Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle."
 }

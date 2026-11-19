@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -6,6 +7,9 @@ import 'api/supabase_game_api.dart';
 import 'auth/auth_gateway.dart';
 import 'auth/auth_service.dart';
 import 'auth/login_intent_storage.dart';
+import 'captcha/captcha_config.dart';
+import 'captcha/captcha_factory.dart';
+import 'captcha/captcha_provider.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
 
@@ -24,19 +28,35 @@ final authGatewayProvider = Provider<AuthGateway>(
   (ref) => SupabaseAuthGateway(ref.watch(supabaseClientProvider).auth),
 );
 
+/// Language/title/visibility shared with the Turnstile widget (A7.1b).
+final captchaUiProvider = Provider<CaptchaUi>((ref) => CaptchaUi());
+
+/// CAPTCHA tokens for protected auth calls. Off without a site key (debug);
+/// a release build without a key fails at start-up (see `ensureSupabaseInitialized`).
+final captchaProvider = Provider<CaptchaProvider>(
+  (ref) => buildCaptchaProvider(
+    CaptchaConfig.fromEnvironment(isRelease: kReleaseMode),
+    ref.watch(captchaUiProvider),
+  ),
+);
+
 /// Current session; signs in anonymously first when there is none.
 ///
 /// No automatic retry (Riverpod 3 retries failed providers by default): a
 /// failed anonymous sign-in (429, network) must not hammer the auth endpoint;
 /// the user presses "Try again" (`SessionGate`).
 final sessionProvider = FutureProvider<SessionInfo>(
-  (ref) => ensureSession(ref.watch(authGatewayProvider)),
+  (ref) => ensureSession(
+    ref.watch(authGatewayProvider),
+    captcha: ref.watch(captchaProvider),
+  ),
   retry: (retryCount, error) => null,
 );
 
 /// Login rules (A7.1a); tests override [authGatewayProvider].
 final authServiceProvider = Provider<AuthService>(
-  (ref) => AuthService(ref.watch(authGatewayProvider)),
+  (ref) =>
+      AuthService(ref.watch(authGatewayProvider), ref.watch(captchaProvider)),
 );
 
 /// The signed-in user for the UI (null = no session yet). Seeded with the

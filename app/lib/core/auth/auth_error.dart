@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../captcha/captcha_provider.dart';
+import 'auth_gateway.dart' show AuthFailure;
+
 /// What went wrong during login, without any raw message, URL or token
 /// (A7.1a, S2/S11). The UI maps each kind to a localized text.
 enum AuthErrorKind {
@@ -13,6 +16,9 @@ enum AuthErrorKind {
   cancelled,
   providerUnavailable,
   network,
+
+  /// The security check (CAPTCHA) could not be completed (A7.1b).
+  captcha,
   unknown,
 }
 
@@ -27,6 +33,10 @@ class AuthError implements Exception {
   /// checked. Never keeps the original message.
   factory AuthError.from(Object error) {
     if (error is AuthError) return error;
+    if (error is CaptchaException) {
+      return const AuthError(AuthErrorKind.captcha);
+    }
+    if (error is AuthFailure) return AuthError.from(error.cause);
     if (error is sb.AuthException) {
       final fields = {error.code, error.statusCode};
       bool any(Set<String> codes) => fields.any(codes.contains);
@@ -40,6 +50,9 @@ class AuthError implements Exception {
         '429',
       })) {
         return const AuthError(AuthErrorKind.rateLimited);
+      }
+      if (any({'captcha_failed'})) {
+        return const AuthError(AuthErrorKind.captcha);
       }
       if (any({'access_denied'})) {
         return const AuthError(AuthErrorKind.cancelled);
@@ -59,7 +72,6 @@ class AuthError implements Exception {
         'provider_disabled',
         'signup_disabled',
         'email_provider_disabled',
-        'captcha_failed',
         'anonymous_provider_disabled',
       })) {
         return const AuthError(AuthErrorKind.providerUnavailable);

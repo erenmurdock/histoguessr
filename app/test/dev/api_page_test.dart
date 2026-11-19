@@ -46,7 +46,7 @@ class _Auth implements AuthGateway {
   bool get isAnonymous => true;
 
   @override
-  Future<void> signInAnonymously() async {}
+  Future<void> signInAnonymously({String? captchaToken}) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

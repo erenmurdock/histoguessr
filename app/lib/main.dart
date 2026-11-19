@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/captcha_challenge_announcer.dart';
 import 'dev/api/api_bootstrap.dart';
 import 'dev/gallery/gallery_page.dart';
 import 'dev/map/map_page.dart';
@@ -66,6 +67,8 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
+      builder: (context, child) =>
+          CaptchaChallengeAnnouncer(child: child ?? const SizedBox.shrink()),
     );
   }
 }

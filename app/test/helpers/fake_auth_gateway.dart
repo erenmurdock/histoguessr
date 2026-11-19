@@ -27,6 +27,10 @@ class FakeAuthGateway implements AuthGateway {
   /// Calls in order, e.g. `updateEmail:a@b.c`, `signOut:others`.
   final List<String> calls = [];
 
+  /// Captcha tokens received by `signInAnonymously` / `sendEmailOtp`, in order.
+  final List<String?> anonymousTokens = [];
+  final List<String?> otpTokens = [];
+
   /// Addresses that already belong to an account (`email_exists`).
   final Set<String> registered = {};
 
@@ -64,8 +68,9 @@ class FakeAuthGateway implements AuthGateway {
   Stream<AuthSnapshot?> get snapshotChanges => _changes.stream;
 
   @override
-  Future<void> signInAnonymously() async {
+  Future<void> signInAnonymously({String? captchaToken}) async {
     calls.add('signInAnonymously');
+    anonymousTokens.add(captchaToken);
     await anonymousGate?.future;
     _maybeFail('signInAnonymously');
     set(const AuthSnapshot(userId: 'new-guest-0002', isAnonymous: true));
@@ -101,8 +106,10 @@ class FakeAuthGateway implements AuthGateway {
     String email,
     String redirectTo, {
     required bool createUser,
+    String? captchaToken,
   }) async {
     calls.add('otp:$email:${createUser ? 'create' : 'existing'}');
+    otpTokens.add(captchaToken);
     _maybeFail('sendEmailOtp');
   }
 

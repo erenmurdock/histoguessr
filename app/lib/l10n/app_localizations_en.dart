@@ -1007,4 +1007,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionLoading => 'Connecting';
+
+  @override
+  String get captchaFailedMessage =>
+      'Security check could not be completed. Reload the page and try again.';
+
+  @override
+  String get captchaScriptBlocked =>
+      'The verification box could not load. Turn off your ad/tracker blocker and reload the page.';
+
+  @override
+  String get captchaChallengeTitle => 'Security check';
+
+  @override
+  String get captchaChallengeSemantic =>
+      'A security check is needed. Use the box at the bottom of the screen.';
 }

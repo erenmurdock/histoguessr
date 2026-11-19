@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/auth/auth_gateway.dart';
+import '../core/captcha/captcha_config.dart';
 import '../core/config/supabase_config.dart';
 
 Future<void>? _initialization;
@@ -21,6 +23,8 @@ Future<void> ensureSupabaseInitialized() {
 
 Future<void> _start() async {
   final config = SupabaseConfig.fromEnvironment();
+  // A release build without a Turnstile key, or with a secret one, must not start.
+  CaptchaConfig.fromEnvironment(isRelease: kReleaseMode);
   await sb.Supabase.initialize(
     url: config.url,
     publishableKey: config.publishableKey,

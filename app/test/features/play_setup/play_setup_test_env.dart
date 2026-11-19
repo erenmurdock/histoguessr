@@ -17,6 +17,8 @@ import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 import 'package:histoguessr/features/play_setup/play_setup_storage.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
 
+import 'package:histoguessr/core/captcha/captcha_provider.dart';
+
 import '../../helpers/fake_game_api.dart';
 import '../game_over/game_over_test_env.dart' show FakeShareActions;
 import '../../helpers/fake_guess_map.dart';
@@ -69,6 +71,7 @@ class PlayEnv {
     String initialLocation = AppRoutes.play,
     bool redirectHome = false,
     this.authGateway,
+    this.captcha,
   }) : storage = FakePlayStorage(saved) {
     router = buildRouter(
       home: (_) => const Text('home page'),
@@ -83,6 +86,9 @@ class PlayEnv {
   /// When set, the real auth providers run on this gateway (default: a guest
   /// snapshot is injected).
   final AuthGateway? authGateway;
+
+  /// When set, replaces the (disabled) CAPTCHA provider.
+  final CaptchaProvider? captcha;
   final FakeGameApi api = FakeGameApi();
   final FakePlayStorage storage;
   final FakeClock clock = FakeClock(t0);
@@ -103,6 +109,7 @@ class PlayEnv {
     ),
     if (authGateway != null)
       authGatewayProvider.overrideWithValue(authGateway!),
+    if (captcha != null) captchaProvider.overrideWithValue(captcha!),
     playSetupStorageProvider.overrideWithValue(storage),
     shareActionsProvider.overrideWithValue(share),
     siteNameProvider.overrideWithValue('histoguessr.test'),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/auth/auth_gateway.dart' show AuthFailure;
+import '../core/captcha/captcha_provider.dart';
 import '../core/providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
@@ -12,6 +14,18 @@ import '../l10n/app_localizations.dart';
 /// opened first (loading spinner meanwhile), so no screen sends a data request
 /// without it. If that fails (rate limit, network, CAPTCHA) a full-page message
 /// with "Try again" is shown; the raw error is never displayed.
+/// Plain text for a failed start-up sign-in; a failed security check has its
+/// own message (the blocked-script case hints at ad blockers). Never raw.
+String _messageFor(AppLocalizations l, Object? error) {
+  final cause = error is AuthFailure ? error.cause : error;
+  if (cause is CaptchaException) {
+    return cause.kind == CaptchaFailure.scriptLoad
+        ? l.captchaScriptBlocked
+        : l.captchaFailedMessage;
+  }
+  return l.sessionErrorMessage;
+}
+
 class SessionGate extends ConsumerWidget {
   const SessionGate({super.key, required this.child});
 
@@ -36,7 +50,7 @@ class SessionGate extends ConsumerWidget {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    l.sessionErrorMessage,
+                    _messageFor(l, session.error),
                     textAlign: TextAlign.center,
                     style: AppTextStyles.body.copyWith(
                       color: AppColors.textSecondary,

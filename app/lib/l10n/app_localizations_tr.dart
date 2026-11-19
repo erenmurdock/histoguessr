@@ -1005,4 +1005,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sessionLoading => 'Bağlanılıyor';
+
+  @override
+  String get captchaFailedMessage =>
+      'Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.';
+
+  @override
+  String get captchaScriptBlocked =>
+      'Doğrulama kutusu yüklenemedi. Reklam/izleyici engelleyicini kapatıp sayfayı yenile.';
+
+  @override
+  String get captchaChallengeTitle => 'Güvenlik doğrulaması';
+
+  @override
+  String get captchaChallengeSemantic =>
+      'Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.';
 }

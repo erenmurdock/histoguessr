@@ -640,5 +640,9 @@
   "authSavePrompt": "Sign in to save your score",
   "sessionErrorMessage": "Could not connect. Try again in a moment.",
   "sessionRetry": "Try again",
-  "sessionLoading": "Connecting"
+  "sessionLoading": "Connecting",
+  "captchaFailedMessage": "Security check could not be completed. Reload the page and try again.",
+  "captchaScriptBlocked": "The verification box could not load. Turn off your ad/tracker blocker and reload the page.",
+  "captchaChallengeTitle": "Security check",
+  "captchaChallengeSemantic": "A security check is needed. Use the box at the bottom of the screen."
 }

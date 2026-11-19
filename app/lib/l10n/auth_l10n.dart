@@ -12,6 +12,7 @@ extension AuthErrorL10n on AppLocalizations {
     AuthErrorKind.cancelled => authErrorCancelled,
     AuthErrorKind.providerUnavailable => authErrorProviderUnavailable,
     AuthErrorKind.network => authErrorNetwork,
+    AuthErrorKind.captcha => captchaFailedMessage,
     AuthErrorKind.unknown => authErrorUnknown,
   };
 }

@@ -1773,6 +1773,30 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlanılıyor'**
   String get sessionLoading;
+
+  /// No description provided for @captchaFailedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.'**
+  String get captchaFailedMessage;
+
+  /// No description provided for @captchaScriptBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kutusu yüklenemedi. Reklam/izleyici engelleyicini kapatıp sayfayı yenile.'**
+  String get captchaScriptBlocked;
+
+  /// No description provided for @captchaChallengeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik doğrulaması'**
+  String get captchaChallengeTitle;
+
+  /// No description provided for @captchaChallengeSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.'**
+  String get captchaChallengeSemantic;
 }
 
 class _AppLocalizationsDelegate
