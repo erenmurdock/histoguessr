@@ -322,6 +322,38 @@ def sec_c_rpc_access(A):
     check("c6 private schema tables not readable", r.status >= 400 and r.code in ("PGRST106", "PGRST205", "42501"), r.brief())
 
 
+ADMIN_PRIVATE_FUNCS = ["require_admin", "is_admin", "mfa_enrolled", "session_aal", "write_admin_audit"]
+
+
+def sec_i_admin(A):
+    """A8.1: admin RPCs give nothing to a non-admin session (here: a guest)."""
+    section("i) admin RPCs (A8.1)")
+    r = rpc("get_admin_status", {}, A["token"])
+    ok = r.ok and isinstance(r.json, dict) and keys_eq(r.json, {"is_admin", "mfa_enrolled", "aal"})         and r.json.get("is_admin") is False and r.json.get("mfa_enrolled") is False
+    check("i1 guest: get_admin_status -> is_admin false, mfa_enrolled false, only 3 keys", ok, r.brief())
+    no_leak("i2 get_admin_status leaks nothing", r)
+    for label, args in (("defaults", {}), ("bad args", {"p_limit": -1, "p_offset": -1}),
+                        ("max page", {"p_limit": 200, "p_offset": 0})):
+        r = rpc("admin_list_images", args, A["token"])
+        check(f"i3 guest: admin_list_images ({label}) -> 42501 admin_required",
+              is_err(r, "42501", "admin_required"), r.brief())
+        iss = leaks(r.json, r.raw, False, True)
+        check(f"i4 admin_list_images ({label}) refusal leaks nothing",
+              not iss and not (r.json or {}).get("details") and not (r.json or {}).get("hint"), "; ".join(iss))
+    for name in ("get_admin_status", "admin_list_images"):
+        r = rpc(name, {}, use_key=False)
+        check(f"i5 {name}: no key, no user -> rejected", r.status in (401, 403), r.brief())
+        r = rpc(name, {})
+        check(f"i6 {name}: key only (anon role) -> 42501", r.status in (401, 403) and r.code == "42501", r.brief())
+    for fn in ADMIN_PRIVATE_FUNCS:
+        r = rpc(fn, {}, token=A["token"], headers={"Content-Profile": "private"})
+        check(f"i7 private.{fn} not callable via API", r.status >= 400 and r.code in ("PGRST106", "PGRST202", "42501"), r.brief())
+    r = rest_get("admin_audit", "?select=*", A["token"], headers={"Accept-Profile": "private"})
+    check("i8 private.admin_audit not readable", r.status >= 400 and r.code in ("PGRST106", "PGRST205", "42501"), r.brief())
+    r = rpc("grant_admin", {"p_user_id": A["id"]}, A["token"])
+    check("i9 no role-granting RPC exists", r.status >= 400 and r.code in ("PGRST202", "42501"), r.brief())
+
+
 def sec_g_openapi(A):
     section("g) OpenAPI document")
     for label, tok in (("key only", None), ("A's token", A["token"])):
@@ -657,6 +689,7 @@ def main():
         sec_b2_after_play(A, state)
         sec_e_daily(A, B, state)
         sec_g_openapi(A)
+        sec_i_admin(A)
         check("seed images were actually served (leak scan was meaningful)", state["seed_hits"] >= 1,
               "run supabase/dev_seed/a3_4_dev_seed.sql first")
         sec_h_timeout(A, state)

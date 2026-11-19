@@ -20,6 +20,8 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a7_2_schema_check.sql` | A7.2 sonrası: `create_merge_ticket`/`claim_merge_ticket` özellikleri ve yetkileri, `private.merge_tickets` istemciye kapalı, 9 politika, authenticated'ın çalıştırabildiği tam 10 RPC (`a3_3`/`a5_5` şema kontrolleri yeni RPC'leri "diğer fonksiyon" diye `ok = false` listeler; beklenen) | A7.2 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
 | `a7_3_schema_check.sql` | A7.3 sonrası: `get_profile_overview`/`export_my_data`/`delete_my_account` özellikleri ve yetkileri, `private.require_permanent_uid` kapalı, ad kısıtları, silme zinciri (tüm FK'ler CASCADE/SET NULL), 9 politika, authenticated'ın çalıştırabildiği tam 13 RPC | A7.3 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
 | `a7_3_profile_tests.sql` | Profil: misafir erişemez (tablodaki `is_anonymous` esas), genel bakış sayıları, İstanbul günleriyle seri, dönem ortalaması, ad kuralları, dışa aktarım (bitmemiş oyunda cevap yok, iç alan yok), hesap silme (yanlış onay, eski oturum, admin, başarılı silmede iz kalmaz, başka kullanıcıya dokunulmaz) | A7.3 gönderildikten sonra | `A7.3 profile tests: N passed, 0 failed, 0 skipped` |
+| `a8_1_schema_check.sql` | A8.1 sonrası: `get_admin_status`/`admin_list_images` özellikleri ve yetkileri, 5 private admin yardımcısı kapalı, `private.admin_audit` kapalı (service_role dahil) ve `actor_user_id` nullable + SET NULL, `user_roles`'a istemci yazma yolu yok, 9 politika, authenticated'ın çalıştırabildiği tam 15 RPC | A8.1 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
+| `a8_1_admin_tests.sql` | Admin: `get_admin_status` (misafir/kalıcı/aal1/aal2 admin, tablodaki `is_anonymous` esas), `admin_list_images` reddi (`admin_required` / yalnız admin için `mfa_required`, argümandan önce), aal2 admin ile sayfalama ve cevap alanları, okumanın loglanmaması, private yardımcılar kapalı, `user_roles`'a yazılamaz, `admin_audit` erişimi yok, kısıtlar, aktör silinince satır kalır (`actor_user_id` null) | A8.1 gönderildikten sonra | `A8.1 admin tests: N passed, 0 failed, 0 skipped` |
 | `a7_2_merge_tests.sql` | Aktarım bileti: misafir bilet alır/kalıcı alamaz (tablodaki `is_anonymous` esas), 5 bilet sınırı, düz jeton hiçbir tabloda yok, claim → oyunlar taşınır (rounds/guesses takip eder), tekrar/süresi dolmuş/yanlış/kendi/kaynağı kalıcılaşmış hepsi AYNI `ticket_invalid`, günlük çakışması atlanır, `user_roles` taşınmaz, anon/service_role reddi | A7.2 gönderildikten sonra | `A7.2 merge tests: N passed, 0 failed, 0 skipped` |
 | `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
 
@@ -150,6 +152,31 @@ Not: `a7_2_merge_tests.sql` işlem içinde (geri alınır) günlük satırların
 Kuru deneme (push öncesi, SQL Editor): `begin;` → `20261120100000_a7_3_profile_rpcs.sql` (başta `auth.users` DELETE yetkisi denetlenir) → `20261120100100_a7_3_security_assert.sql` (Messages: `A7.3 security assertion passed.`) → aynı işlemde `a7_3_profile_tests.sql` (kendi `begin;`/`rollback;` satırlarını çıkar; bilinçli hatayla biter, hepsini geri alır) → ardından `select to_regprocedure('public.get_profile_overview()'), to_regprocedure('public.export_my_data()'), to_regprocedure('public.delete_my_account(text)')` üçü de boş dönmeli (rollback kontrolü). Sonra kullanıcı `supabase db push --remote` çalıştırır ve push sonrası sırayla: `a7_3_schema_check.sql` → `a7_3_profile_tests.sql`.
 
 Not: `a7_3_profile_tests.sql` işlem içinde (geri alınır) günlük satırlarını siler, mevcut görselleri `draft` yapar ve gerçek bir `delete from auth.users` çalıştırır (yalnızca sahte test kullanıcısı; rollback ile geri döner). Silme ile eşzamanlı oyun yazması tek oturumlu betikte yarıştırılamaz: silme profil satırını `FOR NO KEY UPDATE` kilitler (oyun RPC'leriyle aynı kilit).
+
+## A8.1 kuru deneme ve test sırası
+
+Ön koşul: A7.2 ve A7.3 dev'e gönderilmiş olmalı (assert A7.3 durumunu bekler).
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261121100000_a8_1_admin_roles.sql` içeriği, `20261121100100_a8_1_security_assert.sql` içeriği, `a8_1_admin_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A8.1 admin tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A8.1 security assertion passed.` görünür. Hata işlemi iptal eder, hiçbir şey kalmaz. Başka bir hata (ör. `A8.1 needs SELECT on auth.mfa_factors…` ya da `A8.1 security assertion failed: …`) görülürse push yapılmaz, çıktı bana iletilir.
+4. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('public.get_admin_status()'), to_regprocedure('public.admin_list_images(integer, integer)'), to_regclass('private.admin_audit');` → üçü de boş (null).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a8_1_schema_check.sql` (`00 SUMMARY … 0 problem(s)`) → `a8_1_admin_tests.sql` → (isteğe bağlı) A3.4 API betiği (`i)` bölümü).
+
+Not: `a8_1_admin_tests.sql` mevcut satırları değiştirmez; 6 sahte kullanıcı, 4 görsel (oluşturma zamanı ileride, en yeniler onlar), 3 MFA faktörü ve audit satırları ekler, hepsi geri alınır. `auth.mfa_factors`'a doğrudan satır ekler (sahte, `secret` = `A81FACTOR`).
+
+Rol verme (elle, SQL Editor; e-posta yer tutucudur):
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users where email = '<ADMIN_EPOSTA>' and is_anonymous = false;
+```
+
+Kaldırma: `delete from public.user_roles where user_id = '<USER_UUID>' and role = 'admin';`
+
+MFA kurtarma (telefon kaybı): `delete from auth.mfa_factors where user_id = '<USER_UUID>';` → kullanıcının oturumu aal1'e düşer (mevcut aal2 jetonu süresi dolana kadar geçerli kalabilir), panel yeniden TOTP kaydı ister (A8.1b).
 
 ## A3.3 isteğe bağlı elle eşzamanlılık denemesi (günün seti)
 

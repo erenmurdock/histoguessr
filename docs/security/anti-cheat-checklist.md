@@ -3,9 +3,9 @@
 Her satır: **hile riski → onu kapatan kontrol → onu kanıtlayan test**. Testler iki katmandır:
 
 - **SQL**: `supabase/tests/*.sql` (SQL Editor'de rol değiştirerek; bkz. `supabase/tests/README.md`).
-- **API**: `supabase/tests/api/a3_4_api_cheat_check.py` — hilekârın gerçek yolu (Auth + PostgREST, yalnızca publishable anahtar, anonim kullanıcılar). Bölüm harfleri betikteki `a)…h)` bölümleridir; `dN`, `eN` gibi kodlar çıktıdaki PASS/FAIL satırı öneklerdir.
+- **API**: `supabase/tests/api/a3_4_api_cheat_check.py` — hilekârın gerçek yolu (Auth + PostgREST, yalnızca publishable anahtar, anonim kullanıcılar). Bölüm harfleri betikteki `a)…i)` bölümleridir (`i)` admin RPC'leri, A8.1); `dN`, `eN` gibi kodlar çıktıdaki PASS/FAIL satırı öneklerdir.
 
-SQL testlerinin bölüm kodları: `a3_2_game_rpc_tests.sql` → S1–S10, `a3_3_daily_rpc_tests.sql` → T1–T19.
+SQL testlerinin bölüm kodları: `a3_2_game_rpc_tests.sql` → S1–S10, `a3_3_daily_rpc_tests.sql` → T1–T19, `a8_1_admin_tests.sql` → T1–T7 (satır 21–23).
 
 | # | Hile riski | Kapatan kontrol | Kanıtlayan test |
 |---|---|---|---|
@@ -29,6 +29,9 @@ SQL testlerinin bölüm kodları: `a3_2_game_rpc_tests.sql` → S1–S10, `a3_3_
 | 18 | Hatalı girdiyle sistemi bozmak (yıl 99999, enlem 91, NaN) | RPC'lerde aralık doğrulaması, sabit hata kodları; geçersiz girdi turu tüketmez | SQL: S6, `a3_1_scoring_tests.sql`. API: d26–d33 |
 | 19 | Puan hesabının tek yerde olması / formül sapması | Tek formül `private.score_round_with_scale`; bağımsız Python vektörleri | SQL: `a3_1_scoring_tests.sql`, `a3_2_scoring_scale_tests.sql`; `a3_1_scoring_vectors.py --check`. API: d34, d40, e12 (toplam = tur puanları toplamı: d41) |
 | 20 | Service role anahtarının istemciye sızması | İstemci yalnızca publishable anahtar kullanır; betik secret/service_role anahtarı reddeder | API: betiğin ilk adımı (`REFUSED`, çıkış 2). Panel/anahtar yönetimi elle (A10) |
+| 21 | Admin RPC'lerinden (görsel listesi + cevaplar) veri almak (A8.1) | `admin_list_images` ilk satırda `private.require_admin()`: admin rolü (`user_roles`) + kalıcı hesap (`auth.users.is_anonymous` tablodan) + JWT `aal = 'aal2'` (MFA). Admin olmayan HER oturum (oturumsuz, misafir, kalıcı, aal2'li kalıcı, admin satırı olan anonim) aynı `42501 admin_required`; yalnız gerçek admin aal1'de `mfa_required` görür. Yetki kontrolü argüman denetiminden önce. `get_admin_status` yalnızca `{is_admin, mfa_enrolled, aal}` döner (admin değilse `mfa_enrolled` hep false) | SQL: `a8_1_admin_tests.sql` T1–T4, `a8_1_schema_check.sql`, assert `20261121100100`. API: i1–i7 |
+| 22 | Kendine admin rolü vermek | `user_roles`'a istemci yazma yetkisi yok (yalnız `user_roles_select_own` SELECT); rol veren/alan RPC yok, hiçbir public/private fonksiyon `user_roles`'a yazmaz (assert regex'i); roller yalnızca SQL Editor'den elle | SQL: T5, assert 4e. API: b3–b5 (`user_roles` INSERT/UPDATE/DELETE 42501), i9 |
+| 23 | Admin denetim kaydını okumak/silmek | `private.admin_audit`: RLS açık, politika yok, sahip dışında hiçbir rolde (service_role dahil) yetki yok; yalnız `private.write_admin_audit` yazar (A8.3), okuma işlemleri loglanmaz | SQL: T6, T7. API: i8 |
 
 ## Bilinen kabul edilmiş sınırlar
 
@@ -42,3 +45,4 @@ Bunlar bilinçli kabul edilmiş ya da sonraki aşamada kapatılacak açıklardı
 6. **Betikle doğrulanamayanlar.** `service_role` ile RPC çağrısı (anahtar kullanılmaz) SQL testlerinde (T13, `a3_3_schema_check.sql`) doğrulanır. OpenAPI çıktısı Supabase tarafında istemci anahtarına kapalıysa g bölümü yalnızca "kapalı" olduğunu kanıtlar.
 7. **Kaba kuvvet / hız sınırı yok.** RPC'ler çağrı sıklığını sınırlamaz; anonim giriş hız sınırı Supabase'in IP başına varsayılanıdır. Ölçeklenmeden önce (A10) gözden geçirilecek.
 8. **İstemci tarafı hileler** (ekran görüntüsü alıp haritada yer aramak, dış arama/ters görsel arama) sunucudan engellenemez; ürün kararıdır (ipucu cezası ve süre sınırı dışında önlem yok).
+9. **Admin oturumunun aal2'si JWT'den okunur.** Oturum başka yerden kapatılsa bile mevcut erişim jetonu süresi dolana kadar (≤ 1 saat) aal2 kalır (A7.1a `signOut(others)` sınırıyla aynı). İleride `auth.sessions` satırıyla çapraz kontrol eklenebilir. API betiği yalnızca misafir oturumuyla çalışır; kalıcı/admin/aal1/aal2 senaryoları SQL testinde (`a8_1_admin_tests.sql`).
