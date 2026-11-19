@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginGuestEmailNote.
   ///
   /// In tr, this message translates to:
-  /// **'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).'**
+  /// **'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.'**
   String get loginGuestEmailNote;
 
   /// No description provided for @loginSentTitle.
@@ -1651,7 +1651,7 @@ abstract class AppLocalizations {
   /// No description provided for @authConflictWarning.
   ///
   /// In tr, this message translates to:
-  /// **'Misafir oyunların bu hesaba aktarılmayacak (yakında).'**
+  /// **'Misafir oyunların bu hesaba aktarılacak.'**
   String get authConflictWarning;
 
   /// No description provided for @authConflictSignIn.
@@ -1797,6 +1797,48 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.'**
   String get captchaChallengeSemantic;
+
+  /// No description provided for @errorNotAnonymous.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem yalnızca misafir oturumu için geçerli.'**
+  String get errorNotAnonymous;
+
+  /// No description provided for @errorNotPermanent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunları aktarmak için bir hesapla giriş yapmalısın.'**
+  String get errorNotPermanent;
+
+  /// No description provided for @errorTooManyTickets.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla aktarım isteği. Biraz sonra tekrar dene.'**
+  String get errorTooManyTickets;
+
+  /// No description provided for @errorTicketInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir oyunları aktarılamadı.'**
+  String get errorTicketInvalid;
+
+  /// No description provided for @mergeMoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Misafir oyunlarından 1 tanesi hesabına aktarıldı.} other{Misafir oyunlarından {count} tanesi hesabına aktarıldı.}}'**
+  String mergeMoved(int count);
+
+  /// No description provided for @mergeSkippedDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı güne ait günlük oyun aktarılmadı.'**
+  String get mergeSkippedDaily;
+
+  /// No description provided for @mergeFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir oyunları aktarılamadı.'**
+  String get mergeFailed;
 }
 
 class _AppLocalizationsDelegate

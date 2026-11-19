@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/auth/login_intent_storage.dart';
+import 'package:histoguessr/core/auth/merge_ticket_storage.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
@@ -38,6 +39,7 @@ class LoginEnv {
   final FakeAuthGateway gateway;
   final Uri callback;
   final Locale locale;
+  final FakeGameApi api = FakeGameApi();
   final FakeClock clock = FakeClock(t0);
   final FakeTicker ticker = FakeTicker();
   late final GoRouter router;
@@ -47,6 +49,7 @@ class LoginEnv {
 
   List<Override> get overrides => [
     authGatewayProvider.overrideWithValue(gateway),
+    gameApiProvider.overrideWithValue(api),
     clockProvider.overrideWithValue(clock.call),
     tickSchedulerProvider.overrideWithValue(ticker.scheduler),
     authRedirectUrlProvider.overrideWithValue('https://site.test/giris/donus'),
@@ -96,3 +99,7 @@ AuthSnapshot permanent({String id = 'perm-user-0001'}) =>
 
 /// Reads the stored return path / intent the way the callback page does.
 Future<LoginIntentRecord> takeIntent() => const LoginIntentStorage().take();
+
+/// Reads (and removes) the stored merge ticket token; null when none.
+Future<String?> takeTicketToken() async =>
+    (await const MergeTicketStorage().take(DateTime.now()))?.token;

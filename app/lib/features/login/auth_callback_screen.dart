@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_router.dart';
 import '../../core/auth/auth_error.dart';
 import '../../core/auth/login_intent_storage.dart';
+import '../../core/auth/merge_service.dart';
 import '../../core/auth/return_path.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -49,6 +50,14 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
     }
     try {
       await ref.read(authServiceProvider).completeCallback(uri, record.intent);
+      // A7.2: hand over the guest's games (a ticket exists only when the user
+      // left a guest session for an existing account). Never blocks sign-in.
+      final outcome = await ref
+          .read(mergeServiceProvider)
+          .claimStored(record.intent);
+      if (outcome is! MergeNone) {
+        ref.read(mergeOutcomeProvider.notifier).set(outcome);
+      }
       ref.invalidate(sessionProvider);
       if (mounted) context.replace(_returnTo);
     } on AuthError catch (e) {
@@ -70,6 +79,8 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
   Future<void> _signInInstead() async {
     if (_busy) return;
     setState(() => _busy = true);
+    // A7.2: the guest session is still the active one right now.
+    await ref.read(mergeServiceProvider).prepareTicket();
     await ref
         .read(loginIntentStorageProvider)
         .save(

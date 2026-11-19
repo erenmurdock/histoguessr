@@ -902,7 +902,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginGuestEmailNote =>
-      'If this address already belongs to an account, your guest games will not move to it (coming soon).';
+      'If this address already belongs to an account, your guest games will move to it.';
 
   @override
   String get loginSentTitle => 'Link sent';
@@ -940,7 +940,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authConflictWarning =>
-      'Your guest games will not move to this account (coming soon).';
+      'Your guest games will move to this account.';
 
   @override
   String get authConflictSignIn => 'Sign in with this account';
@@ -1022,4 +1022,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get captchaChallengeSemantic =>
       'A security check is needed. Use the box at the bottom of the screen.';
+
+  @override
+  String get errorNotAnonymous => 'This only applies to a guest session.';
+
+  @override
+  String get errorNotPermanent => 'Sign in to an account to transfer games.';
+
+  @override
+  String get errorTooManyTickets =>
+      'Too many transfer requests. Try again in a moment.';
+
+  @override
+  String get errorTicketInvalid => 'Your guest games could not be transferred.';
+
+  @override
+  String mergeMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your guest games were moved to your account.',
+      one: '1 of your guest games was moved to your account.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeSkippedDaily =>
+      'The daily game for the same day was not moved.';
+
+  @override
+  String get mergeFailed => 'Your guest games could not be transferred.';
 }

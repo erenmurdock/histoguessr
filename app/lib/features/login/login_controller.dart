@@ -104,7 +104,11 @@ class LoginController extends Notifier<LoginState> {
     try {
       final intent = await ref
           .read(authServiceProvider)
-          .sendEmailLink(email, ref.read(authRedirectUrlProvider));
+          .sendEmailLink(
+            email,
+            ref.read(authRedirectUrlProvider),
+            beforeSignInFallback: ref.read(mergeServiceProvider).prepareTicket,
+          );
       await ref
           .read(loginIntentStorageProvider)
           .save(LoginIntentRecord(intent: intent, returnTo: returnTo));

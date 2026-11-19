@@ -5,6 +5,7 @@ import 'package:histoguessr/core/api/game_api.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
+import 'package:histoguessr/core/api/models/merge_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/api/models/summary_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
@@ -201,6 +202,54 @@ class FakeGameApi implements GameApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
+
+  // ---- A7.2 merge tickets ----
+
+  /// Value returned by `countOwnGames` (a GameError is thrown instead).
+  Object ownGames = 3;
+
+  /// `create_merge_ticket` answers (token String or [GameError]); when empty a
+  /// fixed valid token is returned.
+  final List<Object> ticketResults = [];
+  static final String ticketToken = 'ab' * 32;
+
+  /// `claim_merge_ticket` answers ([MergeResult] or [GameError]); when empty a
+  /// result with 2 moved games is returned.
+  final List<Object> claimResults = [];
+  final List<String> claimedTokens = [];
+
+  /// Runs when `createMergeTicket` is called (order checks against the gateway).
+  void Function()? onCreateTicket;
+
+  @override
+  Future<int> countOwnGames() async {
+    calls.add('countOwnGames');
+    final v = ownGames;
+    if (v is GameError) throw v;
+    return v as int;
+  }
+
+  @override
+  Future<String> createMergeTicket() async {
+    calls.add('createMergeTicket');
+    onCreateTicket?.call();
+    if (ticketResults.isEmpty) return ticketToken;
+    final item = ticketResults.removeAt(0);
+    if (item is GameError) throw item;
+    return item as String;
+  }
+
+  @override
+  Future<MergeResult> claimMergeTicket(String token) async {
+    calls.add('claimMergeTicket');
+    claimedTokens.add(token);
+    if (claimResults.isEmpty) {
+      return const MergeResult(movedGames: 2, skippedDailyDates: []);
+    }
+    final item = claimResults.removeAt(0);
+    if (item is GameError) throw item;
+    return item as MergeResult;
+  }
 }
 
 /// Hand-driven wall clock.

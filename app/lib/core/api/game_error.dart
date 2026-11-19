@@ -35,6 +35,10 @@ sealed class GameError implements Exception {
     'not_enough_images': NotEnoughImages.new,
     'round_unavailable': RoundUnavailable.new,
     'mode_not_supported': ModeNotSupported.new,
+    'not_anonymous': NotAnonymous.new,
+    'not_permanent': NotPermanent.new,
+    'too_many_tickets': TooManyTickets.new,
+    'ticket_invalid': TicketInvalid.new,
   };
 
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
@@ -151,6 +155,26 @@ class RoundUnavailable extends GameError {
 
 class ModeNotSupported extends GameError {
   const ModeNotSupported() : super('mode_not_supported', sqlState: '55000');
+}
+
+/// `create_merge_ticket` by an account that is not a guest (A7.2).
+class NotAnonymous extends GameError {
+  const NotAnonymous() : super('not_anonymous', sqlState: '55000');
+}
+
+/// `claim_merge_ticket` by a guest (A7.2).
+class NotPermanent extends GameError {
+  const NotPermanent() : super('not_permanent', sqlState: '55000');
+}
+
+class TooManyTickets extends GameError {
+  const TooManyTickets() : super('too_many_tickets', sqlState: '55000');
+}
+
+/// The one error for every unusable ticket: unknown, malformed, used,
+/// expired, own, source no longer a guest (A7.2). Never says which.
+class TicketInvalid extends GameError {
+  const TicketInvalid() : super('ticket_invalid', sqlState: 'P0002');
 }
 
 /// No connection / timeout; the request may or may not have reached the server.

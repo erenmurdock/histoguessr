@@ -602,7 +602,7 @@
     }
   },
   "loginNoPassword": "No password. A one-time sign-in link arrives in your e-mail.",
-  "loginGuestEmailNote": "If this address already belongs to an account, your guest games will not move to it (coming soon).",
+  "loginGuestEmailNote": "If this address already belongs to an account, your guest games will move to it.",
   "loginSentTitle": "Link sent",
   "loginSentBody": "We sent a sign-in link to {email}. The link is valid for 15 minutes.",
   "@loginSentBody": {
@@ -620,7 +620,7 @@
   "authCallbackWorking": "Finishing sign-in…",
   "authConflictTitle": "This Google account is already registered",
   "authConflictBody": "This Google account belongs to another HistoGuessr account. You can sign in with it instead.",
-  "authConflictWarning": "Your guest games will not move to this account (coming soon).",
+  "authConflictWarning": "Your guest games will move to this account.",
   "authConflictSignIn": "Sign in with this account",
   "authConflictCancel": "Cancel",
   "authFailedTitle": "Sign-in could not be completed",
@@ -644,5 +644,19 @@
   "captchaFailedMessage": "Security check could not be completed. Reload the page and try again.",
   "captchaScriptBlocked": "The verification box could not load. Turn off your ad/tracker blocker and reload the page.",
   "captchaChallengeTitle": "Security check",
-  "captchaChallengeSemantic": "A security check is needed. Use the box at the bottom of the screen."
+  "captchaChallengeSemantic": "A security check is needed. Use the box at the bottom of the screen.",
+  "errorNotAnonymous": "This only applies to a guest session.",
+  "errorNotPermanent": "Sign in to an account to transfer games.",
+  "errorTooManyTickets": "Too many transfer requests. Try again in a moment.",
+  "errorTicketInvalid": "Your guest games could not be transferred.",
+  "mergeMoved": "{count, plural, =1{1 of your guest games was moved to your account.} other{{count} of your guest games were moved to your account.}}",
+  "@mergeMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeSkippedDaily": "The daily game for the same day was not moved.",
+  "mergeFailed": "Your guest games could not be transferred."
 }

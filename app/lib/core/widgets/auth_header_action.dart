@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/app_router.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/merge_service.dart';
 import '../auth/return_path.dart';
 import '../providers.dart';
 import '../theme/app_colors.dart';
@@ -18,11 +19,47 @@ import 'avatar_button.dart';
 /// the current page as the return address), a permanent account gets its
 /// initial as an avatar with a menu ("Sign out"; "Profile" arrives in A7.3).
 /// Shows nothing until the session is known or when there is no router.
-class AuthHeaderAction extends ConsumerWidget {
+class AuthHeaderAction extends ConsumerStatefulWidget {
   const AuthHeaderAction({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthHeaderAction> createState() => _AuthHeaderActionState();
+}
+
+class _AuthHeaderActionState extends ConsumerState<AuthHeaderAction> {
+  @override
+  void initState() {
+    super.initState();
+    // A7.2: the page after sign-in shows the transfer result once.
+    ref.listenManual(
+      mergeOutcomeProvider,
+      (_, outcome) => _announce(outcome),
+      fireImmediately: true,
+    );
+  }
+
+  void _announce(MergeOutcome? outcome) {
+    if (outcome == null || outcome is MergeNone) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Consumed by the first header that shows it.
+      if (ref.read(mergeOutcomeProvider) == null) return;
+      ref.read(mergeOutcomeProvider.notifier).set(null);
+      final l = AppLocalizations.of(context);
+      final text = switch (outcome) {
+        MergeMoved(:final movedGames, :final skippedDaily) =>
+          skippedDaily
+              ? '${l.mergeMoved(movedGames)} ${l.mergeSkippedDaily}'
+              : l.mergeMoved(movedGames),
+        _ => l.mergeFailed,
+      };
+      ScaffoldMessenger.maybeOf(context)
+          ?.showSnackBar(SnackBar(content: Text(text)));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final snap = ref.watch(authSnapshotProvider).value;
     final router = GoRouter.maybeOf(context);
     if (snap == null || router == null) return const SizedBox.shrink();

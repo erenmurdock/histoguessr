@@ -113,7 +113,7 @@ void main() {
       await env.open(tester);
       expect(find.text('Bu Google hesabı zaten kayıtlı'), findsOneWidget);
       expect(
-        find.text('Misafir oyunların bu hesaba aktarılmayacak (yakında).'),
+        find.text('Misafir oyunların bu hesaba aktarılacak.'),
         findsOneWidget,
       );
       expect(gw.calls, ['exchange']);

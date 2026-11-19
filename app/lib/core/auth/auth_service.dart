@@ -1,17 +1,25 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../captcha/captcha_provider.dart';
 import 'auth_error.dart';
 import 'auth_gateway.dart';
 import 'login_intent_storage.dart';
+import 'merge_ticket_storage.dart';
 
 /// Login rules on top of [AuthGateway] primitives (A7.1a). Every failure is
 /// thrown as an [AuthError] (no raw message, URL or token).
 class AuthService {
-  AuthService(this._gateway, [this._captcha = const DisabledCaptcha()]);
+  AuthService(
+    this._gateway, [
+    this._captcha = const DisabledCaptcha(),
+    this._tickets = const MergeTicketStorage(),
+  ]);
 
   final AuthGateway _gateway;
   final CaptchaProvider _captcha;
+  final MergeTicketStorage _tickets;
 
   /// A fresh single-use token for ONE protected call (never reused, C2).
   Future<String?> _token(String action) => _captcha.getToken(action: action);
@@ -50,7 +58,15 @@ class AuthService {
   /// [LoginIntent.signIn] for everything else, including a guest whose
   /// address already belongs to an account (fallback sign-in link). The UI
   /// shows the same "sent" text in all cases (S3).
-  Future<LoginIntent> sendEmailLink(String email, String redirectTo) async {
+  ///
+  /// [beforeSignInFallback] runs (errors ignored) in the fallback case only,
+  /// right before the sign-in mail is requested, while the guest session is
+  /// still the active one (A7.2: this is where the transfer ticket is taken).
+  Future<LoginIntent> sendEmailLink(
+    String email,
+    String redirectTo, {
+    Future<void> Function()? beforeSignInFallback,
+  }) async {
     try {
       if (_gateway.isAnonymous) {
         try {
@@ -58,6 +74,13 @@ class AuthService {
           return LoginIntent.link;
         } on sb.AuthException catch (e) {
           if (!_isEmailTaken(e)) rethrow;
+          if (beforeSignInFallback != null) {
+            try {
+              await beforeSignInFallback();
+            } on Object {
+              // The transfer is optional; the sign-in mail still goes out.
+            }
+          }
           await _gateway.sendEmailOtp(
             email,
             redirectTo,
@@ -104,6 +127,7 @@ class AuthService {
   /// Signs out and starts a fresh guest session.
   Future<void> signOutToGuest() async {
     try {
+      unawaited(_tickets.clear());
       await _gateway.signOut();
       await ensureSession(_gateway, captcha: _captcha);
     } on Object catch (e) {

@@ -616,7 +616,7 @@
     }
   },
   "loginNoPassword": "Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.",
-  "loginGuestEmailNote": "Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).",
+  "loginGuestEmailNote": "Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.",
   "loginSentTitle": "Bağlantı gönderildi",
   "loginSentBody": "{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.",
   "@loginSentBody": {
@@ -634,7 +634,7 @@
   "authCallbackWorking": "Giriş tamamlanıyor…",
   "authConflictTitle": "Bu Google hesabı zaten kayıtlı",
   "authConflictBody": "Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.",
-  "authConflictWarning": "Misafir oyunların bu hesaba aktarılmayacak (yakında).",
+  "authConflictWarning": "Misafir oyunların bu hesaba aktarılacak.",
   "authConflictSignIn": "Bu hesapla giriş yap",
   "authConflictCancel": "Vazgeç",
   "authFailedTitle": "Giriş tamamlanamadı",
@@ -658,5 +658,19 @@
   "captchaFailedMessage": "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.",
   "captchaScriptBlocked": "Doğrulama kutusu yüklenemedi. Reklam/izleyici engelleyicini kapatıp sayfayı yenile.",
   "captchaChallengeTitle": "Güvenlik doğrulaması",
-  "captchaChallengeSemantic": "Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle."
+  "captchaChallengeSemantic": "Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.",
+  "errorNotAnonymous": "Bu işlem yalnızca misafir oturumu için geçerli.",
+  "errorNotPermanent": "Oyunları aktarmak için bir hesapla giriş yapmalısın.",
+  "errorTooManyTickets": "Çok fazla aktarım isteği. Biraz sonra tekrar dene.",
+  "errorTicketInvalid": "Misafir oyunları aktarılamadı.",
+  "mergeMoved": "{count, plural, =1{Misafir oyunlarından 1 tanesi hesabına aktarıldı.} other{Misafir oyunlarından {count} tanesi hesabına aktarıldı.}}",
+  "@mergeMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeSkippedDaily": "Aynı güne ait günlük oyun aktarılmadı.",
+  "mergeFailed": "Misafir oyunları aktarılamadı."
 }

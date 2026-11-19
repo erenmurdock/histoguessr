@@ -7,6 +7,8 @@ import 'api/supabase_game_api.dart';
 import 'auth/auth_gateway.dart';
 import 'auth/auth_service.dart';
 import 'auth/login_intent_storage.dart';
+import 'auth/merge_service.dart';
+import 'auth/merge_ticket_storage.dart';
 import 'captcha/captcha_config.dart';
 import 'captcha/captcha_factory.dart';
 import 'captcha/captcha_provider.dart';
@@ -55,9 +57,40 @@ final sessionProvider = FutureProvider<SessionInfo>(
 
 /// Login rules (A7.1a); tests override [authGatewayProvider].
 final authServiceProvider = Provider<AuthService>(
-  (ref) =>
-      AuthService(ref.watch(authGatewayProvider), ref.watch(captchaProvider)),
+  (ref) => AuthService(
+    ref.watch(authGatewayProvider),
+    ref.watch(captchaProvider),
+    ref.watch(mergeTicketStorageProvider),
+  ),
 );
+
+/// Guest -> account game transfer (A7.2); tests override the storage / API.
+final mergeTicketStorageProvider = Provider<MergeTicketStorage>(
+  (ref) => const MergeTicketStorage(),
+);
+
+final mergeServiceProvider = Provider<MergeService>(
+  (ref) => MergeService(
+    gateway: ref.watch(authGatewayProvider),
+    api: ref.watch(gameApiProvider),
+    storage: ref.watch(mergeTicketStorageProvider),
+    clock: DateTime.now,
+  ),
+);
+
+/// Result of the transfer after the last sign-in, shown once by the page the
+/// user lands on (A7.2). Null = nothing to say.
+final mergeOutcomeProvider =
+    NotifierProvider<MergeOutcomeNotifier, MergeOutcome?>(
+      MergeOutcomeNotifier.new,
+    );
+
+class MergeOutcomeNotifier extends Notifier<MergeOutcome?> {
+  @override
+  MergeOutcome? build() => null;
+
+  void set(MergeOutcome? outcome) => state = outcome;
+}
 
 /// The signed-in user for the UI (null = no session yet). Seeded with the
 /// current user, then follows every auth change.

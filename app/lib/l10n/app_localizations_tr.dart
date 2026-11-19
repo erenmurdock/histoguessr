@@ -899,7 +899,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginGuestEmailNote =>
-      'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılmayacak (yakında).';
+      'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.';
 
   @override
   String get loginSentTitle => 'Bağlantı gönderildi';
@@ -936,8 +936,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.';
 
   @override
-  String get authConflictWarning =>
-      'Misafir oyunların bu hesaba aktarılmayacak (yakında).';
+  String get authConflictWarning => 'Misafir oyunların bu hesaba aktarılacak.';
 
   @override
   String get authConflictSignIn => 'Bu hesapla giriş yap';
@@ -1020,4 +1019,36 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get captchaChallengeSemantic =>
       'Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.';
+
+  @override
+  String get errorNotAnonymous =>
+      'Bu işlem yalnızca misafir oturumu için geçerli.';
+
+  @override
+  String get errorNotPermanent =>
+      'Oyunları aktarmak için bir hesapla giriş yapmalısın.';
+
+  @override
+  String get errorTooManyTickets =>
+      'Çok fazla aktarım isteği. Biraz sonra tekrar dene.';
+
+  @override
+  String get errorTicketInvalid => 'Misafir oyunları aktarılamadı.';
+
+  @override
+  String mergeMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Misafir oyunlarından $count tanesi hesabına aktarıldı.',
+      one: 'Misafir oyunlarından 1 tanesi hesabına aktarıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeSkippedDaily => 'Aynı güne ait günlük oyun aktarılmadı.';
+
+  @override
+  String get mergeFailed => 'Misafir oyunları aktarılamadı.';
 }
