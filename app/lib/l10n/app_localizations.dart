@@ -2199,6 +2199,318 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güvenlik için tekrar giriş yap'**
   String get profileReauthPrompt;
+
+  /// No description provided for @errorAdminRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yönetici olmalısın.'**
+  String get errorAdminRequired;
+
+  /// No description provided for @errorMfaRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici paneli için iki adımlı doğrulama gerekiyor.'**
+  String get errorMfaRequired;
+
+  /// No description provided for @errorInvalidLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa boyutu geçersiz.'**
+  String get errorInvalidLimit;
+
+  /// No description provided for @errorInvalidOffset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa konumu geçersiz.'**
+  String get errorInvalidOffset;
+
+  /// No description provided for @adminPanelMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici paneli'**
+  String get adminPanelMenu;
+
+  /// No description provided for @adminBrandTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici'**
+  String get adminBrandTag;
+
+  /// No description provided for @adminNavLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici menüsü'**
+  String get adminNavLabel;
+
+  /// No description provided for @adminNavImages.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseller'**
+  String get adminNavImages;
+
+  /// No description provided for @adminNavDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük takvim'**
+  String get adminNavDaily;
+
+  /// No description provided for @adminNavReports.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirilen hatalar'**
+  String get adminNavReports;
+
+  /// No description provided for @adminNavStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun istatistikleri'**
+  String get adminNavStats;
+
+  /// No description provided for @adminNavScoring.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puanlama ayarları'**
+  String get adminNavScoring;
+
+  /// No description provided for @adminComingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakında'**
+  String get adminComingSoon;
+
+  /// No description provided for @adminBackToGame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuna dön'**
+  String get adminBackToGame;
+
+  /// No description provided for @adminImagesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel havuzu'**
+  String get adminImagesTitle;
+
+  /// No description provided for @adminNewImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görsel'**
+  String get adminNewImage;
+
+  /// No description provided for @adminTotalCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam {count} kayıt'**
+  String adminTotalCount(int count);
+
+  /// No description provided for @adminColImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel'**
+  String get adminColImage;
+
+  /// No description provided for @adminColTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İç başlık'**
+  String get adminColTitle;
+
+  /// No description provided for @adminColKind.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür'**
+  String get adminColKind;
+
+  /// No description provided for @adminColStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get adminColStatus;
+
+  /// No description provided for @adminColPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem / bölge'**
+  String get adminColPlace;
+
+  /// No description provided for @adminColYears.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıl aralığı'**
+  String get adminColYears;
+
+  /// No description provided for @adminColHints.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu'**
+  String get adminColHints;
+
+  /// No description provided for @adminStatusDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak'**
+  String get adminStatusDraft;
+
+  /// No description provided for @adminStatusReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'İncelemede'**
+  String get adminStatusReview;
+
+  /// No description provided for @adminStatusPublished.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayında'**
+  String get adminStatusPublished;
+
+  /// No description provided for @adminNoAnswer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap yok'**
+  String get adminNoAnswer;
+
+  /// No description provided for @adminImagesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz görsel yok.'**
+  String get adminImagesEmpty;
+
+  /// No description provided for @adminPagePrev.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki'**
+  String get adminPagePrev;
+
+  /// No description provided for @adminPageNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki'**
+  String get adminPageNext;
+
+  /// No description provided for @adminPageRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'{from}–{to} / {total}'**
+  String adminPageRange(int from, int to, int total);
+
+  /// No description provided for @adminRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get adminRetry;
+
+  /// No description provided for @adminMfaPreparing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlanıyor…'**
+  String get adminMfaPreparing;
+
+  /// No description provided for @adminMfaEnrollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki adımlı doğrulamayı kur'**
+  String get adminMfaEnrollTitle;
+
+  /// No description provided for @adminMfaEnrollBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Authenticator uygulamanla QR kodu tara, uygulamadaki 6 haneli kodu aşağıya yaz. QR kodu okuyamazsan gizli anahtarı uygulamaya elle gir.'**
+  String get adminMfaEnrollBody;
+
+  /// No description provided for @adminMfaQrSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Authenticator uygulaması için QR kodu'**
+  String get adminMfaQrSemantic;
+
+  /// No description provided for @adminMfaSecretLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli anahtar'**
+  String get adminMfaSecretLabel;
+
+  /// No description provided for @adminMfaCopy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anahtarı kopyala'**
+  String get adminMfaCopy;
+
+  /// No description provided for @adminMfaCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anahtar kopyalandı'**
+  String get adminMfaCopied;
+
+  /// No description provided for @adminMfaVerifyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodu'**
+  String get adminMfaVerifyTitle;
+
+  /// No description provided for @adminMfaVerifyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici paneli için Authenticator uygulamandaki 6 haneli kodu yaz.'**
+  String get adminMfaVerifyBody;
+
+  /// No description provided for @adminMfaCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 haneli kod'**
+  String get adminMfaCodeLabel;
+
+  /// No description provided for @adminMfaSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrula'**
+  String get adminMfaSubmit;
+
+  /// No description provided for @adminMfaChecking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulanıyor…'**
+  String get adminMfaChecking;
+
+  /// No description provided for @adminMfaErrorInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış ya da süresi geçti. Uygulamadaki güncel kodu dene.'**
+  String get adminMfaErrorInvalid;
+
+  /// No description provided for @adminMfaErrorRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'**
+  String get adminMfaErrorRate;
+
+  /// No description provided for @adminMfaErrorExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama süresi doldu. Tekrar dene.'**
+  String get adminMfaErrorExpired;
+
+  /// No description provided for @adminMfaErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get adminMfaErrorNetwork;
+
+  /// No description provided for @adminMfaErrorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama tamamlanamadı. Biraz sonra tekrar dene.'**
+  String get adminMfaErrorUnknown;
+
+  /// No description provided for @adminMfaSetupFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulum başlatılamadı.'**
+  String get adminMfaSetupFailed;
+
+  /// No description provided for @adminMfaLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} sn sonra tekrar deneyebilirsin'**
+  String adminMfaLocked(int seconds);
 }
 
 class _AppLocalizationsDelegate

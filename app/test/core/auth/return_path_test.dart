@@ -6,6 +6,7 @@ void main() {
     test('accepts the known app paths', () {
       expect(sanitizeReturnPath('/oyna'), '/oyna');
       expect(sanitizeReturnPath('/gunluk'), '/gunluk');
+      expect(sanitizeReturnPath('/admin'), '/admin');
       expect(sanitizeReturnPath('/oyun/abc-123'), '/oyun/abc-123');
       expect(
         sanitizeReturnPath('/oyun/0b9d2a4e-1c3f-4d5a-8e7b-123456789abc'),
@@ -16,6 +17,8 @@ void main() {
     test('drops query and fragment, keeps only the path', () {
       expect(sanitizeReturnPath('/gunluk?x=1'), '/gunluk');
       expect(sanitizeReturnPath('/oyna#frag'), '/oyna');
+      expect(sanitizeReturnPath('/admin?x=1'), '/admin');
+      expect(sanitizeReturnPath('/admin#x'), '/admin');
       expect(sanitizeReturnPath('/oyun/abc?next=http://evil.com'), '/oyun/abc');
     });
 
@@ -30,6 +33,12 @@ void main() {
         r'/\evil.com',
         r'/\/evil.com',
         r'\\evil.com',
+        '/admin/mfa',
+        '/admin/',
+        '/admin/../oyna',
+        '/adminx',
+        '//admin',
+        '/%61dmin',
         'javascript:alert(1)',
         'JaVaScRiPt:alert(1)',
         'data:text/html,hi',

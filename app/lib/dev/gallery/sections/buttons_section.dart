@@ -16,7 +16,10 @@ class ButtonsSection extends StatelessWidget {
           GalleryGroup(
             title: v.name,
             child: galleryWrap([
-              for (final s in AppButtonSize.values)
+              // `cta` (admin page action, A8.1b) is not part of the gallery.
+              for (final s in AppButtonSize.values.where(
+                (s) => s != AppButtonSize.cta,
+              ))
                 AppButton(
                   label: '${v.name} ${s.name}',
                   variant: v,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import 'package:histoguessr/app/app_router.dart';
+import 'package:histoguessr/core/api/game_error.dart';
+import 'package:histoguessr/core/api/models/admin_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
@@ -154,5 +156,64 @@ void main() {
       'B',
     );
     expect(const AuthSnapshot(userId: 'u', isAnonymous: false).initial, '?');
+  });
+
+  group('admin entry (A8.1b)', () {
+    testWidgets('an admin gets "Yönetici paneli" and it opens the panel', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway(anonymous: false, email: 'admin@example.com');
+      final env = PlayEnv(authGateway: gw);
+      env.api.adminStatus = const AdminStatus(
+        isAdmin: true,
+        mfaEnrolled: true,
+        aal: 'aal2',
+      );
+      await env.open(tester);
+      await tester.tap(find.text('A'));
+      await tester.pump();
+      expect(find.text('Yönetici paneli'), findsOneWidget);
+      // Between "Profil" and "Çıkış yap".
+      final profile = tester.getTopLeft(find.text('Profil')).dy;
+      final admin = tester.getTopLeft(find.text('Yönetici paneli')).dy;
+      final out = tester.getTopLeft(find.text('Çıkış yap')).dy;
+      expect(profile < admin && admin < out, isTrue);
+      await tester.tap(find.text('Yönetici paneli'));
+      await env.settle(tester);
+      await env.settle(tester);
+      expect(env.path, '/admin');
+    });
+
+    testWidgets('an ordinary account has no admin item', (tester) async {
+      final gw = FakeAuthGateway(anonymous: false, email: 'eren@example.com');
+      final env = PlayEnv(authGateway: gw);
+      await env.open(tester);
+      await tester.tap(find.text('E'));
+      await tester.pump();
+      expect(find.text('Çıkış yap'), findsOneWidget);
+      expect(find.text('Yönetici paneli'), findsNothing);
+    });
+
+    testWidgets('a guest has no menu and asks the server nothing', (
+      tester,
+    ) async {
+      final env = PlayEnv();
+      await env.open(tester);
+      expect(find.text('Yönetici paneli'), findsNothing);
+      expect(env.api.adminStatusCalls, 0);
+    });
+
+    testWidgets('a failed status read hides the item instead of breaking', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway(anonymous: false, email: 'admin@example.com');
+      final env = PlayEnv(authGateway: gw);
+      env.api.adminStatus = const NetworkError();
+      await env.open(tester);
+      await tester.tap(find.text('A'));
+      await tester.pump();
+      expect(find.text('Yönetici paneli'), findsNothing);
+      expect(find.text('Çıkış yap'), findsOneWidget);
+    });
   });
 }

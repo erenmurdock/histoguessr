@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 import '../map/geo_point.dart';
 import 'game_api.dart';
 import 'game_error.dart';
+import 'models/admin_models.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/merge_models.dart';
@@ -32,7 +33,7 @@ typedef LookupReader = Future<List<Map<String, dynamic>>> Function(
   String table,
 );
 
-/// [GameApi] over Supabase RPC (13 RPCs). Table reads: [getGameMeta] (own
+/// [GameApi] over Supabase RPC (15 RPCs). Table reads: [getGameMeta] (own
 /// `games` row, four columns, `games_select_own`) and [getFilterOptions]
 /// (`eras` / `regions` ids, `*_select_all`).
 class SupabaseGameApi implements GameApi {
@@ -205,6 +206,17 @@ class SupabaseGameApi implements GameApi {
       throw GameError.fromException(e);
     }
   }
+
+  @override
+  Future<AdminStatus> getAdminStatus() =>
+      _call('get_admin_status', const {}, AdminStatus.fromJson);
+
+  @override
+  Future<AdminImagePage> adminListImages({int limit = 50, int offset = 0}) =>
+      _call('admin_list_images', {
+        'p_limit': limit,
+        'p_offset': offset,
+      }, AdminImagePage.fromJson);
 
   @override
   Future<ProfileOverview> getProfileOverview() =>

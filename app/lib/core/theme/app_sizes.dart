@@ -70,6 +70,25 @@ abstract final class AppSizes {
   static const double resultLineDash = 4;
   static const double resultLineGap = 3;
 
+  /// Admin panel (A8.1b): side menu width, the width below which the menu
+  /// becomes a strip on top, menu item height and icon size.
+  static const double adminSidebarWidth = 260;
+  static const double adminSidebarBreakpoint = 900;
+  static const double adminNavItemHeight = 44;
+  static const double adminNavIcon = 18;
+  static const double adminNavBadge = 22;
+  static const double adminThumbWidth = 72;
+  static const double adminThumbHeight = 48;
+  static const double adminTableSkeletonHeight = 220;
+
+  /// MFA enrolment QR code (A8.1b): at least 200 px, always black on white
+  /// with a quiet zone of [qrQuietZoneModules] white modules.
+  static const double adminMfaCardMaxWidth = 640;
+  static const double adminMfaStackBreakpoint = 520;
+  static const double qrSize = 200;
+  static const double qrPadding = 12;
+  static const int qrQuietZoneModules = 4;
+
   static const double maxContentWidth = 1440;
   static const double pagePaddingDesktop = 32;
   static const double pagePaddingMobile = 16;

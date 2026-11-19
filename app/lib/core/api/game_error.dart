@@ -42,6 +42,10 @@ sealed class GameError implements Exception {
     'confirm_mismatch': ConfirmMismatch.new,
     'reauth_required': ReauthRequired.new,
     'admin_account': AdminAccount.new,
+    'admin_required': AdminRequired.new,
+    'mfa_required': MfaRequired.new,
+    'invalid_limit': InvalidLimit.new,
+    'invalid_offset': InvalidOffset.new,
   };
 
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
@@ -195,6 +199,25 @@ class ReauthRequired extends GameError {
 /// An account with the admin role cannot be deleted here (A7.3).
 class AdminAccount extends GameError {
   const AdminAccount() : super('admin_account', sqlState: '55000');
+}
+
+/// An admin RPC was called by someone who is not an admin: no session, a
+/// guest, or no admin role (the server never says which, A8.1).
+class AdminRequired extends GameError {
+  const AdminRequired() : super('admin_required', sqlState: '42501');
+}
+
+/// An admin whose session is not MFA-verified (below aal2, A8.1).
+class MfaRequired extends GameError {
+  const MfaRequired() : super('mfa_required', sqlState: '42501');
+}
+
+class InvalidLimit extends GameError {
+  const InvalidLimit() : super('invalid_limit', sqlState: '22023');
+}
+
+class InvalidOffset extends GameError {
+  const InvalidOffset() : super('invalid_offset', sqlState: '22023');
 }
 
 /// The display name broke the rules (trim, 2-30 characters, no control

@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/return_path.dart';
+import '../features/admin/admin_gate.dart';
+import '../features/admin/admin_images_screen.dart';
+import '../features/admin/admin_mfa_screen.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/guess/guess_screen.dart';
 import '../features/login/auth_callback_screen.dart';
@@ -27,6 +30,10 @@ abstract final class AppRoutes {
 
   /// Profile page (A7.3, permanent accounts only).
   static const String profile = '/profil';
+
+  /// Admin panel (A8.1b): the image pool, and its MFA (TOTP) step.
+  static const String admin = '/admin';
+  static const String adminMfa = '/admin/mfa';
   static String game(String gameId) => '/oyun/$gameId';
 }
 
@@ -67,6 +74,15 @@ GoRouter buildRouter({
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => guarded(const ProfileScreen()),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) =>
+            guarded(const AdminGate(child: AdminImagesScreen())),
+      ),
+      GoRoute(
+        path: AppRoutes.adminMfa,
+        builder: (context, state) => guarded(const AdminMfaScreen()),
       ),
       GoRoute(
         path: AppRoutes.login,

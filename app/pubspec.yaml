@@ -53,6 +53,8 @@ dependencies:
   web: 1.1.2
   # Remembers the Free Play setup in the browser (A6.1).
   shared_preferences: 2.5.6
+  # TOTP enrolment QR code for the admin panel (A8.1b); BSD-3.
+  qr_flutter: 4.1.0
 
 dev_dependencies:
   flutter_test:

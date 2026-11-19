@@ -44,6 +44,16 @@ abstract final class AppTextStyles {
     height: 1.2,
     color: AppColors.textPrimary,
   );
+
+  /// Admin page title (A8.1b): Fraunces 34/700.
+  static const TextStyle adminTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 34,
+    height: 1.15,
+    color: AppColors.textPrimary,
+  );
+
   static const TextStyle title1 = TextStyle(
     fontFamily: fontFamilyDisplay,
     fontWeight: FontWeight.w700,
@@ -138,6 +148,29 @@ abstract final class AppTextStyles {
     fontSize: 13,
     color: AppColors.textPrimary,
   );
+
+  /// Admin side-menu items (A8.1b): Inter 14, 500 / 600 when active.
+  static const TextStyle adminNav = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w500,
+    fontSize: 14,
+    color: AppColors.textSecondary,
+  );
+  static const TextStyle adminNavActive = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    color: AppColors.textPrimary,
+  );
+
+  /// The "Admin" tag next to the menu logo (A8.1b): Inter 12/600.
+  static const TextStyle adminBrandTag = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 12,
+    color: AppColors.textMuted,
+  );
+
   static const TextStyle button = TextStyle(
     fontFamily: fontFamilyBody,
     fontWeight: FontWeight.w700,

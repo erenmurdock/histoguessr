@@ -6,6 +6,7 @@ import '../../app/app_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/merge_service.dart';
 import '../auth/return_path.dart';
+import '../../features/admin/admin_providers.dart';
 import '../providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
@@ -113,6 +114,9 @@ class _AccountMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    // Guests never reach here, so only permanent accounts ask the server.
+    final isAdmin =
+        ref.watch(currentAdminStatusProvider).value?.isAdmin ?? false;
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceRaised),
@@ -136,6 +140,17 @@ class _AccountMenu extends ConsumerWidget {
           onPressed: () => context.go(AppRoutes.profile),
           child: Text(l.authProfile),
         ),
+        if (isAdmin)
+          MenuItemButton(
+            style: MenuItemButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              minimumSize: const Size(160, AppSizes.minTouchTarget),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+              textStyle: AppTextStyles.label,
+            ),
+            onPressed: () => context.go(AppRoutes.admin),
+            child: Text(l.adminPanelMenu),
+          ),
         MenuItemButton(
           style: MenuItemButton.styleFrom(
             foregroundColor: AppColors.textPrimary,
@@ -166,6 +181,8 @@ Future<void> signOutToGuest(BuildContext context, WidgetRef ref) async {
     // The local session is gone either way; the guest session is created
     // lazily by the next screen.
   }
+  // Admin data needs no explicit reset here (A8.1b): it is keyed by user id
+  // and auto-disposed, so the next account can never see it (session tests).
   ref.invalidate(sessionProvider);
   router.go(AppRoutes.play);
 }

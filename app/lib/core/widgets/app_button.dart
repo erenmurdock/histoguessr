@@ -9,7 +9,8 @@ import 'interactive_surface.dart';
 
 enum AppButtonVariant { primary, secondary, ghost, tonal, text, dangerText }
 
-enum AppButtonSize { small, medium, large, xlarge }
+/// [cta]: the admin panel's page action (A8.1b): 48 px, radius 12, 15/700.
+enum AppButtonSize { small, medium, large, xlarge, cta }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -55,19 +56,21 @@ class AppButton extends StatelessWidget {
       ? AppSizes.buttonHeight40
       : switch (size) {
           AppButtonSize.small => AppSizes.buttonHeight44,
-          AppButtonSize.medium => AppSizes.buttonHeight48,
+          AppButtonSize.medium || AppButtonSize.cta => AppSizes.buttonHeight48,
           AppButtonSize.large => AppSizes.buttonHeight52,
           AppButtonSize.xlarge => AppSizes.buttonHeight56,
         };
 
   double get _radius => switch (size) {
     AppButtonSize.small || AppButtonSize.medium => AppRadius.r10,
-    AppButtonSize.large || AppButtonSize.xlarge => AppRadius.r12,
+    AppButtonSize.large ||
+    AppButtonSize.xlarge ||
+    AppButtonSize.cta => AppRadius.r12,
   };
 
   double get _horizontalPadding => switch (size) {
     AppButtonSize.small => AppSpacing.s16,
-    AppButtonSize.medium => AppSpacing.s20,
+    AppButtonSize.medium || AppButtonSize.cta => AppSpacing.s20,
     AppButtonSize.large => AppSpacing.s24,
     AppButtonSize.xlarge => 26,
   };
@@ -77,6 +80,7 @@ class AppButton extends StatelessWidget {
     AppButtonSize.medium => AppTextStyles.label.copyWith(fontSize: 15),
     AppButtonSize.large => AppTextStyles.button,
     AppButtonSize.xlarge => AppTextStyles.button.copyWith(fontSize: 17),
+    AppButtonSize.cta => AppTextStyles.button.copyWith(fontSize: 15),
   };
 
   @override

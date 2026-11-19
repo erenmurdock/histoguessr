@@ -6,7 +6,8 @@ final RegExp _gamePath = RegExp(r'^/oyun/[A-Za-z0-9-]{1,64}$');
 
 /// Turns an untrusted `?donus=` value into an in-app path (A7.1a, S1).
 ///
-/// Only known app paths pass (`/oyna`, `/gunluk`, `/profil`, `/oyun/<id>`); the result is
+/// Only known app paths pass (`/oyna`, `/gunluk`, `/profil`, `/admin`,
+/// `/oyun/<id>`); the result is
 /// rebuilt from the match, so no query, fragment, host or scheme survives.
 /// Anything else (absolute URLs, `//host`, backslashes, any percent encoding,
 /// control characters, `/giris…` which would loop) gives [defaultReturnPath].
@@ -21,7 +22,12 @@ String sanitizeReturnPath(String? raw) {
     if (i >= 0 && i < end) end = i;
   }
   final path = raw.substring(0, end);
-  if (path == '/oyna' || path == '/gunluk' || path == '/profil') return path;
+  if (path == '/oyna' ||
+      path == '/gunluk' ||
+      path == '/profil' ||
+      path == '/admin') {
+    return path;
+  }
   if (_gamePath.hasMatch(path)) return path;
   return defaultReturnPath;
 }

@@ -17,11 +17,15 @@ class LoginCardShell extends StatelessWidget {
     required this.child,
     this.onClose,
     this.closeLabel = '',
+    this.maxWidth = AppSizes.loginCardMaxWidth,
   });
 
   final Widget child;
   final VoidCallback? onClose;
   final String closeLabel;
+
+  /// Card width limit (the admin MFA card is wider than the login card).
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +40,7 @@ class LoginCardShell extends StatelessWidget {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.s16),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSizes.loginCardMaxWidth,
-                  ),
+                  constraints: BoxConstraints(maxWidth: maxWidth),
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.surface,

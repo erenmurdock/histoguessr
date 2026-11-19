@@ -766,5 +766,85 @@
   "profileDeleteConfirm": "Delete account",
   "profileDeleteCancel": "Cancel",
   "profileDeleting": "Deleting…",
-  "profileReauthPrompt": "Sign in again for security"
+  "profileReauthPrompt": "Sign in again for security",
+  "errorAdminRequired": "You need to be an admin for this.",
+  "errorMfaRequired": "Two-step verification is required for the admin panel.",
+  "errorInvalidLimit": "The page size is not valid.",
+  "errorInvalidOffset": "The page position is not valid.",
+  "adminPanelMenu": "Admin panel",
+  "adminBrandTag": "Admin",
+  "adminNavLabel": "Admin menu",
+  "adminNavImages": "Images",
+  "adminNavDaily": "Daily calendar",
+  "adminNavReports": "Reported errors",
+  "adminNavStats": "Game statistics",
+  "adminNavScoring": "Scoring settings",
+  "adminComingSoon": "Coming soon",
+  "adminBackToGame": "Back to the game",
+  "adminImagesTitle": "Image pool",
+  "adminNewImage": "New image",
+  "adminTotalCount": "{count} records in total",
+  "@adminTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminColImage": "Image",
+  "adminColTitle": "Internal title",
+  "adminColKind": "Type",
+  "adminColStatus": "Status",
+  "adminColPlace": "Era / region",
+  "adminColYears": "Year range",
+  "adminColHints": "Hints",
+  "adminStatusDraft": "Draft",
+  "adminStatusReview": "In review",
+  "adminStatusPublished": "Published",
+  "adminNoAnswer": "No answer",
+  "adminImagesEmpty": "No images yet.",
+  "adminPagePrev": "Previous",
+  "adminPageNext": "Next",
+  "adminPageRange": "{from}–{to} of {total}",
+  "@adminPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminRetry": "Try again",
+  "adminMfaPreparing": "Getting ready…",
+  "adminMfaEnrollTitle": "Set up two-step verification",
+  "adminMfaEnrollBody": "Scan the QR code with your authenticator app, then type the 6-digit code from the app below. If you cannot scan it, enter the secret key into the app by hand.",
+  "adminMfaQrSemantic": "QR code for your authenticator app",
+  "adminMfaSecretLabel": "Secret key",
+  "adminMfaCopy": "Copy key",
+  "adminMfaCopied": "Key copied",
+  "adminMfaVerifyTitle": "Verification code",
+  "adminMfaVerifyBody": "Type the 6-digit code from your authenticator app to open the admin panel.",
+  "adminMfaCodeLabel": "6-digit code",
+  "adminMfaSubmit": "Verify",
+  "adminMfaChecking": "Verifying…",
+  "adminMfaErrorInvalid": "The code is wrong or has expired. Try the current code in your app.",
+  "adminMfaErrorRate": "Too many attempts. Wait a moment and try again.",
+  "adminMfaErrorExpired": "The verification timed out. Try again.",
+  "adminMfaErrorNetwork": "Could not connect. Check your internet and try again.",
+  "adminMfaErrorUnknown": "The verification could not be completed. Try again in a moment.",
+  "adminMfaSetupFailed": "Setup could not be started.",
+  "adminMfaLocked": "You can try again in {seconds} s",
+  "@adminMfaLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

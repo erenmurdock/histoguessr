@@ -9,6 +9,7 @@ import 'auth/auth_service.dart';
 import 'auth/login_intent_storage.dart';
 import 'auth/merge_service.dart';
 import 'auth/merge_ticket_storage.dart';
+import 'auth/mfa_service.dart';
 import 'captcha/captcha_config.dart';
 import 'captcha/captcha_factory.dart';
 import 'captcha/captcha_provider.dart';
@@ -62,6 +63,11 @@ final authServiceProvider = Provider<AuthService>(
     ref.watch(captchaProvider),
     ref.watch(mergeTicketStorageProvider),
   ),
+);
+
+/// TOTP enrolment / verification for the admin panel (A8.1b).
+final mfaServiceProvider = Provider<MfaService>(
+  (ref) => MfaService(ref.watch(authGatewayProvider)),
 );
 
 /// Guest -> account game transfer (A7.2); tests override the storage / API.

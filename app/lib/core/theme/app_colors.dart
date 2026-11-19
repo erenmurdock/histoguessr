@@ -19,6 +19,11 @@ abstract final class AppColors {
   static const Color mapLand = Color(0xFF5C4D38);
   static const Color mapLandStroke = Color(0xFF7A6648);
   static const Color shadow = Color(0xFF000000);
+
+  /// QR code (A8.1b): scanners need plain black modules on a white field,
+  /// whatever the theme.
+  static const Color qrBackground = Color(0xFFFFFFFF);
+  static const Color qrForeground = Color(0xFF000000);
   static const Color inactive = Color(0xFF4A3F32);
 
   /// Result map line (A5.4): a dark core with a light halo reads on the light

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/auth/mfa_models.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 /// In-memory [AuthGateway] with a call log and scripted failures.
@@ -132,5 +133,68 @@ class FakeAuthGateway implements AuthGateway {
     calls.add(others ? 'signOut:others' : 'signOut');
     _maybeFail('signOut');
     if (!others) set(null);
+  }
+
+  /// Factors returned by `listFactors` (tests edit this list).
+  final List<MfaFactorInfo> factors = [];
+
+  /// The only code `verifyTotp` accepts.
+  String validTotpCode = '123456';
+
+  /// Codes sent to `verifyTotp`, in order.
+  final List<String> totpCodes = [];
+
+  /// When set, `verifyTotp` waits for it (a slow verification).
+  Completer<void>? verifyGate;
+
+  int _enrolled = 0;
+
+  @override
+  Future<MfaEnrollment> enrollTotp() async {
+    calls.add('enrollTotp');
+    _maybeFail('enrollTotp');
+    _enrolled++;
+    final id = 'factor-$_enrolled';
+    factors.add(MfaFactorInfo(id: id, isTotp: true, isVerified: false));
+    return MfaEnrollment(
+      factorId: id,
+      uri: 'otpauth://totp/HistoGuessr:admin?secret=JBSWY3DPEHPK3PXP$_enrolled',
+      secret: 'JBSWY3DPEHPK3PXP$_enrolled',
+    );
+  }
+
+  @override
+  Future<void> verifyTotp(String factorId, String code) async {
+    calls.add('verifyTotp:$factorId');
+    totpCodes.add(code);
+    await verifyGate?.future;
+    _maybeFail('verifyTotp');
+    if (code != validTotpCode) {
+      throw sb.AuthException(
+        'secret detail',
+        statusCode: '400',
+        code: 'mfa_verification_failed',
+      );
+    }
+    final i = factors.indexWhere((f) => f.id == factorId);
+    if (i >= 0) {
+      factors[i] = MfaFactorInfo(id: factorId, isTotp: true, isVerified: true);
+    }
+    final s = _snap;
+    if (s != null) set(s);
+  }
+
+  @override
+  Future<List<MfaFactorInfo>> listFactors() async {
+    calls.add('listFactors');
+    _maybeFail('listFactors');
+    return List.of(factors);
+  }
+
+  @override
+  Future<void> unenrollFactor(String factorId) async {
+    calls.add('unenroll:$factorId');
+    _maybeFail('unenroll');
+    factors.removeWhere((f) => f.id == factorId);
   }
 }

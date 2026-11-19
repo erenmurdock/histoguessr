@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:histoguessr/core/api/game_api.dart';
 import 'package:histoguessr/core/api/game_error.dart';
+import 'package:histoguessr/core/api/models/admin_models.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/merge_models.dart';
@@ -252,6 +253,52 @@ class FakeGameApi implements GameApi {
     final e = exportError;
     if (e is GameError) throw e;
     return exportData;
+  }
+
+  /// `get_admin_status` answer: an [AdminStatus] or a [GameError]. Tests
+  /// change it to play "another user".
+  Object adminStatus = AdminStatus.none;
+  int adminStatusCalls = 0;
+
+  /// When set, `getAdminStatus` waits for it.
+  Completer<void>? adminStatusGate;
+
+  /// Builds the `admin_list_images` page, or null for a default one.
+  AdminImagePage Function(int limit, int offset)? adminPageBuilder;
+
+  /// Scripted `adminListImages` failure ([GameError]); null = success.
+  Object? adminImagesError;
+  final List<({int limit, int offset})> adminImageRequests = [];
+
+  /// When set, `adminListImages` waits for it.
+  Completer<void>? adminImagesGate;
+
+  @override
+  Future<AdminStatus> getAdminStatus() async {
+    calls.add('getAdminStatus');
+    adminStatusCalls++;
+    final gate = adminStatusGate;
+    if (gate != null) await gate.future;
+    final v = adminStatus;
+    if (v is GameError) throw v;
+    return v as AdminStatus;
+  }
+
+  @override
+  Future<AdminImagePage> adminListImages({
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    calls.add('adminListImages');
+    adminImageRequests.add((limit: limit, offset: offset));
+    final gate = adminImagesGate;
+    if (gate != null) await gate.future;
+    final e = adminImagesError;
+    if (e is GameError) throw e;
+    final build = adminPageBuilder;
+    return build != null
+        ? build(limit, offset)
+        : makeAdminPage(limit: limit, offset: offset);
   }
 
   @override
@@ -669,3 +716,78 @@ ProfileOverview makeOverview({
         ),
       ],
 );
+
+AdminImage makeAdminImage({
+  String id = 'img-0001',
+  String kind = 'real',
+  String status = 'published',
+  String title = 'Galata Köprüsü, 1905',
+  int yearMin = 1903,
+  int yearMax = 1907,
+  int hints = 3,
+  bool withAnswer = true,
+}) => AdminImage(
+  id: id,
+  kind: kind,
+  status: status,
+  eraId: 'nineteenth_century',
+  regionId: 'turkey',
+  countryCode: 'TR',
+  storageKey: fakeKey,
+  width: 1600,
+  height: 1066,
+  internalTitle: title,
+  aiChecks: AdminAiChecks(
+    clothing: kind == 'ai',
+    architecture: kind == 'ai',
+    objectsText: kind == 'ai',
+  ),
+  createdAt: DateTime.utc(2026, 11, 1),
+  updatedAt: DateTime.utc(2026, 11, 2),
+  hintCount: hints,
+  answer: withAnswer
+      ? AdminAnswer(
+          yearMin: yearMin,
+          yearMax: yearMax,
+          lat: 41.02,
+          lng: 28.97,
+          acceptanceRadiusKm: 2,
+          locationLabelTr: 'İstanbul',
+          locationLabelEn: 'Istanbul',
+          resultTitleTr: 'Galata Köprüsü',
+          resultTitleEn: 'Galata Bridge',
+          sourceUrl: kind == 'real' ? 'https://example.org/a' : null,
+          author: kind == 'real' ? 'Yazar' : null,
+          license: kind == 'real' ? 'CC0' : null,
+          aiModel: kind == 'ai' ? 'model' : null,
+          aiPrompt: kind == 'ai' ? 'SECRET PROMPT' : null,
+          aiGeneratedOn: kind == 'ai' ? '2026-01-02' : null,
+        )
+      : null,
+);
+
+/// A page of [count] images out of [total] (defaults: 3 of 3).
+AdminImagePage makeAdminPage({
+  int total = 3,
+  int limit = 50,
+  int offset = 0,
+  int? count,
+}) {
+  final n = count ?? (total - offset).clamp(0, limit);
+  return AdminImagePage(
+    total: total,
+    limit: limit,
+    offset: offset,
+    items: [
+      for (var i = 0; i < n; i++)
+        makeAdminImage(
+          id: 'img-${offset + i + 1}'.padRight(8, '0'),
+          kind: (offset + i) % 3 == 2 ? 'ai' : 'real',
+          status: (offset + i) == 3 ? 'draft' : 'published',
+          title: 'Görsel ${offset + i + 1}',
+          withAnswer: (offset + i) != 3,
+          hints: (offset + i) == 3 ? 0 : 3,
+        ),
+    ],
+  );
+}

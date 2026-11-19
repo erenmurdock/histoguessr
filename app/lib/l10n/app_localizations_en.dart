@@ -1258,4 +1258,177 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileReauthPrompt => 'Sign in again for security';
+
+  @override
+  String get errorAdminRequired => 'You need to be an admin for this.';
+
+  @override
+  String get errorMfaRequired =>
+      'Two-step verification is required for the admin panel.';
+
+  @override
+  String get errorInvalidLimit => 'The page size is not valid.';
+
+  @override
+  String get errorInvalidOffset => 'The page position is not valid.';
+
+  @override
+  String get adminPanelMenu => 'Admin panel';
+
+  @override
+  String get adminBrandTag => 'Admin';
+
+  @override
+  String get adminNavLabel => 'Admin menu';
+
+  @override
+  String get adminNavImages => 'Images';
+
+  @override
+  String get adminNavDaily => 'Daily calendar';
+
+  @override
+  String get adminNavReports => 'Reported errors';
+
+  @override
+  String get adminNavStats => 'Game statistics';
+
+  @override
+  String get adminNavScoring => 'Scoring settings';
+
+  @override
+  String get adminComingSoon => 'Coming soon';
+
+  @override
+  String get adminBackToGame => 'Back to the game';
+
+  @override
+  String get adminImagesTitle => 'Image pool';
+
+  @override
+  String get adminNewImage => 'New image';
+
+  @override
+  String adminTotalCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString records in total';
+  }
+
+  @override
+  String get adminColImage => 'Image';
+
+  @override
+  String get adminColTitle => 'Internal title';
+
+  @override
+  String get adminColKind => 'Type';
+
+  @override
+  String get adminColStatus => 'Status';
+
+  @override
+  String get adminColPlace => 'Era / region';
+
+  @override
+  String get adminColYears => 'Year range';
+
+  @override
+  String get adminColHints => 'Hints';
+
+  @override
+  String get adminStatusDraft => 'Draft';
+
+  @override
+  String get adminStatusReview => 'In review';
+
+  @override
+  String get adminStatusPublished => 'Published';
+
+  @override
+  String get adminNoAnswer => 'No answer';
+
+  @override
+  String get adminImagesEmpty => 'No images yet.';
+
+  @override
+  String get adminPagePrev => 'Previous';
+
+  @override
+  String get adminPageNext => 'Next';
+
+  @override
+  String adminPageRange(int from, int to, int total) {
+    return '$from–$to of $total';
+  }
+
+  @override
+  String get adminRetry => 'Try again';
+
+  @override
+  String get adminMfaPreparing => 'Getting ready…';
+
+  @override
+  String get adminMfaEnrollTitle => 'Set up two-step verification';
+
+  @override
+  String get adminMfaEnrollBody =>
+      'Scan the QR code with your authenticator app, then type the 6-digit code from the app below. If you cannot scan it, enter the secret key into the app by hand.';
+
+  @override
+  String get adminMfaQrSemantic => 'QR code for your authenticator app';
+
+  @override
+  String get adminMfaSecretLabel => 'Secret key';
+
+  @override
+  String get adminMfaCopy => 'Copy key';
+
+  @override
+  String get adminMfaCopied => 'Key copied';
+
+  @override
+  String get adminMfaVerifyTitle => 'Verification code';
+
+  @override
+  String get adminMfaVerifyBody =>
+      'Type the 6-digit code from your authenticator app to open the admin panel.';
+
+  @override
+  String get adminMfaCodeLabel => '6-digit code';
+
+  @override
+  String get adminMfaSubmit => 'Verify';
+
+  @override
+  String get adminMfaChecking => 'Verifying…';
+
+  @override
+  String get adminMfaErrorInvalid =>
+      'The code is wrong or has expired. Try the current code in your app.';
+
+  @override
+  String get adminMfaErrorRate =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get adminMfaErrorExpired => 'The verification timed out. Try again.';
+
+  @override
+  String get adminMfaErrorNetwork =>
+      'Could not connect. Check your internet and try again.';
+
+  @override
+  String get adminMfaErrorUnknown =>
+      'The verification could not be completed. Try again in a moment.';
+
+  @override
+  String get adminMfaSetupFailed => 'Setup could not be started.';
+
+  @override
+  String adminMfaLocked(int seconds) {
+    return 'You can try again in $seconds s';
+  }
 }

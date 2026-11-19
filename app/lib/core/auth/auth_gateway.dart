@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../captcha/captcha_provider.dart';
+import 'mfa_models.dart';
 
 /// Identity flow behind an abstraction (fakes in tests). Only primitives live
 /// here; the login rules (guest linking, e-mail fallback, "sign out the other
@@ -46,6 +47,17 @@ abstract class AuthGateway {
 
   /// Local sign-out, or (with [others]) every session except this one.
   Future<void> signOut({bool others = false});
+
+  /// Starts a TOTP enrolment (A8.1b): an unverified factor with its secret.
+  Future<MfaEnrollment> enrollTotp();
+
+  /// Challenges the factor and verifies [code]; the session becomes aal2.
+  Future<void> verifyTotp(String factorId, String code);
+
+  /// The user's factors (refreshes the session first).
+  Future<List<MfaFactorInfo>> listFactors();
+
+  Future<void> unenrollFactor(String factorId);
 }
 
 /// What the UI needs to know about the signed-in user.
@@ -254,4 +266,41 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<void> signOut({bool others = false}) => _auth.signOut(
     scope: others ? sb.SignOutScope.others : sb.SignOutScope.local,
   );
+
+  @override
+  Future<MfaEnrollment> enrollTotp() async {
+    final r = await _auth.mfa.enroll(
+      factorType: sb.FactorType.totp,
+      issuer: 'HistoGuessr',
+      friendlyName: 'HistoGuessr admin',
+    );
+    final totp = r.totp;
+    if (totp == null) throw const AuthFailure('no totp enrolment data');
+    return MfaEnrollment(factorId: r.id, uri: totp.uri, secret: totp.secret);
+  }
+
+  @override
+  Future<void> verifyTotp(String factorId, String code) async {
+    await _auth.mfa.challengeAndVerify(factorId: factorId, code: code);
+    // The session now carries aal2: tell the UI.
+    _local.add(_snapshotOf(_auth.currentUser));
+  }
+
+  @override
+  Future<List<MfaFactorInfo>> listFactors() async {
+    final r = await _auth.mfa.listFactors();
+    return [
+      for (final f in r.all)
+        MfaFactorInfo(
+          id: f.id,
+          isTotp: f.factorType == sb.FactorType.totp,
+          isVerified: f.status == sb.FactorStatus.verified,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> unenrollFactor(String factorId) async {
+    await _auth.mfa.unenroll(factorId);
+  }
 }

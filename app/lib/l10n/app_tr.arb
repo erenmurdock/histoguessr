@@ -780,5 +780,85 @@
   "profileDeleteConfirm": "Hesabı sil",
   "profileDeleteCancel": "Vazgeç",
   "profileDeleting": "Siliniyor…",
-  "profileReauthPrompt": "Güvenlik için tekrar giriş yap"
+  "profileReauthPrompt": "Güvenlik için tekrar giriş yap",
+  "errorAdminRequired": "Bu işlem için yönetici olmalısın.",
+  "errorMfaRequired": "Yönetici paneli için iki adımlı doğrulama gerekiyor.",
+  "errorInvalidLimit": "Sayfa boyutu geçersiz.",
+  "errorInvalidOffset": "Sayfa konumu geçersiz.",
+  "adminPanelMenu": "Yönetici paneli",
+  "adminBrandTag": "Yönetici",
+  "adminNavLabel": "Yönetici menüsü",
+  "adminNavImages": "Görseller",
+  "adminNavDaily": "Günlük takvim",
+  "adminNavReports": "Bildirilen hatalar",
+  "adminNavStats": "Oyun istatistikleri",
+  "adminNavScoring": "Puanlama ayarları",
+  "adminComingSoon": "Yakında",
+  "adminBackToGame": "Oyuna dön",
+  "adminImagesTitle": "Görsel havuzu",
+  "adminNewImage": "Yeni görsel",
+  "adminTotalCount": "Toplam {count} kayıt",
+  "@adminTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminColImage": "Görsel",
+  "adminColTitle": "İç başlık",
+  "adminColKind": "Tür",
+  "adminColStatus": "Durum",
+  "adminColPlace": "Dönem / bölge",
+  "adminColYears": "Yıl aralığı",
+  "adminColHints": "İpucu",
+  "adminStatusDraft": "Taslak",
+  "adminStatusReview": "İncelemede",
+  "adminStatusPublished": "Yayında",
+  "adminNoAnswer": "Cevap yok",
+  "adminImagesEmpty": "Henüz görsel yok.",
+  "adminPagePrev": "Önceki",
+  "adminPageNext": "Sonraki",
+  "adminPageRange": "{from}–{to} / {total}",
+  "@adminPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminRetry": "Tekrar dene",
+  "adminMfaPreparing": "Hazırlanıyor…",
+  "adminMfaEnrollTitle": "İki adımlı doğrulamayı kur",
+  "adminMfaEnrollBody": "Authenticator uygulamanla QR kodu tara, uygulamadaki 6 haneli kodu aşağıya yaz. QR kodu okuyamazsan gizli anahtarı uygulamaya elle gir.",
+  "adminMfaQrSemantic": "Authenticator uygulaması için QR kodu",
+  "adminMfaSecretLabel": "Gizli anahtar",
+  "adminMfaCopy": "Anahtarı kopyala",
+  "adminMfaCopied": "Anahtar kopyalandı",
+  "adminMfaVerifyTitle": "Doğrulama kodu",
+  "adminMfaVerifyBody": "Yönetici paneli için Authenticator uygulamandaki 6 haneli kodu yaz.",
+  "adminMfaCodeLabel": "6 haneli kod",
+  "adminMfaSubmit": "Doğrula",
+  "adminMfaChecking": "Doğrulanıyor…",
+  "adminMfaErrorInvalid": "Kod yanlış ya da süresi geçti. Uygulamadaki güncel kodu dene.",
+  "adminMfaErrorRate": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+  "adminMfaErrorExpired": "Doğrulama süresi doldu. Tekrar dene.",
+  "adminMfaErrorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+  "adminMfaErrorUnknown": "Doğrulama tamamlanamadı. Biraz sonra tekrar dene.",
+  "adminMfaSetupFailed": "Kurulum başlatılamadı.",
+  "adminMfaLocked": "{seconds} sn sonra tekrar deneyebilirsin",
+  "@adminMfaLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  }
 }

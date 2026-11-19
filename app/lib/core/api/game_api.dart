@@ -1,4 +1,5 @@
 import '../map/geo_point.dart';
+import 'models/admin_models.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/merge_models.dart';
@@ -6,7 +7,7 @@ import 'models/profile_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
-/// The only way the app talks to game logic: the 13 server RPCs (A3.2/A3.3/A5.5/A7.2/A7.3).
+/// The only way the app talks to game logic: the 15 server RPCs (A3.2/A3.3/A5.5/A7.2/A7.3/A8.1).
 /// Every method throws [GameError] (never a raw exception).
 abstract interface class GameApi {
   Future<FreeGameCount> countFreeGameImages(FreeGameFilters filters);
@@ -78,4 +79,13 @@ abstract interface class GameApi {
 
   /// A7.3: stores the language choice on the profile (best effort).
   Future<void> updateProfileLocale(String languageCode);
+
+  /// A8.1: is the caller an admin, is a TOTP factor verified, current aal.
+  /// Never throws for a signed-in caller; only used for menus and redirects.
+  Future<AdminStatus> getAdminStatus();
+
+  /// A8.1: one page of images WITH their answers (admin + aal2 only). Throws
+  /// [AdminRequired] for anyone who is not an admin and [MfaRequired] for an
+  /// admin session below aal2. The answers are secret: never log them.
+  Future<AdminImagePage> adminListImages({int limit = 50, int offset = 0});
 }

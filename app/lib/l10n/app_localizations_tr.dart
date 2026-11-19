@@ -1256,4 +1256,177 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileReauthPrompt => 'Güvenlik için tekrar giriş yap';
+
+  @override
+  String get errorAdminRequired => 'Bu işlem için yönetici olmalısın.';
+
+  @override
+  String get errorMfaRequired =>
+      'Yönetici paneli için iki adımlı doğrulama gerekiyor.';
+
+  @override
+  String get errorInvalidLimit => 'Sayfa boyutu geçersiz.';
+
+  @override
+  String get errorInvalidOffset => 'Sayfa konumu geçersiz.';
+
+  @override
+  String get adminPanelMenu => 'Yönetici paneli';
+
+  @override
+  String get adminBrandTag => 'Yönetici';
+
+  @override
+  String get adminNavLabel => 'Yönetici menüsü';
+
+  @override
+  String get adminNavImages => 'Görseller';
+
+  @override
+  String get adminNavDaily => 'Günlük takvim';
+
+  @override
+  String get adminNavReports => 'Bildirilen hatalar';
+
+  @override
+  String get adminNavStats => 'Oyun istatistikleri';
+
+  @override
+  String get adminNavScoring => 'Puanlama ayarları';
+
+  @override
+  String get adminComingSoon => 'Yakında';
+
+  @override
+  String get adminBackToGame => 'Oyuna dön';
+
+  @override
+  String get adminImagesTitle => 'Görsel havuzu';
+
+  @override
+  String get adminNewImage => 'Yeni görsel';
+
+  @override
+  String adminTotalCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Toplam $countString kayıt';
+  }
+
+  @override
+  String get adminColImage => 'Görsel';
+
+  @override
+  String get adminColTitle => 'İç başlık';
+
+  @override
+  String get adminColKind => 'Tür';
+
+  @override
+  String get adminColStatus => 'Durum';
+
+  @override
+  String get adminColPlace => 'Dönem / bölge';
+
+  @override
+  String get adminColYears => 'Yıl aralığı';
+
+  @override
+  String get adminColHints => 'İpucu';
+
+  @override
+  String get adminStatusDraft => 'Taslak';
+
+  @override
+  String get adminStatusReview => 'İncelemede';
+
+  @override
+  String get adminStatusPublished => 'Yayında';
+
+  @override
+  String get adminNoAnswer => 'Cevap yok';
+
+  @override
+  String get adminImagesEmpty => 'Henüz görsel yok.';
+
+  @override
+  String get adminPagePrev => 'Önceki';
+
+  @override
+  String get adminPageNext => 'Sonraki';
+
+  @override
+  String adminPageRange(int from, int to, int total) {
+    return '$from–$to / $total';
+  }
+
+  @override
+  String get adminRetry => 'Tekrar dene';
+
+  @override
+  String get adminMfaPreparing => 'Hazırlanıyor…';
+
+  @override
+  String get adminMfaEnrollTitle => 'İki adımlı doğrulamayı kur';
+
+  @override
+  String get adminMfaEnrollBody =>
+      'Authenticator uygulamanla QR kodu tara, uygulamadaki 6 haneli kodu aşağıya yaz. QR kodu okuyamazsan gizli anahtarı uygulamaya elle gir.';
+
+  @override
+  String get adminMfaQrSemantic => 'Authenticator uygulaması için QR kodu';
+
+  @override
+  String get adminMfaSecretLabel => 'Gizli anahtar';
+
+  @override
+  String get adminMfaCopy => 'Anahtarı kopyala';
+
+  @override
+  String get adminMfaCopied => 'Anahtar kopyalandı';
+
+  @override
+  String get adminMfaVerifyTitle => 'Doğrulama kodu';
+
+  @override
+  String get adminMfaVerifyBody =>
+      'Yönetici paneli için Authenticator uygulamandaki 6 haneli kodu yaz.';
+
+  @override
+  String get adminMfaCodeLabel => '6 haneli kod';
+
+  @override
+  String get adminMfaSubmit => 'Doğrula';
+
+  @override
+  String get adminMfaChecking => 'Doğrulanıyor…';
+
+  @override
+  String get adminMfaErrorInvalid =>
+      'Kod yanlış ya da süresi geçti. Uygulamadaki güncel kodu dene.';
+
+  @override
+  String get adminMfaErrorRate =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get adminMfaErrorExpired => 'Doğrulama süresi doldu. Tekrar dene.';
+
+  @override
+  String get adminMfaErrorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get adminMfaErrorUnknown =>
+      'Doğrulama tamamlanamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get adminMfaSetupFailed => 'Kurulum başlatılamadı.';
+
+  @override
+  String adminMfaLocked(int seconds) {
+    return '$seconds sn sonra tekrar deneyebilirsin';
+  }
 }
