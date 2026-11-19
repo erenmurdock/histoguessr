@@ -1,0 +1,136 @@
+import 'dart:async';
+
+import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
+/// In-memory [AuthGateway] with a call log and scripted failures.
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway({
+    String? userId = 'guest-user-0001',
+    bool anonymous = true,
+    String? email,
+    String? name,
+  }) {
+    if (userId != null) {
+      _snap = AuthSnapshot(
+        userId: userId,
+        isAnonymous: anonymous,
+        email: email,
+        name: name,
+      );
+    }
+  }
+
+  AuthSnapshot? _snap;
+  final _changes = StreamController<AuthSnapshot?>.broadcast();
+
+  /// Calls in order, e.g. `updateEmail:a@b.c`, `signOut:others`.
+  final List<String> calls = [];
+
+  /// Captcha tokens received by `signInAnonymously` / `sendEmailOtp`, in order.
+  final List<String?> anonymousTokens = [];
+  final List<String?> otpTokens = [];
+
+  /// Addresses that already belong to an account (`email_exists`).
+  final Set<String> registered = {};
+
+  /// Thrown (once cleared by the test) by the named primitive.
+  final Map<String, Object> failures = {};
+
+  /// What a successful exchange turns the session into.
+  AuthSnapshot? afterExchange;
+
+  /// When set, `signInAnonymously` waits for it (a slow sign-in).
+  Completer<void>? anonymousGate;
+
+  void _maybeFail(String name) {
+    final f = failures[name];
+    if (f != null) throw f;
+  }
+
+  void set(AuthSnapshot? s) {
+    _snap = s;
+    _changes.add(s);
+  }
+
+  int count(String call) => calls.where((c) => c == call).length;
+
+  @override
+  String? get currentUserId => _snap?.userId;
+
+  @override
+  bool get isAnonymous => _snap?.isAnonymous ?? false;
+
+  @override
+  AuthSnapshot? get snapshot => _snap;
+
+  @override
+  Stream<AuthSnapshot?> get snapshotChanges => _changes.stream;
+
+  @override
+  Future<void> signInAnonymously({String? captchaToken}) async {
+    calls.add('signInAnonymously');
+    anonymousTokens.add(captchaToken);
+    await anonymousGate?.future;
+    _maybeFail('signInAnonymously');
+    set(const AuthSnapshot(userId: 'new-guest-0002', isAnonymous: true));
+  }
+
+  @override
+  Future<void> startGoogleLink(String redirectTo) async {
+    calls.add('startGoogleLink');
+    _maybeFail('startGoogleLink');
+  }
+
+  @override
+  Future<void> startGoogleSignIn(String redirectTo) async {
+    calls.add('startGoogleSignIn');
+    _maybeFail('startGoogleSignIn');
+  }
+
+  @override
+  Future<void> updateEmail(String email, String redirectTo) async {
+    calls.add('updateEmail:$email');
+    _maybeFail('updateEmail');
+    if (registered.contains(email)) {
+      throw sb.AuthException(
+        'secret detail',
+        statusCode: '422',
+        code: 'email_exists',
+      );
+    }
+  }
+
+  @override
+  Future<void> sendEmailOtp(
+    String email,
+    String redirectTo, {
+    required bool createUser,
+    String? captchaToken,
+  }) async {
+    calls.add('otp:$email:${createUser ? 'create' : 'existing'}');
+    otpTokens.add(captchaToken);
+    _maybeFail('sendEmailOtp');
+  }
+
+  @override
+  Future<void> exchangeFromUrl(Uri uri) async {
+    calls.add('exchange');
+    _maybeFail('exchange');
+    final next = afterExchange;
+    if (next != null) set(next);
+  }
+
+  @override
+  Future<void> refreshSession() async {
+    calls.add('refresh');
+    _maybeFail('refresh');
+  }
+
+  @override
+  Future<void> signOut({bool others = false}) async {
+    calls.add(others ? 'signOut:others' : 'signOut');
+    _maybeFail('signOut');
+    if (!others) set(null);
+  }
+}

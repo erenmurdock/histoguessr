@@ -1,10 +1,12 @@
 import '../map/geo_point.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
+import 'models/merge_models.dart';
+import 'models/profile_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
-/// The only way the app talks to game logic: the 8 server RPCs (A3.2/A3.3/A5.5).
+/// The only way the app talks to game logic: the 13 server RPCs (A3.2/A3.3/A5.5/A7.2/A7.3).
 /// Every method throws [GameError] (never a raw exception).
 abstract interface class GameApi {
   Future<FreeGameCount> countFreeGameImages(FreeGameFilters filters);
@@ -42,4 +44,38 @@ abstract interface class GameApi {
   /// Mode, daily date and region filter of the player's own game. Throws
   /// [GameNotFound] when the game does not exist or belongs to someone else.
   Future<GameMeta> getGameMeta(String gameId);
+
+  /// A7.2: a guest's single-use transfer token (30 minutes). Throws
+  /// [NotAnonymous] for a permanent account and [TooManyTickets] past 5 valid
+  /// tickets. The token is a secret: never log or show it.
+  Future<String> createMergeTicket();
+
+  /// A7.2: moves the guest's games to the signed-in permanent account.
+  /// Throws [TicketInvalid] for every unusable token and [NotPermanent] for
+  /// a guest caller.
+  Future<MergeResult> claimMergeTicket(String token);
+
+  /// Number of the player's own games (own-readable `games`, no RPC); used to
+  /// skip ticket creation for a guest who never played (A7.2).
+  Future<int> countOwnGames();
+
+  /// A7.3: numbers for the profile page (completed games only). Throws
+  /// [NotPermanent] for a guest.
+  Future<ProfileOverview> getProfileOverview();
+
+  /// A7.3: everything stored about the account as a JSON document. Contains
+  /// personal data: never log it.
+  Future<Map<String, dynamic>> exportMyData();
+
+  /// A7.3: deletes the account for good. Sends the constant confirmation
+  /// the server wants; the typed confirmation word is checked by the caller.
+  /// Throws [ReauthRequired], [AdminAccount], [NotPermanent].
+  Future<void> deleteMyAccount();
+
+  /// A7.3: sets the display name (trimmed, 2-30 characters, no control
+  /// characters). Throws [InvalidDisplayName].
+  Future<void> updateDisplayName(String name);
+
+  /// A7.3: stores the language choice on the profile (best effort).
+  Future<void> updateProfileLocale(String languageCode);
 }

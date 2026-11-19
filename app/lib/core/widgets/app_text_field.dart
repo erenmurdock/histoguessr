@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_sizes.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
+
+/// Single-line text field with a label above it (A7.1a, login e-mail).
+/// Height 50, radius 12, strong border, accent border while focused; an
+/// [errorText] shows below in the danger colour and is announced.
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hintText,
+    this.errorText,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.focusNode,
+    this.enabled = true,
+    this.onSubmitted,
+    this.onChanged,
+    this.inputFormatters,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hintText;
+  final String? errorText;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final FocusNode? focusNode;
+  final bool enabled;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final List<TextInputFormatter>? inputFormatters;
+
+  OutlineInputBorder _border(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.r12),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final hasError = errorText != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.label.copyWith(
+            fontSize: 13,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.s8),
+        SizedBox(
+          height: AppSizes.textFieldHeight,
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            enabled: enabled,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            autofillHints: autofillHints,
+            onSubmitted: onSubmitted,
+            onChanged: onChanged,
+            inputFormatters: inputFormatters,
+            cursorColor: AppColors.accent,
+            style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: AppTextStyles.body.copyWith(
+                color: AppColors.textMuted,
+              ),
+              filled: true,
+              fillColor: AppColors.background,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s16,
+              ),
+              enabledBorder: _border(
+                hasError ? AppColors.danger : AppColors.borderStrong,
+              ),
+              disabledBorder: _border(AppColors.border),
+              focusedBorder: _border(
+                hasError ? AppColors.danger : AppColors.accent,
+                width: AppSizes.focusRingWidth,
+              ),
+            ),
+          ),
+        ),
+        if (hasError) ...[
+          const SizedBox(height: AppSpacing.s6),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              errorText!,
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.danger),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

@@ -30,6 +30,11 @@ abstract final class AppSizes {
   static const double guessSidebarWidth = 380;
   static const double guessStackBreakpoint = 900;
 
+  /// Profile page (A7.3): left column width and avatar size.
+  static const double profileSidebarWidth = 340;
+  static const double profileAvatar = 64;
+  static const double profileTwoColumnBreakpoint = 900;
+
   /// Enlarged map panel (A5.3c): fractions of the photo area (width and
   /// height), the level used first, the gap to the photo corner, the size
   /// change animation and the shadow.
@@ -48,6 +53,11 @@ abstract final class AppSizes {
   /// panel gives the real working area.
   static const double whereMapTinyHeight = 160;
   static const double mapCompactAttributionWidth = 320;
+
+  /// Login screen (A7.1a): card width, text field height, backdrop blur.
+  static const double loginCardMaxWidth = 440;
+  static const double textFieldHeight = 50;
+  static const double loginBackdropBlur = 40;
 
   /// Round result screen (A5.4).
   static const double resultMapAspectRatio = 11 / 6;

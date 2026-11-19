@@ -15,11 +15,14 @@ class _FakeAuth implements AuthGateway {
   bool get isAnonymous => true;
 
   @override
-  Future<void> signInAnonymously() async {
+  Future<void> signInAnonymously({String? captchaToken}) async {
     signIns++;
     if (fail) throw StateError('boom');
     userId = '12345678-aaaa-bbbb-cccc-000000000000';
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 void main() {

@@ -859,4 +859,401 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dailyBackToDaily => 'Günlük sayfasına dön';
+
+  @override
+  String get loginTitle => 'Skorunu kaydet';
+
+  @override
+  String get loginSubtitle =>
+      'Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.';
+
+  @override
+  String get loginGoogle => 'Google ile devam et';
+
+  @override
+  String get loginOr => 'veya';
+
+  @override
+  String get loginEmailLabel => 'E-posta adresin';
+
+  @override
+  String get loginEmailHint => 'ad@ornek.com';
+
+  @override
+  String get loginEmailInvalid => 'Geçerli bir e-posta adresi yaz.';
+
+  @override
+  String get loginSend => 'Giriş bağlantısı gönder';
+
+  @override
+  String get loginSending => 'Gönderiliyor…';
+
+  @override
+  String loginSendCooldown(int seconds) {
+    return 'Tekrar gönder ($seconds sn)';
+  }
+
+  @override
+  String get loginNoPassword =>
+      'Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.';
+
+  @override
+  String get loginGuestEmailNote =>
+      'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.';
+
+  @override
+  String get loginSentTitle => 'Bağlantı gönderildi';
+
+  @override
+  String loginSentBody(String email) {
+    return '$email adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.';
+  }
+
+  @override
+  String get loginUseOther => 'Farklı bir adres kullan';
+
+  @override
+  String get loginGuest => 'Misafir olarak devam et';
+
+  @override
+  String get loginLegal =>
+      'Devam ederek Kullanım Koşulları\'nı ve KVKK Aydınlatma Metni\'ni okuduğunu kabul edersin.';
+
+  @override
+  String get loginClose => 'Kapat';
+
+  @override
+  String get loginAlreadySignedIn => 'Zaten giriş yaptın.';
+
+  @override
+  String get authCallbackWorking => 'Giriş tamamlanıyor…';
+
+  @override
+  String get authConflictTitle => 'Bu Google hesabı zaten kayıtlı';
+
+  @override
+  String get authConflictBody =>
+      'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.';
+
+  @override
+  String get authConflictWarning => 'Misafir oyunların bu hesaba aktarılacak.';
+
+  @override
+  String get authConflictSignIn => 'Bu hesapla giriş yap';
+
+  @override
+  String get authConflictCancel => 'Vazgeç';
+
+  @override
+  String get authFailedTitle => 'Giriş tamamlanamadı';
+
+  @override
+  String get authBackToLogin => 'Giriş sayfasına dön';
+
+  @override
+  String get authErrorRateLimited =>
+      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get authErrorInvalidEmail => 'Geçerli bir e-posta adresi yaz.';
+
+  @override
+  String get authErrorIdentityConflict =>
+      'Bu hesap başka bir kullanıcıya bağlı.';
+
+  @override
+  String get authErrorExpiredLink =>
+      'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
+
+  @override
+  String get authErrorWrongBrowser =>
+      'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.';
+
+  @override
+  String get authErrorCancelled => 'Giriş iptal edildi.';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'Bu giriş yöntemi şu an kullanılamıyor.';
+
+  @override
+  String get authErrorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get authErrorUnknown => 'Giriş yapılamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get authSignIn => 'Giriş yap';
+
+  @override
+  String get authMenuLabel => 'Hesap menüsü';
+
+  @override
+  String get authSignOut => 'Çıkış yap';
+
+  @override
+  String get authSavePrompt => 'Skorunu kaydetmek için giriş yap';
+
+  @override
+  String get sessionErrorMessage =>
+      'Bağlantı kurulamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get sessionRetry => 'Tekrar dene';
+
+  @override
+  String get sessionLoading => 'Bağlanılıyor';
+
+  @override
+  String get captchaFailedMessage =>
+      'Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar dene.';
+
+  @override
+  String get captchaScriptBlocked =>
+      'Doğrulama kutusu yüklenemedi. Reklam/izleyici engelleyicini kapatıp sayfayı yenile.';
+
+  @override
+  String get captchaChallengeTitle => 'Güvenlik doğrulaması';
+
+  @override
+  String get captchaChallengeSemantic =>
+      'Güvenlik doğrulaması gerekiyor. Ekranın altındaki kutuyu işaretle.';
+
+  @override
+  String get errorNotAnonymous =>
+      'Bu işlem yalnızca misafir oturumu için geçerli.';
+
+  @override
+  String get errorNotPermanent =>
+      'Oyunları aktarmak için bir hesapla giriş yapmalısın.';
+
+  @override
+  String get errorTooManyTickets =>
+      'Çok fazla aktarım isteği. Biraz sonra tekrar dene.';
+
+  @override
+  String get errorTicketInvalid => 'Misafir oyunları aktarılamadı.';
+
+  @override
+  String mergeMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Misafir oyunlarından $count tanesi hesabına aktarıldı.',
+      one: 'Misafir oyunlarından 1 tanesi hesabına aktarıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeSkippedDaily => 'Aynı güne ait günlük oyun aktarılmadı.';
+
+  @override
+  String get mergeFailed => 'Misafir oyunları aktarılamadı.';
+
+  @override
+  String get errorConfirmMismatch => 'Onay kelimesi doğru değil.';
+
+  @override
+  String get errorReauthRequired =>
+      'Güvenlik için tekrar giriş yapman gerekiyor.';
+
+  @override
+  String get errorAdminAccount =>
+      'Yönetici hesapları buradan silinemez. Önce yönetici yetkisinin kaldırılması gerekir.';
+
+  @override
+  String get errorInvalidDisplayName =>
+      'Görünen ad 2–30 karakter olmalı ve kontrol karakteri içermemeli.';
+
+  @override
+  String get loginReauthTitle => 'Güvenlik için tekrar giriş yap';
+
+  @override
+  String get loginReauthBody =>
+      'Bu işlem için kimliğini yeniden doğrulaman gerekiyor. Giriş yaptıktan sonra profiline dönersin ve işlemi sen tekrar başlatırsın.';
+
+  @override
+  String get authProfile => 'Profil';
+
+  @override
+  String get accountDeleted => 'Hesabın silindi.';
+
+  @override
+  String profileMemberSince(String date) {
+    return '$date\'dan beri oynuyor';
+  }
+
+  @override
+  String get profileAvatarSemantic => 'Profil resmi';
+
+  @override
+  String get profileNoName => 'Oyuncu';
+
+  @override
+  String get profileSettings => 'Ayarlar';
+
+  @override
+  String get profileDisplayName => 'Görünen ad';
+
+  @override
+  String get profileDisplayNameHint => 'Adın';
+
+  @override
+  String get profileSave => 'Kaydet';
+
+  @override
+  String get profileSaving => 'Kaydediliyor…';
+
+  @override
+  String get profileSaved => 'Kaydedildi.';
+
+  @override
+  String get profileNameTooShort => 'En az 2 karakter olmalı.';
+
+  @override
+  String get profileNameTooLong => 'En çok 30 karakter olabilir.';
+
+  @override
+  String get profileNameControl => 'Kontrol karakteri kullanılamaz.';
+
+  @override
+  String get profileLanguage => 'Dil';
+
+  @override
+  String get profileLanguageTr => 'Türkçe';
+
+  @override
+  String get profileLanguageEn => 'English';
+
+  @override
+  String get profileExport => 'Verilerimi indir';
+
+  @override
+  String get profileExporting => 'Hazırlanıyor…';
+
+  @override
+  String get profileExported => 'Verilerin indirildi.';
+
+  @override
+  String get profileExportFailed => 'Dosya indirilemedi. Tekrar dene.';
+
+  @override
+  String get profileDelete => 'Hesabımı sil';
+
+  @override
+  String get profileRetry => 'Tekrar dene';
+
+  @override
+  String get profileStatGames => 'Oynanan oyun';
+
+  @override
+  String get profileStatAverage => 'Ortalama puan';
+
+  @override
+  String get profileStatBest => 'En iyi oyun';
+
+  @override
+  String get profileStatStreak => 'Günlük seri';
+
+  @override
+  String profileStatStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatNone => '—';
+
+  @override
+  String get profileEraTitle => 'Dönemlere göre başarın';
+
+  @override
+  String get profileEraSubtitle => 'Tur başına ortalama puan (en çok 10.000)';
+
+  @override
+  String get profileEraNoData => '—';
+
+  @override
+  String profileEraBestWorst(String best, String worst) {
+    return 'En güçlü dönemin $best, en zayıf dönemin $worst. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.';
+  }
+
+  @override
+  String get profileEraGeneric =>
+      'Farklı dönemlerden oyunlar oynadıkça güçlü ve zayıf yönlerin burada görünür.';
+
+  @override
+  String get profileRecentTitle => 'Son oyunlar';
+
+  @override
+  String get profileRecentDaily => 'Günlük Meydan Okuma';
+
+  @override
+  String profileRecentFree(String filters) {
+    return 'Serbest · $filters';
+  }
+
+  @override
+  String profileRecentFilters(String eras, String region) {
+    return '$eras, $region';
+  }
+
+  @override
+  String get profileRecentOpen => 'Oyunun sonucunu aç';
+
+  @override
+  String get profileEmptyTitle => 'Henüz tamamlanmış oyunun yok';
+
+  @override
+  String get profileEmptyBody =>
+      'İlk oyununu bitirdiğinde istatistiklerin, günlük serin ve dönemlere göre başarın burada görünür.';
+
+  @override
+  String get profileEmptyPlay => 'Oyna';
+
+  @override
+  String get profileDeleteTitle => 'Hesabını silmek üzeresin';
+
+  @override
+  String get profileDeleteBody =>
+      'Bu işlem geri alınamaz. Şunlar kalıcı olarak silinir:';
+
+  @override
+  String get profileDeleteItemProfile => 'Profilin ve görünen adın';
+
+  @override
+  String get profileDeleteItemGames => 'Tüm oyunların, turların ve tahminlerin';
+
+  @override
+  String get profileDeleteItemSessions => 'Tüm cihazlardaki oturumların';
+
+  @override
+  String profileDeletePrompt(String word) {
+    return 'Onaylamak için aşağıya $word yaz.';
+  }
+
+  @override
+  String get profileDeleteWord => 'SİL';
+
+  @override
+  String get profileDeleteField => 'Onay kelimesi';
+
+  @override
+  String get profileDeleteConfirm => 'Hesabı sil';
+
+  @override
+  String get profileDeleteCancel => 'Vazgeç';
+
+  @override
+  String get profileDeleting => 'Siliniyor…';
+
+  @override
+  String get profileReauthPrompt => 'Güvenlik için tekrar giriş yap';
 }

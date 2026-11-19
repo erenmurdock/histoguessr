@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+import 'package:histoguessr/app/app_router.dart';
+import 'package:histoguessr/core/auth/auth_gateway.dart';
+
+import '../../helpers/fake_auth_gateway.dart';
+import '../../helpers/fake_game_api.dart';
+import '../play_setup/play_setup_test_env.dart';
+
+void main() {
+  group('guest', () {
+    testWidgets('/oyna shows "Giriş yap" and opens the login with the page', (
+      tester,
+    ) async {
+      final env = PlayEnv();
+      await env.open(tester);
+      expect(find.text('Giriş yap'), findsOneWidget);
+      await tester.tap(find.text('Giriş yap'));
+      await env.settle(tester);
+      expect(env.path, '/giris');
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.queryParameters,
+        {'donus': '/oyna'},
+      );
+    });
+
+    testWidgets('/gunluk too, keeping its own path', (tester) async {
+      final env = PlayEnv(initialLocation: AppRoutes.daily);
+      env.api.dailyStatuses.add(makeDailyStatus());
+      await env.open(tester);
+      await tester.tap(find.text('Giriş yap'));
+      await env.settle(tester);
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.queryParameters,
+        {'donus': '/gunluk'},
+      );
+    });
+
+    testWidgets('360 px: no overflow with the button in the bar', (
+      tester,
+    ) async {
+      final env = PlayEnv();
+      await env.open(tester, size: const Size(360, 800));
+      expect(tester.takeException(), isNull);
+      expect(find.text('Giriş yap'), findsOneWidget);
+    });
+  });
+
+  group('permanent account', () {
+    testWidgets('shows the initial as an avatar and a sign-out menu (S9)', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway(
+        anonymous: false,
+        email: 'eren@example.com',
+        name: 'Eren Makraç',
+      );
+      final env = PlayEnv(authGateway: gw);
+      await env.open(tester);
+      expect(find.text('Giriş yap'), findsNothing);
+      expect(find.text('E'), findsOneWidget);
+
+      await tester.tap(find.text('E'));
+      await tester.pump();
+      expect(find.text('Çıkış yap'), findsOneWidget);
+      expect(find.text('Profil'), findsOneWidget);
+      await tester.tap(find.text('Çıkış yap'));
+      await env.settle(tester);
+      expect(gw.calls, ['signOut', 'signInAnonymously']);
+      expect(gw.isAnonymous, isTrue);
+      expect(env.path, '/oyna');
+    });
+
+    testWidgets('the avatar has a semantic label', (tester) async {
+      final gw = FakeAuthGateway(anonymous: false, email: 'eren@example.com');
+      final env = PlayEnv(authGateway: gw);
+      await env.open(tester);
+      final handle = tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Hesap menüsü'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  test('avatar initial: name first, else e-mail; Turkish upper case', () {
+    String of({String? name, String? email}) => AuthSnapshot(
+      userId: 'u',
+      isAnonymous: false,
+      name: name,
+      email: email,
+    ).initial;
+    expect(of(name: 'Eren Makraç', email: 'm@x.co'), 'E');
+    expect(of(email: 'makrac@x.co'), 'M');
+    expect(of(name: 'ilker', email: 'a@x.co'), 'İ');
+    expect(of(name: 'ışık'), 'I');
+    expect(of(name: 'şule'), 'Ş');
+    expect(of(name: '  ', email: 'ç@x.co'), 'Ç');
+  });
+
+  test('snapshot from a user: metadata name, else identity, else none', () {
+    sb.User user({Map<String, dynamic>? meta, List<sb.UserIdentity>? ids}) =>
+        sb.User(
+          id: 'u1',
+          appMetadata: const {},
+          userMetadata: meta,
+          aud: 'authenticated',
+          createdAt: '2026-11-18T00:00:00Z',
+          email: 'makrac@x.co',
+          identities: ids,
+        );
+    sb.UserIdentity google(Map<String, dynamic> data) => sb.UserIdentity(
+      id: 'i1',
+      userId: 'u1',
+      identityData: data,
+      identityId: 'i1',
+      provider: 'google',
+      createdAt: '2026-11-18T00:00:00Z',
+      lastSignInAt: '2026-11-18T00:00:00Z',
+    );
+
+    expect(
+      authSnapshotFromUser(user(meta: {'full_name': 'Eren', 'name': 'X'}))
+          ?.name,
+      'Eren',
+    );
+    expect(authSnapshotFromUser(user(meta: {'name': 'Eren'}))?.name, 'Eren');
+    // Right after linking: metadata empty, the identity has the name.
+    final fromIdentity = authSnapshotFromUser(
+      user(
+        meta: {},
+        ids: [
+          google({'name': 'Eren Makraç'}),
+        ],
+      ),
+    );
+    expect(fromIdentity?.name, 'Eren Makraç');
+    expect(fromIdentity?.initial, 'E');
+    // Nothing anywhere: the e-mail's first letter.
+    expect(authSnapshotFromUser(user())?.initial, 'M');
+    expect(authSnapshotFromUser(null), isNull);
+  });
+
+  test('AuthSnapshot.initial', () {
+    expect(
+      const AuthSnapshot(userId: 'u', isAnonymous: false, name: 'ayşe').initial,
+      'A',
+    );
+    expect(
+      const AuthSnapshot(
+        userId: 'u',
+        isAnonymous: false,
+        email: 'b@x.co',
+      ).initial,
+      'B',
+    );
+    expect(const AuthSnapshot(userId: 'u', isAnonymous: false).initial, '?');
+  });
+}

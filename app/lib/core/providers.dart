@@ -1,9 +1,17 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'api/game_api.dart';
 import 'api/supabase_game_api.dart';
 import 'auth/auth_gateway.dart';
+import 'auth/auth_service.dart';
+import 'auth/login_intent_storage.dart';
+import 'auth/merge_service.dart';
+import 'auth/merge_ticket_storage.dart';
+import 'captcha/captcha_config.dart';
+import 'captcha/captcha_factory.dart';
+import 'captcha/captcha_provider.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
 
@@ -22,10 +30,104 @@ final authGatewayProvider = Provider<AuthGateway>(
   (ref) => SupabaseAuthGateway(ref.watch(supabaseClientProvider).auth),
 );
 
-/// Current session; signs in anonymously first when there is none.
-final sessionProvider = FutureProvider<SessionInfo>(
-  (ref) => ensureSession(ref.watch(authGatewayProvider)),
+/// Language/title/visibility shared with the Turnstile widget (A7.1b).
+final captchaUiProvider = Provider<CaptchaUi>((ref) => CaptchaUi());
+
+/// CAPTCHA tokens for protected auth calls. Off without a site key (debug);
+/// a release build without a key fails at start-up (see `ensureSupabaseInitialized`).
+final captchaProvider = Provider<CaptchaProvider>(
+  (ref) => buildCaptchaProvider(
+    CaptchaConfig.fromEnvironment(isRelease: kReleaseMode),
+    ref.watch(captchaUiProvider),
+  ),
 );
+
+/// Current session; signs in anonymously first when there is none.
+///
+/// No automatic retry (Riverpod 3 retries failed providers by default): a
+/// failed anonymous sign-in (429, network) must not hammer the auth endpoint;
+/// the user presses "Try again" (`SessionGate`).
+final sessionProvider = FutureProvider<SessionInfo>(
+  (ref) => ensureSession(
+    ref.watch(authGatewayProvider),
+    captcha: ref.watch(captchaProvider),
+  ),
+  retry: (retryCount, error) => null,
+);
+
+/// Login rules (A7.1a); tests override [authGatewayProvider].
+final authServiceProvider = Provider<AuthService>(
+  (ref) => AuthService(
+    ref.watch(authGatewayProvider),
+    ref.watch(captchaProvider),
+    ref.watch(mergeTicketStorageProvider),
+  ),
+);
+
+/// Guest -> account game transfer (A7.2); tests override the storage / API.
+final mergeTicketStorageProvider = Provider<MergeTicketStorage>(
+  (ref) => const MergeTicketStorage(),
+);
+
+final mergeServiceProvider = Provider<MergeService>(
+  (ref) => MergeService(
+    gateway: ref.watch(authGatewayProvider),
+    api: ref.watch(gameApiProvider),
+    storage: ref.watch(mergeTicketStorageProvider),
+    clock: DateTime.now,
+  ),
+);
+
+/// Result of the transfer after the last sign-in, shown once by the page the
+/// user lands on (A7.2). Null = nothing to say.
+final mergeOutcomeProvider =
+    NotifierProvider<MergeOutcomeNotifier, MergeOutcome?>(
+      MergeOutcomeNotifier.new,
+    );
+
+class MergeOutcomeNotifier extends Notifier<MergeOutcome?> {
+  @override
+  MergeOutcome? build() => null;
+
+  void set(MergeOutcome? outcome) => state = outcome;
+}
+
+/// One-off notices shown by the next page's top bar after an account change
+/// (A7.3). Null = nothing to say.
+enum AccountNotice { deleted }
+
+final accountNoticeProvider =
+    NotifierProvider<AccountNoticeNotifier, AccountNotice?>(
+      AccountNoticeNotifier.new,
+    );
+
+class AccountNoticeNotifier extends Notifier<AccountNotice?> {
+  @override
+  AccountNotice? build() => null;
+
+  void set(AccountNotice? notice) => state = notice;
+}
+
+/// The signed-in user for the UI (null = no session yet). Seeded with the
+/// current user, then follows every auth change.
+final authSnapshotProvider = StreamProvider<AuthSnapshot?>((ref) async* {
+  final gateway = ref.watch(authGatewayProvider);
+  yield gateway.snapshot;
+  yield* gateway.snapshotChanges;
+});
+
+final loginIntentStorageProvider = Provider<LoginIntentStorage>(
+  (ref) => const LoginIntentStorage(),
+);
+
+/// Where Google / the mail link return to: same origin, fixed path, no query
+/// (the return page is kept in [LoginIntentStorage], not in the URL).
+final authRedirectUrlProvider = Provider<String>(
+  (ref) => '${Uri.base.origin}/giris/donus',
+);
+
+/// The URL the callback page was opened with (tests inject one).
+final callbackUriProvider = Provider<Uri>((ref) => Uri.base);
 
 final gameApiProvider = Provider<GameApi>(
   (ref) => SupabaseGameApi.fromClient(ref.watch(supabaseClientProvider)),

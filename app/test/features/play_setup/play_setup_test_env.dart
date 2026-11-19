@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
@@ -14,6 +16,8 @@ import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 import 'package:histoguessr/features/play_setup/play_setup_storage.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
+
+import 'package:histoguessr/core/captcha/captcha_provider.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../game_over/game_over_test_env.dart' show FakeShareActions;
@@ -66,6 +70,8 @@ class PlayEnv {
     PlaySetup? saved,
     String initialLocation = AppRoutes.play,
     bool redirectHome = false,
+    this.authGateway,
+    this.captcha,
   }) : storage = FakePlayStorage(saved) {
     router = buildRouter(
       home: (_) => const Text('home page'),
@@ -76,6 +82,13 @@ class PlayEnv {
   }
 
   final Locale locale;
+
+  /// When set, the real auth providers run on this gateway (default: a guest
+  /// snapshot is injected).
+  final AuthGateway? authGateway;
+
+  /// When set, replaces the (disabled) CAPTCHA provider.
+  final CaptchaProvider? captcha;
   final FakeGameApi api = FakeGameApi();
   final FakePlayStorage storage;
   final FakeClock clock = FakeClock(t0);
@@ -87,7 +100,16 @@ class PlayEnv {
   String get path => router.routerDelegate.currentConfiguration.uri.path;
 
   List<Override> get overrides => [
-    ...guessOverrides(api: api, clock: clock, ticker: ticker),
+    ...guessOverrides(
+      api: api,
+      clock: clock,
+      ticker: ticker,
+      guestHeader: authGateway == null,
+      fakeSession: authGateway == null,
+    ),
+    if (authGateway != null)
+      authGatewayProvider.overrideWithValue(authGateway!),
+    if (captcha != null) captchaProvider.overrideWithValue(captcha!),
     playSetupStorageProvider.overrideWithValue(storage),
     shareActionsProvider.overrideWithValue(share),
     siteNameProvider.overrideWithValue('histoguessr.test'),

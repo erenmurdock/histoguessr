@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
@@ -40,12 +42,30 @@ class FakeShareActions implements ShareActions {
     saved.add((bytes: bytes, name: fileName));
     return true;
   }
+
+  /// Files saved through [saveFile] (A7.3 data download).
+  final List<({Uint8List bytes, String name, String mime})> files = [];
+  bool saveFails = false;
+
+  @override
+  Future<bool> saveFile(
+    Uint8List bytes,
+    String fileName,
+    String mimeType,
+  ) async {
+    if (saveFails) return false;
+    files.add((bytes: bytes, name: fileName, mime: mimeType));
+    return true;
+  }
 }
 
 class GameOverEnv {
-  GameOverEnv({this.locale = const Locale('tr')});
+  GameOverEnv({this.locale = const Locale('tr'), this.authGateway});
 
   final Locale locale;
+
+  /// When set, the real auth providers run on it (default: guest snapshot).
+  final AuthGateway? authGateway;
   final FakeGameApi api = FakeGameApi();
   final FakeClock clock = FakeClock(t0);
   final FakeTicker ticker = FakeTicker();
@@ -67,7 +87,14 @@ class GameOverEnv {
 
   Widget app() => ProviderScope(
     overrides: [
-      ...guessOverrides(api: api, clock: clock, ticker: ticker),
+      ...guessOverrides(
+        api: api,
+        clock: clock,
+        ticker: ticker,
+        guestHeader: authGateway == null,
+      ),
+      if (authGateway != null)
+        authGatewayProvider.overrideWithValue(authGateway!),
       guessMapBuilderProvider.overrideWithValue(probe.build),
       guessImageProviderProvider.overrideWithValue(
         (_) => MemoryImage(fakePhotoBytes),

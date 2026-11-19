@@ -22,6 +22,7 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/answer_caption.dart';
 import '../../core/widgets/app_header.dart';
+import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/expanded_map_panel.dart';
@@ -448,6 +449,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               ),
             ),
         ],
+        // Sign-in only on the game-over page (never while playing).
+        if (s.phase == GuessPhase.finished) const AuthHeaderAction(),
       ],
     );
   }

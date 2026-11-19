@@ -862,4 +862,400 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyBackToDaily => 'Back to the Daily page';
+
+  @override
+  String get loginTitle => 'Save your score';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in and your games, your daily streak and your results by era build up in your profile.';
+
+  @override
+  String get loginGoogle => 'Continue with Google';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get loginEmailLabel => 'Your e-mail address';
+
+  @override
+  String get loginEmailHint => 'name@example.com';
+
+  @override
+  String get loginEmailInvalid => 'Enter a valid e-mail address.';
+
+  @override
+  String get loginSend => 'Send sign-in link';
+
+  @override
+  String get loginSending => 'Sending…';
+
+  @override
+  String loginSendCooldown(int seconds) {
+    return 'Send again ($seconds s)';
+  }
+
+  @override
+  String get loginNoPassword =>
+      'No password. A one-time sign-in link arrives in your e-mail.';
+
+  @override
+  String get loginGuestEmailNote =>
+      'If this address already belongs to an account, your guest games will move to it.';
+
+  @override
+  String get loginSentTitle => 'Link sent';
+
+  @override
+  String loginSentBody(String email) {
+    return 'We sent a sign-in link to $email. The link is valid for 15 minutes.';
+  }
+
+  @override
+  String get loginUseOther => 'Use a different address';
+
+  @override
+  String get loginGuest => 'Continue as a guest';
+
+  @override
+  String get loginLegal =>
+      'By continuing you confirm that you have read the Terms of Use and the Privacy Notice.';
+
+  @override
+  String get loginClose => 'Close';
+
+  @override
+  String get loginAlreadySignedIn => 'You are already signed in.';
+
+  @override
+  String get authCallbackWorking => 'Finishing sign-in…';
+
+  @override
+  String get authConflictTitle => 'This Google account is already registered';
+
+  @override
+  String get authConflictBody =>
+      'This Google account belongs to another HistoGuessr account. You can sign in with it instead.';
+
+  @override
+  String get authConflictWarning =>
+      'Your guest games will move to this account.';
+
+  @override
+  String get authConflictSignIn => 'Sign in with this account';
+
+  @override
+  String get authConflictCancel => 'Cancel';
+
+  @override
+  String get authFailedTitle => 'Sign-in could not be completed';
+
+  @override
+  String get authBackToLogin => 'Back to sign-in';
+
+  @override
+  String get authErrorRateLimited =>
+      'Too many attempts. Wait a little and try again.';
+
+  @override
+  String get authErrorInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get authErrorIdentityConflict =>
+      'This account belongs to another user.';
+
+  @override
+  String get authErrorExpiredLink =>
+      'The link has expired or was already used. Ask for a new one.';
+
+  @override
+  String get authErrorWrongBrowser =>
+      'Open the link in the browser and on the device where you asked for it.';
+
+  @override
+  String get authErrorCancelled => 'Sign-in was cancelled.';
+
+  @override
+  String get authErrorProviderUnavailable =>
+      'This sign-in method is not available right now.';
+
+  @override
+  String get authErrorNetwork =>
+      'Could not connect. Check your internet and try again.';
+
+  @override
+  String get authErrorUnknown => 'Could not sign in. Try again in a moment.';
+
+  @override
+  String get authSignIn => 'Sign in';
+
+  @override
+  String get authMenuLabel => 'Account menu';
+
+  @override
+  String get authSignOut => 'Sign out';
+
+  @override
+  String get authSavePrompt => 'Sign in to save your score';
+
+  @override
+  String get sessionErrorMessage => 'Could not connect. Try again in a moment.';
+
+  @override
+  String get sessionRetry => 'Try again';
+
+  @override
+  String get sessionLoading => 'Connecting';
+
+  @override
+  String get captchaFailedMessage =>
+      'Security check could not be completed. Reload the page and try again.';
+
+  @override
+  String get captchaScriptBlocked =>
+      'The verification box could not load. Turn off your ad/tracker blocker and reload the page.';
+
+  @override
+  String get captchaChallengeTitle => 'Security check';
+
+  @override
+  String get captchaChallengeSemantic =>
+      'A security check is needed. Use the box at the bottom of the screen.';
+
+  @override
+  String get errorNotAnonymous => 'This only applies to a guest session.';
+
+  @override
+  String get errorNotPermanent => 'Sign in to an account to transfer games.';
+
+  @override
+  String get errorTooManyTickets =>
+      'Too many transfer requests. Try again in a moment.';
+
+  @override
+  String get errorTicketInvalid => 'Your guest games could not be transferred.';
+
+  @override
+  String mergeMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of your guest games were moved to your account.',
+      one: '1 of your guest games was moved to your account.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mergeSkippedDaily =>
+      'The daily game for the same day was not moved.';
+
+  @override
+  String get mergeFailed => 'Your guest games could not be transferred.';
+
+  @override
+  String get errorConfirmMismatch => 'The confirmation word is not right.';
+
+  @override
+  String get errorReauthRequired => 'For security you need to sign in again.';
+
+  @override
+  String get errorAdminAccount =>
+      'Admin accounts cannot be deleted here. The admin role has to be removed first.';
+
+  @override
+  String get errorInvalidDisplayName =>
+      'The display name must be 2–30 characters without control characters.';
+
+  @override
+  String get loginReauthTitle => 'Sign in again for security';
+
+  @override
+  String get loginReauthBody =>
+      'This action needs you to confirm your identity again. After signing in you return to your profile and start the action again.';
+
+  @override
+  String get authProfile => 'Profile';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String profileMemberSince(String date) {
+    return 'Playing since $date';
+  }
+
+  @override
+  String get profileAvatarSemantic => 'Profile picture';
+
+  @override
+  String get profileNoName => 'Player';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileDisplayName => 'Display name';
+
+  @override
+  String get profileDisplayNameHint => 'Your name';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaving => 'Saving…';
+
+  @override
+  String get profileSaved => 'Saved.';
+
+  @override
+  String get profileNameTooShort => 'It must be at least 2 characters.';
+
+  @override
+  String get profileNameTooLong => 'It can be at most 30 characters.';
+
+  @override
+  String get profileNameControl => 'Control characters are not allowed.';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileLanguageTr => 'Türkçe';
+
+  @override
+  String get profileLanguageEn => 'English';
+
+  @override
+  String get profileExport => 'Download my data';
+
+  @override
+  String get profileExporting => 'Preparing…';
+
+  @override
+  String get profileExported => 'Your data was downloaded.';
+
+  @override
+  String get profileExportFailed =>
+      'The file could not be downloaded. Try again.';
+
+  @override
+  String get profileDelete => 'Delete my account';
+
+  @override
+  String get profileRetry => 'Try again';
+
+  @override
+  String get profileStatGames => 'Games played';
+
+  @override
+  String get profileStatAverage => 'Average score';
+
+  @override
+  String get profileStatBest => 'Best game';
+
+  @override
+  String get profileStatStreak => 'Daily streak';
+
+  @override
+  String profileStatStreakValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileStatNone => '—';
+
+  @override
+  String get profileEraTitle => 'Your results by era';
+
+  @override
+  String get profileEraSubtitle => 'Average score per round (max 10,000)';
+
+  @override
+  String get profileEraNoData => '—';
+
+  @override
+  String profileEraBestWorst(String best, String worst) {
+    return 'Your strongest era is $best and your weakest is $worst. A few games from the weak era will lift your average.';
+  }
+
+  @override
+  String get profileEraGeneric =>
+      'Play games from different eras and your strengths and weaknesses show up here.';
+
+  @override
+  String get profileRecentTitle => 'Recent games';
+
+  @override
+  String get profileRecentDaily => 'Daily Challenge';
+
+  @override
+  String profileRecentFree(String filters) {
+    return 'Free Play · $filters';
+  }
+
+  @override
+  String profileRecentFilters(String eras, String region) {
+    return '$eras, $region';
+  }
+
+  @override
+  String get profileRecentOpen => 'Open the game result';
+
+  @override
+  String get profileEmptyTitle => 'No finished games yet';
+
+  @override
+  String get profileEmptyBody =>
+      'Finish your first game and your stats, daily streak and results by era show up here.';
+
+  @override
+  String get profileEmptyPlay => 'Play';
+
+  @override
+  String get profileDeleteTitle => 'You are about to delete your account';
+
+  @override
+  String get profileDeleteBody =>
+      'This cannot be undone. The following is deleted for good:';
+
+  @override
+  String get profileDeleteItemProfile => 'Your profile and display name';
+
+  @override
+  String get profileDeleteItemGames => 'All your games, rounds and guesses';
+
+  @override
+  String get profileDeleteItemSessions => 'Your sessions on every device';
+
+  @override
+  String profileDeletePrompt(String word) {
+    return 'To confirm, type $word below.';
+  }
+
+  @override
+  String get profileDeleteWord => 'DELETE';
+
+  @override
+  String get profileDeleteField => 'Confirmation word';
+
+  @override
+  String get profileDeleteConfirm => 'Delete account';
+
+  @override
+  String get profileDeleteCancel => 'Cancel';
+
+  @override
+  String get profileDeleting => 'Deleting…';
+
+  @override
+  String get profileReauthPrompt => 'Sign in again for security';
 }

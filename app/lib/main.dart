@@ -5,7 +5,9 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app/app_router.dart';
+import 'core/locale/locale_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/captcha_challenge_announcer.dart';
 import 'dev/api/api_bootstrap.dart';
 import 'dev/gallery/gallery_page.dart';
 import 'dev/map/map_page.dart';
@@ -24,14 +26,14 @@ void main() {
   runApp(const ProviderScope(child: HistoGuessrApp()));
 }
 
-class HistoGuessrApp extends StatefulWidget {
+class HistoGuessrApp extends ConsumerStatefulWidget {
   const HistoGuessrApp({super.key});
 
   @override
-  State<HistoGuessrApp> createState() => _HistoGuessrAppState();
+  ConsumerState<HistoGuessrApp> createState() => _HistoGuessrAppState();
 }
 
-class _HistoGuessrAppState extends State<HistoGuessrApp> {
+class _HistoGuessrAppState extends ConsumerState<HistoGuessrApp> {
   Locale _locale = const Locale('tr');
   late final GoRouter _router = buildRouter(
     home: (_) => _home(),
@@ -57,7 +59,9 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
-      locale: _locale,
+      // The real site follows the saved language choice (A7.3); the dev
+      // pages keep their own switch.
+      locale: _devPage.isEmpty ? ref.watch(localeProvider) : _locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -66,6 +70,8 @@ class _HistoGuessrAppState extends State<HistoGuessrApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
+      builder: (context, child) =>
+          CaptchaChallengeAnnouncer(child: child ?? const SizedBox.shrink()),
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_header.dart';
+import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/definition_row.dart';
 import '../../core/widgets/interactive_surface.dart';
@@ -83,6 +84,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             trailing: [
               NavLink(label: l.playNavPlay, active: true, onTap: () {}),
               NavLink(label: l.playNavDaily, onTap: _openDaily),
+              const AuthHeaderAction(),
             ],
           ),
           Expanded(
