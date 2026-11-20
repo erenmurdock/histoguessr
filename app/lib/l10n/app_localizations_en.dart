@@ -1273,6 +1273,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidOffset => 'The page position is not valid.';
 
   @override
+  String get errorInvalidFilter => 'The filter is not valid.';
+
+  @override
+  String get errorInvalidQuery =>
+      'The search text is not valid (at most 100 characters).';
+
+  @override
   String get adminPanelMenu => 'Admin panel';
 
   @override
@@ -1321,22 +1328,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminColImage => 'Image';
 
   @override
-  String get adminColTitle => 'Internal title';
-
-  @override
   String get adminColKind => 'Type';
 
   @override
   String get adminColStatus => 'Status';
 
   @override
-  String get adminColPlace => 'Era / region';
-
-  @override
   String get adminColYears => 'Year range';
-
-  @override
-  String get adminColHints => 'Hints';
 
   @override
   String get adminStatusDraft => 'Draft';
@@ -1351,7 +1349,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminNoAnswer => 'No answer';
 
   @override
-  String get adminImagesEmpty => 'No images yet.';
+  String get adminImagesEmpty => 'No images match these filters.';
 
   @override
   String get adminPagePrev => 'Previous';
@@ -1363,6 +1361,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminPageRange(int from, int to, int total) {
     return '$from–$to of $total';
   }
+
+  @override
+  String get adminStatPublished => 'Published / target';
+
+  @override
+  String get adminStatReview => 'In review';
+
+  @override
+  String get adminStatDraft => 'Draft';
+
+  @override
+  String get adminStatDaily => 'Daily calendar filled';
+
+  @override
+  String adminStatDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearchHint => 'Search title, ID or place';
+
+  @override
+  String get adminSearchLabel => 'Search images';
+
+  @override
+  String get adminFilterAllStatuses => 'All statuses';
+
+  @override
+  String get adminFilterAllKinds => 'All kinds';
+
+  @override
+  String get adminFilterStatusGroup => 'Filter by status';
+
+  @override
+  String get adminFilterKindGroup => 'Filter by kind';
+
+  @override
+  String get adminKindReal => 'Real';
+
+  @override
+  String get adminKindAi => 'AI';
+
+  @override
+  String get adminColCountry => 'Country';
+
+  @override
+  String get adminColEra => 'Era';
+
+  @override
+  String get adminColLicense => 'License';
+
+  @override
+  String get adminEdit => 'Edit';
+
+  @override
+  String get adminEditSoon => 'In A8.3';
 
   @override
   String get adminRetry => 'Try again';

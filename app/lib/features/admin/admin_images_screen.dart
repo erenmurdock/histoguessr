@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,9 +19,10 @@ import '../../core/widgets/admin_images_table.dart';
 import '../../core/widgets/admin_scaffold.dart';
 import '../../core/widgets/admin_sidebar.dart';
 import '../../core/widgets/app_button.dart';
-import '../../core/widgets/image_kind_badge.dart';
+import '../../core/widgets/admin_search_field.dart';
+import '../../core/widgets/pool_stat_card.dart';
+import '../../core/widgets/select_chip.dart';
 import '../../core/widgets/skeleton_box.dart';
-import '../../core/widgets/status_badge.dart';
 import '../../core/year/year_scale.dart';
 import '../../l10n/admin_l10n.dart';
 import '../../l10n/app_localizations.dart';
@@ -28,9 +31,10 @@ import '../../l10n/play_setup_l10n.dart';
 import '../guess/guess_providers.dart';
 import 'admin_providers.dart';
 
-/// `/admin` (A8.1b): the admin frame with a plain "Image pool" page. The real
-/// list design comes in A8.2. Shown only behind [AdminGate]; the data call is
-/// checked again by the server (admin role + aal2).
+/// `/admin` (A8.1b, A8.2b): the admin frame with the "Image pool" page:
+/// counters, search + status / kind filters and the image table. Shown only
+/// behind [AdminGate]; every data call is checked again by the server (admin
+/// role + aal2).
 class AdminImagesScreen extends ConsumerStatefulWidget {
   const AdminImagesScreen({super.key});
 
@@ -40,6 +44,51 @@ class AdminImagesScreen extends ConsumerStatefulWidget {
 
 class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
   int _offset = 0;
+
+  /// Filter values (null = all).
+  String? _status;
+  String? _kind;
+
+  /// The trimmed search text the list is asked for (the box may be ahead of
+  /// it by the debounce).
+  String _query = '';
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(adminSearchDebounce, () {
+      final next = text.trim();
+      if (!mounted || next == _query) return;
+      setState(() {
+        _query = next;
+        _offset = 0;
+      });
+    });
+  }
+
+  void _setStatus(String? value) {
+    if (value == _status) return;
+    setState(() {
+      _status = value;
+      _offset = 0;
+    });
+  }
+
+  void _setKind(String? value) {
+    if (value == _kind) return;
+    setState(() {
+      _kind = value;
+      _offset = 0;
+    });
+  }
 
   AdminSidebar _sidebar(AppLocalizations l, bool horizontal) {
     return AdminSidebar(
@@ -117,29 +166,35 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
                     ? year(a.yearMin)
                     : '${year(a.yearMin)} – ${year(a.yearMax)}');
           final status = l.adminImageStatus(i.status);
-          final kindLabel = i.isAi ? l.gameOverKindAi : l.gameOverKindReal;
-          final place = '${l.eraName(i.eraId)} · ${l.regionName(i.regionId)}';
+          final kindLabel = l.adminKindFilterLabel(i.kind);
+          final era = l.eraName(i.eraId);
+          final license = a?.license ?? _noValue;
+          final shortId = i.id.length > 8 ? i.id.substring(0, 8) : i.id;
           return AdminImageRow(
             thumb: _thumb(i),
             title: i.internalTitle,
-            kind: i.isAi ? ImageKind.ai : ImageKind.real,
+            shortId: shortId,
+            isAi: i.isAi,
             kindLabel: kindLabel,
-            statusLabel: status,
-            statusVariant: switch (i.status) {
-              'published' => StatusBadgeVariant.filled,
-              'review' => StatusBadgeVariant.outline,
-              _ => StatusBadgeVariant.neutral,
-            },
-            place: place,
             years: years,
-            hints: '${i.hintCount}',
+            country: i.countryCode,
+            era: era,
+            license: license,
+            status: switch (i.status) {
+              'published' => AdminRowStatus.published,
+              'review' => AdminRowStatus.review,
+              _ => AdminRowStatus.draft,
+            },
+            statusLabel: status,
             semanticLabel:
-                '${i.internalTitle}, $kindLabel, $status, $place, $years, '
-                '${l.adminColHints}: ${i.hintCount}',
+                '${i.internalTitle}, ID $shortId, $kindLabel, $years, '
+                '${i.countryCode}, $era, $license, $status',
           );
         }(),
     ];
   }
+
+  static const String _noValue = '–';
 
   @override
   Widget build(BuildContext context) {
@@ -147,13 +202,24 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     final userId = ref.watch(adminActorProvider).userId;
 
     Widget body;
+    Widget stats = const SizedBox.shrink();
     if (userId == null) {
       body = const SizedBox.shrink();
     } else {
-      final key = (userId: userId, offset: _offset);
+      final key = (
+        userId: userId,
+        offset: _offset,
+        status: _status,
+        kind: _kind,
+        query: _query,
+      );
       ref.listen(adminImagesProvider(key), (_, next) {
         if (next.hasError && !next.isLoading) _onError(next.error!);
       });
+      ref.listen(adminPoolStatsProvider(userId), (_, next) {
+        if (next.hasError && !next.isLoading) _onError(next.error!);
+      });
+      stats = _StatsRow(stats: ref.watch(adminPoolStatsProvider(userId)).value);
       final page = ref.watch(adminImagesProvider(key));
       body = page.when(
         skipLoadingOnReload: false,
@@ -190,7 +256,175 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
         // A8.3 adds the upload form; for now the action is off.
         onPressed: null,
       ),
-      child: body,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          stats,
+          const SizedBox(height: AppSpacing.s20),
+          _FilterRow(
+            controller: _searchController,
+            onSearchChanged: _onSearchChanged,
+            status: _status,
+            kind: _kind,
+            onStatus: _setStatus,
+            onKind: _setKind,
+          ),
+          const SizedBox(height: AppSpacing.s20),
+          body,
+        ],
+      ),
+    );
+  }
+}
+
+/// The four counters: one row from [AppSizes.adminStatPairBreakpoint] up,
+/// two by two below. [stats] is null while loading or after a failed read.
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.stats});
+
+  final AdminPoolStats? stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = stats;
+    final cards = [
+      PoolStatCard(
+        label: l.adminStatPublished,
+        value: s == null ? null : '${s.published}',
+        suffix: s == null ? null : '/ ${s.target}',
+        progress: s?.progress ?? 0,
+        highlighted: true,
+      ),
+      PoolStatCard(
+        label: l.adminStatReview,
+        value: s == null ? null : '${s.inReview}',
+      ),
+      PoolStatCard(
+        label: l.adminStatDraft,
+        value: s == null ? null : '${s.draft}',
+      ),
+      PoolStatCard(
+        label: l.adminStatDaily,
+        value: s == null ? null : l.adminStatDays(s.dailyScheduledDays),
+      ),
+    ];
+    const gap = AppSpacing.s12;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= AppSizes.adminStatPairBreakpoint) {
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < cards.length; i++) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  Expanded(child: cards[i]),
+                ],
+              ],
+            ),
+          );
+        }
+        Widget pair(Widget a, Widget b) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: a),
+              const SizedBox(width: gap),
+              Expanded(child: b),
+            ],
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            pair(cards[0], cards[1]),
+            const SizedBox(height: gap),
+            pair(cards[2], cards[3]),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Search box and the two chip groups (status | kind), wrapping with 10 px
+/// gaps. A chip is a toggle: the selected one is announced as pressed.
+class _FilterRow extends StatelessWidget {
+  const _FilterRow({
+    required this.controller,
+    required this.onSearchChanged,
+    required this.status,
+    required this.kind,
+    required this.onStatus,
+    required this.onKind,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onSearchChanged;
+  final String? status;
+  final String? kind;
+  final ValueChanged<String?> onStatus;
+  final ValueChanged<String?> onKind;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget group(String label, List<Widget> chips) => Semantics(
+      container: true,
+      label: label,
+      child: Wrap(
+        spacing: AppSpacing.s10,
+        runSpacing: AppSpacing.s10,
+        children: chips,
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Wrap(
+        spacing: AppSpacing.s10,
+        runSpacing: AppSpacing.s10,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: AppSizes.adminSearchMinWidth,
+              maxWidth: AppSizes.adminSearchMaxWidth,
+            ),
+            child: AdminSearchField(
+              controller: controller,
+              hintText: l.adminSearchHint,
+              semanticLabel: l.adminSearchLabel,
+              maxLength: adminQueryMaxLength,
+              onChanged: onSearchChanged,
+            ),
+          ),
+          group(l.adminFilterStatusGroup, [
+            for (final v in adminStatusFilters)
+              SelectChip(
+                label: l.adminStatusFilterLabel(v),
+                selected: status == v,
+                multi: true,
+                onTap: () => onStatus(v),
+              ),
+          ]),
+          // The divider only makes sense while both groups share one line.
+          if (constraints.maxWidth >= AppSizes.adminFilterDividerMinWidth)
+            const SizedBox(
+              width: AppSizes.borderWidth,
+              height: AppSizes.adminFilterDividerHeight,
+              child: ColoredBox(color: AppColors.border),
+            ),
+          group(l.adminFilterKindGroup, [
+            for (final v in adminKindFilters)
+              SelectChip(
+                label: l.adminKindFilterLabel(v),
+                selected: kind == v,
+                multi: true,
+                onTap: () => onKind(v),
+              ),
+          ]),
+        ],
+      ),
     );
   }
 }
@@ -213,12 +447,14 @@ class _PageBody extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final labels = AdminImagesTableLabels(
       image: l.adminColImage,
-      title: l.adminColTitle,
       kind: l.adminColKind,
-      status: l.adminColStatus,
-      place: l.adminColPlace,
       years: l.adminColYears,
-      hints: l.adminColHints,
+      country: l.adminColCountry,
+      era: l.adminColEra,
+      license: l.adminColLicense,
+      status: l.adminColStatus,
+      edit: l.adminEdit,
+      editHint: l.adminEditSoon,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,11 +463,15 @@ class _PageBody extends StatelessWidget {
           l.adminTotalCount(page.total),
           style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
         ),
-        const SizedBox(height: AppSpacing.s20),
+        const SizedBox(height: AppSpacing.s16),
         if (rows.isEmpty)
-          Text(
-            l.adminImagesEmpty,
-            style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.s24),
+            child: Text(
+              l.adminImagesEmpty,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+            ),
           )
         else
           AdminImagesTable(labels: labels, rows: rows),

@@ -178,6 +178,45 @@ class AdminImage {
   bool get isAi => kind == 'ai';
 }
 
+/// `admin_pool_stats` (A8.2): numbers only, no image data.
+class AdminPoolStats {
+  const AdminPoolStats({
+    required this.published,
+    required this.inReview,
+    required this.draft,
+    required this.target,
+    required this.dailyScheduledDays,
+  });
+
+  factory AdminPoolStats.fromJson(Object? json) {
+    final r = JsonReader.root(json);
+    return AdminPoolStats(
+      published: r.integer('published'),
+      inReview: r.integer('in_review'),
+      draft: r.integer('draft'),
+      target: r.integer('target'),
+      dailyScheduledDays: r.integer('daily_scheduled_days'),
+    );
+  }
+
+  /// Images with status `published`.
+  final int published;
+
+  /// Images with status `review`.
+  final int inReview;
+  final int draft;
+
+  /// Pool size the project aims for (the server says it: 300).
+  final int target;
+
+  /// Daily-challenge days from today on that already have a set.
+  final int dailyScheduledDays;
+
+  /// Progress towards [target], 0..1.
+  double get progress =>
+      target <= 0 ? 0 : (published / target).clamp(0.0, 1.0).toDouble();
+}
+
 /// `admin_list_images` (A8.1): one page, newest first.
 class AdminImagePage {
   const AdminImagePage({

@@ -81,6 +81,18 @@ abstract final class AppSizes {
   static const double adminThumbHeight = 48;
   static const double adminTableSkeletonHeight = 220;
 
+  /// Image pool page (A8.2b): counters, search box, filters, table.
+  static const double adminStatProgressHeight = 6;
+  static const double adminSearchHeight = 44;
+  static const double adminSearchMinWidth = 240;
+  static const double adminSearchMaxWidth = 360;
+  static const double adminSearchIcon = 16;
+  static const double adminFilterDividerHeight = 28;
+  static const double adminFilterDividerMinWidth = 760;
+  static const double adminStatPairBreakpoint = 640;
+  static const double adminTableMinWidth = 860;
+  static const double adminBadgeHeight = 26;
+
   /// MFA enrolment QR code (A8.1b): at least 200 px, always black on white
   /// with a quiet zone of [qrQuietZoneModules] white modules.
   static const double adminMfaCardMaxWidth = 640;

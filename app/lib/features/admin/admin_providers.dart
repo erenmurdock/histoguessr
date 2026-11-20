@@ -45,16 +45,50 @@ final currentAdminStatusProvider =
       return ref.watch(adminStatusProvider(id));
     });
 
-/// One page of `admin_list_images` for one user (same keying rule).
-typedef AdminImagesKey = ({String userId, int offset});
+/// What the image list shows (A8.2b): page position, status / kind filters
+/// (null = all) and the trimmed search text ('' = none), for ONE user (same
+/// keying rule as above). A record, so equal requests share one cache entry.
+typedef AdminImagesKey = ({
+  String userId,
+  int offset,
+  String? status,
+  String? kind,
+  String query,
+});
 
 const int adminPageSize = 50;
+
+/// Search typing pause before the list is asked again.
+const Duration adminSearchDebounce = Duration(milliseconds: 300);
+
+/// Search texts longer than this are not sent (the server refuses them with
+/// `invalid_query`); the box stops accepting more characters.
+const int adminQueryMaxLength = 100;
+
+/// `status` values of the filter chips (null = all statuses).
+const List<String?> adminStatusFilters = [null, 'draft', 'review', 'published'];
+
+/// `kind` values of the filter chips (null = all kinds).
+const List<String?> adminKindFilters = [null, 'real', 'ai'];
 
 final adminImagesProvider = FutureProvider.autoDispose
     .family<AdminImagePage, AdminImagesKey>(
       (ref, key) => ref
           .watch(gameApiProvider)
-          .adminListImages(limit: adminPageSize, offset: key.offset),
+          .adminListImages(
+            limit: adminPageSize,
+            offset: key.offset,
+            status: key.status,
+            kind: key.kind,
+            query: key.query.isEmpty ? null : key.query,
+          ),
+      retry: (retryCount, error) => null,
+    );
+
+/// `admin_pool_stats` for ONE user: the counters above the list.
+final adminPoolStatsProvider = FutureProvider.autoDispose
+    .family<AdminPoolStats, String>(
+      (ref, userId) => ref.watch(gameApiProvider).adminPoolStats(),
       retry: (retryCount, error) => null,
     );
 
@@ -62,4 +96,5 @@ final adminImagesProvider = FutureProvider.autoDispose
 void invalidateAdminProviders(WidgetRef ref) {
   ref.invalidate(adminStatusProvider);
   ref.invalidate(adminImagesProvider);
+  ref.invalidate(adminPoolStatsProvider);
 }

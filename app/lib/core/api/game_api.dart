@@ -87,5 +87,20 @@ abstract interface class GameApi {
   /// A8.1: one page of images WITH their answers (admin + aal2 only). Throws
   /// [AdminRequired] for anyone who is not an admin and [MfaRequired] for an
   /// admin session below aal2. The answers are secret: never log them.
-  Future<AdminImagePage> adminListImages({int limit = 50, int offset = 0});
+  ///
+  /// [status] (`draft` | `review` | `published`), [kind] (`real` | `ai`) and
+  /// [query] (text search in title, id, place and country) are optional
+  /// filters (A8.2); `total` is the filtered count. A bad value throws
+  /// [InvalidFilter] / [InvalidQuery].
+  Future<AdminImagePage> adminListImages({
+    int limit = 50,
+    int offset = 0,
+    String? status,
+    String? kind,
+    String? query,
+  });
+
+  /// A8.2: image counts per status, the pool target and the scheduled daily
+  /// days (admin + aal2 only; numbers, no image data).
+  Future<AdminPoolStats> adminPoolStats();
 }

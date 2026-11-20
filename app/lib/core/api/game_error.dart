@@ -46,6 +46,8 @@ sealed class GameError implements Exception {
     'mfa_required': MfaRequired.new,
     'invalid_limit': InvalidLimit.new,
     'invalid_offset': InvalidOffset.new,
+    'invalid_filter': InvalidFilter.new,
+    'invalid_query': InvalidQuery.new,
   };
 
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
@@ -218,6 +220,17 @@ class InvalidLimit extends GameError {
 
 class InvalidOffset extends GameError {
   const InvalidOffset() : super('invalid_offset', sqlState: '22023');
+}
+
+/// `admin_list_images` got a status or kind that is not an allowed value
+/// (A8.2).
+class InvalidFilter extends GameError {
+  const InvalidFilter() : super('invalid_filter', sqlState: '22023');
+}
+
+/// The search text is longer than 100 characters after trimming (A8.2).
+class InvalidQuery extends GameError {
+  const InvalidQuery() : super('invalid_query', sqlState: '22023');
 }
 
 /// The display name broke the rules (trim, 2-30 characters, no control

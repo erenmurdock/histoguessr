@@ -7,6 +7,7 @@ import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/theme/app_sizes.dart';
 import 'package:histoguessr/core/widgets/admin_sidebar.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
+import 'package:histoguessr/core/widgets/pool_badge.dart';
 import 'package:histoguessr/core/widgets/qr_code_box.dart';
 import 'package:histoguessr/core/api/models/admin_models.dart';
 
@@ -189,7 +190,7 @@ void main() {
       expect(find.text('Görsel 1'), findsOneWidget);
       expect(find.text('Görsel 2'), findsOneWidget);
       expect(find.text('Görsel 3'), findsOneWidget);
-      expect(find.text('Yayında'), findsNWidgets(3));
+      expect(find.widgetWithText(PoolBadge, 'Yayında'), findsNWidgets(3));
       expect(find.textContaining('MS 1903'), findsWidgets);
       // The AI image's prompt and the place names are secret answer data.
       expect(find.textContaining('SECRET PROMPT'), findsNothing);
@@ -203,7 +204,7 @@ void main() {
           makeAdminPage(total: 5, limit: limit, offset: offset, count: 5);
       await env.open(tester);
       await env.settleMore(tester);
-      expect(find.text('Taslak'), findsOneWidget);
+      expect(find.widgetWithText(PoolBadge, 'Taslak'), findsOneWidget);
       expect(find.text('Cevap yok'), findsOneWidget);
     });
 
@@ -237,7 +238,7 @@ void main() {
           makeAdminPage(total: 0, limit: limit, offset: offset);
       await env.open(tester);
       await env.settleMore(tester);
-      expect(find.text('Henüz görsel yok.'), findsOneWidget);
+      expect(find.text('Bu filtrelerle görsel yok.'), findsOneWidget);
     });
   });
 

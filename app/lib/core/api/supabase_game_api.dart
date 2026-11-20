@@ -212,11 +212,24 @@ class SupabaseGameApi implements GameApi {
       _call('get_admin_status', const {}, AdminStatus.fromJson);
 
   @override
-  Future<AdminImagePage> adminListImages({int limit = 50, int offset = 0}) =>
-      _call('admin_list_images', {
-        'p_limit': limit,
-        'p_offset': offset,
-      }, AdminImagePage.fromJson);
+  Future<AdminImagePage> adminListImages({
+    int limit = 50,
+    int offset = 0,
+    String? status,
+    String? kind,
+    String? query,
+  }) => _call('admin_list_images', {
+    'p_limit': limit,
+    'p_offset': offset,
+    // Only the filters that are set: no filter = the server default (null).
+    'p_status': ?status,
+    'p_kind': ?kind,
+    'p_query': ?query,
+  }, AdminImagePage.fromJson);
+
+  @override
+  Future<AdminPoolStats> adminPoolStats() =>
+      _call('admin_pool_stats', const {}, AdminPoolStats.fromJson);
 
   @override
   Future<ProfileOverview> getProfileOverview() =>

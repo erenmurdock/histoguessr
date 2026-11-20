@@ -1271,6 +1271,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorInvalidOffset => 'Sayfa konumu geçersiz.';
 
   @override
+  String get errorInvalidFilter => 'Filtre geçersiz.';
+
+  @override
+  String get errorInvalidQuery =>
+      'Arama metni geçersiz (en fazla 100 karakter).';
+
+  @override
   String get adminPanelMenu => 'Yönetici paneli';
 
   @override
@@ -1319,28 +1326,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminColImage => 'Görsel';
 
   @override
-  String get adminColTitle => 'İç başlık';
-
-  @override
   String get adminColKind => 'Tür';
 
   @override
   String get adminColStatus => 'Durum';
 
   @override
-  String get adminColPlace => 'Dönem / bölge';
-
-  @override
   String get adminColYears => 'Yıl aralığı';
-
-  @override
-  String get adminColHints => 'İpucu';
 
   @override
   String get adminStatusDraft => 'Taslak';
 
   @override
-  String get adminStatusReview => 'İncelemede';
+  String get adminStatusReview => 'Kontrolde';
 
   @override
   String get adminStatusPublished => 'Yayında';
@@ -1349,7 +1347,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminNoAnswer => 'Cevap yok';
 
   @override
-  String get adminImagesEmpty => 'Henüz görsel yok.';
+  String get adminImagesEmpty => 'Bu filtrelerle görsel yok.';
 
   @override
   String get adminPagePrev => 'Önceki';
@@ -1361,6 +1359,66 @@ class AppLocalizationsTr extends AppLocalizations {
   String adminPageRange(int from, int to, int total) {
     return '$from–$to / $total';
   }
+
+  @override
+  String get adminStatPublished => 'Yayında / hedef';
+
+  @override
+  String get adminStatReview => 'Kontrolde';
+
+  @override
+  String get adminStatDraft => 'Taslak';
+
+  @override
+  String get adminStatDaily => 'Günlük takvim dolu';
+
+  @override
+  String adminStatDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString gün';
+  }
+
+  @override
+  String get adminSearchHint => 'Başlık, ID veya yer ara';
+
+  @override
+  String get adminSearchLabel => 'Görsel ara';
+
+  @override
+  String get adminFilterAllStatuses => 'Tüm durumlar';
+
+  @override
+  String get adminFilterAllKinds => 'Tüm türler';
+
+  @override
+  String get adminFilterStatusGroup => 'Duruma göre filtrele';
+
+  @override
+  String get adminFilterKindGroup => 'Türe göre filtrele';
+
+  @override
+  String get adminKindReal => 'Gerçek';
+
+  @override
+  String get adminKindAi => 'AI';
+
+  @override
+  String get adminColCountry => 'Ülke';
+
+  @override
+  String get adminColEra => 'Dönem';
+
+  @override
+  String get adminColLicense => 'Lisans';
+
+  @override
+  String get adminEdit => 'Düzenle';
+
+  @override
+  String get adminEditSoon => 'A8.3\'te';
 
   @override
   String get adminRetry => 'Tekrar dene';

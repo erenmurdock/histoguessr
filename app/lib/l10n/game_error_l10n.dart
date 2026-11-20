@@ -28,6 +28,8 @@ extension GameErrorL10n on AppLocalizations {
     MfaRequired() => errorMfaRequired,
     InvalidLimit() => errorInvalidLimit,
     InvalidOffset() => errorInvalidOffset,
+    InvalidFilter() => errorInvalidFilter,
+    InvalidQuery() => errorInvalidQuery,
     InvalidDisplayName() => errorInvalidDisplayName,
     RoundAlreadyGuessed() => errorRoundAlreadyGuessed,
     RoundClosed() => errorRoundClosed,

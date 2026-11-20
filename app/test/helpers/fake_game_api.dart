@@ -270,6 +270,26 @@ class FakeGameApi implements GameApi {
   Object? adminImagesError;
   final List<({int limit, int offset})> adminImageRequests = [];
 
+  /// Every `adminListImages` call with its filters (A8.2).
+  final List<AdminImageQuery> adminImageQueries = [];
+
+  /// Builds the page from the full request (filters included); wins over
+  /// [adminPageBuilder].
+  AdminImagePage Function(AdminImageQuery query)? adminPageFor;
+
+  /// `admin_pool_stats` answer: an [AdminPoolStats] or a [GameError].
+  Object adminStats = const AdminPoolStats(
+    published: 20,
+    inReview: 5,
+    draft: 12,
+    target: 300,
+    dailyScheduledDays: 7,
+  );
+  int adminStatsCalls = 0;
+
+  /// When set, `adminPoolStats` waits for it.
+  Completer<void>? adminStatsGate;
+
   /// When set, `adminListImages` waits for it.
   Completer<void>? adminImagesGate;
 
@@ -288,17 +308,41 @@ class FakeGameApi implements GameApi {
   Future<AdminImagePage> adminListImages({
     int limit = 50,
     int offset = 0,
+    String? status,
+    String? kind,
+    String? query,
   }) async {
     calls.add('adminListImages');
     adminImageRequests.add((limit: limit, offset: offset));
+    final request = (
+      limit: limit,
+      offset: offset,
+      status: status,
+      kind: kind,
+      query: query,
+    );
+    adminImageQueries.add(request);
     final gate = adminImagesGate;
     if (gate != null) await gate.future;
     final e = adminImagesError;
     if (e is GameError) throw e;
+    final byQuery = adminPageFor;
+    if (byQuery != null) return byQuery(request);
     final build = adminPageBuilder;
     return build != null
         ? build(limit, offset)
         : makeAdminPage(limit: limit, offset: offset);
+  }
+
+  @override
+  Future<AdminPoolStats> adminPoolStats() async {
+    calls.add('adminPoolStats');
+    adminStatsCalls++;
+    final gate = adminStatsGate;
+    if (gate != null) await gate.future;
+    final v = adminStats;
+    if (v is GameError) throw v;
+    return v as AdminPoolStats;
   }
 
   @override
@@ -765,6 +809,15 @@ AdminImage makeAdminImage({
         )
       : null,
 );
+
+/// One `adminListImages` request as the fake records it.
+typedef AdminImageQuery = ({
+  int limit,
+  int offset,
+  String? status,
+  String? kind,
+  String? query,
+});
 
 /// A page of [count] images out of [total] (defaults: 3 of 3).
 AdminImagePage makeAdminPage({

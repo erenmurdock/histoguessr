@@ -171,6 +171,30 @@ abstract final class AppTextStyles {
     color: AppColors.textMuted,
   );
 
+  /// Image pool counters (A8.2b): Fraunces 28/700 and its "/ 300" suffix.
+  static const TextStyle adminStatValue = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 28,
+    height: 1.2,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle adminStatSuffix = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w500,
+    fontSize: 16,
+    color: AppColors.textMuted,
+  );
+
+  /// Admin table header cells: 12 px upper case, 0.5 letter spacing.
+  static const TextStyle adminTableHead = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 12,
+    letterSpacing: 0.5,
+    color: AppColors.textMuted,
+  );
+
   static const TextStyle button = TextStyle(
     fontFamily: fontFamilyBody,
     fontWeight: FontWeight.w700,

@@ -26,6 +26,9 @@ abstract final class AppColors {
   static const Color qrForeground = Color(0xFF000000);
   static const Color inactive = Color(0xFF4A3F32);
 
+  /// Fill of the neutral "Draft" badge in the admin image table (A8.2b).
+  static const Color badgeDraft = Color(0xFF2C2620);
+
   /// Result map line (A5.4): a dark core with a light halo reads on the light
   /// Liberty style as well as on dark areas.
   static const Color resultLine = background;

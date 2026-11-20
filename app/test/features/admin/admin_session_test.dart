@@ -123,7 +123,13 @@ void main() {
   test('the image list of one user is not served to the next', () async {
     // Listen so the autoDispose list stays alive like a screen would.
     final sub = container.listen(
-      adminImagesProvider((userId: 'admin-a', offset: 0)),
+      adminImagesProvider((
+        userId: 'admin-a',
+        offset: 0,
+        status: null,
+        kind: null,
+        query: '',
+      )),
       (_, _) {},
     );
     await settle();
@@ -136,14 +142,26 @@ void main() {
     // Nothing is left of A's page.
     expect(
       container.read(
-        adminImagesProvider((userId: 'admin-a', offset: 0)).exists,
+        adminImagesProvider((
+          userId: 'admin-a',
+          offset: 0,
+          status: null,
+          kind: null,
+          query: '',
+        )).exists,
       ),
       isFalse,
     );
     // B asks for its own page: a new request (it would be refused by the
     // server; here the fake answers, but it is a fresh instance).
     final b = container.listen(
-      adminImagesProvider((userId: 'player-b', offset: 0)),
+      adminImagesProvider((
+        userId: 'player-b',
+        offset: 0,
+        status: null,
+        kind: null,
+        query: '',
+      )),
       (_, _) {},
     );
     await settle();

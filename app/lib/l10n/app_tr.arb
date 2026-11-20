@@ -785,6 +785,8 @@
   "errorMfaRequired": "Yönetici paneli için iki adımlı doğrulama gerekiyor.",
   "errorInvalidLimit": "Sayfa boyutu geçersiz.",
   "errorInvalidOffset": "Sayfa konumu geçersiz.",
+  "errorInvalidFilter": "Filtre geçersiz.",
+  "errorInvalidQuery": "Arama metni geçersiz (en fazla 100 karakter).",
   "adminPanelMenu": "Yönetici paneli",
   "adminBrandTag": "Yönetici",
   "adminNavLabel": "Yönetici menüsü",
@@ -807,17 +809,14 @@
     }
   },
   "adminColImage": "Görsel",
-  "adminColTitle": "İç başlık",
   "adminColKind": "Tür",
   "adminColStatus": "Durum",
-  "adminColPlace": "Dönem / bölge",
   "adminColYears": "Yıl aralığı",
-  "adminColHints": "İpucu",
   "adminStatusDraft": "Taslak",
-  "adminStatusReview": "İncelemede",
+  "adminStatusReview": "Kontrolde",
   "adminStatusPublished": "Yayında",
   "adminNoAnswer": "Cevap yok",
-  "adminImagesEmpty": "Henüz görsel yok.",
+  "adminImagesEmpty": "Bu filtrelerle görsel yok.",
   "adminPagePrev": "Önceki",
   "adminPageNext": "Sonraki",
   "adminPageRange": "{from}–{to} / {total}",
@@ -834,6 +833,32 @@
       }
     }
   },
+  "adminStatPublished": "Yayında / hedef",
+  "adminStatReview": "Kontrolde",
+  "adminStatDraft": "Taslak",
+  "adminStatDaily": "Günlük takvim dolu",
+  "adminStatDays": "{count} gün",
+  "@adminStatDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminSearchHint": "Başlık, ID veya yer ara",
+  "adminSearchLabel": "Görsel ara",
+  "adminFilterAllStatuses": "Tüm durumlar",
+  "adminFilterAllKinds": "Tüm türler",
+  "adminFilterStatusGroup": "Duruma göre filtrele",
+  "adminFilterKindGroup": "Türe göre filtrele",
+  "adminKindReal": "Gerçek",
+  "adminKindAi": "AI",
+  "adminColCountry": "Ülke",
+  "adminColEra": "Dönem",
+  "adminColLicense": "Lisans",
+  "adminEdit": "Düzenle",
+  "adminEditSoon": "A8.3'te",
   "adminRetry": "Tekrar dene",
   "adminMfaPreparing": "Hazırlanıyor…",
   "adminMfaEnrollTitle": "İki adımlı doğrulamayı kur",

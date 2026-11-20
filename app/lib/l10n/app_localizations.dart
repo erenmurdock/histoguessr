@@ -2224,6 +2224,18 @@ abstract class AppLocalizations {
   /// **'Sayfa konumu geçersiz.'**
   String get errorInvalidOffset;
 
+  /// No description provided for @errorInvalidFilter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtre geçersiz.'**
+  String get errorInvalidFilter;
+
+  /// No description provided for @errorInvalidQuery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama metni geçersiz (en fazla 100 karakter).'**
+  String get errorInvalidQuery;
+
   /// No description provided for @adminPanelMenu.
   ///
   /// In tr, this message translates to:
@@ -2308,12 +2320,6 @@ abstract class AppLocalizations {
   /// **'Görsel'**
   String get adminColImage;
 
-  /// No description provided for @adminColTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'İç başlık'**
-  String get adminColTitle;
-
   /// No description provided for @adminColKind.
   ///
   /// In tr, this message translates to:
@@ -2326,23 +2332,11 @@ abstract class AppLocalizations {
   /// **'Durum'**
   String get adminColStatus;
 
-  /// No description provided for @adminColPlace.
-  ///
-  /// In tr, this message translates to:
-  /// **'Dönem / bölge'**
-  String get adminColPlace;
-
   /// No description provided for @adminColYears.
   ///
   /// In tr, this message translates to:
   /// **'Yıl aralığı'**
   String get adminColYears;
-
-  /// No description provided for @adminColHints.
-  ///
-  /// In tr, this message translates to:
-  /// **'İpucu'**
-  String get adminColHints;
 
   /// No description provided for @adminStatusDraft.
   ///
@@ -2353,7 +2347,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminStatusReview.
   ///
   /// In tr, this message translates to:
-  /// **'İncelemede'**
+  /// **'Kontrolde'**
   String get adminStatusReview;
 
   /// No description provided for @adminStatusPublished.
@@ -2371,7 +2365,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminImagesEmpty.
   ///
   /// In tr, this message translates to:
-  /// **'Henüz görsel yok.'**
+  /// **'Bu filtrelerle görsel yok.'**
   String get adminImagesEmpty;
 
   /// No description provided for @adminPagePrev.
@@ -2391,6 +2385,114 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{from}–{to} / {total}'**
   String adminPageRange(int from, int to, int total);
+
+  /// No description provided for @adminStatPublished.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayında / hedef'**
+  String get adminStatPublished;
+
+  /// No description provided for @adminStatReview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrolde'**
+  String get adminStatReview;
+
+  /// No description provided for @adminStatDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak'**
+  String get adminStatDraft;
+
+  /// No description provided for @adminStatDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük takvim dolu'**
+  String get adminStatDaily;
+
+  /// No description provided for @adminStatDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün'**
+  String adminStatDays(int count);
+
+  /// No description provided for @adminSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık, ID veya yer ara'**
+  String get adminSearchHint;
+
+  /// No description provided for @adminSearchLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel ara'**
+  String get adminSearchLabel;
+
+  /// No description provided for @adminFilterAllStatuses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm durumlar'**
+  String get adminFilterAllStatuses;
+
+  /// No description provided for @adminFilterAllKinds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm türler'**
+  String get adminFilterAllKinds;
+
+  /// No description provided for @adminFilterStatusGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruma göre filtrele'**
+  String get adminFilterStatusGroup;
+
+  /// No description provided for @adminFilterKindGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türe göre filtrele'**
+  String get adminFilterKindGroup;
+
+  /// No description provided for @adminKindReal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek'**
+  String get adminKindReal;
+
+  /// No description provided for @adminKindAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI'**
+  String get adminKindAi;
+
+  /// No description provided for @adminColCountry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ülke'**
+  String get adminColCountry;
+
+  /// No description provided for @adminColEra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem'**
+  String get adminColEra;
+
+  /// No description provided for @adminColLicense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisans'**
+  String get adminColLicense;
+
+  /// No description provided for @adminEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get adminEdit;
+
+  /// No description provided for @adminEditSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'A8.3\'te'**
+  String get adminEditSoon;
 
   /// No description provided for @adminRetry.
   ///

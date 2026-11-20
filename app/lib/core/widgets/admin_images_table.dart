@@ -5,130 +5,188 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
-import 'image_kind_badge.dart';
+import 'app_button.dart';
+import 'pool_badge.dart';
 import 'skeleton_box.dart';
-import 'status_badge.dart';
 
-/// One row of the admin image table, all texts ready (A8.1b). Answer data
-/// (coordinates, prompts) is deliberately not part of it.
+enum AdminRowStatus { draft, review, published }
+
+/// One row of the admin image table, all texts ready (A8.2b). Answer data
+/// (coordinates, prompts, place names) is deliberately not part of it; the
+/// licence is shown because it is attribution, not part of the answer.
 class AdminImageRow {
   const AdminImageRow({
     required this.thumb,
     required this.title,
-    required this.kind,
+    required this.shortId,
+    required this.isAi,
     required this.kindLabel,
-    required this.statusLabel,
-    required this.statusVariant,
-    required this.place,
     required this.years,
-    required this.hints,
+    required this.country,
+    required this.era,
+    required this.license,
+    required this.status,
+    required this.statusLabel,
     required this.semanticLabel,
   });
 
   /// Small photo; null shows the skeleton only.
   final ImageProvider? thumb;
-  final String title;
-  final ImageKind kind;
-  final String kindLabel;
-  final String statusLabel;
-  final StatusBadgeVariant statusVariant;
 
-  /// "19. yüzyıl · Türkiye".
-  final String place;
+  /// Internal title (admin only, never shown to players).
+  final String title;
+
+  /// First characters of the image id.
+  final String shortId;
+  final bool isAi;
+  final String kindLabel;
 
   /// "MS 1903 – MS 1907", or "Cevap yok".
   final String years;
-  final String hints;
+
+  /// Two-letter country code.
+  final String country;
+
+  /// "19. yüzyıl".
+  final String era;
+
+  /// Licence text, or a dash.
+  final String license;
+  final AdminRowStatus status;
+  final String statusLabel;
   final String semanticLabel;
 }
 
 class AdminImagesTableLabels {
   const AdminImagesTableLabels({
     required this.image,
-    required this.title,
     required this.kind,
-    required this.status,
-    required this.place,
     required this.years,
-    required this.hints,
+    required this.country,
+    required this.era,
+    required this.license,
+    required this.status,
+    required this.edit,
+    required this.editHint,
   });
 
   final String image;
-  final String title;
   final String kind;
-  final String status;
-  final String place;
   final String years;
-  final String hints;
+  final String country;
+  final String era;
+  final String license;
+  final String status;
+
+  /// Label of the (still disabled) edit button.
+  final String edit;
+
+  /// Tooltip of the disabled edit button ("In A8.3").
+  final String editHint;
 }
 
-/// Simple admin table (A8.1b); A8.2 replaces it with the real list design.
-/// Scrolls sideways below [minTableWidth].
+/// Admin image table (A8.2b): image | kind | year range | country | era |
+/// licence | status | edit. Scrolls sideways below
+/// [AppSizes.adminTableMinWidth].
 class AdminImagesTable extends StatelessWidget {
   const AdminImagesTable({super.key, required this.labels, required this.rows});
 
-  static const double minTableWidth = 900;
-  static const double _edge = AppSpacing.s20;
-  static const double _kindWidth = 150;
-  static const double _statusWidth = 110;
-  static const double _yearsWidth = 170;
-  static const double _hintsWidth = 64;
+  static const double _edge = AppSpacing.s16;
+  static const double _gap = AppSpacing.s8;
+  static const double _kindWidth = 72;
+  static const double _yearsWidth = 116;
+  static const double _countryWidth = 44;
+  static const double _eraWidth = 92;
+  static const double _licenseWidth = 68;
+  static const double _statusWidth = 92;
+  static const double _editWidth = 100;
 
   final AdminImagesTableLabels labels;
   final List<AdminImageRow> rows;
 
-  static final TextStyle _head = AppTextStyles.caption.copyWith(
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.5,
-    color: AppColors.textMuted,
-  );
-
   Widget _cells({
-    required Widget photo,
-    required Widget title,
+    required Widget image,
     required Widget kind,
-    required Widget status,
-    required Widget place,
     required Widget years,
-    required Widget hints,
+    required Widget country,
+    required Widget era,
+    required Widget license,
+    required Widget status,
+    required Widget edit,
   }) => Row(
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       const SizedBox(width: _edge),
-      SizedBox(width: AppSizes.adminThumbWidth, child: photo),
-      const SizedBox(width: AppSpacing.s16),
-      Expanded(flex: 4, child: title),
-      const SizedBox(width: AppSpacing.s12),
-      // A long translation shrinks the badge instead of overflowing.
+      Expanded(child: image),
+      const SizedBox(width: _gap),
       SizedBox(
         width: _kindWidth,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: kind,
-        ),
+        child: Align(alignment: Alignment.centerLeft, child: kind),
       ),
+      const SizedBox(width: _gap),
+      SizedBox(width: _yearsWidth, child: years),
+      const SizedBox(width: _gap),
+      SizedBox(width: _countryWidth, child: country),
+      const SizedBox(width: _gap),
+      SizedBox(width: _eraWidth, child: era),
+      const SizedBox(width: _gap),
+      SizedBox(width: _licenseWidth, child: license),
+      const SizedBox(width: _gap),
       SizedBox(
         width: _statusWidth,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: status,
-        ),
+        child: Align(alignment: Alignment.centerLeft, child: status),
       ),
-      Expanded(flex: 3, child: place),
-      SizedBox(width: _yearsWidth, child: years),
+      const SizedBox(width: _gap),
       SizedBox(
-        width: _hintsWidth,
-        child: Align(alignment: Alignment.centerRight, child: hints),
+        width: _editWidth,
+        child: Align(alignment: Alignment.centerRight, child: edit),
       ),
       const SizedBox(width: _edge),
     ],
   );
 
+  static final TextStyle _cell = AppTextStyles.bodySmall.copyWith(
+    color: AppColors.textSecondary,
+  );
+
+  /// "MS 1903 – MS 1907" breaks only at the dash: each year stays whole.
+  Widget _yearRange(String text) {
+    final parts = text.split(' – ');
+    if (parts.length != 2) return _text(text, tabular: true);
+    final style = _cell.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Wrap(
+      spacing: AppSpacing.s4,
+      children: [
+        Text('${parts[0]} –', maxLines: 1, style: style),
+        Text(parts[1], maxLines: 1, style: style),
+      ],
+    );
+  }
+
+  Widget _text(String text, {bool tabular = false}) => Text(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: tabular
+        ? _cell.copyWith(fontFeatures: const [FontFeature.tabularFigures()])
+        : _cell,
+  );
+
   @override
   Widget build(BuildContext context) {
-    Widget head(String text) => Text(text.toUpperCase(), style: _head);
+    final turkish = Localizations.localeOf(context).languageCode == 'tr';
+    // Dart's toUpperCase knows nothing about the Turkish dotted / dotless i.
+    String upper(String text) => turkish
+        ? text.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase()
+        : text.toUpperCase();
+    Widget head(String text) => Text(
+      upper(text),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyles.adminTableHead,
+    );
     final table = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,13 +194,14 @@ class AdminImagesTable extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
           child: _cells(
-            photo: head(labels.image),
-            title: head(labels.title),
+            image: head(labels.image),
             kind: head(labels.kind),
-            status: head(labels.status),
-            place: head(labels.place),
             years: head(labels.years),
-            hints: head(labels.hints),
+            country: head(labels.country),
+            era: head(labels.era),
+            license: head(labels.license),
+            status: head(labels.status),
+            edit: const SizedBox.shrink(),
           ),
         ),
         for (final r in rows)
@@ -161,41 +220,60 @@ class AdminImagesTable extends StatelessWidget {
               label: r.semanticLabel,
               excludeSemantics: true,
               child: _cells(
-                photo: _Thumb(provider: r.thumb),
-                title: Text(
-                  r.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.body.copyWith(
-                    fontWeight: FontWeight.w600,
+                image: Row(
+                  children: [
+                    _Thumb(provider: r.thumb),
+                    const SizedBox(width: AppSpacing.s10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            r.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            r.shortId,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                kind: r.isAi
+                    ? PoolBadge.kindAi(label: r.kindLabel)
+                    : PoolBadge.kindReal(label: r.kindLabel),
+                years: _yearRange(r.years),
+                country: _text(r.country),
+                era: _text(r.era),
+                license: _text(r.license),
+                status: switch (r.status) {
+                  AdminRowStatus.published => PoolBadge.published(
+                    label: r.statusLabel,
                   ),
-                ),
-                kind: ImageKindBadge(kind: r.kind, label: r.kindLabel),
-                status: StatusBadge(
-                  label: r.statusLabel,
-                  variant: r.statusVariant,
-                ),
-                place: Text(
-                  r.place,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                  AdminRowStatus.review => PoolBadge.review(
+                    label: r.statusLabel,
                   ),
-                ),
-                years: Text(
-                  r.years,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                hints: Text(
-                  r.hints,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  AdminRowStatus.draft => PoolBadge.draft(label: r.statusLabel),
+                },
+                // Editing comes with A8.3: the button is there but off.
+                edit: Tooltip(
+                  message: labels.editHint,
+                  child: AppButton(
+                    label: labels.edit,
+                    variant: AppButtonVariant.secondary,
+                    size: AppButtonSize.small,
+                    onPressed: null,
                   ),
                 ),
               ),
@@ -208,7 +286,7 @@ class AdminImagesTable extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r18),
+        borderRadius: BorderRadius.circular(AppRadius.r16),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -216,10 +294,12 @@ class AdminImagesTable extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (constraints.maxWidth >= minTableWidth) return table;
+          if (constraints.maxWidth >= AppSizes.adminTableMinWidth) {
+            return table;
+          }
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: SizedBox(width: minTableWidth, child: table),
+            child: SizedBox(width: AppSizes.adminTableMinWidth, child: table),
           );
         },
       ),
@@ -239,7 +319,7 @@ class _Thumb extends StatelessWidget {
       height: AppSizes.adminThumbHeight,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.r8),
+        borderRadius: BorderRadius.circular(AppRadius.r6),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,

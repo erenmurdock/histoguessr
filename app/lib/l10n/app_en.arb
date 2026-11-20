@@ -771,6 +771,8 @@
   "errorMfaRequired": "Two-step verification is required for the admin panel.",
   "errorInvalidLimit": "The page size is not valid.",
   "errorInvalidOffset": "The page position is not valid.",
+  "errorInvalidFilter": "The filter is not valid.",
+  "errorInvalidQuery": "The search text is not valid (at most 100 characters).",
   "adminPanelMenu": "Admin panel",
   "adminBrandTag": "Admin",
   "adminNavLabel": "Admin menu",
@@ -793,17 +795,14 @@
     }
   },
   "adminColImage": "Image",
-  "adminColTitle": "Internal title",
   "adminColKind": "Type",
   "adminColStatus": "Status",
-  "adminColPlace": "Era / region",
   "adminColYears": "Year range",
-  "adminColHints": "Hints",
   "adminStatusDraft": "Draft",
   "adminStatusReview": "In review",
   "adminStatusPublished": "Published",
   "adminNoAnswer": "No answer",
-  "adminImagesEmpty": "No images yet.",
+  "adminImagesEmpty": "No images match these filters.",
   "adminPagePrev": "Previous",
   "adminPageNext": "Next",
   "adminPageRange": "{from}–{to} of {total}",
@@ -820,6 +819,32 @@
       }
     }
   },
+  "adminStatPublished": "Published / target",
+  "adminStatReview": "In review",
+  "adminStatDraft": "Draft",
+  "adminStatDaily": "Daily calendar filled",
+  "adminStatDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@adminStatDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminSearchHint": "Search title, ID or place",
+  "adminSearchLabel": "Search images",
+  "adminFilterAllStatuses": "All statuses",
+  "adminFilterAllKinds": "All kinds",
+  "adminFilterStatusGroup": "Filter by status",
+  "adminFilterKindGroup": "Filter by kind",
+  "adminKindReal": "Real",
+  "adminKindAi": "AI",
+  "adminColCountry": "Country",
+  "adminColEra": "Era",
+  "adminColLicense": "License",
+  "adminEdit": "Edit",
+  "adminEditSoon": "In A8.3",
   "adminRetry": "Try again",
   "adminMfaPreparing": "Getting ready…",
   "adminMfaEnrollTitle": "Set up two-step verification",
