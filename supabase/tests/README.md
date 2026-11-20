@@ -22,6 +22,8 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a7_3_profile_tests.sql` | Profil: misafir erişemez (tablodaki `is_anonymous` esas), genel bakış sayıları, İstanbul günleriyle seri, dönem ortalaması, ad kuralları, dışa aktarım (bitmemiş oyunda cevap yok, iç alan yok), hesap silme (yanlış onay, eski oturum, admin, başarılı silmede iz kalmaz, başka kullanıcıya dokunulmaz) | A7.3 gönderildikten sonra | `A7.3 profile tests: N passed, 0 failed, 0 skipped` |
 | `a8_1_schema_check.sql` | A8.1 sonrası: `get_admin_status`/`admin_list_images` özellikleri ve yetkileri, 5 private admin yardımcısı kapalı, `private.admin_audit` kapalı (service_role dahil) ve `actor_user_id` nullable + SET NULL, `user_roles`'a istemci yazma yolu yok, 9 politika, authenticated'ın çalıştırabildiği tam 15 RPC | A8.1 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
 | `a8_1_admin_tests.sql` | Admin: `get_admin_status` (misafir/kalıcı/aal1/aal2 admin, tablodaki `is_anonymous` esas), `admin_list_images` reddi (`admin_required` / yalnız admin için `mfa_required`, argümandan önce), aal2 admin ile sayfalama ve cevap alanları, okumanın loglanmaması, private yardımcılar kapalı, `user_roles`'a yazılamaz, `admin_audit` erişimi yok, kısıtlar, aktör silinince satır kalır (`actor_user_id` null) | A8.1 gönderildikten sonra | `A8.1 admin tests: N passed, 0 failed, 0 skipped` |
+| `a8_2_schema_check.sql` | A8.2 sonrası: `admin_list_images` yeni 5 parametreli imza (eski 2 parametreli yok, tek aşırı yükleme), `admin_pool_stats` özellikleri ve yetkileri (STABLE, SECURITY DEFINER, yalnız authenticated), gövde kuralları (require_admin ilk, kaçışlı arama, denetim kaydı yok, yalnız sayaç), 9 politika, authenticated'ın çalıştırabildiği tam 16 RPC | A8.2 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
+| `a8_2_admin_pool_tests.sql` | Görsel havuzu: yetkisiz/aal1 çağıranlar iki RPC'de de `admin_required`/`mfa_required` (geçersiz argümanlarda da aynı), durum/tür filtreleri tek tek ve birlikte, `invalid_filter`/`invalid_query`, arama (büyük/küçük harf, kırpma, Türkçe karakter, `%` `_` `\` kaçışı, 4 arama alanı), filtrelenmiş `total` ve sayfalama, öğe alanları değişmedi, `admin_pool_stats` sayaçları ve `daily_scheduled_days` | A8.2 gönderildikten sonra | `A8.2 admin pool tests: N passed, 0 failed, 0 skipped` |
 | `a7_2_merge_tests.sql` | Aktarım bileti: misafir bilet alır/kalıcı alamaz (tablodaki `is_anonymous` esas), 5 bilet sınırı, düz jeton hiçbir tabloda yok, claim → oyunlar taşınır (rounds/guesses takip eder), tekrar/süresi dolmuş/yanlış/kendi/kaynağı kalıcılaşmış hepsi AYNI `ticket_invalid`, günlük çakışması atlanır, `user_roles` taşınmaz, anon/service_role reddi | A7.2 gönderildikten sonra | `A7.2 merge tests: N passed, 0 failed, 0 skipped` |
 | `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
 
@@ -177,6 +179,24 @@ select id, 'admin' from auth.users where email = '<ADMIN_EPOSTA>' and is_anonymo
 Kaldırma: `delete from public.user_roles where user_id = '<USER_UUID>' and role = 'admin';`
 
 MFA kurtarma (telefon kaybı): `delete from auth.mfa_factors where user_id = '<USER_UUID>';` → kullanıcının oturumu aal1'e düşer (mevcut aal2 jetonu süresi dolana kadar geçerli kalabilir), panel yeniden TOTP kaydı ister (A8.1b).
+
+## A8.2 kuru deneme ve test sırası
+
+Ön koşul: A8.1 dev'e gönderilmiş olmalı (assert A8.1 durumunu bekler: 15 RPC, eski 2 parametreli `admin_list_images`).
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261122100000_a8_2_admin_pool.sql` içeriği, `20261122100100_a8_2_security_assert.sql` içeriği, `a8_2_admin_pool_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A8.2 admin pool tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A8.2 security assertion passed.` görünür. Hata işlemi iptal eder, hiçbir şey kalmaz. Başka bir hata (ör. `A8.2 security assertion failed: …`) ya da `FAIL` satırı görülürse push yapılmaz, çıktı bana iletilir.
+4. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('public.admin_list_images(integer, integer)') as a, to_regprocedure('public.admin_list_images(integer, integer, text, text, text)') as b, to_regprocedure('public.admin_pool_stats()') as c;` → `a` DOLU (eski imza geri geldi), `b` ve `c` boş (null).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a8_2_schema_check.sql` (`00 SUMMARY … 0 problem(s)`) → `a8_2_admin_pool_tests.sql`.
+
+Notlar:
+- `a8_1_admin_tests.sql` ve `a8_1_schema_check.sql` A8.2'den sonra bilerek kırılır (eski imza ve "15 RPC" beklerler); A8.2 dosyaları onların yerini alır.
+- `a8_2_admin_pool_tests.sql` mevcut satırları değiştirmez; 6 sahte kullanıcı, 6 görsel (oluşturma zamanı ileride; hepsinin başlığında `A82TEST` işareti var), 3 MFA faktörü ve 5–7 `daily_challenges` satırı ekler (yalnız tarih, görselsiz; bugünkü ve dünkü yalnız yoksa eklenir), hepsi geri alınır. Beklenen sayılar işlemden ÖNCE mevcut satır sayısına fixture eklenerek hesaplanır, bu yüzden görselli bir veritabanında da çalışır.
+- Türkçe harfler: `ILIKE` veritabanı collation'ına bağlıdır. Aynı harf büyük/küçük (Ç/ç, Ö/ö, Ü/ü, Ş/ş) katlanır; noktalı/noktasız çiftler (İ/i, I/ı) birbirini bulmayabilir. `T3.tr.fold` ve `T3.tr.label` bu katlamayı dener: FAIL verirse veritabanı collation'ı Türkçe harfleri katlamıyordur (kod hatası değil, bilinen sınır); karar bana iletilir.
+- `daily_scheduled_days` "bugün ve sonrası"nı sayar (bugün DAHİL; İstanbul tarihi, `private.daily_date_at`). Bugünün seti ilk istekte otomatik üretildiği için sayıya girer.
 
 ## A3.3 isteğe bağlı elle eşzamanlılık denemesi (günün seti)
 
