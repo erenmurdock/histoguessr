@@ -160,7 +160,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         }
         if (kIsWeb) {
           await MapLibreMap.ensureWebLibraryLoaded();
-          registerPmTilesProtocol(mapPmtilesUrl);
+          await registerPmTilesProtocol(mapPmtilesUrl);
         }
         return loadMapStyle();
     }

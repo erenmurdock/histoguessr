@@ -1,0 +1,10 @@
+# Cloudflare Pages: the Flutter app's routes all serve the app's own page
+# (app.html); the static home page lives at "/". Rewrites (200), not redirects.
+/oyna      /app.html  200
+/gunluk    /app.html  200
+/giris     /app.html  200
+/giris/*   /app.html  200
+/profil    /app.html  200
+/admin     /app.html  200
+/admin/*   /app.html  200
+/oyun/*    /app.html  200

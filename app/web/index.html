@@ -23,23 +23,25 @@
        its content inside. Pinch zoom stays off the page (the photo and the map
        handle their own pinch), as Flutter's default viewport does. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="description" content="A new Flutter project.">
+  <!-- The game pages are not for search results: the static home page at "/"
+       (landing/) is the indexed entry point. -->
+  <meta name="robots" content="noindex">
+  <meta name="description" content="HistoGuessr: tarih ve coğrafya tahmin oyunu.">
+  <meta name="theme-color" content="#15120E">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="histoguessr">
+  <meta name="apple-mobile-web-app-title" content="HistoGuessr">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>histoguessr</title>
-  <!-- A5.2a map trial: pmtiles.js for `pmtiles://` sources (maplibre_gl 0.28.0
-       guide, "PMTiles on web"). MapLibre GL JS itself is loaded by the
-       maplibre_gl plugin, so no maplibre-gl tag belongs here. The protocol is
-       registered from Dart (lib/dev/map). -->
-  <script src="https://unpkg.com/pmtiles@4.4.0/dist/pmtiles.js"></script>
+  <title>HistoGuessr</title>
+  <!-- pmtiles.js is no longer loaded here (A9.2): the default map (OpenFreeMap)
+       does not need it. The fallback path (MAP_SOURCE=pmtiles) injects the
+       script itself, on demand (lib/core/map/pmtiles_protocol_web.dart). -->
   <link rel="manifest" href="manifest.json">
 </head>
 <body>

@@ -1,11 +1,11 @@
 {
-    "name": "histoguessr",
-    "short_name": "histoguessr",
-    "start_url": ".",
+    "name": "HistoGuessr",
+    "short_name": "HistoGuessr",
+    "start_url": "/oyna",
     "display": "standalone",
     "background_color": "#15120E",
     "theme_color": "#15120E",
-    "description": "A new Flutter project.",
+    "description": "Tarih ve coğrafya tahmin oyunu.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

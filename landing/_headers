@@ -1,0 +1,16 @@
+# Cloudflare Pages response headers (A9.2).
+# No Content-Security-Policy yet: it needs the final list of sources (Supabase,
+# Turnstile, map tiles, image bucket) and lands with the A10 deployment work.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.png
+  Cache-Control: public, max-age=86400
+
+/styles.css
+  Cache-Control: public, max-age=3600

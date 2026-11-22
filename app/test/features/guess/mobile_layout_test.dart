@@ -130,6 +130,7 @@ void main() {
 
   group('no overflow, page does not scroll', () {
     const mobileSizes = <String, Size>{
+      '360x640': Size(360, 640),
       '360x740': Size(360, 740),
       '390x844': Size(390, 844),
       '768x1024': Size(768, 1024),
