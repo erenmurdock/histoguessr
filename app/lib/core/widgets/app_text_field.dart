@@ -25,6 +25,7 @@ class AppTextField extends StatelessWidget {
     this.onSubmitted,
     this.onChanged,
     this.inputFormatters,
+    this.scrollPadding = defaultScrollPadding,
   });
 
   final String label;
@@ -39,6 +40,19 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// Room kept around the focused field when the page scrolls it into view
+  /// (A9.1b): the on-screen keyboard covers the bottom of the window, so the
+  /// field is lifted well above it and the button under it stays in sight.
+  /// Only matters inside a scrollable on a screen with a soft keyboard.
+  final EdgeInsets scrollPadding;
+
+  static const EdgeInsets defaultScrollPadding = EdgeInsets.fromLTRB(
+    20,
+    20,
+    20,
+    120,
+  );
 
   OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
@@ -72,6 +86,7 @@ class AppTextField extends StatelessWidget {
             onSubmitted: onSubmitted,
             onChanged: onChanged,
             inputFormatters: inputFormatters,
+            scrollPadding: scrollPadding,
             cursorColor: AppColors.accent,
             style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
             decoration: InputDecoration(

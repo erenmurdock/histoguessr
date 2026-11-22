@@ -240,8 +240,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   bool _mapPhase(GuessState s) =>
       s.phase == GuessPhase.playing || s.phase == GuessPhase.result;
 
-  bool _isNarrow(BuildContext context) => !_isWide(context);
-
   bool _isWide(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= AppSizes.guessStackBreakpoint;
 
@@ -302,8 +300,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             s.phase == GuessPhase.result)) {
       return _mobileScaffold(context, l, lang, s, form);
     }
-
-    final panelOpen = _mapOpen && _mapPhase(s);
 
     // Same side padding as AppHeader on a phone-width screen.
     final sidePadding =
@@ -366,18 +362,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
                     );
                   },
                 ),
-                // Narrow layout: the map fills the body, the header (with the
-                // clock) stays visible.
-                if (panelOpen && !_isWide(context))
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: AppColors.background,
-                      child: Padding(
-                        padding: EdgeInsets.all(sidePadding),
-                        child: _mapPanel(l, lang, s, fullscreen: true),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -553,29 +537,14 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     final right = _rightColumn(context, l, lang, s);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stacked =
-            MediaQuery.sizeOf(context).width < AppSizes.guessStackBreakpoint;
-        if (!stacked) {
-          _sizeForOpenHints(
-            context,
-            l,
-            lang,
-            s,
-            constraints.maxWidth - AppSizes.guessSidebarWidth - AppSpacing.s24,
-          );
-        }
+        _sizeForOpenHints(
+          context,
+          l,
+          lang,
+          s,
+          constraints.maxWidth - AppSizes.guessSidebarWidth - AppSpacing.s24,
+        );
         final left = _leftColumn(l, lang, s, round);
-        if (stacked) {
-          return Column(
-            key: const ValueKey('guess-stacked'),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              left,
-              const SizedBox(height: AppSpacing.s20),
-              right,
-            ],
-          );
-        }
         // Photo + sidebar stay together (gap 24) and are centred as a block.
         return Row(
           key: const ValueKey('guess-columns'),
@@ -823,16 +792,15 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
 
     final clock = ref.read(clockProvider);
     final submitting = s.phase == GuessPhase.submitting;
-    final bounded = !_isNarrow(context);
 
     final d = _layout.density;
     if (_squeezeRound != s.round?.roundId || s.hints.isEmpty) {
       _squeezeRound = s.round?.roundId;
       _squeeze = 0;
     }
-    final squeezed = bounded && _squeeze >= 1 && !d.isTiny;
+    final squeezed = _squeeze >= 1 && !d.isTiny;
     final cardDensity = squeezed ? CardDensity.tiny : d;
-    final ultra = bounded && _squeeze >= 2 && d.isTiny;
+    final ultra = _squeeze >= 2 && d.isTiny;
     final gap = SizedBox(height: cardDensity.sectionGap);
     final buttonSize = cardDensity.isTiny
         ? AppButtonSize.medium
@@ -897,29 +865,21 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           const SizedBox(height: AppSpacing.s12),
           _InlineError(error: s.actionError!),
         ],
-        // Revealed hints (A5.5): under the buttons. Wide: in the height that
-        // is left, scrolling inside itself; narrow: in the normal flow.
+        // Revealed hints (A5.5): under the buttons, in the height that is
+        // left, scrolling inside itself.
         if (s.hints.isNotEmpty) ...[
           gap,
-          if (bounded)
-            Expanded(
-              child: GuessHintsList(
-                hints: _hintLines(l, lang, s),
-                semanticTitle: l.guessHintsTitle,
-                onOverflow: _makeRoomForHints,
-              ),
-            )
-          else
-            GuessHintsList(
+          Expanded(
+            child: GuessHintsList(
               hints: _hintLines(l, lang, s),
               semanticTitle: l.guessHintsTitle,
-              scrollable: false,
+              onOverflow: _makeRoomForHints,
             ),
-        ] else if (bounded)
+          ),
+        ] else
           const Spacer(),
       ],
     );
-    if (!bounded) return column;
     return SizedBox(
       height: _layout.guessingColumnHeight(
         hasError: s.actionError != null,
@@ -1135,7 +1095,6 @@ extension on _GuessScreenState {
     String lang,
     GuessState s, {
     Size? size,
-    bool fullscreen = false,
   }) {
     final wl = l.whereLabels;
     final pin = s.pin;
@@ -1159,7 +1118,6 @@ extension on _GuessScreenState {
     return ExpandedMapPanel(
       labels: l.expandedMapPanelLabels,
       size: size,
-      showSizeButtons: !fullscreen,
       onClose: _closeMap,
       onLarger: _mapLevel < last ? () => _setMapLevel(_mapLevel + 1) : null,
       onSmaller: _mapLevel > 0 ? () => _setMapLevel(_mapLevel - 1) : null,

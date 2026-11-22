@@ -31,6 +31,8 @@ class LoginCardShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      // The soft keyboard shrinks the body; the card scrolls inside it (A9.1b).
+      resizeToAvoidBottomInset: true,
       body: Stack(
         fit: StackFit.expand,
         children: [

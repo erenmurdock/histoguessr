@@ -37,7 +37,6 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
-      expect(find.byKey(const ValueKey('guess-stacked')), findsNothing);
       expect(find.text('Serbest oyun'), findsOneWidget);
       expect(find.text('2 / 5'), findsOneWidget);
       expect(find.text('6.404'), findsOneWidget); // thousands separator

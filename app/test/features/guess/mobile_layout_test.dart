@@ -20,6 +20,7 @@ import 'package:histoguessr/features/guess/mobile/mobile_result_view.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
+import '../../helpers/tap_target_audit.dart';
 import 'guess_test_app.dart';
 
 /// Phone and tablet layout of the guess / round result screens (A9.1a).
@@ -180,6 +181,34 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(MobileGuessView), findsNothing);
         expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
+      });
+    }
+  });
+
+  group('tap targets are at least 44 px (A9.1b audit)', () {
+    for (final size in const [
+      Size(360, 740),
+      Size(390, 844),
+      Size(768, 1024),
+      Size(932, 430),
+    ]) {
+      final at = '${size.width.toInt()}x${size.height.toInt()}';
+      testWidgets('guessing, both tabs, $at', (tester) async {
+        final handle = tester.ensureSemantics();
+        await openPlaying(tester, size, hints: [hintCard(1)]);
+        expect(smallTapTargets(tester), isEmpty);
+        await tester.tap(find.text('Nerede?'));
+        await settle(tester);
+        expect(smallTapTargets(tester), isEmpty);
+        handle.dispose();
+      });
+
+      testWidgets('result, $at', (tester) async {
+        final handle = tester.ensureSemantics();
+        await openPlaying(tester, size, hints: [hintCard(1)]);
+        await toResult(tester);
+        expect(smallTapTargets(tester), isEmpty);
+        handle.dispose();
       });
     }
   });

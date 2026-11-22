@@ -44,7 +44,6 @@ class ExpandedMapPanel extends StatelessWidget {
     this.size,
     this.onLarger,
     this.onSmaller,
-    this.showSizeButtons = true,
   });
 
   final Widget child;
@@ -55,7 +54,6 @@ class ExpandedMapPanel extends StatelessWidget {
   /// null = disabled (already at the largest / smallest level).
   final VoidCallback? onLarger;
   final VoidCallback? onSmaller;
-  final bool showSizeButtons;
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyDownEvent &&
@@ -92,7 +90,7 @@ class ExpandedMapPanel extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (showSizeButtons) ...[
+                  ...[
                     AppIconButton(
                       key: const ValueKey('map-panel-larger'),
                       icon: LucideIcons.arrowUpLeft,

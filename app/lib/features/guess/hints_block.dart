@@ -28,16 +28,14 @@ class HintLine {
 /// user). Each hint is a small card (badge, 13/600 title, 12 body; no text is
 /// ever cut), 8 px apart.
 ///
-/// [scrollable] = the list lives in the height that is left in the column: it
-/// scrolls inside itself (visible scrollbar, keyboard: Tab to focus it, then
+/// The list lives in the height that is left in the column: it scrolls
+/// inside itself (visible scrollbar, keyboard: Tab to focus it, then
 /// arrows / Page / Home / End) and jumps to the bottom when a new hint arrives.
-/// Not scrollable (narrow layout) = plain content in the normal flow.
 class GuessHintsList extends StatefulWidget {
   const GuessHintsList({
     super.key,
     required this.hints,
     required this.semanticTitle,
-    this.scrollable = true,
     this.onOverflow,
   });
 
@@ -45,7 +43,6 @@ class GuessHintsList extends StatefulWidget {
 
   /// Spoken name of the list.
   final String semanticTitle;
-  final bool scrollable;
 
   /// Called after a layout in which the list does not fit its area (it
   /// scrolls): the screen then makes room (see `GuessScreen`).
@@ -185,8 +182,6 @@ class _GuessHintsListState extends State<GuessHintsList> {
       label: widget.semanticTitle,
       child: _content(),
     );
-    if (!widget.scrollable) return content;
-
     return Focus(
       focusNode: _focus,
       canRequestFocus: _overflowing,

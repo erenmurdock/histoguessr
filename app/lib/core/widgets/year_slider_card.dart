@@ -333,7 +333,11 @@ class _YearSliderCardState extends State<YearSliderCard> {
             clipBehavior: Clip.none,
             children: [
               SizedBox(
-                height: AppSizes.yearSliderHeight,
+                // Phone: a 44 px touch area (the track and thumb stay the same
+                // size, centred in it).
+                height: widget.mobile
+                    ? AppSizes.mobileTouchTarget
+                    : AppSizes.yearSliderHeight,
                 child: SliderTheme(
                   data: _sliderTheme,
                   child: Slider(
