@@ -1,0 +1,511 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:histoguessr/core/api/game_error.dart';
+import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/api/models/round_models.dart';
+import 'package:histoguessr/core/game/game_rules.dart';
+import 'package:histoguessr/core/layout/form_factor.dart';
+import 'package:histoguessr/core/layout/safe_insets.dart';
+import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
+import 'package:histoguessr/core/widgets/interactive_surface.dart';
+import 'package:histoguessr/core/widgets/mobile_tab_switch.dart';
+import 'package:histoguessr/core/widgets/year_slider_card.dart';
+import 'package:histoguessr/core/widgets/zoomable_photo.dart';
+import 'package:histoguessr/features/guess/guess_controller.dart';
+import 'package:histoguessr/features/guess/guess_screen.dart';
+import 'package:histoguessr/features/guess/mobile/mobile_guess_view.dart';
+import 'package:histoguessr/features/guess/mobile/mobile_hints_sheet.dart';
+import 'package:histoguessr/features/guess/mobile/mobile_result_view.dart';
+
+import '../../helpers/fake_game_api.dart';
+import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
+import 'guess_test_app.dart';
+
+/// Phone and tablet layout of the guess / round result screens (A9.1a).
+void main() {
+  setUpAll(loadGoldenFonts);
+
+  late GuessTestEnv env;
+  setUp(() => env = GuessTestEnv());
+
+  Future<void> settle(WidgetTester tester, [int frames = 6]) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+  }
+
+  Future<void> openPlaying(
+    WidgetTester tester,
+    Size size, {
+    List<HintCard> hints = const [],
+    int hintsAvailable = 3,
+    bool daily = false,
+  }) async {
+    if (daily) {
+      env.api.meta = const GameMeta(
+        isDaily: true,
+        dailyDate: '2026-11-17',
+        regionId: null,
+      );
+    }
+    env.api.startRounds.add(
+      makeStart(
+        makeRound(
+          number: 2,
+          hints: hints,
+          hintsAvailable: daily ? 0 : hintsAvailable,
+        ),
+        game: makeGame(total: 6969, played: 1),
+      ),
+    );
+    await env.pump(tester, size: size);
+  }
+
+  /// Drops the pin (map tab) and submits; leaves the result on screen.
+  Future<void> toResult(
+    WidgetTester tester, {
+    int hintPenalty = 0,
+    int guessYear = 1900,
+  }) async {
+    await tester.tap(find.text('Nerede?'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-map')));
+    await settle(tester);
+    env.api.guessResults.add(
+      makeResult(
+        number: 2,
+        yearScore: 2954,
+        locationScore: 4015,
+        guessYear: guessYear,
+        yearMin: 1905,
+        yearMax: 1905,
+        distanceKm: 329,
+        hintPenalty: hintPenalty,
+        author: 'Ara Güler',
+        license: 'CC BY-SA 4.0',
+        game: makeGame(total: 12600, played: 2),
+      ),
+    );
+    await tester.tap(find.text('Tahmini gönder'));
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
+  /// A bottom sheet slides in / out over ~250 ms.
+  Future<void> openSheet(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  bool primaryEnabled(WidgetTester tester) =>
+      tester
+          .widget<InteractiveSurface>(
+            find.byKey(const ValueKey('mobile-submit')),
+          )
+          .onTap !=
+      null;
+
+  group('form factor rule', () {
+    test('width < 900 is mobile portrait; height < 500 is landscape', () {
+      GuessFormFactor f(double w, double h) =>
+          GuessFormFactor.forSize(Size(w, h));
+      expect(f(360, 740), GuessFormFactor.mobilePortrait);
+      expect(f(390, 844), GuessFormFactor.mobilePortrait);
+      expect(f(768, 1024), GuessFormFactor.mobilePortrait);
+      expect(f(899, 700), GuessFormFactor.mobilePortrait);
+      expect(f(844, 390), GuessFormFactor.mobileLandscape);
+      // Wide phones sideways must NOT fall to the desktop layout.
+      expect(f(932, 430), GuessFormFactor.mobileLandscape);
+      expect(f(960, 499), GuessFormFactor.mobileLandscape);
+      expect(f(1440, 900), GuessFormFactor.desktop);
+      expect(f(1920, 910), GuessFormFactor.desktop);
+      expect(f(1366, 650), GuessFormFactor.desktop);
+      expect(f(1366, 500), GuessFormFactor.desktop);
+      expect(f(900, 600), GuessFormFactor.desktop);
+    });
+  });
+
+  group('no overflow, page does not scroll', () {
+    const mobileSizes = <String, Size>{
+      '360x740': Size(360, 740),
+      '390x844': Size(390, 844),
+      '768x1024': Size(768, 1024),
+      'landscape 844x390': Size(844, 390),
+      'landscape 932x430': Size(932, 430),
+    };
+    const desktopSizes = <String, Size>{
+      '1440x900': Size(1440, 900),
+      '1920x910': Size(1920, 910),
+    };
+
+    for (final e in mobileSizes.entries) {
+      testWidgets('guessing at ${e.key}', (tester) async {
+        await openPlaying(tester, e.value, hints: [hintCard(1)]);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(MobileGuessView), findsOneWidget);
+        // The submit row stays inside the window.
+        final submit = tester.getRect(find.byType(MobileActionBar));
+        expect(submit.bottom, lessThanOrEqualTo(e.value.height + 0.01));
+        expect(submit.left, greaterThanOrEqualTo(0));
+        expect(submit.right, lessThanOrEqualTo(e.value.width + 0.01));
+        // Phones held upright: the whole year card fits, nothing scrolls.
+        if (e.value.width < 500) {
+          final card = tester.getRect(find.byType(YearSliderCard));
+          expect(card.bottom, lessThanOrEqualTo(submit.top + 0.01));
+        }
+        // The year card is reachable on the first tab.
+        expect(find.text('Tahmini gönder'), findsOneWidget);
+        // Map tab too.
+        await tester.tap(find.text('Nerede?'));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('result at ${e.key}', (tester) async {
+        await openPlaying(tester, e.value, hints: [hintCard(1), hintCard(2)]);
+        await toResult(tester, hintPenalty: 1000);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(MobileResultView), findsOneWidget);
+        final bar = tester.getRect(find.byType(MobileActionBar));
+        expect(bar.bottom, lessThanOrEqualTo(e.value.height + 0.01));
+        expect(find.text('Sonraki tur'), findsOneWidget);
+      });
+    }
+
+    for (final e in desktopSizes.entries) {
+      testWidgets('desktop ${e.key} keeps the desktop layout', (tester) async {
+        await openPlaying(tester, e.value);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(MobileGuessView), findsNothing);
+        expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
+      });
+    }
+  });
+
+  group('guess screen', () {
+    testWidgets('top bar, photo and tabs follow design 9', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      expect(find.text('Tur 2 / 5'), findsOneWidget);
+      expect(find.text('Puan'), findsOneWidget);
+      expect(find.text('6.969'), findsOneWidget);
+      expect(find.text('Ne zaman?'), findsOneWidget);
+      expect(find.text('Nerede?'), findsOneWidget);
+      expect(find.text('MS 1900'), findsOneWidget);
+      // 250 px photo on a 390x844 phone.
+      final photo = tester.getSize(find.byType(ZoomablePhoto));
+      expect(photo.height, closeTo(250, 1));
+      expect(photo.width, 390);
+      // Tab minimum height 52, submit 54.
+      final tabs = tester.getRect(find.byType(MobileTabSwitch));
+      expect(tabs.height, greaterThanOrEqualTo(52));
+      final submit = tester.getSize(
+        find.byKey(const ValueKey('mobile-submit')),
+      );
+      expect(submit.height, 54);
+    });
+
+    testWidgets('tab switch keeps the single map instance', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      final mapFinder = find.byKey(
+        const ValueKey('fake-map'),
+        skipOffstage: false,
+      );
+      final before = tester.element(mapFinder);
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      await tester.tap(find.text('Ne zaman?'));
+      await settle(tester);
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      expect(identical(tester.element(mapFinder), before), isTrue);
+    });
+
+    testWidgets('submit needs a pin; pin shows in the tab', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      expect(primaryEnabled(tester), isFalse);
+      expect(find.text('İğne bırak'), findsOneWidget);
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('fake-map')));
+      await settle(tester);
+      expect(primaryEnabled(tester), isTrue);
+      expect(find.text('41.05° K, 29.01° D'), findsWidgets);
+      expect(
+        find.textContaining('İki parmakla yakınlaştır, dokunarak iğne bırak'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no "enlarge map" button on a phone', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      expect(find.bySemanticsLabel('Haritayı büyüt'), findsNothing);
+      // +/- buttons are 44 px touch targets.
+      final plus = find.bySemanticsLabel('Yakınlaştır');
+      expect(plus, findsWidgets);
+      expect(tester.getSize(plus.first).shortestSide, greaterThanOrEqualTo(44));
+    });
+
+    testWidgets('year step buttons move the year', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await tester.tap(find.bySemanticsLabel('10 yıl geri'));
+      await settle(tester);
+      expect(find.text('MS 1890'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('1 yıl ileri'));
+      await settle(tester);
+      expect(find.text('MS 1891'), findsOneWidget);
+    });
+
+    testWidgets('daily game: no hints button', (tester) async {
+      await openPlaying(tester, const Size(390, 844), daily: true);
+      expect(find.bySemanticsLabel(RegExp('^İpuçları')), findsNothing);
+    });
+
+    testWidgets('safe area: the action row sits above the home bar', (
+      tester,
+    ) async {
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34, top: 47);
+      tester.view.padding = const FakeViewPadding(bottom: 34, top: 47);
+      addTearDown(tester.view.resetViewPadding);
+      addTearDown(tester.view.resetPadding);
+      await openPlaying(tester, const Size(390, 844));
+      final bar = tester.getRect(find.byType(MobileActionBar));
+      expect(bar.bottom, 844);
+      final primary = tester.getRect(
+        find.byKey(const ValueKey('mobile-submit')),
+      );
+      // 24 px design padding + 34 px device inset below the button.
+      expect(844 - primary.bottom, closeTo(24 + 34, 0.5));
+      // The top bar starts below the notch inset.
+      final top = tester.getRect(find.text('Tur 2 / 5'));
+      expect(top.top, greaterThanOrEqualTo(47));
+    });
+  });
+
+  group('hints sheet', () {
+    testWidgets('opens, reveals a hint with its cost, closes', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await tester.tap(find.bySemanticsLabel('İpuçları'));
+      await openSheet(tester);
+      expect(find.text('Sonraki ipucunu aç'), findsOneWidget);
+      final cost = '−${GameRules.hintPenaltyPoints}';
+      expect(find.text('$cost puan'), findsOneWidget);
+      expect(find.textContaining('Henüz ipucu açmadın'), findsOneWidget);
+
+      env.api.reveals.add(
+        HintReveal(roundId: 'round-1', hintsRevealed: 1, hint: hintCard(1)),
+      );
+      await tester.tap(find.text('Sonraki ipucunu aç'));
+      await openSheet(tester);
+      expect(find.text('Başlık 1'), findsOneWidget);
+      expect(env.api.calls.where((c) => c == 'revealHint').length, 1);
+
+      await tester.tap(find.bySemanticsLabel('İpuçlarını kapat'));
+      await openSheet(tester);
+      expect(find.byType(MobileHintsSheet), findsNothing);
+      // The badge on the bulb counts the revealed hints.
+      expect(find.byKey(const ValueKey('hint-count-badge')), findsOneWidget);
+    });
+
+    testWidgets('three hints disable "reveal next"', (tester) async {
+      await openPlaying(
+        tester,
+        const Size(390, 844),
+        hints: [hintCard(1), hintCard(2), hintCard(3)],
+      );
+      await tester.tap(find.bySemanticsLabel(RegExp('^İpuçları')));
+      await openSheet(tester);
+      final next = find.text('Sonraki ipucunu aç');
+      expect(next, findsOneWidget);
+      expect(
+        tester.widget<MobileHintsSheet>(find.byType(MobileHintsSheet)),
+        isNotNull,
+      );
+      expect(isEnabled(tester, 'Sonraki ipucunu aç'), isFalse);
+    });
+
+    testWidgets('three very long hints scroll inside the sheet, no overflow', (
+      tester,
+    ) async {
+      final long = [
+        for (var n = 1; n <= 3; n++)
+          HintCard(
+            position: n,
+            titleTr: 'Çok uzun bir ipucu başlığı numara $n',
+            titleEn: 'x',
+            bodyTr:
+                'Bu ipucunun açıklaması bilerek çok uzun tutuldu; fotoğrafın '
+                'çekildiği dönemi, yeri ve kullanılan tekniği ayrıntılı '
+                'biçimde anlatan birkaç cümleden oluşuyor ve çok satıra yayılıyor.',
+            bodyEn: 'x',
+          ),
+      ];
+      for (final size in const [Size(360, 740), Size(844, 390)]) {
+        await openPlaying(tester, size, hints: long);
+        await tester.tap(find.bySemanticsLabel(RegExp('^İpuçları')));
+        await openSheet(tester);
+        expect(tester.takeException(), isNull);
+        final sheet = tester.getRect(find.byType(MobileHintsSheet));
+        expect(sheet.height, lessThanOrEqualTo(size.height * 0.7 + 1));
+        await tester.tap(find.bySemanticsLabel('İpuçlarını kapat'));
+        await openSheet(tester);
+      }
+    });
+
+    testWidgets('submitting closes the sheet', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('fake-map')));
+      await settle(tester);
+      await tester.tap(find.bySemanticsLabel('İpuçları'));
+      await openSheet(tester);
+      expect(find.byType(MobileHintsSheet), findsOneWidget);
+      // The countdown / submit moves the round on while the sheet is open:
+      // simulate with the controller through a submit from behind the sheet.
+      env.api.guessResults.add(makeResult(number: 2));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(GuessScreen)),
+      );
+      await container.read(guessControllerProvider('g1').notifier).submit();
+      await openSheet(tester);
+      expect(find.byType(MobileHintsSheet), findsNothing);
+    });
+
+    testWidgets('round result: read-only list of the opened hints', (
+      tester,
+    ) async {
+      await openPlaying(
+        tester,
+        const Size(390, 844),
+        hints: [hintCard(1), hintCard(2)],
+      );
+      await toResult(tester, hintPenalty: 1000);
+      await tester.tap(find.bySemanticsLabel(RegExp('^İpuçları')));
+      await openSheet(tester);
+      expect(find.text('Başlık 1'), findsOneWidget);
+      expect(find.text('Başlık 2'), findsOneWidget);
+      expect(find.text('Sonraki ipucunu aç'), findsNothing);
+    });
+  });
+
+  group('result screen', () {
+    testWidgets('shows answer, score, breakdown and the map', (tester) async {
+      await openPlaying(tester, const Size(390, 844), hints: [hintCard(1)]);
+      await toResult(tester, hintPenalty: 500);
+      expect(find.text('Tur 2 / 5 tamamlandı'), findsOneWidget);
+      expect(find.text('DOĞRU CEVAP'), findsOneWidget);
+      expect(find.textContaining('Galata Köprüsü'), findsOneWidget);
+      expect(find.textContaining('Ara Güler'), findsOneWidget);
+      expect(find.text('6.469'), findsOneWidget); // 2954 + 4015 − 500
+      expect(find.textContaining('Zaman', findRichText: true), findsOneWidget);
+      expect(find.textContaining('329 km', findRichText: true), findsOneWidget);
+      expect(find.byKey(const ValueKey('mobile-hint-penalty')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
+      expect(find.byKey(const ValueKey('fake-correct')), findsOneWidget);
+      expect(find.text('Sonraki tur'), findsOneWidget);
+    });
+
+    testWidgets('no hint opened: no bulb, no penalty row', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await toResult(tester);
+      expect(find.bySemanticsLabel(RegExp('^İpuçları')), findsNothing);
+      expect(find.byKey(const ValueKey('mobile-hint-penalty')), findsNothing);
+    });
+
+    testWidgets('time-up round without an answer shows the fallback', (
+      tester,
+    ) async {
+      await openPlaying(tester, const Size(390, 844));
+      env.api.guessResults.add(const RoundClosed());
+      env.api.startRounds.add(
+        makeStart(
+          makeRound(id: 'round-2', number: 3),
+          game: makeGame(total: 6969, played: 2),
+        ),
+      );
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('fake-map')));
+      await settle(tester);
+      await tester.tap(find.text('Tahmini gönder'));
+      await openSheet(tester);
+      expect(find.text('Süre doldu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('leaving and coming back', () {
+    testWidgets('browser back and forward return to the same round', (
+      tester,
+    ) async {
+      // One start_round only: the controller outlives the page, so coming
+      // back shows the same round (year, pin and hints included) without a
+      // second request; the server clock keeps running meanwhile.
+      env.api.startRounds.add(
+        makeStart(
+          makeRound(number: 2, hints: [hintCard(1)]),
+          game: makeGame(played: 1),
+        ),
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final navKey = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        env.appWith(
+          home: Navigator(
+            key: navKey,
+            onGenerateRoute: (settings) => MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => settings.name == '/'
+                  ? const Scaffold(body: Text('setup page'))
+                  : const GuessScreen(gameId: 'g1'),
+            ),
+          ),
+        ),
+      );
+      navKey.currentState!.pushNamed('/game');
+      await openSheet(tester);
+      expect(find.text('Tur 2 / 5'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('10 yıl geri'));
+      await settle(tester);
+      expect(find.text('MS 1890'), findsOneWidget);
+
+      navKey.currentState!.pop(); // browser back
+      await openSheet(tester);
+      expect(find.text('setup page'), findsOneWidget);
+      navKey.currentState!.pushNamed('/game'); // browser forward
+      await openSheet(tester);
+
+      expect(find.text('Tur 2 / 5'), findsOneWidget);
+      expect(find.text('MS 1890'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^İpuçları')), findsOneWidget);
+      expect(env.api.calls.where((c) => c == 'startRound').length, 1);
+    });
+  });
+
+  group('safe insets scope', () {
+    testWidgets('merges device insets into MediaQuery', (tester) async {
+      late EdgeInsets seen;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SafeInsetsScope(
+            reader: () => const EdgeInsets.fromLTRB(0, 47, 0, 34),
+            child: Builder(
+              builder: (context) {
+                seen = MediaQuery.paddingOf(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      expect(seen, const EdgeInsets.fromLTRB(0, 47, 0, 34));
+    });
+  });
+}

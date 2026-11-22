@@ -885,5 +885,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "guessMobileTabWhen": "Ne zaman?",
+  "guessMobileTabWhere": "Nerede?",
+  "guessMobileTabsSemantic": "Tahmin sekmeleri",
+  "guessMobileTabWherePlaceholder": "İğne bırak",
+  "guessMobileMapHint": "İki parmakla yakınlaştır, dokunarak iğne bırak",
+  "guessMobileMapHintWithPin": "İki parmakla yakınlaştır, dokunarak iğne bırak · {coords}",
+  "@guessMobileMapHintWithPin": {
+      "placeholders": {
+        "coords": {
+          "type": "String"
+        }
+      }
+    },
+  "guessMobileHintsButton": "İpuçları",
+  "guessMobileHintsButtonCount": "İpuçları, {count} ipucu açık",
+  "@guessMobileHintsButtonCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+  "guessHintsSheetTitle": "İpuçları",
+  "guessHintsSheetEmpty": "Henüz ipucu açmadın. Her ipucu {points} puana mal olur.",
+  "@guessHintsSheetEmpty": {
+      "placeholders": {
+        "points": {
+          "type": "String"
+        }
+      }
+    },
+  "guessHintsSheetNone": "Bu turda ipucu açmadın.",
+  "guessHintsSheetNext": "Sonraki ipucunu aç",
+  "guessHintsSheetNextCost": "−{points} puan",
+  "@guessHintsSheetNextCost": {
+      "placeholders": {
+        "points": {
+          "type": "String"
+        }
+      }
+    },
+  "guessHintsSheetClose": "İpuçlarını kapat",
+  "guessMobileTimeLabel": "Zaman",
+  "guessMobilePlaceLabel": "Konum",
+  "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
+  "@guessMobileYearsOff": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+  "guessMobileYearExact": "Tam isabet",
+  "guessMobileYearInRange": "Aralıkta",
+  "guessMobileKm": "{km} km",
+  "@guessMobileKm": {
+      "placeholders": {
+        "km": {
+          "type": "String"
+        }
+      }
+    },
+  "guessMobileHintPenaltyLabel": "İpucu"
 }

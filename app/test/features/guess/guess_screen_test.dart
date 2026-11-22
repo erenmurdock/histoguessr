@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/features/guess/mobile/mobile_guess_view.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
@@ -55,9 +56,9 @@ void main() {
     },
   );
 
-  testWidgets('narrow screen stacks into one column', (tester) async {
-    await openPlaying(tester, size: const Size(800, 2200));
-    expect(find.byKey(const ValueKey('guess-stacked')), findsOneWidget);
+  testWidgets('narrow screen uses the mobile layout (A9.1a)', (tester) async {
+    await openPlaying(tester, size: const Size(800, 1200));
+    expect(find.byType(MobileGuessView), findsOneWidget);
     expect(find.byKey(const ValueKey('guess-columns')), findsNothing);
   });
 
@@ -423,7 +424,7 @@ void main() {
     for (final width in [360.0, 400.0]) {
       for (final daily in [true, false]) {
         testWidgets('${width.toInt()} px ${daily ? 'daily' : 'free'}: '
-            'guess and interim result', (tester) async {
+            'guess and result', (tester) async {
           env.api.meta = GameMeta(
             isDaily: daily,
             dailyDate: daily ? '2026-11-17' : null,
@@ -431,7 +432,7 @@ void main() {
           );
           await openPlaying(
             tester,
-            size: Size(width, 2600),
+            size: Size(width, 780),
             round: makeRound(
               deadline: t0.add(const Duration(seconds: 84)),
               hintsAvailable: daily ? 0 : 3,
@@ -441,19 +442,21 @@ void main() {
           );
           // Flutter reports a RenderFlex overflow as a test exception.
           expect(tester.takeException(), isNull);
-          expect(
-            find.textContaining('Günlük meydan okuma'),
-            daily ? findsOneWidget : findsNothing,
-          );
+          expect(find.text('01:24'), findsOneWidget);
 
+          await tester.tap(find.text('Nerede?'));
+          await tester.pump(const Duration(milliseconds: 10));
           await tester.tap(find.byKey(const ValueKey('fake-map')));
           await tester.pump(const Duration(milliseconds: 10));
           env.api.guessResults.add(makeResult());
-          await tester.tap(buttonLabeled('Tahmini gönder'));
+          await tester.tap(find.text('Tahmini gönder'));
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 10));
           }
-          expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('mobile-round-score')),
+            findsOneWidget,
+          );
           expect(tester.takeException(), isNull);
         });
       }

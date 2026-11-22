@@ -21,6 +21,10 @@ class PhotoFrame extends StatelessWidget {
     this.bottomRight,
     this.bottomLeft,
     this.caption,
+    this.bleed = false,
+    this.expand = false,
+    this.slotInset = _slotInset,
+    this.captionPadding,
   }) : assert(
          image == null || child == null,
          'Provide either image or child, not both.',
@@ -44,84 +48,93 @@ class PhotoFrame extends StatelessWidget {
   final Widget? bottomLeft;
   final Widget? caption;
 
+  /// Mobile (A9.1a): no radius and no border, the photo runs edge to edge.
+  final bool bleed;
+
+  /// Mobile: fill the height the parent gives instead of keeping
+  /// [aspectRatio].
+  final bool expand;
+
+  /// Distance of the corner slots to the frame's edge.
+  final double slotInset;
+
+  /// Padding of the caption block (default: 48 / 20 / 18 on a 14 radius
+  /// frame).
+  final EdgeInsetsGeometry? captionPadding;
+
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppRadius.r14),
-          border: Border.all(
-            width: AppSizes.borderWidth,
-            color: AppColors.border,
-          ),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (image != null)
-              Image(
-                image: image!,
-                fit: fit,
-                semanticLabel: semanticLabel,
-                errorBuilder: (context, error, stack) => const Center(
-                  child: Icon(
-                    LucideIcons.imageOff,
-                    size: _errorIconSize,
-                    color: AppColors.textMuted,
-                  ),
+    final frame = Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceRaised,
+        borderRadius: bleed ? null : BorderRadius.circular(AppRadius.r14),
+        border: bleed
+            ? null
+            : Border.all(width: AppSizes.borderWidth, color: AppColors.border),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (image != null)
+            Image(
+              image: image!,
+              fit: fit,
+              semanticLabel: semanticLabel,
+              errorBuilder: (context, error, stack) => const Center(
+                child: Icon(
+                  LucideIcons.imageOff,
+                  size: _errorIconSize,
+                  color: AppColors.textMuted,
                 ),
-              )
-            else
-              ?child,
-            if (topLeft != null)
-              Positioned(left: _slotInset, top: _slotInset, child: topLeft!),
-            if (topRight != null)
-              Positioned(right: _slotInset, top: _slotInset, child: topRight!),
-            if (bottomRight != null)
-              Positioned(
-                right: _slotInset,
-                bottom: _slotInset,
-                child: bottomRight!,
               ),
-            if (bottomLeft != null)
-              Positioned(
-                left: _slotInset,
-                bottom: _slotInset,
-                child: bottomLeft!,
-              ),
-            if (caption != null)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.s20,
-                    AppSpacing.s48,
-                    AppSpacing.s20,
-                    _captionBottomPadding,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        AppColors.background.withValues(
-                          alpha: AppOpacity.captionFade,
-                        ),
-                        AppColors.background.withValues(alpha: 0),
-                      ],
+            )
+          else
+            ?child,
+          if (topLeft != null)
+            Positioned(left: slotInset, top: slotInset, child: topLeft!),
+          if (topRight != null)
+            Positioned(right: slotInset, top: slotInset, child: topRight!),
+          if (bottomRight != null)
+            Positioned(
+              right: slotInset,
+              bottom: slotInset,
+              child: bottomRight!,
+            ),
+          if (bottomLeft != null)
+            Positioned(left: slotInset, bottom: slotInset, child: bottomLeft!),
+          if (caption != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding:
+                    captionPadding ??
+                    const EdgeInsets.fromLTRB(
+                      AppSpacing.s20,
+                      AppSpacing.s48,
+                      AppSpacing.s20,
+                      _captionBottomPadding,
                     ),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      AppColors.background.withValues(
+                        alpha: AppOpacity.captionFade,
+                      ),
+                      AppColors.background.withValues(alpha: 0),
+                    ],
                   ),
-                  child: caption,
                 ),
+                child: caption,
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
+    return expand ? frame : AspectRatio(aspectRatio: aspectRatio, child: frame);
   }
 }

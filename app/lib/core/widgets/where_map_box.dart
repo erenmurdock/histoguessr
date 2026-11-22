@@ -34,6 +34,7 @@ class WhereMapBox extends StatefulWidget {
     this.expandButton,
     this.focusRingInside = false,
     this.borderRadius = AppRadius.r10,
+    this.zoomButtonSize = AppIconButtonSize.small36,
   });
 
   final GuessMapConfig config;
@@ -57,6 +58,9 @@ class WhereMapBox extends StatefulWidget {
   /// Draw the focus ring inside the box (when the parent clips).
   final bool focusRingInside;
   final double borderRadius;
+
+  /// Size of the +/- buttons (the mobile map uses the 44 px ones, A9.1a).
+  final AppIconButtonSize zoomButtonSize;
 
   @override
   State<WhereMapBox> createState() => _WhereMapBoxState();
@@ -179,14 +183,14 @@ class _WhereMapBoxState extends State<WhereMapBox> {
                     AppIconButton(
                       icon: LucideIcons.plus,
                       semanticLabel: widget.zoomInLabel,
-                      size: AppIconButtonSize.small36,
+                      size: widget.zoomButtonSize,
                       onPressed: _controller.zoomIn,
                     ),
                     const SizedBox(height: AppSpacing.s8),
                     AppIconButton(
                       icon: LucideIcons.minus,
                       semanticLabel: widget.zoomOutLabel,
-                      size: AppIconButtonSize.small36,
+                      size: widget.zoomButtonSize,
                       onPressed: _controller.zoomOut,
                     ),
                   ],

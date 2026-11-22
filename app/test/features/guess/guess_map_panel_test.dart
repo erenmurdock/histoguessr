@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:histoguessr/core/widgets/app_header.dart';
 import 'package:histoguessr/core/widgets/app_icon_button.dart';
 import 'package:histoguessr/core/widgets/where_card.dart';
 import 'package:histoguessr/core/widgets/zoomable_photo.dart';
 
 import '../../helpers/fake_game_api.dart';
-import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import 'guess_test_app.dart';
 
 const _panel = ValueKey('map-panel');
@@ -274,51 +272,14 @@ void main() {
     }
   });
 
-  group('narrow layout (< 900): full-screen map', () {
-    setUpAll(loadGoldenFonts);
-
-    testWidgets('fills the body, header with the clock stays visible', (
+  group('narrow layout (< 900): the mobile screen has no enlarged panel', () {
+    testWidgets('no "enlarge map" button (A9.1a: tabs instead)', (
       tester,
     ) async {
-      await openPlaying(
-        tester,
-        size: const Size(800, 900),
-        deadline: t0.add(const Duration(seconds: 84)),
-      );
-      await tester.ensureVisible(_expand);
-      await tester.pump();
-      await tester.tap(_expand);
-      await _settle(tester);
-
-      expect(find.byKey(_panel), findsOneWidget);
-      final header = tester.getRect(find.byType(AppHeader));
-      final panel = tester.getRect(find.byKey(_panel));
-      expect(panel.top, greaterThanOrEqualTo(header.bottom));
-      expect(panel.bottom, closeTo(900 - 32, 1)); // page padding
-      expect(panel.width, greaterThan(700));
-      // Header content (clock, logo subtitle) is still there and on top.
-      expect(find.text('01:24'), findsOneWidget);
-      expect(find.text('Serbest oyun'), findsOneWidget);
-      // Only the close button, no size buttons.
-      expect(find.byKey(_close), findsOneWidget);
-      expect(find.byKey(_larger), findsNothing);
-      expect(find.byKey(_smaller), findsNothing);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await _settle(tester);
+      await openPlaying(tester, size: const Size(800, 900));
+      expect(_expand, findsNothing);
       expect(find.byKey(_panel), findsNothing);
-      expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
-    });
-
-    testWidgets('close button closes it', (tester) async {
-      await openPlaying(tester, size: const Size(600, 900));
-      await tester.ensureVisible(_expand);
-      await tester.pump();
-      await tester.tap(_expand);
-      await _settle(tester);
-      await tester.tap(find.byKey(_close));
-      await _settle(tester);
-      expect(find.byKey(_panel), findsNothing);
+      expect(find.byKey(const ValueKey('fake-map')), findsNothing);
     });
   });
 

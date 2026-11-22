@@ -5,6 +5,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app/app_router.dart';
+import 'core/layout/safe_insets.dart';
 import 'core/locale/locale_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/captcha_challenge_announcer.dart';
@@ -70,8 +71,11 @@ class _HistoGuessrAppState extends ConsumerState<HistoGuessrApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
-      builder: (context, child) =>
-          CaptchaChallengeAnnouncer(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => SafeInsetsScope(
+        child: CaptchaChallengeAnnouncer(
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
     );
   }
 }

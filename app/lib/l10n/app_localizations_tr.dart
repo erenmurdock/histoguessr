@@ -1487,4 +1487,86 @@ class AppLocalizationsTr extends AppLocalizations {
   String adminMfaLocked(int seconds) {
     return '$seconds sn sonra tekrar deneyebilirsin';
   }
+
+  @override
+  String get guessMobileTabWhen => 'Ne zaman?';
+
+  @override
+  String get guessMobileTabWhere => 'Nerede?';
+
+  @override
+  String get guessMobileTabsSemantic => 'Tahmin sekmeleri';
+
+  @override
+  String get guessMobileTabWherePlaceholder => 'İğne bırak';
+
+  @override
+  String get guessMobileMapHint =>
+      'İki parmakla yakınlaştır, dokunarak iğne bırak';
+
+  @override
+  String guessMobileMapHintWithPin(String coords) {
+    return 'İki parmakla yakınlaştır, dokunarak iğne bırak · $coords';
+  }
+
+  @override
+  String get guessMobileHintsButton => 'İpuçları';
+
+  @override
+  String guessMobileHintsButtonCount(int count) {
+    return 'İpuçları, $count ipucu açık';
+  }
+
+  @override
+  String get guessHintsSheetTitle => 'İpuçları';
+
+  @override
+  String guessHintsSheetEmpty(String points) {
+    return 'Henüz ipucu açmadın. Her ipucu $points puana mal olur.';
+  }
+
+  @override
+  String get guessHintsSheetNone => 'Bu turda ipucu açmadın.';
+
+  @override
+  String get guessHintsSheetNext => 'Sonraki ipucunu aç';
+
+  @override
+  String guessHintsSheetNextCost(String points) {
+    return '−$points puan';
+  }
+
+  @override
+  String get guessHintsSheetClose => 'İpuçlarını kapat';
+
+  @override
+  String get guessMobileTimeLabel => 'Zaman';
+
+  @override
+  String get guessMobilePlaceLabel => 'Konum';
+
+  @override
+  String guessMobileYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl fark',
+      one: '1 yıl fark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessMobileYearExact => 'Tam isabet';
+
+  @override
+  String get guessMobileYearInRange => 'Aralıkta';
+
+  @override
+  String guessMobileKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get guessMobileHintPenaltyLabel => 'İpucu';
 }

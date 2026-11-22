@@ -40,7 +40,13 @@ class GuessTestEnv {
   final FakeMapProbe probe = FakeMapProbe();
   final Locale locale;
 
-  Widget app({CardDensity? density}) => ProviderScope(
+  Widget app({CardDensity? density}) => appWith(
+    home: GuessScreen(gameId: 'g1', debugDensity: density),
+  );
+
+  /// The test app around any [home] page (e.g. a navigator with several
+  /// pages).
+  Widget appWith({required Widget home}) => ProviderScope(
     overrides: [
       ...guessOverrides(
         api: api,
@@ -64,7 +70,7 @@ class GuessTestEnv {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: GuessScreen(gameId: 'g1', debugDensity: density),
+      home: home,
     ),
   );
 

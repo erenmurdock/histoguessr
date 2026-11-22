@@ -735,25 +735,5 @@ void main() {
       expect(find.byKey(const ValueKey('selection-line')), findsNothing);
       expect(find.textContaining('Seçimin'), findsNothing);
     });
-
-    testWidgets('narrow (<900): hints under the buttons in the normal flow, '
-        'no inner scroll, no overflow', (tester) async {
-      for (final width in [360.0, 400.0, 800.0]) {
-        await open(
-          tester,
-          size: Size(width, 2600),
-          result: false,
-          hints: threeLong,
-        );
-        expect(tester.takeException(), isNull);
-        expect(find.byKey(const ValueKey('hints-scroll')), findsNothing);
-        final submit = tester.getRect(buttonLabeled('Tahmini gönder'));
-        final first = tester.getRect(find.byKey(const ValueKey('hint-1')));
-        final last = tester.getRect(find.byKey(const ValueKey('hint-3')));
-        expect(first.top, greaterThanOrEqualTo(submit.bottom));
-        expect(last.top, greaterThan(first.top));
-        expect(last.right, lessThanOrEqualTo(width));
-      }
-    });
   });
 }

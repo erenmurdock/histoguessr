@@ -18,6 +18,11 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <!-- A9.1a: viewport-fit=cover lets the page use the notch / home bar area;
+       the app reads env(safe-area-inset-*) itself (SafeInsetsScope) and keeps
+       its content inside. Pinch zoom stays off the page (the photo and the map
+       handle their own pinch), as Flutter's default viewport does. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="A new Flutter project.">
 
   <!-- iOS meta tags & icons -->

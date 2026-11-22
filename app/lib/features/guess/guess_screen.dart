@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -10,6 +12,7 @@ import '../../core/map/coordinate_format.dart';
 import '../../core/map/geo_point.dart';
 import '../../core/map/guess_map.dart';
 import '../../core/map/map_overlay.dart';
+import '../../core/layout/form_factor.dart';
 import '../../core/map/nearest_place.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -28,6 +31,7 @@ import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/expanded_map_panel.dart';
 import '../../core/widgets/image_kind_badge.dart';
 import '../../core/widgets/info_pill.dart';
+import '../../core/widgets/mobile_top_bar.dart';
 import '../../core/widgets/round_progress_dots.dart';
 import '../../core/widgets/round_result_cards.dart';
 import '../../core/widgets/where_card.dart';
@@ -49,6 +53,11 @@ import 'hints_block.dart';
 import 'guess_state.dart';
 import 'result_animation.dart';
 import 'round_result_fallback.dart';
+import 'mobile/mobile_guess_view.dart';
+import 'mobile/mobile_hints_sheet.dart';
+import 'mobile/mobile_result_view.dart';
+
+part 'mobile/guess_screen_mobile.dart';
 
 /// Guess screen (`/oyun/:gameId`): photo, year slider, map, hints, countdown.
 class GuessScreen extends ConsumerStatefulWidget {
@@ -101,6 +110,12 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   String? _correctPlace;
   int _placeToken = 0;
 
+  // Mobile hints sheet (A9.1a): the sheet's own context, kept so the screen
+  // can close exactly this sheet when the round moves on.
+  BuildContext? _sheetContext;
+  NavigatorState? _sheetNavigator;
+  bool _sheetReadOnly = false;
+
   GuessController get _controller =>
       ref.read(guessControllerProvider(widget.gameId).notifier);
 
@@ -120,6 +135,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     _resultAnim.dispose();
     _nextFocus.dispose();
     _expandFocus.dispose();
+    _closeHintsSheet();
     super.dispose();
   }
 
@@ -256,6 +272,12 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       if ((prev?.phase != next.phase || newRound) && _mapOpen) {
         setState(() => _mapOpen = false); // the level stays remembered
       }
+      if (_sheetContext != null) {
+        final stillValid = _sheetReadOnly
+            ? next.phase == GuessPhase.result && !newRound
+            : next.phase == GuessPhase.playing && !newRound;
+        if (!stillValid) _closeHintsSheet();
+      }
       if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
         _mapController.savedCamera = null;
       }
@@ -269,6 +291,18 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         _onResultLeft();
       }
     });
+    // Phones and small tablets (and phones held sideways): the mobile play
+    // screens (A9.1a). Loading, failure and the game-over view keep the
+    // regular page below.
+    final form = GuessFormFactor.of(context);
+    if (form.isMobile &&
+        s.round != null &&
+        (s.phase == GuessPhase.playing ||
+            s.phase == GuessPhase.submitting ||
+            s.phase == GuessPhase.result)) {
+      return _mobileScaffold(context, l, lang, s, form);
+    }
+
     final panelOpen = _mapOpen && _mapPhase(s);
 
     // Same side padding as AppHeader on a phone-width screen.

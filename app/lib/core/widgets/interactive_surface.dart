@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_opacity.dart';
@@ -29,6 +30,7 @@ class InteractiveSurface extends StatefulWidget {
     this.focusRingInset = EdgeInsets.zero,
     this.focusNode,
     this.toggled,
+    this.semanticsRole,
   });
 
   /// Builds the visual. `hovered` is always false while disabled.
@@ -52,6 +54,9 @@ class InteractiveSurface extends StatefulWidget {
   /// On/off state of a multi-select toggle (announced as a toggle button);
   /// null = not a toggle. Use instead of [selected].
   final bool? toggled;
+
+  /// Extra ARIA role (e.g. [SemanticsRole.tab] for the mobile guess tabs).
+  final SemanticsRole? semanticsRole;
 
   @override
   State<InteractiveSurface> createState() => _InteractiveSurfaceState();
@@ -138,6 +143,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       checked: isRadio ? (widget.selected ?? false) : null,
       selected: isRadio ? null : widget.selected,
       toggled: widget.toggled,
+      role: widget.semanticsRole ?? SemanticsRole.none,
       onTap: widget.onTap,
       child: FocusableActionDetector(
         enabled: enabled,

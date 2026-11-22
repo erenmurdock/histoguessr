@@ -1495,4 +1495,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminMfaLocked(int seconds) {
     return 'You can try again in $seconds s';
   }
+
+  @override
+  String get guessMobileTabWhen => 'When?';
+
+  @override
+  String get guessMobileTabWhere => 'Where?';
+
+  @override
+  String get guessMobileTabsSemantic => 'Guess tabs';
+
+  @override
+  String get guessMobileTabWherePlaceholder => 'Drop a pin';
+
+  @override
+  String get guessMobileMapHint => 'Pinch to zoom, tap to drop a pin';
+
+  @override
+  String guessMobileMapHintWithPin(String coords) {
+    return 'Pinch to zoom, tap to drop a pin · $coords';
+  }
+
+  @override
+  String get guessMobileHintsButton => 'Hints';
+
+  @override
+  String guessMobileHintsButtonCount(int count) {
+    return 'Hints, $count revealed';
+  }
+
+  @override
+  String get guessHintsSheetTitle => 'Hints';
+
+  @override
+  String guessHintsSheetEmpty(String points) {
+    return 'You have not revealed a hint yet. Each hint costs $points points.';
+  }
+
+  @override
+  String get guessHintsSheetNone => 'You did not reveal a hint this round.';
+
+  @override
+  String get guessHintsSheetNext => 'Reveal next hint';
+
+  @override
+  String guessHintsSheetNextCost(String points) {
+    return '−$points points';
+  }
+
+  @override
+  String get guessHintsSheetClose => 'Close hints';
+
+  @override
+  String get guessMobileTimeLabel => 'Time';
+
+  @override
+  String get guessMobilePlaceLabel => 'Location';
+
+  @override
+  String guessMobileYearsOff(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years off',
+      one: '1 year off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessMobileYearExact => 'Exact hit';
+
+  @override
+  String get guessMobileYearInRange => 'In range';
+
+  @override
+  String guessMobileKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get guessMobileHintPenaltyLabel => 'Hint';
 }

@@ -94,6 +94,26 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// Year readout of the mobile guess screen (A9.1a): Fraunces 52/700.
+  static const TextStyle yearDisplayMobile = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 52,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.textPrimary,
+  );
+
+  /// Round score of the mobile result screen (A9.1a): Fraunces 48/700.
+  static const TextStyle scoreMobile = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 48,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.accentLight,
+  );
+
   /// Small year readout for short windows (A5.4 density tiny).
   static const TextStyle yearDisplayCompact = TextStyle(
     fontFamily: fontFamilyDisplay,

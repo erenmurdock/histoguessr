@@ -2613,6 +2613,132 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{seconds} sn sonra tekrar deneyebilirsin'**
   String adminMfaLocked(int seconds);
+
+  /// No description provided for @guessMobileTabWhen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne zaman?'**
+  String get guessMobileTabWhen;
+
+  /// No description provided for @guessMobileTabWhere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nerede?'**
+  String get guessMobileTabWhere;
+
+  /// No description provided for @guessMobileTabsSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin sekmeleri'**
+  String get guessMobileTabsSemantic;
+
+  /// No description provided for @guessMobileTabWherePlaceholder.
+  ///
+  /// In tr, this message translates to:
+  /// **'İğne bırak'**
+  String get guessMobileTabWherePlaceholder;
+
+  /// No description provided for @guessMobileMapHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki parmakla yakınlaştır, dokunarak iğne bırak'**
+  String get guessMobileMapHint;
+
+  /// No description provided for @guessMobileMapHintWithPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki parmakla yakınlaştır, dokunarak iğne bırak · {coords}'**
+  String guessMobileMapHintWithPin(String coords);
+
+  /// No description provided for @guessMobileHintsButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçları'**
+  String get guessMobileHintsButton;
+
+  /// No description provided for @guessMobileHintsButtonCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçları, {count} ipucu açık'**
+  String guessMobileHintsButtonCount(int count);
+
+  /// No description provided for @guessHintsSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçları'**
+  String get guessHintsSheetTitle;
+
+  /// No description provided for @guessHintsSheetEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz ipucu açmadın. Her ipucu {points} puana mal olur.'**
+  String guessHintsSheetEmpty(String points);
+
+  /// No description provided for @guessHintsSheetNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu turda ipucu açmadın.'**
+  String get guessHintsSheetNone;
+
+  /// No description provided for @guessHintsSheetNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ipucunu aç'**
+  String get guessHintsSheetNext;
+
+  /// No description provided for @guessHintsSheetNextCost.
+  ///
+  /// In tr, this message translates to:
+  /// **'−{points} puan'**
+  String guessHintsSheetNextCost(String points);
+
+  /// No description provided for @guessHintsSheetClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçlarını kapat'**
+  String get guessHintsSheetClose;
+
+  /// No description provided for @guessMobileTimeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaman'**
+  String get guessMobileTimeLabel;
+
+  /// No description provided for @guessMobilePlaceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get guessMobilePlaceLabel;
+
+  /// No description provided for @guessMobileYearsOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 yıl fark} other{{count} yıl fark}}'**
+  String guessMobileYearsOff(int count);
+
+  /// No description provided for @guessMobileYearExact.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam isabet'**
+  String get guessMobileYearExact;
+
+  /// No description provided for @guessMobileYearInRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralıkta'**
+  String get guessMobileYearInRange;
+
+  /// No description provided for @guessMobileKm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km'**
+  String guessMobileKm(String km);
+
+  /// No description provided for @guessMobileHintPenaltyLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu'**
+  String get guessMobileHintPenaltyLabel;
 }
 
 class _AppLocalizationsDelegate

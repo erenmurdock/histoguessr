@@ -56,6 +56,8 @@ class YearSliderCard extends StatefulWidget {
     this.compact = false,
     this.density = CardDensity.normal,
     this.showSteps = true,
+    this.mobile = false,
+    this.mobileDense = false,
   });
 
   final int year;
@@ -74,6 +76,14 @@ class YearSliderCard extends StatefulWidget {
   /// false = the -10/-1/+1/+10 row is left out (the lowest windows while
   /// hints are open); the slider and the arrow keys still work.
   final bool showSteps;
+
+  /// Mobile "When?" tab (A9.1a, design 9): no title row, 52 px year digits,
+  /// a "year slider" caption, 48 px step buttons, 18 px padding.
+  final bool mobile;
+
+  /// Mobile on a very low window (sideways phone): smaller digits, 44 px
+  /// step buttons, tighter padding.
+  final bool mobileDense;
 
   @override
   State<YearSliderCard> createState() => _YearSliderCardState();
@@ -163,6 +173,9 @@ class _YearSliderCardState extends State<YearSliderCard> {
     final atMax = year >= scale.maxYear;
 
     final d = widget.density;
+    if (widget.mobile) {
+      return _mobileCard(l, scale, year, shown, era, atMin, atMax);
+    }
     final gap = SizedBox(height: d.innerGap);
     return AppCard(
       padding: EdgeInsets.all(d.cardPadding),
@@ -212,6 +225,68 @@ class _YearSliderCardState extends State<YearSliderCard> {
               style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
             ),
           _slider(scale, year, l, hintHidden: widget.compact || d.hidesHints),
+          _scaleLabels(scale, l),
+          if (widget.showSteps) ...[
+            gap,
+            Row(
+              children: [
+                _stepButton('−10', l.back10, -10, atMin),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('−1', l.back1, -1, atMin),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('+1', l.forward1, 1, atMax),
+                const SizedBox(width: AppSpacing.s8),
+                _stepButton('+10', l.forward10, 10, atMax),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _mobileCard(
+    YearSliderLabels l,
+    YearScale scale,
+    int year,
+    DisplayYear shown,
+    String era,
+    bool atMin,
+    bool atMax,
+  ) {
+    final dense = widget.mobileDense;
+    final gap = SizedBox(height: dense ? AppSpacing.s8 : AppSpacing.s14);
+    return AppCard(
+      radius: AppRadius.r14,
+      padding: EdgeInsets.all(dense ? AppSpacing.s12 : 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                era,
+                style: AppTextStyles.label.copyWith(color: AppColors.accent),
+              ),
+              const SizedBox(width: AppSpacing.s8),
+              Text(
+                '${shown.number}',
+                style: dense
+                    ? AppTextStyles.yearDisplayCompact
+                    : AppTextStyles.yearDisplayMobile,
+              ),
+            ],
+          ),
+          gap,
+          if (!dense)
+            Text(
+              l.sliderHint,
+              style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            ),
+          _slider(scale, year, l, hintHidden: dense),
           _scaleLabels(scale, l),
           if (widget.showSteps) ...[
             gap,
@@ -353,7 +428,9 @@ class _YearSliderCardState extends State<YearSliderCard> {
         label: text,
         semanticLabel: semantic,
         variant: AppButtonVariant.tonal,
-        size: AppButtonSize.small,
+        size: widget.mobile && !widget.mobileDense
+            ? AppButtonSize.medium
+            : AppButtonSize.small,
         dense: widget.density.isTiny,
         fullWidth: true,
         onPressed: disabled ? null : () => _step(delta),

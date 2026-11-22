@@ -871,5 +871,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "guessMobileTabWhen": "When?",
+  "guessMobileTabWhere": "Where?",
+  "guessMobileTabsSemantic": "Guess tabs",
+  "guessMobileTabWherePlaceholder": "Drop a pin",
+  "guessMobileMapHint": "Pinch to zoom, tap to drop a pin",
+  "guessMobileMapHintWithPin": "Pinch to zoom, tap to drop a pin · {coords}",
+  "@guessMobileMapHintWithPin": {
+      "placeholders": {
+        "coords": {
+          "type": "String"
+        }
+      }
+    },
+  "guessMobileHintsButton": "Hints",
+  "guessMobileHintsButtonCount": "Hints, {count} revealed",
+  "@guessMobileHintsButtonCount": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+  "guessHintsSheetTitle": "Hints",
+  "guessHintsSheetEmpty": "You have not revealed a hint yet. Each hint costs {points} points.",
+  "@guessHintsSheetEmpty": {
+      "placeholders": {
+        "points": {
+          "type": "String"
+        }
+      }
+    },
+  "guessHintsSheetNone": "You did not reveal a hint this round.",
+  "guessHintsSheetNext": "Reveal next hint",
+  "guessHintsSheetNextCost": "−{points} points",
+  "@guessHintsSheetNextCost": {
+      "placeholders": {
+        "points": {
+          "type": "String"
+        }
+      }
+    },
+  "guessHintsSheetClose": "Close hints",
+  "guessMobileTimeLabel": "Time",
+  "guessMobilePlaceLabel": "Location",
+  "guessMobileYearsOff": "{count, plural, =1{1 year off} other{{count} years off}}",
+  "@guessMobileYearsOff": {
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+  "guessMobileYearExact": "Exact hit",
+  "guessMobileYearInRange": "In range",
+  "guessMobileKm": "{km} km",
+  "@guessMobileKm": {
+      "placeholders": {
+        "km": {
+          "type": "String"
+        }
+      }
+    },
+  "guessMobileHintPenaltyLabel": "Hint"
 }

@@ -30,6 +30,31 @@ abstract final class AppSizes {
   static const double guessSidebarWidth = 380;
   static const double guessStackBreakpoint = 900;
 
+  /// Mobile guess / result layout (A9.1a). Width below
+  /// [guessStackBreakpoint] = portrait phone / small tablet; a window lower
+  /// than [mobileLandscapeMaxHeight] (any width) = phone held sideways.
+  static const double mobileLandscapeMaxHeight = 500;
+  static const double mobileHeaderHeight = 56;
+  static const double mobileContentMaxWidth = 560;
+  static const double mobileSidePadding = 16;
+  static const double mobileTabMinHeight = 52;
+  static const double mobileTouchTarget = 44;
+  static const double mobileSubmitHeight = 54;
+  static const double mobilePhotoMaxHeight = 250;
+  static const double mobilePhotoMinHeight = 150;
+
+  /// Share of the window height the photo may take (390x844 -> ~250 px).
+  static const double mobilePhotoHeightShare = 0.296;
+  static const double mobileResultPhotoHeight = 190;
+  static const double mobileResultPhotoShare = 0.225;
+  static const double mobileResultMapMinHeight = 150;
+
+  /// Top padding of the answer caption on the mobile result photo.
+  static const double mobilePhotoCaptionTop = 36;
+
+  /// Sideways phone: width of the right column (tabs, content, buttons).
+  static const double mobileLandscapeSidebar = 360;
+
   /// Profile page (A7.3): left column width and avatar size.
   static const double profileSidebarWidth = 340;
   static const double profileAvatar = 64;

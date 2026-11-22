@@ -535,7 +535,7 @@ void main() {
   group('layouts: no overflow', () {
     setUpAll(loadGoldenFonts);
 
-    for (final width in [360.0, 400.0, 800.0]) {
+    for (final width in [900.0, 1024.0]) {
       testWidgets('${width.toInt()} px, long texts, 3 hints', (tester) async {
         await reachResult(
           tester,
@@ -559,22 +559,6 @@ void main() {
         expect(find.byType(TimelineBar), findsOneWidget);
       });
     }
-
-    testWidgets('narrow: hints card is a single column', (tester) async {
-      await reachResult(
-        tester,
-        makeResult(),
-        size: const Size(400, 3000),
-        round: RoundStartSetup(
-          round: makeRound(hints: [hintCard(1), hintCard(2), hintCard(3)]),
-        ),
-      );
-      await finishAnimation(tester);
-      final a = tester.getTopLeft(find.byKey(const ValueKey('result-hint-1')));
-      final b = tester.getTopLeft(find.byKey(const ValueKey('result-hint-2')));
-      expect(b.dx, a.dx);
-      expect(b.dy, greaterThan(a.dy));
-    });
 
     testWidgets('wide: hints are in three columns', (tester) async {
       await reachResult(
