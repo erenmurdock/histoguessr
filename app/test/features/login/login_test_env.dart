@@ -18,6 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/fake_auth_gateway.dart';
 import '../../helpers/fake_game_api.dart';
 
+import 'package:histoguessr/features/game_over/game_over_providers.dart';
+
+import '../game_over/game_over_test_env.dart' show FakeShareActions;
+
 /// Router + fake gateway for the login pages. The gateway is real-shaped
 /// (guest by default); `play`/`daily`/`game` pages are simple stand-ins.
 class LoginEnv {
@@ -41,6 +45,7 @@ class LoginEnv {
   final Locale locale;
   final FakeGameApi api = FakeGameApi();
   final FakeClock clock = FakeClock(t0);
+  final FakeShareActions share = FakeShareActions();
   final FakeTicker ticker = FakeTicker();
   late final GoRouter router;
 
@@ -49,6 +54,7 @@ class LoginEnv {
 
   List<Override> get overrides => [
     authGatewayProvider.overrideWithValue(gateway),
+    shareActionsProvider.overrideWithValue(share),
     gameApiProvider.overrideWithValue(api),
     clockProvider.overrideWithValue(clock.call),
     tickSchedulerProvider.overrideWithValue(ticker.scheduler),

@@ -1615,8 +1615,38 @@ abstract class AppLocalizations {
   /// No description provided for @loginLegal.
   ///
   /// In tr, this message translates to:
-  /// **'Devam ederek Kullanım Koşulları\'nı ve KVKK Aydınlatma Metni\'ni okuduğunu kabul edersin.'**
+  /// **'Devam ederek Kullanım Koşulları\'nı ve Gizlilik Politikası\'nı kabul etmiş olursun.'**
   String get loginLegal;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım Koşulları'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalKvkk.
+  ///
+  /// In tr, this message translates to:
+  /// **'KVKK aydınlatma metni'**
+  String get legalKvkk;
+
+  /// No description provided for @legalKvkkLead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişisel verilerinin işlenmesi hakkında bilgi:'**
+  String get legalKvkkLead;
+
+  /// No description provided for @legalOpensInNewTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'yeni sekmede açılır'**
+  String get legalOpensInNewTab;
 
   /// No description provided for @loginClose.
   ///

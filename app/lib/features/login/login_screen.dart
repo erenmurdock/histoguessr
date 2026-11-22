@@ -15,8 +15,11 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/auth_provider_button.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/legal_links.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/auth_l10n.dart';
+import '../../l10n/legal_labels_l10n.dart';
+import '../game_over/open_legal_page.dart';
 import 'login_card.dart';
 import 'login_controller.dart';
 
@@ -197,6 +200,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               l.loginLegal,
               textAlign: TextAlign.center,
               style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            ),
+            LegalLinks(
+              labels: l.legalLabels(withKvkkLead: true),
+              onOpen: (page) => openLegalPage(ref, page),
             ),
           ],
         ),

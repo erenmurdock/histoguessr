@@ -20,6 +20,7 @@ import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/era_bars.dart';
+import '../../core/widgets/legal_links.dart';
 import '../../core/widgets/nav_link.dart';
 import '../../core/widgets/profile_card.dart';
 import '../../core/widgets/recent_games_list.dart';
@@ -28,7 +29,9 @@ import '../../core/widgets/skeleton_box.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
+import '../../l10n/legal_labels_l10n.dart';
 import '../../l10n/play_setup_l10n.dart';
+import '../game_over/open_legal_page.dart';
 import 'delete_account_dialog.dart';
 import 'profile_controller.dart';
 
@@ -370,6 +373,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             variant: AppButtonVariant.text,
             fullWidth: true,
             onPressed: () => signOutToGuest(context, ref),
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          LegalLinks(
+            labels: l.legalLabels(),
+            alignment: WrapAlignment.start,
+            onOpen: (page) => openLegalPage(ref, page),
           ),
         ],
       ),

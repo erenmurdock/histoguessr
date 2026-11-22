@@ -920,7 +920,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginLegal =>
-      'By continuing you confirm that you have read the Terms of Use and the Privacy Notice.';
+      'By continuing you agree to the Terms of Use and the Privacy Policy.';
+
+  @override
+  String get legalTerms => 'Terms of Use';
+
+  @override
+  String get legalPrivacy => 'Privacy Policy';
+
+  @override
+  String get legalKvkk => 'KVKK privacy notice';
+
+  @override
+  String get legalKvkkLead => 'How your personal data is processed:';
+
+  @override
+  String get legalOpensInNewTab => 'opens in a new tab';
 
   @override
   String get loginClose => 'Close';

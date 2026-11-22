@@ -44,6 +44,39 @@ ProviderContainer containerOf(WidgetTester tester) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  group('legal links (A9.3b)', () {
+    testWidgets('settings end with the three links, opened in a new tab', (
+      tester,
+    ) async {
+      final env = profileEnv();
+      await env.open(tester);
+      await env.settle(tester);
+      for (final name in ['terms', 'privacy', 'kvkk']) {
+        final f = find.byKey(ValueKey('legal-link-$name'));
+        expect(f, findsOneWidget, reason: name);
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+      }
+      expect(env.share.opened.map((u) => u.path), [
+        '/kosullar',
+        '/gizlilik',
+        '/kvkk',
+      ]);
+      expect(env.path, '/profil');
+      expect(find.text('Kullanım Koşulları'), findsOneWidget);
+      expect(find.text('Gizlilik Politikası'), findsOneWidget);
+      expect(find.text('KVKK aydınlatma metni'), findsOneWidget);
+    });
+
+    testWidgets('English labels', (tester) async {
+      final env = profileEnv(locale: const Locale('en'));
+      await env.open(tester);
+      await env.settle(tester);
+      expect(find.text('Terms of Use'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+    });
+  });
+
   group('access', () {
     testWidgets('a guest is sent to the login page and brought back here', (
       tester,

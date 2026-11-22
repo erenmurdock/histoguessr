@@ -418,7 +418,7 @@ Statik HTML (`landing/`, A9.2 ile aynı yapı): `kvkk.html`, `gizlilik.html`, `k
 - Metin kodla doğrulanmış olgulara dayanır (localStorage anahtarları, veri indirme/silme, RPC'ler, üçüncü taraf listesi); testler bunları kodla karşılaştırır (`landing/tests`: `LegalPages`; yeni `histoguessr.*.v1` anahtarı eklenirse gizlilik sayfası ve test güncellenmeli).
 - Misafir hesap temizliği (A10.6) UYGULANMADI: metin bu iddiayı içermez, yalnız "[SAKLAMA SÜRESİ]" yer tutucusu var (test: temizlik iddiası yok).
 - Kurum listesi `[KURUM LİSTESİ]` DB'den (yayındaki görsellerin yazar/kaynak alan adı/lisans/AI model sayıları) elle doldurulur; sorgu salt okunur, cevap sızdırmaz, kullanıcı çalıştırır.
-- A9.3b (AÇIK, ayrı parça): giriş ve profil ekranlarına yasal bağlantılar (Kullanım koşulları, Gizlilik/KVKK). Dart değişikliği; dokunma hedefi ≥ 44 px (`mobile_audit_test`'e girer); golden değişirse DUR ve kullanıcıya sor.
+- A9.3b (tamamlandı; 4 golden onayla güncellendi): giriş ve profil ekranlarında yasal bağlantılar. `LegalLinks` (`core/widgets/legal_links.dart`, `InteractiveSurface` link rolü, 44 px hedef, klavye odak halkası, metin rengi `textSecondary` + altı çizili, kontrast ≥ 4.5 testli), `LegalPage` (`core/legal/legal_page.dart`: `/kosullar`, `/gizlilik`, `/kvkk`), `openLegalPage(ref, page)` (`features/game_over/open_legal_page.dart`): `ShareActions.openUrl` = YENİ SEKME (`launchUrl` `_blank`), go_router KULLANILMAZ (SPA yönlendirmesi bu adresleri tanımaz; mevcut sekmede form/oyun durumu bozulmaz; engellenen pencere sessizce yok sayılır). Giriş: `loginLegal` cümlesi "Devam ederek Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmiş olursun." + Koşullar/Gizlilik bağlantıları; KVKK AYRI satırda bilgilendirme bağlantısı (kabul cümlesinde geçmez); form, dogrula=1 ve "bağlantı gönderildi" durumunda görünür. Profil: ayarlar kartının sonunda üç bağlantı. l10n: `legalTerms/Privacy/Kvkk/KvkkLead/OpensInNewTab`. Dev sunucusunda (`flutter run`) bu adresler statik sayfa olarak AÇILMAZ; gerçek doğrulama Cloudflare Pages/wrangler. Testler: `test/core/widgets/legal_links_test.dart`, `test/features/login/legal_links_login_test.dart`, profil grubu "legal links (A9.3b)", `mobile_audit_test` (giriş gönderildi + dogrula=1 × 4 boyut).
 
 ## Tasarım
 
@@ -453,6 +453,7 @@ Statik HTML (`landing/`, A9.2 ile aynı yapı): `kvkk.html`, `gizlilik.html`, `k
 - Bulut projesine giden supabase db komutlarında --remote kullanılır.
 - lib/dev/ altındaki geliştirici sayfaları dil dosyası kuralından muaftır ve yayında gösterilmez.
 - Golden testler kırılırsa --update-goldens çalıştırmadan önce kullanıcıya hangi görüntünün neden değiştiğini bildir ve onay al.
+- Golden farkı ölçümü: Dikey ortalı kartlar uzayınca içerik yarım piksel kayabilir; yumuşatma farkı genlik eşiğiyle ölçülemez (yüksek kontrastlı kenarlarda 0,5 px kayma bile en çok ~213/255 fark üretir), aynı içeriği 0,5 px kaydıran kontrollü deneyle kıyaslanır (ör. aynı ekranı 900 ve 901 px yükseklikte render edip farkı ölç; gözlenen fark aynı büyüklükteyse ve metin/renk/yerleşim farkı yoksa kabul). Geçici test dosyası silinir, repoya eklenmez.
 - Golden komutları (app/ içinde): `flutter test --tags golden` · `flutter test --exclude-tags golden` · `flutter test --update-goldens --tags golden`
 
 ## ASLA YAPMA
@@ -495,7 +496,7 @@ Statik HTML (`landing/`, A9.2 ile aynı yapı): `kvkk.html`, `gizlilik.html`, `k
 - A9.1b – Diğer ekranların mobil denetimi, yıl kaydırıcısı 44 px, klavye, manifest, ölü dar-düzen kodunun silinmesi yapıldı (dal: a9-mobil): bkz. "Diğer ekranlarda mobil denetim (A9.1b)". Tarayıcıda/telefonda denenmedi.
 - A9.2 – Statik ana sayfa, SEO dosyaları, derleme betiği ve üretim koruması yazıldı (dal: a9-mobil): bkz. "Ana sayfa, SEO ve site derlemesi (A9.2)". Python testleri geçti; tarayıcıda, Lighthouse'ta ve Cloudflare'da denenmedi.
 - A9.3 – Yasal sayfalar TASLAK olarak yazıldı (dal: a9-mobil): bkz. "Yasal sayfalar (A9.3, TASLAK)". Python testleri geçti; Dart'a dokunulmadı. Avukat onayı, yer tutucu değerleri ve kurum listesi bekliyor.
-- Sıradaki parça: A9.3b (giriş/profilde yasal bağlantılar), sonra A10
+- Sıradaki parça: A10
 
 ## Bilinen eksikler ve açık sorular
 

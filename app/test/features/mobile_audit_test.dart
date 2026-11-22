@@ -89,6 +89,34 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('login (link sent, legal links)', (tester) async {
+        final handle = tester.ensureSemantics();
+        final env = LoginEnv(initialLocation: AppRoutes.login);
+        await env.open(tester, size: size);
+        await tester.enterText(find.byType(TextField), 'ada@example.com');
+        await tester.pump();
+        await tester.ensureVisible(find.text('Giriş bağlantısı gönder'));
+        await tester.pump();
+        await tester.tap(find.text('Giriş bağlantısı gönder'));
+        await env.settle(tester);
+        expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+        expect(find.byKey(const ValueKey('legal-link-kvkk')), findsOneWidget);
+        await _audit(tester);
+        handle.dispose();
+      });
+
+      testWidgets('login (re-authentication, legal links)', (tester) async {
+        final handle = tester.ensureSemantics();
+        final env = LoginEnv(
+          gateway: _permanent(),
+          initialLocation: '${AppRoutes.login}?donus=%2Fprofil&dogrula=1',
+        );
+        await env.open(tester, size: size);
+        expect(find.byKey(const ValueKey('legal-link-terms')), findsOneWidget);
+        await _audit(tester);
+        handle.dispose();
+      });
+
       testWidgets('profile', (tester) async {
         final handle = tester.ensureSemantics();
         final env = PlayEnv(

@@ -35,7 +35,10 @@ void main() {
       expect(find.text('Giriş bağlantısı gönder'), findsOneWidget);
       expect(find.textContaining('Şifre yok'), findsOneWidget);
       expect(find.text('Misafir olarak devam et'), findsOneWidget);
-      expect(find.textContaining('KVKK Aydınlatma Metni'), findsOneWidget);
+      expect(
+        find.textContaining("Gizlilik Politikası'nı kabul"),
+        findsOneWidget,
+      );
       expect(find.textContaining('misafir oyunların o hesaba'), findsOneWidget);
     });
 

@@ -24,6 +24,7 @@ class FakeShareActions implements ShareActions {
   final List<Uri> opened = [];
   final List<({Uint8List bytes, String name})> saved = [];
   bool copyFails = false;
+  bool openFails = false;
 
   @override
   Future<void> copyText(String text) async {
@@ -33,6 +34,7 @@ class FakeShareActions implements ShareActions {
 
   @override
   Future<bool> openUrl(Uri url) async {
+    if (openFails) throw StateError('pop-up blocked');
     opened.add(url);
     return true;
   }

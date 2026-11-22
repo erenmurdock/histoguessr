@@ -917,7 +917,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginLegal =>
-      'Devam ederek Kullanım Koşulları\'nı ve KVKK Aydınlatma Metni\'ni okuduğunu kabul edersin.';
+      'Devam ederek Kullanım Koşulları\'nı ve Gizlilik Politikası\'nı kabul etmiş olursun.';
+
+  @override
+  String get legalTerms => 'Kullanım Koşulları';
+
+  @override
+  String get legalPrivacy => 'Gizlilik Politikası';
+
+  @override
+  String get legalKvkk => 'KVKK aydınlatma metni';
+
+  @override
+  String get legalKvkkLead => 'Kişisel verilerinin işlenmesi hakkında bilgi:';
+
+  @override
+  String get legalOpensInNewTab => 'yeni sekmede açılır';
 
   @override
   String get loginClose => 'Kapat';
