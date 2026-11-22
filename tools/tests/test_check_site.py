@@ -46,6 +46,31 @@ def clean_png(path: Path) -> None:
     pixels.save(path)  # re-saved without the text chunks
 
 
+LEGAL_PLACEHOLDERS = (
+    "[VERİ SORUMLUSU ADI]",
+    "[ADRES]",
+    "[E-POSTA]",
+    "[VERGİ/MERSİS NO]",
+    "[SAKLAMA SÜRESİ]",
+    "[YAŞ SINIRI]",
+    "[VERBİS DURUMU]",
+    "[YETKİLİ MAHKEME]",
+    "[YÜRÜRLÜK TARİHİ]",
+    "[KURUM LİSTESİ]",
+    "[E-POSTA SAĞLAYICISI]",
+    "[ANALİTİK KARARI]",
+)
+
+
+def finish_legal_page(path: Path) -> None:
+    """What the approved final page looks like: no draft banner, every
+    bracketed placeholder replaced by a value."""
+    html = path.read_text(encoding="utf-8")
+    html = re.sub(r'<div class="draft-banner".*?</div>\n?', "", html, flags=re.S)
+    html = check_site.BRACKET_PLACEHOLDER.sub("Deger", html)
+    path.write_text(html, encoding="utf-8")
+
+
 def make_clean_site(dest: Path) -> Path:
     """A site without any placeholder, as a finished build would be."""
     site = make_site(dest)
@@ -68,7 +93,7 @@ def make_clean_site(dest: Path) -> Path:
     html = re.sub(r'href="#PLACEHOLDER:LEGAL-(\w+)"', r'href="/\1"', html)
     index.write_text(html, encoding="utf-8")
     for name in LEGAL:
-        (site / f"{name}.html").write_text(html, encoding="utf-8")
+        finish_legal_page(site / f"{name}.html")
     return site
 
 
@@ -107,7 +132,8 @@ class DevelopmentBuild(Base):
             "PLACEHOLDER:HERO",
             "PLACEHOLDER:OG",
             "PLACEHOLDER:ICONS",
-            "PLACEHOLDER:LEGAL-kvkk",
+            "[E-POSTA SAĞLAYICISI]",
+            "TASLAK (draft) banner",
         ):
             self.assertIn(needle, text)
 
@@ -123,7 +149,8 @@ class ProductionGuard(Base):
             "PLACEHOLDER:HERO",
             "PLACEHOLDER:OG",
             "PLACEHOLDER:ICONS",
-            "PLACEHOLDER:LEGAL",
+            "[VERİ SORUMLUSU ADI]",
+            "TASLAK (draft) banner",
         ):
             self.assertIn(needle, text)
 
@@ -203,6 +230,23 @@ class ProductionGuard(Base):
         site = make_clean_site(self.tmp)
         edit(site / "index.html", 'href="/kvkk"', 'href="#PLACEHOLDER:LEGAL-kvkk"')
         self.assertIn("PLACEHOLDER:LEGAL-kvkk", self.joined(self.prod(site).errors))
+
+    def test_each_legal_placeholder_fails_on_its_own(self):
+        for placeholder in LEGAL_PLACEHOLDERS:
+            with self.subTest(placeholder=placeholder):
+                site = self.fresh()
+                edit(site / "kvkk.html", "<h1>", f"<h1>{placeholder} ")
+                self.assertIn(placeholder, self.joined(self.prod(site).errors))
+
+    def test_every_legal_placeholder_is_caught_by_the_rule(self):
+        for placeholder in LEGAL_PLACEHOLDERS:
+            with self.subTest(placeholder=placeholder):
+                self.assertRegex(placeholder, check_site.BRACKET_PLACEHOLDER)
+
+    def test_legal_page_draft_banner_fails_on_its_own(self):
+        site = self.fresh()
+        edit(site / "kosullar.html", "<h1>", "<p data-draft>TASLAK</p><h1>")
+        self.assertIn("kosullar.html: TASLAK", self.joined(self.prod(site).errors))
 
     def test_draft_banner_fails(self):
         site = make_clean_site(self.tmp)

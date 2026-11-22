@@ -677,3 +677,76 @@ h2 {
     scroll-behavior: auto;
   }
 }
+
+/* ---- legal pages (A9.3, draft) ------------------------------------------ */
+
+.draft-banner {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--accent-light);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.legal {
+  max-width: 72ch;
+  padding: 16px 0 24px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.legal h1 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.2;
+  color: var(--text);
+}
+.legal h2 {
+  margin: 36px 0 12px;
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--text);
+}
+.legal .meta {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.legal a {
+  color: var(--accent-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal ul {
+  padding-left: 22px;
+}
+.legal li {
+  margin: 6px 0;
+}
+.legal table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.legal th,
+.legal td {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.legal th {
+  background: var(--surface);
+  color: var(--text);
+}
+@media (min-width: 640px) {
+  .legal h1 {
+    font-size: 42px;
+  }
+}

@@ -24,6 +24,7 @@ try:
 except ImportError:  # pragma: no cover
     TTFont = None
 
+LEGAL = ("kaynaklar", "kvkk", "gizlilik", "kosullar", "iletisim")
 INDEX = (LANDING / "index.html").read_text(encoding="utf-8")
 CSS = (LANDING / "styles.css").read_text(encoding="utf-8")
 
@@ -197,11 +198,209 @@ class DeploymentFiles(unittest.TestCase):
             ["User-agent: *", "Allow: /", "Sitemap: https://[ALAN ADI]/sitemap.xml"],
         )
 
-    def test_sitemap_lists_only_the_static_home_page_for_now(self):
+    def test_sitemap_lists_the_home_page_and_the_legal_pages_only(self):
         locs = re.findall(
             r"<loc>([^<]+)</loc>", (LANDING / "sitemap.xml").read_text(encoding="utf-8")
         )
-        self.assertEqual(locs, ["https://[ALAN ADI]/"])
+        self.assertEqual(
+            locs,
+            ["https://[ALAN ADI]/"] + [f"https://[ALAN ADI]/{s}" for s in LEGAL],
+        )
+
+
+# ---- legal pages (A9.3) ---------------------------------------------------
+
+APP_ROUTES = check_site.APP_ROUTES
+
+
+def read_page(slug: str) -> str:
+    return (LANDING / f"{slug}.html").read_text(encoding="utf-8")
+
+
+def visible_text(html: str) -> str:
+    body = html[html.index("<body>") :]
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body))
+
+
+class LegalPages(unittest.TestCase):
+    def test_the_five_pages_exist_with_one_h1_and_the_draft_banner_twice(self):
+        for slug in LEGAL:
+            with self.subTest(slug=slug):
+                html = read_page(slug)
+                self.assertEqual(len(re.findall(r"<h1[ >]", html)), 1)
+                self.assertEqual(html.count('class="draft-banner" data-draft'), 2)
+                self.assertIn("avukat", visible_text(html))
+                self.assertIn("hukuki tavsiye değildir", visible_text(html))
+                self.assertIn('<main id="icerik">', html)
+                self.assertIn('class="skip" href="#icerik"', html)
+
+    def test_heading_levels_do_not_jump(self):
+        for slug in LEGAL:
+            with self.subTest(slug=slug):
+                previous = 1
+                for level in [int(n) for n in re.findall(r"<h([1-6])", read_page(slug))]:
+                    self.assertLessEqual(level, previous + 1)
+                    previous = level
+
+    def test_footer_links_on_every_page_point_to_the_real_pages(self):
+        for slug in ("index",) + LEGAL:
+            with self.subTest(page=slug):
+                html = read_page(slug)
+                self.assertNotIn("PLACEHOLDER:LEGAL", html)
+                footer = html[html.index('<footer class="site-footer">') :]
+                for target in LEGAL:
+                    self.assertIn(f'<a href="/{target}">', footer)
+
+    def test_clean_urls_resolve_to_the_html_files(self):
+        """/kvkk is served by Cloudflare Pages from kvkk.html. Every internal
+        link (and #fragment) of the static pages has to resolve that way; the
+        plain python http.server preview does NOT do this."""
+        hrefs = 0
+        for slug in ("index",) + LEGAL:
+            html = read_page(slug)
+            for href in re.findall(r'href="(/[^"]*)"', html):
+                path, _, frag = href.partition("#")
+                first = path.strip("/").split("/")[0]
+                if path == "/" or first in APP_ROUTES:
+                    continue
+                hrefs += 1
+                target = LANDING / f"{path.strip('/')}.html"
+                self.assertTrue(target.exists(), f"{slug}: {href} -> no {target.name}")
+                if frag:
+                    self.assertIn(f'id="{frag}"', target.read_text(encoding="utf-8"))
+        self.assertGreater(hrefs, 20)
+
+    def test_canonical_and_sitemap_use_the_clean_address(self):
+        sitemap = (LANDING / "sitemap.xml").read_text(encoding="utf-8")
+        for slug in LEGAL:
+            self.assertIn(
+                f'<link rel="canonical" href="https://[ALAN ADI]/{slug}">',
+                read_page(slug),
+            )
+            self.assertIn(f"<loc>https://[ALAN ADI]/{slug}</loc>", sitemap)
+            self.assertNotIn(f"/{slug}.html", sitemap)
+            self.assertNotIn("noindex", read_page(slug))
+
+    def test_each_placeholder_has_one_meaning_and_its_place(self):
+        homes = {
+            "[KURUM LİSTESİ]": {"kaynaklar"},
+            "[E-POSTA SAĞLAYICISI]": {"kvkk"},
+            "[SAKLAMA SÜRESİ]": {"kvkk"},
+            "[ANALİTİK KARARI]": {"kvkk", "gizlilik"},
+            "[YAŞ SINIRI]": {"kosullar"},
+            "[YETKİLİ MAHKEME]": {"kosullar"},
+            "[VERBİS DURUMU]": {"kvkk"},
+            "[VERGİ/MERSİS NO]": {"kvkk"},
+        }
+        for placeholder, expected in homes.items():
+            with self.subTest(placeholder=placeholder):
+                found = {s for s in LEGAL if placeholder in read_page(s)}
+                self.assertEqual(found, expected)
+        everywhere = (
+            "[VERİ SORUMLUSU ADI]",
+            "[ADRES]",
+            "[E-POSTA]",
+            "[YÜRÜRLÜK TARİHİ]",
+        )
+        for placeholder in everywhere:
+            self.assertTrue(any(placeholder in read_page(s) for s in LEGAL), placeholder)
+        known = set(homes) | set(everywhere) | {"[ALAN ADI]"}
+        for slug in LEGAL:
+            for found in set(check_site.BRACKET_PLACEHOLDER.findall(read_page(slug))):
+                self.assertIn(found, known, f"{slug}: unknown placeholder {found}")
+
+    def test_no_claim_that_guest_accounts_are_cleaned_up(self):
+        # A10.6 (guest clean-up) is not implemented; the text keeps a placeholder.
+        for slug in LEGAL:
+            text = visible_text(read_page(slug)).lower()
+            self.assertNotRegex(text, r"misafir[^.]{0,80}(otomatik|silinir|temizlen)")
+        self.assertIn(
+            "Misafir (anonim) hesapların saklama süresi: [SAKLAMA SÜRESİ]",
+            read_page("kvkk"),
+        )
+
+    def test_local_storage_list_matches_the_code(self):
+        keys = set()
+        lib = ROOT / "app" / "lib"
+        for dart in lib.rglob("*.dart"):
+            if dart.relative_to(lib).parts[0] == "dev":
+                continue
+            keys |= set(
+                re.findall(r"histoguessr\.[a-z_]+\.v1", dart.read_text(encoding="utf-8"))
+            )
+        self.assertEqual(
+            keys,
+            {
+                "histoguessr.locale.v1",
+                "histoguessr.play_setup.v1",
+                "histoguessr.login_intent.v1",
+                "histoguessr.merge_ticket.v1",
+            },
+            "a new localStorage key: update gizlilik.html and this test",
+        )
+        table = read_page("gizlilik").split("<tbody>")[1].split("</tbody>")[0]
+        self.assertEqual(table.count("<tr>"), len(keys) + 1)  # + the Supabase session
+        self.assertIn("kendi çerezlerini ayarlamaz", read_page("gizlilik"))
+
+    def test_third_parties_are_listed(self):
+        text = visible_text(read_page("gizlilik"))
+        for needle in (
+            "Supabase",
+            "Frankfurt",
+            "Cloudflare",
+            "challenges.cloudflare.com",
+            "OpenFreeMap",
+            "www.gstatic.com",
+            "fonts.gstatic.com",
+            "unpkg.com",
+            "Google",
+        ):
+            self.assertIn(needle, text)
+        kvkk = visible_text(read_page("kvkk"))
+        for needle in (
+            "Supabase",
+            "Cloudflare",
+            "OpenFreeMap",
+            "Google",
+            "[E-POSTA SAĞLAYICISI]",
+        ):
+            self.assertIn(needle, kvkk)
+
+    def test_rights_match_what_the_app_offers(self):
+        kvkk = visible_text(read_page("kvkk"))
+        arb = (ROOT / "app" / "lib" / "l10n" / "app_tr.arb").read_text(encoding="utf-8")
+        for label in ("Verilerimi indir", "Hesabımı sil"):
+            self.assertIn(label, kvkk)
+            self.assertIn(f'"{label}"', arb)
+        self.assertIn('href="/profil"', read_page("kvkk"))
+        self.assertIn("otuz gün", kvkk)
+        self.assertIn("m. 11", kvkk)
+        for basis in ("m. 5/2-c", "m. 5/2-f", "m. 5/2-ç"):
+            self.assertIn(basis, kvkk)
+
+    def test_sources_page_matches_the_rules(self):
+        text = visible_text(read_page("kaynaklar"))
+        for needle in (
+            "Public Domain",
+            "CC0",
+            "CC BY-SA",
+            "NC",
+            "ND",
+            "AI canlandırma",
+            "OpenStreetMap",
+        ):
+            self.assertIn(needle, text)
+
+    def test_no_third_party_request_from_legal_pages(self):
+        for slug in LEGAL:
+            html = read_page(slug)
+            for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', html):
+                self.assertTrue(url.startswith("https://[ALAN ADI]"), f"{slug}: {url}")
+
+    def test_legal_css_is_responsive(self):
+        block = CSS[CSS.index("legal pages (A9.3") :]
+        self.assertNotRegex(block, r"(?<![-\w])width:\s*[4-9]\d\dpx")
+        self.assertIn("table-layout: fixed", block)
 
 
 if __name__ == "__main__":

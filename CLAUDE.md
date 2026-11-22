@@ -411,6 +411,15 @@ Ana sayfa `/` statik HTML/CSS (JS çerçevesi yok, `landing/`); oyun rotaları F
 - Statik sayfa viewport'u sayfa yakınlaştırmaya İZİN verir (oyun ekranında `user-scalable=no` sürer, bkz. A9.1a).
 - Testler (ağsız, Python): `.venv\Scripts\python -m unittest discover -s tools/tests` (check_site: üretim koruması her yer tutucu türü için, robots/sitemap/noindex, üçüncü taraf, bağlantılar) ve `... -s landing/tests` (yapı, başlık hiyerarşisi, karar metinleri, yatay taşma kuralları, fontlar, `_headers`/`_redirects`/robots/sitemap).
 
+## Yasal sayfalar (A9.3, TASLAK)
+
+Statik HTML (`landing/`, A9.2 ile aynı yapı): `kvkk.html`, `gizlilik.html`, `kosullar.html`, `kaynaklar.html`, `iletisim.html`; temiz adresler `/kvkk` vb. (Cloudflare Pages `.html`'siz sunar; sitemap/canonical/alt bilgi bu biçimde, `check_site.py` ve testler `/kvkk` → `kvkk.html` çözer). Python `http.server` önizlemesinde bu bağlantılar ÇALIŞMAZ (gerçek doğrulama Cloudflare Pages ya da `wrangler pages dev`). Alt bilgi bağlantıları ana sayfada ve beş sayfada gerçek sayfalara gider; sitemap'te ana sayfa + 5 yasal sayfa (uygulama rotası yok), robots değişmedi, yasal sayfalar noindex DEĞİL. Hukuki tavsiye değildir: her sayfada üstte ve altta TASLAK bandı (`data-draft`, "avukat onayı gerekir").
+- Yer tutucular (her biri tek anlama gelir; `check_site.py` `BRACKET_PLACEHOLDER` hepsini yakalar, `-Production` HATA verir, bant da): [VERİ SORUMLUSU ADI] [ADRES] [E-POSTA] [VERGİ/MERSİS NO] [ALAN ADI] [SAKLAMA SÜRESİ] (yalnız misafir hesap saklama süresi, kvkk) [YAŞ SINIRI] [VERBİS DURUMU] [YETKİLİ MAHKEME] [YÜRÜRLÜK TARİHİ] [KURUM LİSTESİ] (yalnız kaynaklar) [E-POSTA SAĞLAYICISI] (yalnız kvkk, e-posta OTP gönderen) [ANALİTİK KARARI] (A10.2).
+- Metin kodla doğrulanmış olgulara dayanır (localStorage anahtarları, veri indirme/silme, RPC'ler, üçüncü taraf listesi); testler bunları kodla karşılaştırır (`landing/tests`: `LegalPages`; yeni `histoguessr.*.v1` anahtarı eklenirse gizlilik sayfası ve test güncellenmeli).
+- Misafir hesap temizliği (A10.6) UYGULANMADI: metin bu iddiayı içermez, yalnız "[SAKLAMA SÜRESİ]" yer tutucusu var (test: temizlik iddiası yok).
+- Kurum listesi `[KURUM LİSTESİ]` DB'den (yayındaki görsellerin yazar/kaynak alan adı/lisans/AI model sayıları) elle doldurulur; sorgu salt okunur, cevap sızdırmaz, kullanıcı çalıştırır.
+- A9.3b (AÇIK, ayrı parça): giriş ve profil ekranlarına yasal bağlantılar (Kullanım koşulları, Gizlilik/KVKK). Dart değişikliği; dokunma hedefi ≥ 44 px (`mobile_audit_test`'e girer); golden değişirse DUR ve kullanıcıya sor.
+
 ## Tasarım
 
 - Ekranların tasarımı hazırdır; uygulama tasarıma birebir benzemelidir. Tasarım değerleri promptlarda verilir.
@@ -485,7 +494,8 @@ Ana sayfa `/` statik HTML/CSS (JS çerçevesi yok, `landing/`); oyun rotaları F
 - A9.1a – Mobil tahmin + sonuç ekranı, ipuçları alt sayfası, viewport/güvenli alan yazıldı (dal: a9-mobil): bkz. "Mobil oyun ekranı (A9.1a)". Ağsız testler, analyze ve format temiz; yeni golden'lar `mobile_*.png`. Telefonda ve tarayıcıda denenmedi.
 - A9.1b – Diğer ekranların mobil denetimi, yıl kaydırıcısı 44 px, klavye, manifest, ölü dar-düzen kodunun silinmesi yapıldı (dal: a9-mobil): bkz. "Diğer ekranlarda mobil denetim (A9.1b)". Tarayıcıda/telefonda denenmedi.
 - A9.2 – Statik ana sayfa, SEO dosyaları, derleme betiği ve üretim koruması yazıldı (dal: a9-mobil): bkz. "Ana sayfa, SEO ve site derlemesi (A9.2)". Python testleri geçti; tarayıcıda, Lighthouse'ta ve Cloudflare'da denenmedi.
-- Sıradaki parça: A9.3 (yasal sayfalar)
+- A9.3 – Yasal sayfalar TASLAK olarak yazıldı (dal: a9-mobil): bkz. "Yasal sayfalar (A9.3, TASLAK)". Python testleri geçti; Dart'a dokunulmadı. Avukat onayı, yer tutucu değerleri ve kurum listesi bekliyor.
+- Sıradaki parça: A9.3b (giriş/profilde yasal bağlantılar), sonra A10
 
 ## Bilinen eksikler ve açık sorular
 
