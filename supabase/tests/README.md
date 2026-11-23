@@ -218,6 +218,12 @@ Notlar:
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `346 passed, 0 failed`, şema kontrolü `0 problem(s) in 236 checks`; önceki A3.1–A7.2 testleri değişmeden geçti.
 - **Bugünkü günlükteki görseli acilen kaldırmak** (panel `image_in_daily` verir, bilinçli): SQL Editor'de o günün 5 görselinden birini yayındaki başka bir görselle değiştir, sonra görseli panelden yayından al. Örnek (yer tutucular): `update public.daily_challenge_images set image_id = '<YENİ_YAYINDAKİ_GÖRSEL>' where challenge_date = '<TARİH>' and image_id = '<KALDIRILACAK_GÖRSEL>';` (yeni görsel o günün setinde olmamalı; işlem sonunda kurallar yine denetlenir).
 
+## A8.3b yükleme fonksiyonu (Edge Function)
+
+Yeni migration yok. Kurulum, dağıtım, uçtan uca deneme, takılan rezervasyonların temizliği ve öksüz R2 dosyaları: `docs/ops/a8_3_upload_setup.md`.
+- Fonksiyon testleri (ağsız, isteğe bağlı; Deno kurulu değil – K9): `deno test supabase/functions/admin-upload/` (`webp_test.ts`, `handler_test.ts`). Aynı WebP vektörleri (`supabase/functions/_shared/testdata/webp_vectors.json`, üretici `make_webp_vectors.py`) Dart'ta `app/test/core/upload/webp_inspector_test.dart` ile zorunlu olarak çalışır.
+- Gerçek fonksiyon `admin_reserve_upload` ve `admin_complete_upload`'ı çağıranın JWT'siyle çağırır; bu RPC'lerin SQL testleri A8.3'te (`a8_3_authoring_tests.sql` T2).
+
 ## A3.3 isteğe bağlı elle eşzamanlılık denemesi (günün seti)
 
 Günün seti yokken iki kullanıcının aynı anda başlatması tek set üretmelidir. İki SQL Editor sekmesinde (bugün için set olmamalı; farklı iki kullanıcı uuid'si):

@@ -77,6 +77,10 @@ Yüklenmiş bir görseli (ör. kırpılmış hâliyle) AYNI storage_key ile yeni
 - Gerçek çalıştırmada nesne önce `head_object` ile doğrulanır (yoksa oluşturulmaz). Kırpma boyutu değiştirirse `images.width/height` eskir: betik `out/replace_dims_<zaman>.sql` (yalnızca `update images set width, height`) yazar; çalıştırmak isteğe bağlıdır.
 - Nesneler `immutable` önbellek başlığıyla yüklendiğinden, aynı adresi önbelleğe almış tarayıcı/CDN eski görseli gösterebilir (gerekirse Cloudflare'de purge).
 
+## Öksüz R2 dosyaları (A8.3b, `r2_orphans.py`)
+
+Panel yüklemesi (`admin-upload` Edge Function) yarıda kalırsa R2'de hiçbir kayda bağlı olmayan `full/`/`thumb/` dosyaları kalabilir. `r2_orphans.py` SQL Editor'den indirilen "saklanacak anahtarlar" listesine göre 48 saatten eski öksüzleri listeler, yalnız `--delete` ile siler. Adım adım: `docs/ops/a8_3_upload_setup.md`, "Öksüz dosya temizliği". Kimlik bilgileri bu betikteki gibi yalnız ortam değişkenlerinden.
+
 ## Testler (ağsız)
 
 ```powershell

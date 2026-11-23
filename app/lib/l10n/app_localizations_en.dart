@@ -1298,6 +1298,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminImageErrorGeneric => 'The image could not be saved.';
 
   @override
+  String get adminUploadErrorGeneric =>
+      'The image could not be uploaded. Try again.';
+
+  @override
+  String get adminUploadErrorWebpUnsupported =>
+      'This browser cannot create WebP files. Upload the image with Chrome, Edge or Firefox.';
+
+  @override
+  String get adminUploadErrorDecodeFailed =>
+      'The file could not be opened. Choose a JPEG, PNG or WebP image.';
+
+  @override
+  String get adminUploadErrorTooSmall =>
+      'The image is too small: its long side must be at least 1000 pixels.';
+
+  @override
+  String get adminUploadErrorInputTooLarge =>
+      'The file is too large (at most 50 MB and 100 megapixels).';
+
+  @override
+  String get adminUploadErrorUnsupported =>
+      'Image upload only works in the browser.';
+
+  @override
+  String get adminUploadErrorInProgress => 'An upload is already running.';
+
+  @override
+  String get adminUploadErrorNetwork =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get adminUploadErrorAdminRequired =>
+      'You must be signed in as an admin to do this.';
+
+  @override
+  String get adminUploadErrorMfaRequired =>
+      'Enter your two-step verification code first.';
+
+  @override
+  String get adminUploadErrorTooManyUploads =>
+      'Too many open uploads. Wait a while or clean up unfinished uploads.';
+
+  @override
+  String get adminUploadErrorInvalidFile =>
+      'The prepared file did not pass validation. Try another image.';
+
+  @override
+  String get adminUploadErrorDuplicate => 'This image is already in the pool.';
+
+  @override
+  String get adminUploadErrorExpired =>
+      'The upload record is invalid or expired. Upload again.';
+
+  @override
+  String get adminUploadErrorStorage =>
+      'The file could not be written to storage. Try again later.';
+
+  @override
+  String get adminUploadErrorGateway =>
+      'The session could not be verified (401). Sign in again; if it persists, see the verify_jwt step in the setup guide.';
+
+  @override
+  String get adminUploadErrorFunctionMissing =>
+      'The upload service was not found (admin-upload may not be deployed).';
+
+  @override
   String get adminImageErrorInvalidField =>
       'The form contains an unknown field.';
 

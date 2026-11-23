@@ -64,6 +64,36 @@ extension AdminL10n on AppLocalizations {
     _ => adminImageErrorGeneric,
   };
 
+  /// User-facing text for an A8.3b upload error code ([ImageUploadError]);
+  /// an unknown code gets the generic text (never the raw code).
+  String adminUploadErrorMessage(String code) => switch (code) {
+    'webp_unsupported' => adminUploadErrorWebpUnsupported,
+    'decode_failed' => adminUploadErrorDecodeFailed,
+    'too_small' => adminUploadErrorTooSmall,
+    'input_too_large' => adminUploadErrorInputTooLarge,
+    'unsupported' => adminUploadErrorUnsupported,
+    'upload_in_progress' => adminUploadErrorInProgress,
+    'network_error' => adminUploadErrorNetwork,
+    'admin_required' => adminUploadErrorAdminRequired,
+    'mfa_required' => adminUploadErrorMfaRequired,
+    'too_many_uploads' => adminUploadErrorTooManyUploads,
+    'invalid_webp' ||
+    'webp_metadata' ||
+    'webp_animated' ||
+    'invalid_dimensions' ||
+    'thumb_mismatch' ||
+    'file_too_large' ||
+    'payload_too_large' ||
+    'invalid_upload' ||
+    'client_output_invalid' => adminUploadErrorInvalidFile,
+    'duplicate_image' => adminUploadErrorDuplicate,
+    'upload_invalid' => adminUploadErrorExpired,
+    'storage_failed' || 'key_conflict' => adminUploadErrorStorage,
+    'gateway_unauthorized' => adminUploadErrorGateway,
+    'function_missing' => adminUploadErrorFunctionMissing,
+    _ => adminUploadErrorGeneric,
+  };
+
   /// `draft` | `review` | `published`; anything else is shown as it is.
   String adminImageStatus(String status) => switch (status) {
     'draft' => adminStatusDraft,

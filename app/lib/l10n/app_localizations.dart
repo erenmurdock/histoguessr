@@ -2272,6 +2272,108 @@ abstract class AppLocalizations {
   /// **'Görsel kaydedilemedi.'**
   String get adminImageErrorGeneric;
 
+  /// No description provided for @adminUploadErrorGeneric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yüklenemedi. Tekrar dene.'**
+  String get adminUploadErrorGeneric;
+
+  /// No description provided for @adminUploadErrorWebpUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tarayıcı WebP üretemiyor. Görseli Chrome, Edge ya da Firefox ile yükle.'**
+  String get adminUploadErrorWebpUnsupported;
+
+  /// No description provided for @adminUploadErrorDecodeFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya açılamadı. JPEG, PNG ya da WebP bir görsel seç.'**
+  String get adminUploadErrorDecodeFailed;
+
+  /// No description provided for @adminUploadErrorTooSmall.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel çok küçük: uzun kenarı en az 1000 piksel olmalı.'**
+  String get adminUploadErrorTooSmall;
+
+  /// No description provided for @adminUploadErrorInputTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya çok büyük (en çok 50 MB ve 100 megapiksel).'**
+  String get adminUploadErrorInputTooLarge;
+
+  /// No description provided for @adminUploadErrorUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yükleme yalnızca tarayıcıda çalışır.'**
+  String get adminUploadErrorUnsupported;
+
+  /// No description provided for @adminUploadErrorInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir yükleme zaten sürüyor.'**
+  String get adminUploadErrorInProgress;
+
+  /// No description provided for @adminUploadErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'**
+  String get adminUploadErrorNetwork;
+
+  /// No description provided for @adminUploadErrorAdminRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yönetici olarak giriş yapmalısın.'**
+  String get adminUploadErrorAdminRequired;
+
+  /// No description provided for @adminUploadErrorMfaRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce iki adımlı doğrulama kodunu gir.'**
+  String get adminUploadErrorMfaRequired;
+
+  /// No description provided for @adminUploadErrorTooManyUploads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla açık yükleme var. Biraz bekle ya da tamamlanmamış yüklemeleri temizle.'**
+  String get adminUploadErrorTooManyUploads;
+
+  /// No description provided for @adminUploadErrorInvalidFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlanan dosya doğrulamadan geçmedi. Başka bir görselle dene.'**
+  String get adminUploadErrorInvalidFile;
+
+  /// No description provided for @adminUploadErrorDuplicate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel zaten havuzda var.'**
+  String get adminUploadErrorDuplicate;
+
+  /// No description provided for @adminUploadErrorExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleme kaydı geçersiz ya da süresi dolmuş. Yeniden yükle.'**
+  String get adminUploadErrorExpired;
+
+  /// No description provided for @adminUploadErrorStorage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya depoya yazılamadı. Biraz sonra tekrar dene.'**
+  String get adminUploadErrorStorage;
+
+  /// No description provided for @adminUploadErrorGateway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum doğrulanamadı (401). Yeniden giriş yap; sürerse kurulum belgesindeki verify_jwt adımına bak.'**
+  String get adminUploadErrorGateway;
+
+  /// No description provided for @adminUploadErrorFunctionMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleme servisi bulunamadı (admin-upload dağıtılmamış olabilir).'**
+  String get adminUploadErrorFunctionMissing;
+
   /// No description provided for @adminImageErrorInvalidField.
   ///
   /// In tr, this message translates to:

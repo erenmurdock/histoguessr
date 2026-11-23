@@ -1296,6 +1296,71 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminImageErrorGeneric => 'Görsel kaydedilemedi.';
 
   @override
+  String get adminUploadErrorGeneric => 'Görsel yüklenemedi. Tekrar dene.';
+
+  @override
+  String get adminUploadErrorWebpUnsupported =>
+      'Bu tarayıcı WebP üretemiyor. Görseli Chrome, Edge ya da Firefox ile yükle.';
+
+  @override
+  String get adminUploadErrorDecodeFailed =>
+      'Dosya açılamadı. JPEG, PNG ya da WebP bir görsel seç.';
+
+  @override
+  String get adminUploadErrorTooSmall =>
+      'Görsel çok küçük: uzun kenarı en az 1000 piksel olmalı.';
+
+  @override
+  String get adminUploadErrorInputTooLarge =>
+      'Dosya çok büyük (en çok 50 MB ve 100 megapiksel).';
+
+  @override
+  String get adminUploadErrorUnsupported =>
+      'Görsel yükleme yalnızca tarayıcıda çalışır.';
+
+  @override
+  String get adminUploadErrorInProgress => 'Bir yükleme zaten sürüyor.';
+
+  @override
+  String get adminUploadErrorNetwork =>
+      'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get adminUploadErrorAdminRequired =>
+      'Bu işlem için yönetici olarak giriş yapmalısın.';
+
+  @override
+  String get adminUploadErrorMfaRequired =>
+      'Önce iki adımlı doğrulama kodunu gir.';
+
+  @override
+  String get adminUploadErrorTooManyUploads =>
+      'Çok fazla açık yükleme var. Biraz bekle ya da tamamlanmamış yüklemeleri temizle.';
+
+  @override
+  String get adminUploadErrorInvalidFile =>
+      'Hazırlanan dosya doğrulamadan geçmedi. Başka bir görselle dene.';
+
+  @override
+  String get adminUploadErrorDuplicate => 'Bu görsel zaten havuzda var.';
+
+  @override
+  String get adminUploadErrorExpired =>
+      'Yükleme kaydı geçersiz ya da süresi dolmuş. Yeniden yükle.';
+
+  @override
+  String get adminUploadErrorStorage =>
+      'Dosya depoya yazılamadı. Biraz sonra tekrar dene.';
+
+  @override
+  String get adminUploadErrorGateway =>
+      'Oturum doğrulanamadı (401). Yeniden giriş yap; sürerse kurulum belgesindeki verify_jwt adımına bak.';
+
+  @override
+  String get adminUploadErrorFunctionMissing =>
+      'Yükleme servisi bulunamadı (admin-upload dağıtılmamış olabilir).';
+
+  @override
   String get adminImageErrorInvalidField => 'Formda tanınmayan bir alan var.';
 
   @override
