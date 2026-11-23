@@ -1293,6 +1293,137 @@ class AppLocalizationsTr extends AppLocalizations {
       'Arama metni geçersiz (en fazla 100 karakter).';
 
   @override
+  String get adminImageErrorGeneric => 'Görsel kaydedilemedi.';
+
+  @override
+  String get adminImageErrorInvalidField => 'Formda tanınmayan bir alan var.';
+
+  @override
+  String get adminImageErrorRequiredFieldMissing =>
+      'Tür, dönem, bölge, ülke ve iç başlık zorunlu.';
+
+  @override
+  String get adminImageErrorInvalidCountry =>
+      'Ülke kodu iki büyük harf olmalı (ör. TR).';
+
+  @override
+  String get adminImageErrorInvalidInternalTitle =>
+      'İç başlık 1–200 karakter olmalı.';
+
+  @override
+  String get adminImageErrorInvalidRadius =>
+      'Kabul yarıçapı 0\'dan büyük, en fazla 5000 km olmalı.';
+
+  @override
+  String get adminImageErrorInvalidLocationLabel =>
+      'Yer adı 1–200 karakter olmalı (TR ve EN).';
+
+  @override
+  String get adminImageErrorInvalidResultTitle =>
+      'Başlık 1–200 karakter olmalı (TR ve EN).';
+
+  @override
+  String get adminImageErrorInvalidUrl =>
+      'Bağlantı http:// ya da https:// ile başlamalı, boşluk içermemeli.';
+
+  @override
+  String get adminImageErrorInvalidAuthor => 'Yazar 1–300 karakter olmalı.';
+
+  @override
+  String get adminImageErrorInvalidLicense =>
+      'Lisans izinli değil (Public Domain, CC0, CC BY x.y, CC BY-SA x.y; NC/ND olmaz).';
+
+  @override
+  String get adminImageErrorInvalidSourceName =>
+      'Kaynak adı 1–200 karakter olmalı.';
+
+  @override
+  String get adminImageErrorInvalidAiModel =>
+      'AI modeli 1–100 karakter olmalı.';
+
+  @override
+  String get adminImageErrorInvalidAiPrompt =>
+      'AI promptu 1–4000 karakter olmalı.';
+
+  @override
+  String get adminImageErrorInvalidAiDate =>
+      'Üretim tarihi YYYY-AA-GG biçiminde, geçerli ve ileri tarihli olmayan bir gün olmalı.';
+
+  @override
+  String get adminImageErrorInvalidStory =>
+      'Hikâye 1–2000 karakter olmalı; İngilizce hikâye için Türkçesi de gerekir.';
+
+  @override
+  String get adminImageErrorInvalidTags =>
+      'Etiketler küçük harf, rakam ve _ (2–32 karakter), en fazla 10 ve tekrarsız olmalı.';
+
+  @override
+  String get adminImageErrorInvalidHints =>
+      'En fazla 3 ipucu; başlık 1–80, metin 1–500 karakter (TR ve EN).';
+
+  @override
+  String get adminImageErrorInvalidAiChecks =>
+      'AI kontrolleri yalnız AI görsellerde işaretlenebilir.';
+
+  @override
+  String get adminImageErrorKindMismatch =>
+      'Gerçek fotoğrafta AI bilgileri (model, prompt, tarih) olamaz.';
+
+  @override
+  String get adminImageErrorRegionCountryMismatch =>
+      'Türkiye\'deki görselin bölgesi Türkiye olmalı.';
+
+  @override
+  String get adminImageErrorAnswerIncomplete =>
+      'Cevap eksik: yıl, konum, yarıçap, yer adları, başlıklar ve türe göre kaynak ya da AI bilgileri birlikte girilmeli.';
+
+  @override
+  String get adminImageErrorInvalidStatus => 'Geçersiz durum.';
+
+  @override
+  String get adminImageErrorInvalidUpload =>
+      'Yüklenen dosyanın bilgileri geçersiz.';
+
+  @override
+  String get adminImageErrorImageNotFound => 'Görsel bulunamadı.';
+
+  @override
+  String get adminImageErrorUploadInvalid =>
+      'Yükleme kullanılamıyor (süresi dolmuş, zaten kullanılmış ya da tamamlanmamış). Dosyayı yeniden yükle.';
+
+  @override
+  String get adminImageErrorStaleImage =>
+      'Görsel bu arada değişti. Sayfayı yenileyip yeniden dene.';
+
+  @override
+  String get adminImageErrorImageLocked =>
+      'Yayındaki ya da oynanmış görselde tür, dönem, bölge, yıl, konum, yarıçap ve dosya değiştirilemez. Gerekirse arşivleyip yenisini ekle.';
+
+  @override
+  String get adminImageErrorImageInDaily =>
+      'Bu görsel bugünkü ya da yaklaşan bir günlük meydan okumada; yayından alınamaz.';
+
+  @override
+  String get adminImageErrorImageArchived =>
+      'Arşivdeki görsel düzenlenemez ve yayınlanamaz; önce geri al.';
+
+  @override
+  String get adminImageErrorNotPublishable =>
+      'Görsel yayın koşullarını sağlamıyor; yayın kontrolündeki eksikleri tamamla.';
+
+  @override
+  String get adminImageErrorTooManyUploads =>
+      'Çok fazla yükleme başlatıldı. Biraz bekleyip yeniden dene.';
+
+  @override
+  String get adminImageErrorDuplicateImage =>
+      'Bu dosya zaten başka bir görselde kullanılıyor.';
+
+  @override
+  String get adminImageErrorConstraintViolation =>
+      'Veritabanı kuralı kaydı reddetti (ör. görsel aynı anda günlük sete girdi). Sayfayı yenileyip yeniden dene.';
+
+  @override
   String get adminPanelMenu => 'Yönetici paneli';
 
   @override

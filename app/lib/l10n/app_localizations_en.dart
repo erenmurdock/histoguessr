@@ -1295,6 +1295,139 @@ class AppLocalizationsEn extends AppLocalizations {
       'The search text is not valid (at most 100 characters).';
 
   @override
+  String get adminImageErrorGeneric => 'The image could not be saved.';
+
+  @override
+  String get adminImageErrorInvalidField =>
+      'The form contains an unknown field.';
+
+  @override
+  String get adminImageErrorRequiredFieldMissing =>
+      'Kind, era, region, country and internal title are required.';
+
+  @override
+  String get adminImageErrorInvalidCountry =>
+      'The country code must be two capital letters (e.g. TR).';
+
+  @override
+  String get adminImageErrorInvalidInternalTitle =>
+      'The internal title must be 1–200 characters.';
+
+  @override
+  String get adminImageErrorInvalidRadius =>
+      'The acceptance radius must be above 0 and at most 5000 km.';
+
+  @override
+  String get adminImageErrorInvalidLocationLabel =>
+      'The place name must be 1–200 characters (TR and EN).';
+
+  @override
+  String get adminImageErrorInvalidResultTitle =>
+      'The title must be 1–200 characters (TR and EN).';
+
+  @override
+  String get adminImageErrorInvalidUrl =>
+      'The link must start with http:// or https:// and contain no spaces.';
+
+  @override
+  String get adminImageErrorInvalidAuthor =>
+      'The author must be 1–300 characters.';
+
+  @override
+  String get adminImageErrorInvalidLicense =>
+      'The license is not allowed (Public Domain, CC0, CC BY x.y, CC BY-SA x.y; never NC/ND).';
+
+  @override
+  String get adminImageErrorInvalidSourceName =>
+      'The source name must be 1–200 characters.';
+
+  @override
+  String get adminImageErrorInvalidAiModel =>
+      'The AI model must be 1–100 characters.';
+
+  @override
+  String get adminImageErrorInvalidAiPrompt =>
+      'The AI prompt must be 1–4000 characters.';
+
+  @override
+  String get adminImageErrorInvalidAiDate =>
+      'The generation date must be a real day in YYYY-MM-DD format, not in the future.';
+
+  @override
+  String get adminImageErrorInvalidStory =>
+      'The story must be 1–2000 characters; an English story needs the Turkish one too.';
+
+  @override
+  String get adminImageErrorInvalidTags =>
+      'Tags: lower-case letters, digits and _ (2–32 characters), at most 10, no duplicates.';
+
+  @override
+  String get adminImageErrorInvalidHints =>
+      'At most 3 hints; title 1–80, text 1–500 characters (TR and EN).';
+
+  @override
+  String get adminImageErrorInvalidAiChecks =>
+      'The AI checks can only be ticked on AI images.';
+
+  @override
+  String get adminImageErrorKindMismatch =>
+      'A real photo cannot have AI data (model, prompt, date).';
+
+  @override
+  String get adminImageErrorRegionCountryMismatch =>
+      'An image from Turkey must have the region Turkey.';
+
+  @override
+  String get adminImageErrorAnswerIncomplete =>
+      'The answer is incomplete: year, place, radius, place names, titles and the source or AI data go together.';
+
+  @override
+  String get adminImageErrorInvalidStatus => 'The status is not valid.';
+
+  @override
+  String get adminImageErrorInvalidUpload =>
+      'The details of the uploaded file are not valid.';
+
+  @override
+  String get adminImageErrorImageNotFound => 'The image was not found.';
+
+  @override
+  String get adminImageErrorUploadInvalid =>
+      'The upload cannot be used (expired, already used or not finished). Upload the file again.';
+
+  @override
+  String get adminImageErrorStaleImage =>
+      'The image changed in the meantime. Reload the page and try again.';
+
+  @override
+  String get adminImageErrorImageLocked =>
+      'On a published or played image, kind, era, region, year, place, radius and file cannot change. Archive it and add a new one if needed.';
+
+  @override
+  String get adminImageErrorImageInDaily =>
+      'This image is in today\'s or an upcoming daily challenge and cannot be taken down.';
+
+  @override
+  String get adminImageErrorImageArchived =>
+      'An archived image cannot be edited or published; restore it first.';
+
+  @override
+  String get adminImageErrorNotPublishable =>
+      'The image does not meet the publishing rules yet; complete the items in the publish check.';
+
+  @override
+  String get adminImageErrorTooManyUploads =>
+      'Too many uploads were started. Wait a little and try again.';
+
+  @override
+  String get adminImageErrorDuplicateImage =>
+      'This file is already used by another image.';
+
+  @override
+  String get adminImageErrorConstraintViolation =>
+      'A database rule refused the save (e.g. the image entered a daily set at the same moment). Reload the page and try again.';
+
+  @override
   String get adminPanelMenu => 'Admin panel';
 
   @override

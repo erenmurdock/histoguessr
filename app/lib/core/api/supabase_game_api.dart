@@ -33,7 +33,8 @@ typedef LookupReader = Future<List<Map<String, dynamic>>> Function(
   String table,
 );
 
-/// [GameApi] over Supabase RPC (15 RPCs). Table reads: [getGameMeta] (own
+/// [GameApi] over Supabase RPC (20 of the 22 RPCs; the two upload RPCs belong
+/// to the upload Edge Function). Table reads: [getGameMeta] (own
 /// `games` row, four columns, `games_select_own`) and [getFilterOptions]
 /// (`eras` / `regions` ids, `*_select_all`).
 class SupabaseGameApi implements GameApi {
@@ -230,6 +231,56 @@ class SupabaseGameApi implements GameApi {
   @override
   Future<AdminPoolStats> adminPoolStats() =>
       _call('admin_pool_stats', const {}, AdminPoolStats.fromJson);
+
+  /// A8.3 writes: a table rule (23514, e.g. a daily set built at the same
+  /// moment) is an admin error here, not the profile name rule.
+  Future<AdminImageDetail> _adminImage(
+    String fn,
+    Map<String, dynamic> params,
+  ) async {
+    try {
+      return await _call(fn, params, AdminImageDetail.fromJson);
+    } on InvalidDisplayName {
+      throw AdminImageError.constraintViolation;
+    }
+  }
+
+  @override
+  Future<AdminImageDetail> adminGetImage(String imageId) =>
+      _adminImage('admin_get_image', {'p_image_id': imageId});
+
+  @override
+  Future<AdminImageDetail> adminCreateImage({
+    required String uploadId,
+    required AdminImageFields fields,
+  }) => _adminImage('admin_create_image', {
+    'p_upload_id': uploadId,
+    'p_fields': fields.toJson(),
+  });
+
+  @override
+  Future<AdminImageDetail> adminUpdateImage(
+    String imageId, {
+    required int revision,
+    AdminImageFields? fields,
+    String? uploadId,
+  }) => _adminImage('admin_update_image', {
+    'p_image_id': imageId,
+    'p_expected_revision': revision,
+    'p_fields': (fields ?? AdminImageFields()).toJson(),
+    'p_upload_id': ?uploadId,
+  });
+
+  @override
+  Future<AdminImageDetail> adminSetImageStatus(
+    String imageId, {
+    required int revision,
+    required String status,
+  }) => _adminImage('admin_set_image_status', {
+    'p_image_id': imageId,
+    'p_expected_revision': revision,
+    'p_status': status,
+  });
 
   @override
   Future<ProfileOverview> getProfileOverview() =>

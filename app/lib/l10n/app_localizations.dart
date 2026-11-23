@@ -2266,6 +2266,210 @@ abstract class AppLocalizations {
   /// **'Arama metni geçersiz (en fazla 100 karakter).'**
   String get errorInvalidQuery;
 
+  /// No description provided for @adminImageErrorGeneric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel kaydedilemedi.'**
+  String get adminImageErrorGeneric;
+
+  /// No description provided for @adminImageErrorInvalidField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Formda tanınmayan bir alan var.'**
+  String get adminImageErrorInvalidField;
+
+  /// No description provided for @adminImageErrorRequiredFieldMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tür, dönem, bölge, ülke ve iç başlık zorunlu.'**
+  String get adminImageErrorRequiredFieldMissing;
+
+  /// No description provided for @adminImageErrorInvalidCountry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ülke kodu iki büyük harf olmalı (ör. TR).'**
+  String get adminImageErrorInvalidCountry;
+
+  /// No description provided for @adminImageErrorInvalidInternalTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İç başlık 1–200 karakter olmalı.'**
+  String get adminImageErrorInvalidInternalTitle;
+
+  /// No description provided for @adminImageErrorInvalidRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul yarıçapı 0\'dan büyük, en fazla 5000 km olmalı.'**
+  String get adminImageErrorInvalidRadius;
+
+  /// No description provided for @adminImageErrorInvalidLocationLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer adı 1–200 karakter olmalı (TR ve EN).'**
+  String get adminImageErrorInvalidLocationLabel;
+
+  /// No description provided for @adminImageErrorInvalidResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık 1–200 karakter olmalı (TR ve EN).'**
+  String get adminImageErrorInvalidResultTitle;
+
+  /// No description provided for @adminImageErrorInvalidUrl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı http:// ya da https:// ile başlamalı, boşluk içermemeli.'**
+  String get adminImageErrorInvalidUrl;
+
+  /// No description provided for @adminImageErrorInvalidAuthor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazar 1–300 karakter olmalı.'**
+  String get adminImageErrorInvalidAuthor;
+
+  /// No description provided for @adminImageErrorInvalidLicense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisans izinli değil (Public Domain, CC0, CC BY x.y, CC BY-SA x.y; NC/ND olmaz).'**
+  String get adminImageErrorInvalidLicense;
+
+  /// No description provided for @adminImageErrorInvalidSourceName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak adı 1–200 karakter olmalı.'**
+  String get adminImageErrorInvalidSourceName;
+
+  /// No description provided for @adminImageErrorInvalidAiModel.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI modeli 1–100 karakter olmalı.'**
+  String get adminImageErrorInvalidAiModel;
+
+  /// No description provided for @adminImageErrorInvalidAiPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI promptu 1–4000 karakter olmalı.'**
+  String get adminImageErrorInvalidAiPrompt;
+
+  /// No description provided for @adminImageErrorInvalidAiDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üretim tarihi YYYY-AA-GG biçiminde, geçerli ve ileri tarihli olmayan bir gün olmalı.'**
+  String get adminImageErrorInvalidAiDate;
+
+  /// No description provided for @adminImageErrorInvalidStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye 1–2000 karakter olmalı; İngilizce hikâye için Türkçesi de gerekir.'**
+  String get adminImageErrorInvalidStory;
+
+  /// No description provided for @adminImageErrorInvalidTags.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiketler küçük harf, rakam ve _ (2–32 karakter), en fazla 10 ve tekrarsız olmalı.'**
+  String get adminImageErrorInvalidTags;
+
+  /// No description provided for @adminImageErrorInvalidHints.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 3 ipucu; başlık 1–80, metin 1–500 karakter (TR ve EN).'**
+  String get adminImageErrorInvalidHints;
+
+  /// No description provided for @adminImageErrorInvalidAiChecks.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI kontrolleri yalnız AI görsellerde işaretlenebilir.'**
+  String get adminImageErrorInvalidAiChecks;
+
+  /// No description provided for @adminImageErrorKindMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek fotoğrafta AI bilgileri (model, prompt, tarih) olamaz.'**
+  String get adminImageErrorKindMismatch;
+
+  /// No description provided for @adminImageErrorRegionCountryMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkiye\'deki görselin bölgesi Türkiye olmalı.'**
+  String get adminImageErrorRegionCountryMismatch;
+
+  /// No description provided for @adminImageErrorAnswerIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap eksik: yıl, konum, yarıçap, yer adları, başlıklar ve türe göre kaynak ya da AI bilgileri birlikte girilmeli.'**
+  String get adminImageErrorAnswerIncomplete;
+
+  /// No description provided for @adminImageErrorInvalidStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz durum.'**
+  String get adminImageErrorInvalidStatus;
+
+  /// No description provided for @adminImageErrorInvalidUpload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüklenen dosyanın bilgileri geçersiz.'**
+  String get adminImageErrorInvalidUpload;
+
+  /// No description provided for @adminImageErrorImageNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel bulunamadı.'**
+  String get adminImageErrorImageNotFound;
+
+  /// No description provided for @adminImageErrorUploadInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleme kullanılamıyor (süresi dolmuş, zaten kullanılmış ya da tamamlanmamış). Dosyayı yeniden yükle.'**
+  String get adminImageErrorUploadInvalid;
+
+  /// No description provided for @adminImageErrorStaleImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel bu arada değişti. Sayfayı yenileyip yeniden dene.'**
+  String get adminImageErrorStaleImage;
+
+  /// No description provided for @adminImageErrorImageLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayındaki ya da oynanmış görselde tür, dönem, bölge, yıl, konum, yarıçap ve dosya değiştirilemez. Gerekirse arşivleyip yenisini ekle.'**
+  String get adminImageErrorImageLocked;
+
+  /// No description provided for @adminImageErrorImageInDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel bugünkü ya da yaklaşan bir günlük meydan okumada; yayından alınamaz.'**
+  String get adminImageErrorImageInDaily;
+
+  /// No description provided for @adminImageErrorImageArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivdeki görsel düzenlenemez ve yayınlanamaz; önce geri al.'**
+  String get adminImageErrorImageArchived;
+
+  /// No description provided for @adminImageErrorNotPublishable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yayın koşullarını sağlamıyor; yayın kontrolündeki eksikleri tamamla.'**
+  String get adminImageErrorNotPublishable;
+
+  /// No description provided for @adminImageErrorTooManyUploads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla yükleme başlatıldı. Biraz bekleyip yeniden dene.'**
+  String get adminImageErrorTooManyUploads;
+
+  /// No description provided for @adminImageErrorDuplicateImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya zaten başka bir görselde kullanılıyor.'**
+  String get adminImageErrorDuplicateImage;
+
+  /// No description provided for @adminImageErrorConstraintViolation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veritabanı kuralı kaydı reddetti (ör. görsel aynı anda günlük sete girdi). Sayfayı yenileyip yeniden dene.'**
+  String get adminImageErrorConstraintViolation;
+
   /// No description provided for @adminPanelMenu.
   ///
   /// In tr, this message translates to:

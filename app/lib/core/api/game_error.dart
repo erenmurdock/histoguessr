@@ -50,10 +50,49 @@ sealed class GameError implements Exception {
     'invalid_query': InvalidQuery.new,
   };
 
+  /// A8.3 admin image authoring codes -> their SQLSTATE. All of them are one
+  /// type, [AdminImageError]; the form switches on [code].
+  static const Map<String, String> adminImageCodes = {
+    'invalid_field': '22023',
+    'required_field_missing': '22023',
+    'invalid_country': '22023',
+    'invalid_internal_title': '22023',
+    'invalid_radius': '22023',
+    'invalid_location_label': '22023',
+    'invalid_result_title': '22023',
+    'invalid_url': '22023',
+    'invalid_author': '22023',
+    'invalid_license': '22023',
+    'invalid_source_name': '22023',
+    'invalid_ai_model': '22023',
+    'invalid_ai_prompt': '22023',
+    'invalid_ai_date': '22023',
+    'invalid_story': '22023',
+    'invalid_tags': '22023',
+    'invalid_hints': '22023',
+    'invalid_ai_checks': '22023',
+    'kind_mismatch': '22023',
+    'region_country_mismatch': '22023',
+    'answer_incomplete': '22023',
+    'invalid_status': '22023',
+    'invalid_upload': '22023',
+    'image_not_found': 'P0002',
+    'upload_invalid': 'P0002',
+    'stale_image': '55000',
+    'image_locked': '55000',
+    'image_in_daily': '55000',
+    'image_archived': '55000',
+    'not_publishable': '55000',
+    'too_many_uploads': '55000',
+    'duplicate_image': '55000',
+  };
+
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).
   factory GameError.fromPostgrest(String? sqlState, String? message) {
     final known = _byCode[message];
     if (known != null) return known();
+    final adminState = adminImageCodes[message];
+    if (adminState != null) return AdminImageError(message!, adminState);
     // Postgres' own "permission denied" (no EXECUTE) is also 42501.
     if (sqlState == '42501') return const NotAuthenticated();
     // A `profiles` check constraint (display name rules, A7.3).
@@ -231,6 +270,22 @@ class InvalidFilter extends GameError {
 /// The search text is longer than 100 characters after trimming (A8.2).
 class InvalidQuery extends GameError {
   const InvalidQuery() : super('invalid_query', sqlState: '22023');
+}
+
+/// An A8.3 admin image authoring refusal: a field rule ([code] names it,
+/// e.g. `invalid_license`), a locked / stale / archived image, a publish
+/// rule, or an upload problem. See [GameError.adminImageCodes]. Also
+/// `constraint_violation` (23514) when a table rule refused an admin write.
+class AdminImageError extends GameError {
+  const AdminImageError(super.code, String sqlState)
+    : super(sqlState: sqlState);
+
+  /// An admin write hit a table / deferred rule (race, e.g. a daily set was
+  /// built at the same moment).
+  static const constraintViolation = AdminImageError(
+    'constraint_violation',
+    '23514',
+  );
 }
 
 /// The display name broke the rules (trim, 2-30 characters, no control
