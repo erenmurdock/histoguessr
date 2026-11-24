@@ -13,14 +13,19 @@ enum ImageFormField {
   sourceName,
   author,
   license,
+  latitude,
+  longitude,
+  radius,
+  locationLabels,
+  resultTitles,
 }
 
 /// The values of the form as text, the way the inputs hold them (pure Dart).
 ///
-/// The five draft fields are saved by the A8.3c "Save as draft" button. The
-/// year, source and licence fields live in the answer row, which the server
-/// only writes together with the place (A8.3c-2): they are kept and counted as
-/// changes here but NOT sent yet (`draftFields` never includes them).
+/// Two groups are saved by "Save as draft" (A8.3c-2a): the five draft fields
+/// (always) and the ANSWER fields (years, place, radius, texts, source), which
+/// the server only writes as a complete row. `image_form_answer.dart` decides
+/// whether the answer part is complete enough to go along.
 class ImageFormValues {
   const ImageFormValues({
     this.kind = 'real',
@@ -34,6 +39,13 @@ class ImageFormValues {
     this.sourceName = '',
     this.author = '',
     this.license = '',
+    this.lat = '',
+    this.lng = '',
+    this.radius = '',
+    this.locationLabelTr = '',
+    this.locationLabelEn = '',
+    this.resultTitleTr = '',
+    this.resultTitleEn = '',
   });
 
   /// Initial values of an existing image.
@@ -51,6 +63,13 @@ class ImageFormValues {
       sourceName: a?.sourceName ?? '',
       author: a?.author ?? '',
       license: a?.license ?? '',
+      lat: a == null ? '' : formatNumber(a.lat),
+      lng: a == null ? '' : formatNumber(a.lng),
+      radius: a == null ? '' : formatNumber(a.acceptanceRadiusKm),
+      locationLabelTr: a?.locationLabelTr ?? '',
+      locationLabelEn: a?.locationLabelEn ?? '',
+      resultTitleTr: a?.resultTitleTr ?? '',
+      resultTitleEn: a?.resultTitleEn ?? '',
     );
   }
 
@@ -65,6 +84,13 @@ class ImageFormValues {
   final String sourceName;
   final String author;
   final String license;
+  final String lat;
+  final String lng;
+  final String radius;
+  final String locationLabelTr;
+  final String locationLabelEn;
+  final String resultTitleTr;
+  final String resultTitleEn;
 
   bool get isAi => kind == 'ai';
 
@@ -80,6 +106,13 @@ class ImageFormValues {
     String? sourceName,
     String? author,
     String? license,
+    String? lat,
+    String? lng,
+    String? radius,
+    String? locationLabelTr,
+    String? locationLabelEn,
+    String? resultTitleTr,
+    String? resultTitleEn,
   }) => ImageFormValues(
     kind: kind ?? this.kind,
     eraId: identical(eraId, _keep) ? this.eraId : eraId as String?,
@@ -92,7 +125,77 @@ class ImageFormValues {
     sourceName: sourceName ?? this.sourceName,
     author: author ?? this.author,
     license: license ?? this.license,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    radius: radius ?? this.radius,
+    locationLabelTr: locationLabelTr ?? this.locationLabelTr,
+    locationLabelEn: locationLabelEn ?? this.locationLabelEn,
+    resultTitleTr: resultTitleTr ?? this.resultTitleTr,
+    resultTitleEn: resultTitleEn ?? this.resultTitleEn,
   );
+
+  /// These values with the ANSWER fields of [o] (years, place, radius, texts,
+  /// source): what stays in the form when the answer was not sent.
+  ImageFormValues withAnswerOf(ImageFormValues o) => copyWith(
+    yearMin: o.yearMin,
+    yearMax: o.yearMax,
+    sourceUrl: o.sourceUrl,
+    sourceName: o.sourceName,
+    author: o.author,
+    license: o.license,
+    lat: o.lat,
+    lng: o.lng,
+    radius: o.radius,
+    locationLabelTr: o.locationLabelTr,
+    locationLabelEn: o.locationLabelEn,
+    resultTitleTr: o.resultTitleTr,
+    resultTitleEn: o.resultTitleEn,
+  );
+
+  /// The answer fields as the server key -> value, normalised for comparing
+  /// and sending: numbers parsed (the raw text when it is not a number),
+  /// texts trimmed, an empty optional field = null. Real photos carry the
+  /// source fields, AI images do not (their AI fields come in A8.3c-2b).
+  Map<String, Object?> get answerView {
+    Object? text(String raw) {
+      final t = raw.trim();
+      return t.isEmpty ? null : t;
+    }
+
+    Object? number(String raw) => parseDecimal(raw) ?? text(raw);
+    Object? year(String raw) {
+      final t = raw.trim();
+      return t.isEmpty ? null : (parseYear(raw) ?? t);
+    }
+
+    return {
+      'year_min': year(yearMin),
+      'year_max': year(yearMax),
+      'lat': number(lat),
+      'lng': number(lng),
+      'acceptance_radius_km': number(radius),
+      'location_label_tr': text(locationLabelTr),
+      'location_label_en': text(locationLabelEn),
+      'result_title_tr': text(resultTitleTr),
+      'result_title_en': text(resultTitleEn),
+      'source_name': text(sourceName),
+      if (!isAi) ...{
+        'source_url': text(sourceUrl),
+        'author': text(author),
+        'license': text(license),
+      },
+    };
+  }
+
+  /// The answer keys whose value differs from [base].
+  Map<String, Object?> answerChanges(ImageFormValues base) {
+    final before = base.answerView;
+    return {
+      for (final e in answerView.entries)
+        if (!before.containsKey(e.key) || before[e.key] != e.value)
+          e.key: e.value,
+    };
+  }
 
   /// The five fields `admin_create_image` needs and "Save as draft" sends.
   Map<String, Object?> get _draftMap => {
@@ -121,15 +224,9 @@ class ImageFormValues {
   /// True when a draft field (the ones that are saved) differs from [base].
   bool draftDiffers(ImageFormValues base) => draftChanges(base) != null;
 
-  /// True when any field, saved or not, differs from [base].
+  /// True when any field differs from [base].
   bool differs(ImageFormValues base) =>
-      draftDiffers(base) ||
-      yearMin.trim() != base.yearMin.trim() ||
-      yearMax.trim() != base.yearMax.trim() ||
-      sourceUrl.trim() != base.sourceUrl.trim() ||
-      sourceName.trim() != base.sourceName.trim() ||
-      author.trim() != base.author.trim() ||
-      license.trim() != base.license.trim();
+      draftDiffers(base) || answerChanges(base).isNotEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -144,10 +241,17 @@ class ImageFormValues {
       sourceUrl == other.sourceUrl &&
       sourceName == other.sourceName &&
       author == other.author &&
-      license == other.license;
+      license == other.license &&
+      lat == other.lat &&
+      lng == other.lng &&
+      radius == other.radius &&
+      locationLabelTr == other.locationLabelTr &&
+      locationLabelEn == other.locationLabelEn &&
+      resultTitleTr == other.resultTitleTr &&
+      resultTitleEn == other.resultTitleEn;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     kind,
     eraId,
     regionId,
@@ -159,7 +263,14 @@ class ImageFormValues {
     sourceName,
     author,
     license,
-  );
+    lat,
+    lng,
+    radius,
+    locationLabelTr,
+    locationLabelEn,
+    resultTitleTr,
+    resultTitleEn,
+  ]);
 }
 
 const Object _keep = Object();
@@ -178,6 +289,12 @@ enum ImageFormIssue {
   yearOrder,
   urlFormat,
   tooLong,
+  coordinateNotNumber,
+  latitudeRange,
+  longitudeRange,
+  radiusNotNumber,
+  radiusRange,
+  answerRequired,
 }
 
 /// Help checks mirroring the server rules (A8.3a): never a replacement.
@@ -232,8 +349,47 @@ Map<ImageFormField, ImageFormIssue> checkImageForm(ImageFormValues v) {
   if (v.license.trim().length > 100) {
     out[ImageFormField.license] = ImageFormIssue.tooLong;
   }
+
+  final lat = v.lat.trim();
+  if (lat.isNotEmpty) {
+    final d = parseDecimal(lat);
+    if (d == null) {
+      out[ImageFormField.latitude] = ImageFormIssue.coordinateNotNumber;
+    } else if (d < -90 || d > 90) {
+      out[ImageFormField.latitude] = ImageFormIssue.latitudeRange;
+    }
+  }
+  final lng = v.lng.trim();
+  if (lng.isNotEmpty) {
+    final d = parseDecimal(lng);
+    if (d == null) {
+      out[ImageFormField.longitude] = ImageFormIssue.coordinateNotNumber;
+    } else if (d < -180 || d > 180) {
+      out[ImageFormField.longitude] = ImageFormIssue.longitudeRange;
+    }
+  }
+  final radius = v.radius.trim();
+  if (radius.isNotEmpty) {
+    final d = parseDecimal(radius);
+    if (d == null) {
+      out[ImageFormField.radius] = ImageFormIssue.radiusNotNumber;
+    } else if (d <= 0 || d > maxRadiusKm) {
+      out[ImageFormField.radius] = ImageFormIssue.radiusRange;
+    }
+  }
+  if (v.locationLabelTr.trim().length > 200 ||
+      v.locationLabelEn.trim().length > 200) {
+    out[ImageFormField.locationLabels] = ImageFormIssue.tooLong;
+  }
+  if (v.resultTitleTr.trim().length > 200 ||
+      v.resultTitleEn.trim().length > 200) {
+    out[ImageFormField.resultTitles] = ImageFormIssue.tooLong;
+  }
   return out;
 }
+
+/// Longest accepted radius (the database allows up to 5000 km).
+const double maxRadiusKm = 5000;
 
 const int _bad = -1 << 40;
 
@@ -243,6 +399,30 @@ int? _year(String raw) {
   if (t.isEmpty) return null;
   // The minus sign may be typed as U+2212.
   return int.tryParse(t.replaceAll('−', '-')) ?? _bad;
+}
+
+/// A whole year (U+2212 accepted as the minus sign); null when [raw] is empty
+/// or not a whole number.
+int? parseYear(String raw) {
+  final y = _year(raw);
+  return y == null || y == _bad ? null : y;
+}
+
+final RegExp _decimal = RegExp(r'^-?(\d+\.?\d*|\.\d+)$');
+
+/// A decimal number typed by a person: "41.0136" or "41,0136", U+2212 as the
+/// minus sign. Null for empty, text, NaN and infinity.
+double? parseDecimal(String raw) {
+  final t = raw.trim().replaceAll('−', '-').replaceAll(',', '.');
+  if (!_decimal.hasMatch(t)) return null;
+  final d = double.tryParse(t);
+  return d == null || !d.isFinite ? null : d;
+}
+
+/// A number as text without a useless ".0" ("5" for 5.0, "3.5" for 3.5).
+String formatNumber(double v) {
+  final s = v.toString();
+  return s.endsWith('.0') ? s.substring(0, s.length - 2) : s;
 }
 
 /// True when the five draft fields pass the help checks (the only ones the
@@ -267,6 +447,11 @@ ImageFormField? fieldForErrorCode(String code) => switch (code) {
   'invalid_source_name' => ImageFormField.sourceName,
   'invalid_author' => ImageFormField.author,
   'invalid_license' => ImageFormField.license,
+  'invalid_latitude' => ImageFormField.latitude,
+  'invalid_longitude' => ImageFormField.longitude,
+  'invalid_radius' => ImageFormField.radius,
+  'invalid_location_label' => ImageFormField.locationLabels,
+  'invalid_result_title' => ImageFormField.resultTitles,
   _ => null,
 };
 

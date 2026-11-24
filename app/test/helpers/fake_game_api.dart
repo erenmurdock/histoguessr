@@ -240,7 +240,9 @@ class FakeGameApi implements GameApi {
     final e = adminWriteError;
     if (e != null) throw e;
     final f = fields.toJson();
-    return makeAdminDetail(
+    final answer = mergeAnswerJson(null, f);
+    // The page of the new image reads what was just created.
+    return adminDetail = makeAdminDetail(
       id: '99999999-9999-4999-8999-999999999999',
       revision: 1,
       kind: f['kind'] as String,
@@ -248,7 +250,8 @@ class FakeGameApi implements GameApi {
       regionId: f['region_id'] as String,
       countryCode: f['country_code'] as String,
       title: f['internal_title'] as String,
-      withAnswer: false,
+      withAnswer: answer != null,
+      answerJson: answer,
     );
   }
 
@@ -269,7 +272,9 @@ class FakeGameApi implements GameApi {
     final e = adminWriteError;
     if (e != null) throw e;
     final base = adminDetail as AdminImageDetail;
-    final f = fields?.toJson() ?? const {};
+    final f = fields?.toJson() ?? const <String, Object?>{};
+    final a = base.answer;
+    final answer = mergeAnswerJson(a == null ? null : answerToJson(a), f);
     return makeAdminDetail(
       id: imageId,
       revision: revision + 1,
@@ -279,7 +284,8 @@ class FakeGameApi implements GameApi {
       regionId: (f['region_id'] ?? base.regionId) as String,
       countryCode: (f['country_code'] ?? base.countryCode) as String,
       title: (f['internal_title'] ?? base.internalTitle) as String,
-      withAnswer: base.answer != null,
+      withAnswer: answer != null,
+      answerJson: answer,
     );
   }
 
@@ -941,6 +947,7 @@ AdminImageDetail makeAdminDetail({
   bool inUse = false,
   int width = 1600,
   int height = 1067,
+  Map<String, Object?>? answerJson,
 }) => AdminImageDetail.fromJson({
   'id': id,
   'kind': kind,
@@ -964,29 +971,96 @@ AdminImageDetail makeAdminDetail({
   'in_use': inUse,
   'daily_locked': false,
   'publish_problems': <String>[],
-  'answer': withAnswer
-      ? {
-          'year_min': 1881,
-          'year_max': 1885,
-          'lat': 41.01,
-          'lng': 28.97,
-          'acceptance_radius_km': 3.5,
-          'location_label_tr': 'Yer',
-          'location_label_en': 'Place',
-          'result_title_tr': 'Başlık',
-          'result_title_en': 'Title',
-          'source_url': 'https://example.org/x',
-          'author': 'Yazar',
-          'license': 'CC0 1.0',
-          'source_name': 'Arşiv',
-          'ai_model': null,
-          'ai_prompt': null,
-          'ai_generated_on': null,
-          'story_tr': null,
-          'story_en': null,
-          'story_source_url': null,
-          'theme_tags': <String>[],
-        }
-      : null,
+  'answer':
+      answerJson ??
+      (withAnswer
+          ? {
+              'year_min': 1881,
+              'year_max': 1885,
+              'lat': 41.01,
+              'lng': 28.97,
+              'acceptance_radius_km': 3.5,
+              'location_label_tr': 'Yer',
+              'location_label_en': 'Place',
+              'result_title_tr': 'Başlık',
+              'result_title_en': 'Title',
+              'source_url': 'https://example.org/x',
+              'author': 'Yazar',
+              'license': 'CC0 1.0',
+              'source_name': 'Arşiv',
+              'ai_model': null,
+              'ai_prompt': null,
+              'ai_generated_on': null,
+              'story_tr': null,
+              'story_en': null,
+              'story_source_url': null,
+              'theme_tags': <String>[],
+            }
+          : null),
   'hints': <Object>[],
 });
+
+const Set<String> _answerKeys = {
+  'year_min',
+  'year_max',
+  'lat',
+  'lng',
+  'acceptance_radius_km',
+  'location_label_tr',
+  'location_label_en',
+  'result_title_tr',
+  'result_title_en',
+  'source_url',
+  'author',
+  'license',
+  'source_name',
+  'ai_model',
+  'ai_prompt',
+  'ai_generated_on',
+  'story_tr',
+  'story_en',
+  'story_source_url',
+  'theme_tags',
+};
+
+/// The answer as the server returns it: [base] (null = no row yet) with the
+/// answer keys of [fields] on top. Null when there is no row and none given.
+Map<String, Object?>? mergeAnswerJson(
+  Map<String, Object?>? base,
+  Map<String, Object?> fields,
+) {
+  final given = fields.keys.where(_answerKeys.contains);
+  if (base == null && given.isEmpty) return null;
+  final out = <String, Object?>{
+    for (final k in _answerKeys) k: null,
+    'theme_tags': <String>[],
+    ...?base,
+  };
+  for (final k in given) {
+    out[k] = fields[k];
+  }
+  return out;
+}
+
+Map<String, Object?> answerToJson(AdminAnswer a) => {
+  'year_min': a.yearMin,
+  'year_max': a.yearMax,
+  'lat': a.lat,
+  'lng': a.lng,
+  'acceptance_radius_km': a.acceptanceRadiusKm,
+  'location_label_tr': a.locationLabelTr,
+  'location_label_en': a.locationLabelEn,
+  'result_title_tr': a.resultTitleTr,
+  'result_title_en': a.resultTitleEn,
+  'source_url': a.sourceUrl,
+  'author': a.author,
+  'license': a.license,
+  'source_name': a.sourceName,
+  'ai_model': a.aiModel,
+  'ai_prompt': a.aiPrompt,
+  'ai_generated_on': a.aiGeneratedOn,
+  'story_tr': a.storyTr,
+  'story_en': a.storyEn,
+  'story_source_url': a.storySourceUrl,
+  'theme_tags': a.themeTags,
+};

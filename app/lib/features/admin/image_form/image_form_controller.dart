@@ -5,6 +5,7 @@ import '../../../core/api/models/admin_models.dart';
 import '../../../core/providers.dart';
 import '../../../core/upload/image_upload_api.dart';
 import '../../../core/upload/upload_error.dart';
+import 'image_form_answer.dart';
 import 'image_form_state.dart';
 
 enum ImageFormPhase { loading, ready, uploading, saving, failed }
@@ -23,6 +24,7 @@ class ImageFormState {
     this.loadError,
     this.showIssues = false,
     this.savedId,
+    this.carryAnswer = false,
   });
 
   final ImageFormPhase phase;
@@ -50,24 +52,43 @@ class ImageFormState {
   /// Set once a NEW image was created: the screen moves to its page.
   final String? savedId;
 
+  /// The new image was saved without its answer part (incomplete): the typed
+  /// answer values travel to the new page so they are not lost.
+  final bool carryAnswer;
+
   bool get isNew => detail == null;
 
   /// Edit revision to send back; null for a new image.
   int? get revision => detail?.revision;
 
-  /// Anything unsaved (also the fields the A8.3c save does not send yet).
+  /// Anything unsaved.
   bool get dirty => values.differs(baseline) || upload != null;
 
   bool get busy =>
       phase == ImageFormPhase.uploading || phase == ImageFormPhase.saving;
 
-  /// "Save as draft" has something to send (a file for a new image; a new
-  /// file or a changed draft field for an existing one). The fields still
-  /// have to pass [draftValid] when it is pressed.
-  bool get hasDraftChanges {
+  bool get hasServerAnswer => detail?.answer != null;
+
+  /// What the answer part of a save would do right now.
+  AnswerPlan get answerPlan =>
+      planAnswer(values, baseline, hasServerAnswer: hasServerAnswer);
+
+  /// Required answer pieces still empty or invalid.
+  List<AnswerPart> get answerMissing => answerPlan.missing;
+
+  /// The "answer not saved, missing: …" note shows once a save was tried or
+  /// answer values were typed (a fresh form stays quiet).
+  bool get answerNoteVisible =>
+      answerMissing.isNotEmpty &&
+      (showIssues || values.answerView.values.any((v) => v != null));
+
+  /// "Save as draft" has something to send: a file, a changed draft field, or
+  /// a complete answer part with changes (a new image needs its file). The
+  /// fields still have to pass [draftValid] when it is pressed.
+  bool get canSave {
     if (phase != ImageFormPhase.ready) return false;
     if (isNew) return upload != null;
-    return upload != null || values.draftDiffers(baseline);
+    return upload != null || values.draftDiffers(baseline) || answerPlan.send;
   }
 
   /// File shown in the preview and the checks: the new upload, else the
@@ -93,6 +114,7 @@ class ImageFormState {
     Object? loadError = _keep,
     bool? showIssues,
     Object? savedId = _keep,
+    bool? carryAnswer,
   }) => ImageFormState(
     phase: phase ?? this.phase,
     values: values ?? this.values,
@@ -110,6 +132,7 @@ class ImageFormState {
     loadError: identical(loadError, _keep) ? this.loadError : loadError,
     showIssues: showIssues ?? this.showIssues,
     savedId: identical(savedId, _keep) ? this.savedId : savedId as String?,
+    carryAnswer: carryAnswer ?? this.carryAnswer,
   );
 }
 
@@ -132,10 +155,10 @@ class ImageFormController extends Notifier<ImageFormState> {
     phase: imageId == null ? ImageFormPhase.ready : ImageFormPhase.loading,
   );
 
-  /// Reads the image (an existing one); [heldBack] carries the year / source
-  /// values typed on the "new image" page, which the server could not take
-  /// yet (A8.3c): they stay in the form and keep it "dirty".
-  Future<void> load({ImageFormValues? heldBack}) async {
+  /// Reads the image (an existing one); [carried] holds the answer values typed
+  /// on the "new image" page when that answer was incomplete and could not be
+  /// saved: they stay in the form and keep it "dirty".
+  Future<void> load({ImageFormValues? carried}) async {
     final id = imageId;
     if (id == null) return;
     state = const ImageFormState(phase: ImageFormPhase.loading);
@@ -147,7 +170,7 @@ class ImageFormController extends Notifier<ImageFormState> {
         phase: ImageFormPhase.ready,
         detail: d,
         baseline: base,
-        values: heldBack == null ? base : _withHeldBack(base, heldBack),
+        values: carried == null ? base : base.withAnswerOf(carried),
       );
     } on Object catch (e) {
       if (!ref.mounted) return;
@@ -184,11 +207,12 @@ class ImageFormController extends Notifier<ImageFormState> {
     }
   }
 
-  /// "Save as draft": sends ONLY the draft fields (A8.3c). Returns the
-  /// server's answer's id of a newly created image through `savedId`.
+  /// "Save as draft": the draft fields plus, when it is complete, the answer
+  /// part (see [planAnswer]). The id of a newly created image comes back in
+  /// `savedId`.
   Future<void> saveDraft() async {
     if (state.busy) return;
-    if (!state.hasDraftChanges) return;
+    if (!state.canSave) return;
     if (!draftValid(state.values)) {
       state = state.copyWith(showIssues: true);
       return;
@@ -196,6 +220,7 @@ class ImageFormController extends Notifier<ImageFormState> {
     final api = ref.read(gameApiProvider);
     final values = state.values;
     final upload = state.upload;
+    final plan = state.answerPlan;
     state = state.copyWith(
       phase: ImageFormPhase.saving,
       saveError: null,
@@ -206,13 +231,16 @@ class ImageFormController extends Notifier<ImageFormState> {
       if (state.detail == null) {
         d = await api.adminCreateImage(
           uploadId: upload!.uploadId,
-          fields: values.draftFields(),
+          fields: AdminImageFields({
+            ...values.draftFields().values,
+            ...plan.fields,
+          }),
         );
       } else {
         d = await api.adminUpdateImage(
           state.detail!.id,
           revision: state.detail!.revision,
-          fields: values.draftChanges(state.baseline),
+          fields: _merge(values.draftChanges(state.baseline), plan.fields),
           uploadId: upload?.uploadId,
         );
       }
@@ -223,10 +251,12 @@ class ImageFormController extends Notifier<ImageFormState> {
         phase: ImageFormPhase.ready,
         detail: d,
         baseline: base,
-        values: _withHeldBack(base, values),
+        // An answer that was not sent stays in the form.
+        values: plan.send ? base : base.withAnswerOf(values),
         upload: null,
         uploadError: null,
         savedId: wasNew ? d.id : null,
+        carryAnswer: wasNew && !plan.send && values.differs(base),
       );
     } on Object catch (e) {
       if (!ref.mounted) return;
@@ -241,13 +271,9 @@ class ImageFormController extends Notifier<ImageFormState> {
   Future<void> reload() => load();
 }
 
-/// [base] with the not-yet-saved answer fields of [typed].
-ImageFormValues _withHeldBack(ImageFormValues base, ImageFormValues typed) =>
-    base.copyWith(
-      yearMin: typed.yearMin,
-      yearMax: typed.yearMax,
-      sourceUrl: typed.sourceUrl,
-      sourceName: typed.sourceName,
-      author: typed.author,
-      license: typed.license,
-    );
+/// The draft changes and the answer keys as one `fields` object; null when
+/// both are empty.
+AdminImageFields? _merge(AdminImageFields? draft, Map<String, Object?> answer) {
+  final all = {...?draft?.values, ...answer};
+  return all.isEmpty ? null : AdminImageFields(all);
+}

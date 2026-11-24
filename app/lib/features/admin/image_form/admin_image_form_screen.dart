@@ -5,14 +5,23 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/app_router.dart';
 import '../../../core/api/game_error.dart';
+import '../../../core/map/coordinate_format.dart';
+import '../../../core/map/geo_circle.dart';
+import '../../../core/map/geo_point.dart';
+import '../../../core/map/guess_map.dart';
+import '../../../core/map/map_overlay.dart';
+import '../../../core/map/map_regions.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/image_variant.dart';
+import '../../../core/theme/app_opacity.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/admin_breadcrumb.dart';
 import '../../../core/widgets/admin_file_checks_card.dart';
 import '../../../core/widgets/admin_form_field.dart';
 import '../../../core/widgets/admin_image_preview.dart';
+import '../../../core/widgets/admin_location_editor.dart';
 import '../../../core/widgets/admin_notice.dart';
 import '../../../core/widgets/admin_scaffold.dart';
 import '../../../core/widgets/admin_section_card.dart';
@@ -25,10 +34,12 @@ import '../../../l10n/admin_l10n.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/game_error_l10n.dart';
 import '../../../l10n/play_setup_l10n.dart';
+import '../../../l10n/where_card_labels_l10n.dart';
 import '../../guess/guess_providers.dart';
 import '../../play_setup/play_setup_controller.dart';
 import '../admin_providers.dart';
 import '../admin_shell.dart';
+import 'image_form_answer.dart';
 import 'image_form_controller.dart';
 import 'image_form_state.dart';
 
@@ -36,16 +47,17 @@ import 'image_form_state.dart';
 /// form: image + file checks on the left, Basics / Time / Source on the right.
 /// Behind [AdminGate]; the server checks the role and the MFA level again on
 /// every call. Only "Save as draft" works yet; the checks here are help for the
-/// person typing, the server decides.
+/// person typing, the server decides. "Save as draft" sends the draft fields
+/// and, once it is complete, the answer (A8.3c-2a).
 class AdminImageFormScreen extends ConsumerStatefulWidget {
-  const AdminImageFormScreen({super.key, this.imageId, this.heldBack});
+  const AdminImageFormScreen({super.key, this.imageId, this.carried});
 
   /// Null = a new image.
   final String? imageId;
 
-  /// Year / source values typed on the "new image" page, carried over to the
-  /// page of the image that was just created (not saved yet, A8.3c).
-  final ImageFormValues? heldBack;
+  /// Answer values typed on the "new image" page, carried over to the page of
+  /// the image that was just created when the answer was still incomplete.
+  final ImageFormValues? carried;
 
   @override
   ConsumerState<AdminImageFormScreen> createState() =>
@@ -61,6 +73,27 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
   final _sourceName = TextEditingController();
   final _author = TextEditingController();
   final _licenseOther = TextEditingController();
+  final _lat = TextEditingController();
+  final _lng = TextEditingController();
+  final _radius = TextEditingController();
+  final _locationLabelTr = TextEditingController();
+  final _locationLabelEn = TextEditingController();
+  final _resultTitleTr = TextEditingController();
+  final _resultTitleEn = TextEditingController();
+
+  /// One map instance for the form (the game's map abstraction).
+  final GuessMapController _mapController = GuessMapController();
+
+  /// The pin shown while the fields hold something that is not a coordinate
+  /// (a half typed value never moves the map).
+  GeoPoint? _lastPin;
+
+  /// Opening camera: the region while there is no pin, then frozen so that a
+  /// click or typing never moves the camera.
+  MapBounds? _frozenBounds;
+  GeoPoint? _ringCenter;
+  double? _ringRadius;
+  List<GeoPoint>? _ring;
 
   /// The values the inputs were last synchronised with, so a change that
   /// came from the controller (load, save) is told from the user's typing.
@@ -81,7 +114,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     super.initState();
     if (widget.imageId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _ctrl.load(heldBack: widget.heldBack);
+        if (mounted) _ctrl.load(carried: widget.carried);
       });
     }
   }
@@ -97,6 +130,13 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       _sourceName,
       _author,
       _licenseOther,
+      _lat,
+      _lng,
+      _radius,
+      _locationLabelTr,
+      _locationLabelEn,
+      _resultTitleTr,
+      _resultTitleEn,
     ]) {
       c.dispose();
     }
@@ -115,6 +155,13 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     set(_sourceUrl, v.sourceUrl);
     set(_sourceName, v.sourceName);
     set(_author, v.author);
+    set(_lat, v.lat);
+    set(_lng, v.lng);
+    set(_radius, v.radius);
+    set(_locationLabelTr, v.locationLabelTr);
+    set(_locationLabelEn, v.locationLabelEn);
+    set(_resultTitleTr, v.resultTitleTr);
+    set(_resultTitleEn, v.resultTitleEn);
     final known = imageFormLicenses.contains(v.license);
     _licenseIsOther = v.license.isNotEmpty && !known;
     set(_licenseOther, _licenseIsOther ? v.license : '');
@@ -141,6 +188,13 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       sourceUrl: _sourceUrl.text,
       sourceName: _sourceName.text,
       author: _author.text,
+      lat: _lat.text,
+      lng: _lng.text,
+      radius: _radius.text,
+      locationLabelTr: _locationLabelTr.text,
+      locationLabelEn: _locationLabelEn.text,
+      resultTitleTr: _resultTitleTr.text,
+      resultTitleEn: _resultTitleEn.text,
       license: license ?? (_licenseIsOther ? _licenseOther.text : base.license),
     );
     _synced = next;
@@ -190,7 +244,10 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       }
       final newId = next.savedId;
       if (newId != null && prev?.savedId != newId) {
-        context.go(AppRoutes.adminImage(newId), extra: next.values);
+        context.go(
+          AppRoutes.adminImage(newId),
+          extra: next.carryAnswer ? next.values : null,
+        );
       }
       final problem = next.saveError ?? _asGameError(next.loadError);
       if (problem != null && problem != prev?.saveError) {
@@ -260,7 +317,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
               : l.adminFormSaveDraft,
           variant: AppButtonVariant.secondary,
           size: AppButtonSize.cta,
-          onPressed: form.hasDraftChanges ? _ctrl.saveDraft : null,
+          onPressed: form.canSave ? _ctrl.saveDraft : null,
         ),
         // The status steps come with A8.3c-3.
         AppButton(
@@ -411,13 +468,20 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     ImageFormField field,
     Map<ImageFormField, ImageFormIssue> issues, {
     bool whenEmpty = false,
+    List<AnswerPart> parts = const [],
   }) {
     final serverError = form.saveError;
     if (serverError != null && form.errorField == field) {
       return _errorText(l, serverError);
     }
     final issue = issues[field];
-    if (issue == null) return null;
+    if (issue == null) {
+      // An answer piece that is still empty, after a save was tried.
+      if (form.showIssues && parts.any(form.answerMissing.contains)) {
+        return l.adminFormIssueAnswerRequired;
+      }
+      return null;
+    }
     // Required-but-empty only after a save attempt; format problems at once.
     final required =
         issue == ImageFormIssue.titleRequired ||
@@ -435,7 +499,11 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     final enabled = !form.busy;
     final options = ref.watch(filterOptionsProvider).value;
     final issues = checkImageForm(v);
-    String? issue(ImageFormField f) => _issue(l, form, f, issues);
+    String? issue(ImageFormField f, [List<AnswerPart> parts = const []]) =>
+        _issue(l, form, f, issues, parts: parts);
+    final answerLocked = locked;
+    final pin = _currentPin(v);
+    final radiusKm = parseDecimal(v.radius);
 
     final pageError = form.saveError != null && form.errorField == null
         ? form.saveError
@@ -490,6 +558,16 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s16),
             child: AdminNotice(message: l.adminFormCoreLocked, isError: false),
+          ),
+        if (form.answerNoteVisible)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+            child: AdminNotice(
+              message: l.adminFormAnswerMissing(
+                form.answerMissing.map(l.adminAnswerPartName).join(', '),
+              ),
+              isError: false,
+            ),
           ),
         AdminSectionCard(
           title: l.adminFormSectionBasics,
@@ -583,10 +661,12 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
         AdminSectionCard(
           title: l.adminFormSectionTime,
           description: l.adminFormTimeDescription,
-          note: l.adminFormHeldBackNote,
           child: AdminFormField(
             label: '${l.adminFormFieldYearMin} / ${l.adminFormFieldYearMax}',
-            error: issue(ImageFormField.years),
+            error: issue(ImageFormField.years, const [
+              AnswerPart.yearMin,
+              AnswerPart.yearMax,
+            ]),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -624,9 +704,11 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.s16),
+        _locationCard(l, form, issue, pin, radiusKm, answerLocked, enabled),
+        const SizedBox(height: AppSpacing.s16),
         AdminSectionCard(
           title: l.adminFormSectionSource,
-          note: v.isAi ? l.adminFormAiSourceNote : l.adminFormHeldBackNote,
+          note: v.isAi ? l.adminFormAiSourceNote : null,
           child: v.isAi
               ? const SizedBox.shrink()
               : AdminFieldGrid(
@@ -634,12 +716,18 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
                     AdminFieldSpan(
                       child: AdminFormField(
                         label: l.adminFormFieldSourceUrl,
-                        error: issue(ImageFormField.sourceUrl),
+                        error: issue(ImageFormField.sourceUrl, const [
+                          AnswerPart.sourceUrl,
+                        ]),
                         child: AdminTextInput(
                           controller: _sourceUrl,
                           semanticLabel: l.adminFormFieldSourceUrl,
                           enabled: enabled,
-                          hasError: issue(ImageFormField.sourceUrl) != null,
+                          hasError:
+                              issue(ImageFormField.sourceUrl, const [
+                                AnswerPart.sourceUrl,
+                              ]) !=
+                              null,
                           keyboardType: TextInputType.url,
                           onChanged: (_) => _changed(),
                         ),
@@ -658,22 +746,34 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
                     ),
                     AdminFormField(
                       label: l.adminFormFieldAuthor,
-                      error: issue(ImageFormField.author),
+                      error: issue(ImageFormField.author, const [
+                        AnswerPart.author,
+                      ]),
                       child: AdminTextInput(
                         controller: _author,
                         semanticLabel: l.adminFormFieldAuthor,
                         enabled: enabled,
-                        hasError: issue(ImageFormField.author) != null,
+                        hasError:
+                            issue(ImageFormField.author, const [
+                              AnswerPart.author,
+                            ]) !=
+                            null,
                         onChanged: (_) => _changed(),
                       ),
                     ),
                     AdminFormField(
                       label: l.adminFormFieldLicense,
-                      error: issue(ImageFormField.license),
+                      error: issue(ImageFormField.license, const [
+                        AnswerPart.license,
+                      ]),
                       child: AdminSelect<String>(
                         semanticLabel: l.adminFormFieldLicense,
                         hint: l.adminFormSelectHint,
-                        hasError: issue(ImageFormField.license) != null,
+                        hasError:
+                            issue(ImageFormField.license, const [
+                              AnswerPart.license,
+                            ]) !=
+                            null,
                         value: licenseValue,
                         onChanged: enabled ? _chooseLicense : null,
                         options: [
@@ -702,6 +802,220 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       ],
     );
   }
+
+  // --- location -----------------------------------------------------------
+
+  /// The pin the fields describe; a half typed or invalid value keeps the
+  /// last good pin on the map instead of breaking it.
+  GeoPoint? _currentPin(ImageFormValues v) {
+    final p = pinOf(v);
+    if (p != null) {
+      _lastPin = p;
+    } else if (v.lat.trim().isEmpty && v.lng.trim().isEmpty) {
+      _lastPin = null;
+    }
+    return _lastPin;
+  }
+
+  /// Opening camera (see [_frozenBounds]).
+  MapBounds? _openingBounds(
+    ImageFormState form,
+    GeoPoint? pin,
+    double? radiusKm,
+  ) {
+    final frozen = _frozenBounds;
+    if (frozen != null) return frozen;
+    final region = boundsForRegion(form.values.regionId);
+    if (pin == null) return region;
+    final stored =
+        form.detail?.answer != null &&
+        form.values.lat == form.baseline.lat &&
+        form.values.lng == form.baseline.lng;
+    final bounds = stored ? _aroundPin(pin, radiusKm) : region;
+    _frozenBounds = bounds;
+    return bounds;
+  }
+
+  static MapBounds _aroundPin(GeoPoint pin, double? radiusKm) {
+    // About three radii on each side, at least ~5 km, at most 20 degrees.
+    final d = ((radiusKm ?? 5) * 3 / 111).clamp(0.05, 20.0);
+    return MapBounds(
+      south: (pin.lat - d).clamp(-90.0, 90.0),
+      north: (pin.lat + d).clamp(-90.0, 90.0),
+      west: (pin.lng - d * 1.5).clamp(-180.0, 180.0),
+      east: (pin.lng + d * 1.5).clamp(-180.0, 180.0),
+    );
+  }
+
+  List<GeoPoint>? _ringFor(GeoPoint? pin, double? radiusKm) {
+    if (pin == null || radiusKm == null || radiusKm <= 0 || radiusKm > 5000) {
+      _ringCenter = null;
+      _ringRadius = null;
+      return _ring = null;
+    }
+    if (_ring == null || _ringCenter != pin || _ringRadius != radiusKm) {
+      _ringCenter = pin;
+      _ringRadius = radiusKm;
+      _ring = geoCirclePolygon(pin, radiusKm);
+    }
+    return _ring;
+  }
+
+  /// A click on the map (or Enter on it): the fields take the point.
+  void _dropPin(GeoPoint p) {
+    final lng = ((p.lng + 540) % 360) - 180;
+    _lat.text = formatCoordinateInput(p.lat.clamp(-90.0, 90.0));
+    _lng.text = formatCoordinateInput(lng);
+    _changed();
+  }
+
+  void _setRadius(double km) {
+    _radius.text = formatNumber(km);
+    _changed();
+  }
+
+  Widget _locationCard(
+    AppLocalizations l,
+    ImageFormState form,
+    String? Function(ImageFormField, [List<AnswerPart>]) issue,
+    GeoPoint? pin,
+    double? radiusKm,
+    bool locked,
+    bool enabled,
+  ) {
+    final fieldsOn = enabled && !locked;
+    final config = GuessMapConfig(
+      initialBounds: _openingBounds(form, pin, radiusKm),
+      ringStyle: const GuessRingStyle(
+        fillOpacity: AppOpacity.adminRingFill,
+        lineWidth: AppSizes.adminRingLineWidth,
+      ),
+      overlay: GuessMapOverlay(
+        guess: pin,
+        acceptanceRing: _ringFor(pin, radiusKm),
+      ),
+      tapEnabled: fieldsOn,
+      languageCode: Localizations.localeOf(context).languageCode,
+      onTap: (p) {
+        if (fieldsOn) _dropPin(p);
+      },
+    );
+    final latIssue = issue(ImageFormField.latitude, const [
+      AnswerPart.latitude,
+    ]);
+    final lngIssue = issue(ImageFormField.longitude, const [
+      AnswerPart.longitude,
+    ]);
+    final radiusIssue = issue(ImageFormField.radius, const [AnswerPart.radius]);
+    final labelsIssue = issue(ImageFormField.locationLabels, const [
+      AnswerPart.locationLabelTr,
+      AnswerPart.locationLabelEn,
+    ]);
+    final titlesIssue = issue(ImageFormField.resultTitles, const [
+      AnswerPart.resultTitleTr,
+      AnswerPart.resultTitleEn,
+    ]);
+    Widget decimal(TextEditingController c, String label, String? error) =>
+        AdminFormField(
+          label: label,
+          error: error,
+          child: AdminTextInput(
+            controller: c,
+            semanticLabel: label,
+            enabled: fieldsOn,
+            hasError: error != null,
+            keyboardType: const TextInputType.numberWithOptions(
+              signed: true,
+              decimal: true,
+            ),
+            inputFormatters: [_decimalFormatter],
+            onChanged: (_) => _changed(),
+          ),
+        );
+    Widget text(
+      TextEditingController c,
+      String label, {
+      String? help,
+      String? error,
+    }) => AdminFormField(
+      label: label,
+      help: help,
+      error: error,
+      child: AdminTextInput(
+        controller: c,
+        semanticLabel: label,
+        enabled: enabled,
+        hasError: error != null,
+        maxLength: 200,
+        onChanged: (_) => _changed(),
+      ),
+    );
+    final wl = l.whereLabels;
+    return AdminSectionCard(
+      title: l.adminFormSectionLocation,
+      description: l.adminFormLocationDescription,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminLocationEditor(
+            config: config,
+            mapBuilder: ref.read(guessMapBuilderProvider),
+            mapController: _mapController,
+            mapSemanticLabel: l.adminFormMapLabel,
+            mapSemanticValue: pin == null
+                ? l.whereNoPin
+                : formatCoordinate(pin, wl.coordinates),
+            mapSemanticHint: l.whereMapSemanticHint,
+            zoomInLabel: l.whereZoomIn,
+            zoomOutLabel: l.whereZoomOut,
+            mapInteractive: fieldsOn,
+            onDropAtCenter: _dropPin,
+            latitudeField: decimal(_lat, l.adminFormFieldLat, latIssue),
+            longitudeField: decimal(_lng, l.adminFormFieldLng, lngIssue),
+            radiusTitle: l.adminFormRadiusTitle(
+              radiusKm == null ? '–' : formatNumber(radiusKm),
+            ),
+            radiusSemanticLabel: l.adminFormRadiusSlider,
+            radiusKm: radiusKm,
+            onRadiusChanged: fieldsOn ? _setRadius : null,
+            radiusField: decimal(_radius, l.adminFormFieldRadius, radiusIssue),
+            help: l.adminFormRadiusHelp,
+          ),
+          const SizedBox(height: AppSpacing.s20),
+          Semantics(
+            header: true,
+            child: Text(
+              l.adminFormShownTexts,
+              style: AppTextStyles.adminFieldLabel,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s10),
+          AdminFieldGrid(
+            children: [
+              text(
+                _locationLabelTr,
+                l.adminFormFieldLocationLabelTr,
+                help: l.adminFormFieldLocationLabelHelp,
+                error: labelsIssue,
+              ),
+              text(_locationLabelEn, l.adminFormFieldLocationLabelEn),
+              text(
+                _resultTitleTr,
+                l.adminFormFieldResultTitleTr,
+                help: l.adminFormFieldResultTitleHelp,
+                error: titlesIssue,
+              ),
+              text(_resultTitleEn, l.adminFormFieldResultTitleEn),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Digits, a minus (also U+2212), a point or a comma.
+  static final TextInputFormatter _decimalFormatter =
+      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-−]'));
 
   static const String _otherLicense = '\u0000other';
 

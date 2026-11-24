@@ -1813,10 +1813,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)';
 
   @override
-  String get adminFormHeldBackNote =>
-      'Bu alanlar konum eklendikten sonra kaydedilir.';
-
-  @override
   String get adminFormAiSourceNote =>
       'Yapay zekâ görselleri için alanlar sonraki parçada eklenecek.';
 
@@ -1981,4 +1977,86 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminFormIssueTooLong => 'Metin çok uzun.';
+
+  @override
+  String get adminFormSectionLocation => 'Konum';
+
+  @override
+  String get adminFormLocationDescription =>
+      'Haritaya tıkla ya da enlem ve boylamı yaz';
+
+  @override
+  String get adminFormMapLabel => 'Cevap konumu haritası';
+
+  @override
+  String get adminFormFieldLat => 'Enlem';
+
+  @override
+  String get adminFormFieldLng => 'Boylam';
+
+  @override
+  String get adminFormFieldRadius => 'Kabul yarıçapı (km)';
+
+  @override
+  String adminFormRadiusTitle(String km) {
+    return 'Kabul yarıçapı: $km km';
+  }
+
+  @override
+  String get adminFormRadiusSlider => 'Kabul yarıçapı kaydırıcısı (1–100 km)';
+
+  @override
+  String get adminFormRadiusHelp =>
+      'Bu yarıçap içindeki tahminler tam puan alır. Şehir meydanı için 1 km, belirsiz kırsal sahne için 50 km önerilir.';
+
+  @override
+  String get adminFormShownTexts => 'Oyuncuya gösterilen metinler';
+
+  @override
+  String get adminFormFieldLocationLabelTr => 'Yer adı (TR)';
+
+  @override
+  String get adminFormFieldLocationLabelEn => 'Yer adı (EN)';
+
+  @override
+  String get adminFormFieldResultTitleTr => 'Cevap başlığı (TR)';
+
+  @override
+  String get adminFormFieldResultTitleEn => 'Cevap başlığı (EN)';
+
+  @override
+  String get adminFormFieldLocationLabelHelp =>
+      'Tur sonunda gerçek konumun yanında yazar, ör. Galata Köprüsü, İstanbul';
+
+  @override
+  String get adminFormFieldResultTitleHelp =>
+      'Tur sonunda “Doğru cevap” başlığı olarak görünür';
+
+  @override
+  String get adminFormIssueCoordinateNotNumber => 'Sayı yaz, ör. 41.0136.';
+
+  @override
+  String get adminFormIssueLatitudeRange => 'Enlem −90 ile 90 arasında olmalı.';
+
+  @override
+  String get adminFormIssueLongitudeRange =>
+      'Boylam −180 ile 180 arasında olmalı.';
+
+  @override
+  String get adminFormIssueRadiusNotNumber => 'Yarıçap bir sayı olmalı.';
+
+  @override
+  String get adminFormIssueRadiusRange =>
+      'Yarıçap 0\'dan büyük, en fazla 5000 km olmalı.';
+
+  @override
+  String get adminFormIssueAnswerRequired => 'Bu alan zorunlu.';
+
+  @override
+  String adminFormAnswerMissing(String parts) {
+    return 'Cevap henüz kaydedilmedi; taslak alanları kaydedilir. Eksik: $parts.';
+  }
+
+  @override
+  String get adminFormPartAi => 'Yapay zekâ bilgileri (sonraki parçada)';
 }

@@ -10,7 +10,10 @@ import 'package:histoguessr/core/upload/image_upload_api.dart';
 import 'package:histoguessr/core/upload/image_upload_service.dart';
 import 'package:histoguessr/core/upload/upload_error.dart';
 
+import 'package:histoguessr/features/guess/guess_providers.dart';
+
 import '../../../helpers/fake_auth_gateway.dart';
+import '../../../helpers/fake_guess_map.dart';
 import '../admin_test_env.dart';
 
 /// The upload pipeline as the form sees it: scripted result, call count.
@@ -50,6 +53,9 @@ class FormEnv extends AdminEnv {
 
   final FakeUploadService upload = FakeUploadService();
 
+  /// The stand-in for the platform-view map (and what it was asked to draw).
+  final FakeMapProbe probe = FakeMapProbe();
+
   /// false = the chooser is cancelled.
   final bool pickedFile;
   int pickCalls = 0;
@@ -57,6 +63,7 @@ class FormEnv extends AdminEnv {
   @override
   List<Override> get overrides => [
     ...super.overrides,
+    guessMapBuilderProvider.overrideWithValue(probe.build),
     imageUploadServiceProvider.overrideWithValue(upload),
     imageFilePickerProvider.overrideWithValue(() async {
       pickCalls++;

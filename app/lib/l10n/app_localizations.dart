@@ -3136,12 +3136,6 @@ abstract class AppLocalizations {
   /// **'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)'**
   String get adminFormTimeDescription;
 
-  /// No description provided for @adminFormHeldBackNote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu alanlar konum eklendikten sonra kaydedilir.'**
-  String get adminFormHeldBackNote;
-
   /// No description provided for @adminFormAiSourceNote.
   ///
   /// In tr, this message translates to:
@@ -3447,6 +3441,150 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Metin çok uzun.'**
   String get adminFormIssueTooLong;
+
+  /// No description provided for @adminFormSectionLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get adminFormSectionLocation;
+
+  /// No description provided for @adminFormLocationDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya tıkla ya da enlem ve boylamı yaz'**
+  String get adminFormLocationDescription;
+
+  /// No description provided for @adminFormMapLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap konumu haritası'**
+  String get adminFormMapLabel;
+
+  /// No description provided for @adminFormFieldLat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enlem'**
+  String get adminFormFieldLat;
+
+  /// No description provided for @adminFormFieldLng.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boylam'**
+  String get adminFormFieldLng;
+
+  /// No description provided for @adminFormFieldRadius.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul yarıçapı (km)'**
+  String get adminFormFieldRadius;
+
+  /// No description provided for @adminFormRadiusTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul yarıçapı: {km} km'**
+  String adminFormRadiusTitle(String km);
+
+  /// No description provided for @adminFormRadiusSlider.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul yarıçapı kaydırıcısı (1–100 km)'**
+  String get adminFormRadiusSlider;
+
+  /// No description provided for @adminFormRadiusHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yarıçap içindeki tahminler tam puan alır. Şehir meydanı için 1 km, belirsiz kırsal sahne için 50 km önerilir.'**
+  String get adminFormRadiusHelp;
+
+  /// No description provided for @adminFormShownTexts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuncuya gösterilen metinler'**
+  String get adminFormShownTexts;
+
+  /// No description provided for @adminFormFieldLocationLabelTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer adı (TR)'**
+  String get adminFormFieldLocationLabelTr;
+
+  /// No description provided for @adminFormFieldLocationLabelEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer adı (EN)'**
+  String get adminFormFieldLocationLabelEn;
+
+  /// No description provided for @adminFormFieldResultTitleTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap başlığı (TR)'**
+  String get adminFormFieldResultTitleTr;
+
+  /// No description provided for @adminFormFieldResultTitleEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap başlığı (EN)'**
+  String get adminFormFieldResultTitleEn;
+
+  /// No description provided for @adminFormFieldLocationLabelHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur sonunda gerçek konumun yanında yazar, ör. Galata Köprüsü, İstanbul'**
+  String get adminFormFieldLocationLabelHelp;
+
+  /// No description provided for @adminFormFieldResultTitleHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur sonunda “Doğru cevap” başlığı olarak görünür'**
+  String get adminFormFieldResultTitleHelp;
+
+  /// No description provided for @adminFormIssueCoordinateNotNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayı yaz, ör. 41.0136.'**
+  String get adminFormIssueCoordinateNotNumber;
+
+  /// No description provided for @adminFormIssueLatitudeRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Enlem −90 ile 90 arasında olmalı.'**
+  String get adminFormIssueLatitudeRange;
+
+  /// No description provided for @adminFormIssueLongitudeRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boylam −180 ile 180 arasında olmalı.'**
+  String get adminFormIssueLongitudeRange;
+
+  /// No description provided for @adminFormIssueRadiusNotNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarıçap bir sayı olmalı.'**
+  String get adminFormIssueRadiusNotNumber;
+
+  /// No description provided for @adminFormIssueRadiusRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarıçap 0\'dan büyük, en fazla 5000 km olmalı.'**
+  String get adminFormIssueRadiusRange;
+
+  /// No description provided for @adminFormIssueAnswerRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan zorunlu.'**
+  String get adminFormIssueAnswerRequired;
+
+  /// No description provided for @adminFormAnswerMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap henüz kaydedilmedi; taslak alanları kaydedilir. Eksik: {parts}.'**
+  String adminFormAnswerMissing(String parts);
+
+  /// No description provided for @adminFormPartAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ bilgileri (sonraki parçada)'**
+  String get adminFormPartAi;
 }
 
 class _AppLocalizationsDelegate

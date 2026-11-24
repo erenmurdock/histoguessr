@@ -284,13 +284,15 @@ void main() {
       expect(env.upload.calls, 0);
     });
 
-    testWidgets('Save as draft sends exactly the five draft keys + the '
-        'upload, then opens the new image', (tester) async {
+    testWidgets('Save as draft with an INCOMPLETE answer sends exactly the '
+        'five draft keys + the upload, then opens the new image', (
+      tester,
+    ) async {
       final env = FormEnv();
       await env.open(tester, size: tall);
       await env.settleMore(tester);
       await fillNew(tester);
-      // Held-back fields typed too: they must NOT be sent.
+      // Answer pieces typed too, but no place yet: they must NOT be sent.
       await typeInto(tester, 'En erken yıl', '1880');
       await typeInto(tester, 'En geç yıl', '1890');
       await typeInto(tester, 'Kaynak adı', 'Arşiv');
@@ -311,7 +313,7 @@ void main() {
         'internal_title': 'Brandenburger Tor',
       });
       expect(env.path, '/admin/gorsel/99999999-9999-4999-8999-999999999999');
-      // The typed year / source values travel with the person to the new page.
+      // The typed answer values travel with the person to the new page.
       expect(textOf(tester, 'En erken yıl'), '1880');
       expect(textOf(tester, 'Eser sahibi'), 'Biri');
     });
@@ -372,7 +374,7 @@ void main() {
       expect(call.fields, isNull);
     });
 
-    testWidgets('year / source edits are kept but not sent (A8.3c-1)', (
+    testWidgets('year and source edits of a stored answer are sent too', (
       tester,
     ) async {
       final env = FormEnv(initialLocation: existing);
@@ -380,12 +382,9 @@ void main() {
       await env.settleMore(tester);
       await typeInto(tester, 'En erken yıl', '1870');
       await typeInto(tester, 'Eser sahibi', 'Başkası');
-      expect(textOf(tester, 'En erken yıl'), '1870');
-      // Nothing to save yet, so the button stays off and no request exists.
-      expect(appButton(tester, 'Taslak olarak kaydet').onPressed, isNull);
-      expect(env.api.adminUpdates, isEmpty);
+      // The answer part alone is a change: the button is on.
+      expect(appButton(tester, 'Taslak olarak kaydet').onPressed, isNotNull);
 
-      // A draft change saves ONLY that; the typed values stay in the form.
       await typeInto(tester, 'Ülke', 'DE');
       await choose(tester, 'Bölge', 'Avrupa');
       await tapButton(tester, 'Taslak olarak kaydet');
@@ -393,20 +392,16 @@ void main() {
       expect(env.api.adminUpdates.single.fields, {
         'region_id': 'europe',
         'country_code': 'DE',
+        'year_min': 1870,
+        'author': 'Başkası',
       });
       expect(textOf(tester, 'En erken yıl'), '1870');
       expect(textOf(tester, 'Eser sahibi'), 'Başkası');
-    });
-
-    testWidgets('the years and source carry the "saved later" note', (
-      tester,
-    ) async {
-      final env = FormEnv(initialLocation: existing);
-      await env.open(tester, size: tall);
-      await env.settleMore(tester);
+      // Saved: clean again.
+      expect(appButton(tester, 'Taslak olarak kaydet').onPressed, isNull);
       expect(
         find.text('Bu alanlar konum eklendikten sonra kaydedilir.'),
-        findsNWidgets(2),
+        findsNothing,
       );
     });
 
@@ -607,7 +602,7 @@ void main() {
       expect(env.path, existing);
     });
 
-    testWidgets('typing only a held-back field also counts as unsaved', (
+    testWidgets('typing only an answer field also counts as unsaved', (
       tester,
     ) async {
       final env = FormEnv(initialLocation: existing);

@@ -14,4 +14,8 @@ abstract final class AppOpacity {
 
   /// Soft glow of the decorative Daily slots (A6.2).
   static const double dailySlotGlow = 0.45;
+
+  /// Fill of the acceptance-radius ring in the admin location editor
+  /// (A8.3c-2a).
+  static const double adminRingFill = 0.2;
 }

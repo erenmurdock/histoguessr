@@ -98,7 +98,7 @@ GoRouter buildRouter({
             child: AdminImageFormScreen(
               key: ValueKey(state.pathParameters['id']),
               imageId: state.pathParameters['id'],
-              heldBack: state.extra is ImageFormValues
+              carried: state.extra is ImageFormValues
                   ? state.extra as ImageFormValues
                   : null,
             ),

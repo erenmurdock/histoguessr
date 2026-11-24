@@ -1823,10 +1823,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'BC years are entered as negative numbers (500 BC = −500)';
 
   @override
-  String get adminFormHeldBackNote =>
-      'These fields are saved once the location is added.';
-
-  @override
   String get adminFormAiSourceNote =>
       'Fields for AI images will be added in a later step.';
 
@@ -1994,4 +1990,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFormIssueTooLong => 'The text is too long.';
+
+  @override
+  String get adminFormSectionLocation => 'Location';
+
+  @override
+  String get adminFormLocationDescription =>
+      'Click the map or type latitude and longitude';
+
+  @override
+  String get adminFormMapLabel => 'Answer location map';
+
+  @override
+  String get adminFormFieldLat => 'Latitude';
+
+  @override
+  String get adminFormFieldLng => 'Longitude';
+
+  @override
+  String get adminFormFieldRadius => 'Accepted radius (km)';
+
+  @override
+  String adminFormRadiusTitle(String km) {
+    return 'Accepted radius: $km km';
+  }
+
+  @override
+  String get adminFormRadiusSlider => 'Accepted radius slider (1–100 km)';
+
+  @override
+  String get adminFormRadiusHelp =>
+      'Guesses inside this radius get full points. 1 km suits a town square, 50 km a vague rural scene.';
+
+  @override
+  String get adminFormShownTexts => 'Texts shown to the player';
+
+  @override
+  String get adminFormFieldLocationLabelTr => 'Place name (TR)';
+
+  @override
+  String get adminFormFieldLocationLabelEn => 'Place name (EN)';
+
+  @override
+  String get adminFormFieldResultTitleTr => 'Answer title (TR)';
+
+  @override
+  String get adminFormFieldResultTitleEn => 'Answer title (EN)';
+
+  @override
+  String get adminFormFieldLocationLabelHelp =>
+      'Shown next to the true location after the round, e.g. Galata Bridge, Istanbul';
+
+  @override
+  String get adminFormFieldResultTitleHelp =>
+      'Shown as the “Correct answer” title after the round';
+
+  @override
+  String get adminFormIssueCoordinateNotNumber =>
+      'Enter a number, e.g. 41.0136.';
+
+  @override
+  String get adminFormIssueLatitudeRange =>
+      'Latitude must be between −90 and 90.';
+
+  @override
+  String get adminFormIssueLongitudeRange =>
+      'Longitude must be between −180 and 180.';
+
+  @override
+  String get adminFormIssueRadiusNotNumber => 'The radius must be a number.';
+
+  @override
+  String get adminFormIssueRadiusRange =>
+      'The radius must be above 0 and at most 5000 km.';
+
+  @override
+  String get adminFormIssueAnswerRequired => 'This field is required.';
+
+  @override
+  String adminFormAnswerMissing(String parts) {
+    return 'The answer is not saved yet; the draft fields are. Missing: $parts.';
+  }
+
+  @override
+  String get adminFormPartAi => 'AI details (a later part)';
 }

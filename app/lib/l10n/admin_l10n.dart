@@ -1,4 +1,5 @@
 import '../core/auth/mfa_service.dart';
+import '../features/admin/image_form/image_form_answer.dart';
 import '../features/admin/image_form/image_form_state.dart';
 import 'app_localizations.dart';
 
@@ -116,5 +117,28 @@ extension AdminL10n on AppLocalizations {
     ImageFormIssue.yearOrder => adminFormIssueYearOrder,
     ImageFormIssue.urlFormat => adminFormIssueUrlFormat,
     ImageFormIssue.tooLong => adminFormIssueTooLong,
+    ImageFormIssue.coordinateNotNumber => adminFormIssueCoordinateNotNumber,
+    ImageFormIssue.latitudeRange => adminFormIssueLatitudeRange,
+    ImageFormIssue.longitudeRange => adminFormIssueLongitudeRange,
+    ImageFormIssue.radiusNotNumber => adminFormIssueRadiusNotNumber,
+    ImageFormIssue.radiusRange => adminFormIssueRadiusRange,
+    ImageFormIssue.answerRequired => adminFormIssueAnswerRequired,
+  };
+
+  /// Name of an answer piece in the "missing" note.
+  String adminAnswerPartName(AnswerPart part) => switch (part) {
+    AnswerPart.yearMin => adminFormFieldYearMin,
+    AnswerPart.yearMax => adminFormFieldYearMax,
+    AnswerPart.latitude => adminFormFieldLat,
+    AnswerPart.longitude => adminFormFieldLng,
+    AnswerPart.radius => adminFormFieldRadius,
+    AnswerPart.locationLabelTr => adminFormFieldLocationLabelTr,
+    AnswerPart.locationLabelEn => adminFormFieldLocationLabelEn,
+    AnswerPart.resultTitleTr => adminFormFieldResultTitleTr,
+    AnswerPart.resultTitleEn => adminFormFieldResultTitleEn,
+    AnswerPart.sourceUrl => adminFormFieldSourceUrl,
+    AnswerPart.author => adminFormFieldAuthor,
+    AnswerPart.license => adminFormFieldLicense,
+    AnswerPart.aiFields => adminFormPartAi,
   };
 }
