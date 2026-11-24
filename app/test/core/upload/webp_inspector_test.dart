@@ -34,6 +34,7 @@ void main() {
       'wrong_dimensions',
       'polyglot_trailing',
       'polyglot_in_riff',
+      'chrome_canvas_iccp',
     ]) {
       expect(names, contains(required));
     }
@@ -54,6 +55,53 @@ void main() {
         }
       });
     }
+  });
+
+  group('stripIccProfile (browser output, shared strip_cases)', () {
+    final strips = (data['strip_cases'] as List).cast<Map<String, dynamic>>();
+    for (final v in strips) {
+      test('${v['name']}: ${v['note']}', () {
+        final bytes = Uint8List.fromList(base64Decode(v['data'] as String));
+        final expected = v['expect'] as Map<String, dynamic>;
+        final cleaned = stripIccProfile(bytes);
+        final result = inspectWebp(cleaned);
+        if (expected['ok'] == true) {
+          expect(result.isOk, isTrue, reason: '${result.problem}');
+          expect(result.width, expected['width']);
+          expect(result.height, expected['height']);
+          // No ICCP chunk and no ICC flag left, and the result is stable.
+          expect(_fourCcs(cleaned), isNot(contains('ICCP')));
+          expect(stripIccProfile(cleaned), cleaned);
+        } else {
+          expect(result.problem?.code, expected['error']);
+        }
+      });
+    }
+
+    test('real Chrome output: server rules refuse it, the strip fixes it', () {
+      final v = vectors.firstWhere((v) => v['name'] == 'chrome_canvas_iccp');
+      final bytes = Uint8List.fromList(base64Decode(v['data'] as String));
+      expect(_fourCcs(bytes), ['VP8X', 'ICCP', 'VP8 ']);
+      expect(inspectWebp(bytes).problem, WebpProblem.metadata);
+      final cleaned = stripIccProfile(bytes);
+      expect(_fourCcs(cleaned), ['VP8X', 'VP8 ']);
+      expect(cleaned[20], 0, reason: 'VP8X flags cleared');
+      expect(inspectWebp(cleaned).isOk, isTrue);
+    });
+
+    test('files without ICCP or not well formed are returned as they are', () {
+      for (final v in vectors) {
+        final bytes = Uint8List.fromList(base64Decode(v['data'] as String));
+        if (_fourCcs(bytes).contains('ICCP') &&
+            (v['expect'] as Map)['error'] == 'webp_metadata' &&
+            v['name'] == 'chrome_canvas_iccp') {
+          continue;
+        }
+        final cleaned = stripIccProfile(bytes);
+        final hadIccp = _fourCcs(bytes).contains('ICCP');
+        if (!hadIccp) expect(cleaned, same(bytes), reason: '${v['name']}');
+      }
+    });
   });
 
   group('uploadPairProblem (shared vectors)', () {
@@ -103,4 +151,16 @@ void main() {
     ]);
     expect(looksLikeWebp(riff), isTrue);
   });
+}
+
+/// Chunk fourCCs of a (well-formed enough) WebP, in order.
+List<String> _fourCcs(Uint8List b) {
+  final out = <String>[];
+  var off = 12;
+  while (off + 8 <= b.length) {
+    out.add(ascii.decode(b.sublist(off, off + 4)));
+    final size = b[off + 4] | (b[off + 5] << 8) | (b[off + 6] << 16);
+    off += 8 + size + (size & 1);
+  }
+  return out;
 }

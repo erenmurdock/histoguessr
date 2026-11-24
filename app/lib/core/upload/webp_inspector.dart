@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 /// Why a file is not an acceptable WebP (same codes as the upload Edge
@@ -114,6 +115,69 @@ WebpInspection inspectWebp(Uint8List b) {
   }
   return WebpInspection.ok(canvasW, canvasH);
 }
+
+/// Removes the `ICCP` colour-profile chunk (and the VP8X ICC flag) from a
+/// WebP that the browser's canvas encoder produced (A8.3b fix).
+///
+/// Why: Chrome writes `VP8X (ICC flag) + ICCP (sRGB profile) + VP8` even for
+/// an opaque sRGB canvas; the server (rightly) refuses any ICCP. The pixels
+/// are already sRGB (the canvas is sRGB), so dropping the profile is correct
+/// and is what the upload pipeline wants (no metadata in stored files).
+///
+/// Deliberately narrow: only a well-formed file (RIFF size == file size, whole
+/// chunks) that starts with `VP8X` and contains `ICCP` is rewritten. Every
+/// other chunk (EXIF, XMP, ANIM, unknown, frames) and every other VP8X flag is
+/// kept as is, so [inspectWebp] still refuses them afterwards; malformed,
+/// truncated or polyglot input is returned unchanged. The VP8X chunk stays
+/// (flags cleared), so the canvas-size check is not bypassed.
+Uint8List stripIccProfile(Uint8List b) {
+  final len = b.length;
+  if (len < 20 || _tag(b, 0) != 'RIFF' || _tag(b, 8) != 'WEBP') return b;
+  if (_u32(b, 4) != len - 8) return b;
+
+  final chunks = <_Chunk>[];
+  var off = 12;
+  while (off < len) {
+    if (len - off < 8) return b;
+    final size = _u32(b, off + 4);
+    final start = off + 8;
+    final end = start + size;
+    if (end > len) return b;
+    final next = end + (size & 1);
+    if (next > len) return b;
+    chunks.add(_Chunk(_tag(b, off), start, size));
+    if (chunks.length > _maxChunks) return b;
+    off = next;
+  }
+  if (chunks.isEmpty || !chunks.any((c) => c.fourcc == 'ICCP')) return b;
+  final first = chunks.first;
+  if (first.fourcc != 'VP8X' || first.size != 10) return b;
+
+  final out = BytesBuilder(copy: false);
+  for (final c in chunks) {
+    if (c.fourcc == 'ICCP') continue;
+    final payload = Uint8List.fromList(b.sublist(c.start, c.start + c.size));
+    if (c == first) payload[0] = payload[0] & ~_flagIcc & 0xff;
+    out.add(ascii.encode(c.fourcc));
+    out.add(_le32(c.size));
+    out.add(payload);
+    if (c.size & 1 == 1) out.addByte(0);
+  }
+  final body = out.takeBytes();
+  final file = BytesBuilder(copy: false)
+    ..add(ascii.encode('RIFF'))
+    ..add(_le32(body.length + 4))
+    ..add(ascii.encode('WEBP'))
+    ..add(body);
+  return file.takeBytes();
+}
+
+Uint8List _le32(int v) => Uint8List.fromList([
+  v & 0xff,
+  (v >> 8) & 0xff,
+  (v >> 16) & 0xff,
+  (v >> 24) & 0xff,
+]);
 
 /// True when [b] at least starts like a RIFF/WEBP file (used to tell "the
 /// browser produced another format" from "the WebP is malformed").

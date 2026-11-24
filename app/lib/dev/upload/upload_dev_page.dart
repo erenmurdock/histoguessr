@@ -124,6 +124,14 @@ class _UploadDevPageState extends ConsumerState<UploadDevPage> {
         _isError = true;
         _output = 'HATA kod=${e.code}\n${l.adminUploadErrorMessage(e.code)}';
       });
+      // Browser-side refusals (nothing was sent): show why.
+      final report = await ref
+          .read(imageUploadServiceProvider)
+          .diagnose(picked.bytes);
+      if (!mounted) return;
+      setState(
+        () => _output = '$_output\n\nTANILAMA (dosya içeriği yok):\n$report',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

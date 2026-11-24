@@ -7,6 +7,7 @@ import 'package:histoguessr/core/upload/image_processor.dart';
 import 'package:histoguessr/core/upload/image_upload_api.dart';
 import 'package:histoguessr/core/upload/image_upload_service.dart';
 import 'package:histoguessr/core/upload/upload_error.dart';
+import 'package:histoguessr/core/upload/webp_inspector.dart';
 import 'package:histoguessr/l10n/admin_l10n.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
 
@@ -83,6 +84,64 @@ void main() {
     expect(api.sent, hasLength(1));
     expect(api.sent.single.$1, processed().full);
     expect(service.busy, isFalse);
+  });
+
+  test(
+    'Chrome output (VP8X + ICCP + VP8): ICC stripped, then uploaded',
+    () async {
+      final api = FakeUploadApi();
+      final service = ImageUploadService(
+        processor: FakeProcessor(
+          processed(
+            fullBytes: chromeShapedWebp(1600, 1000),
+            thumbBytes: chromeShapedWebp(480, 300, iccSize: 457),
+          ),
+        ),
+        api: api,
+      );
+      await service.upload(source);
+      expect(api.sent, hasLength(1));
+      for (final bytes in [api.sent.single.$1, api.sent.single.$2]) {
+        expect(String.fromCharCodes(bytes), isNot(contains('ICCP')));
+        expect(inspectWebp(bytes).isOk, isTrue);
+      }
+    },
+  );
+
+  test('ICCP next to EXIF still fails: only the profile is dropped', () async {
+    final withExif = chromeShapedWebp(1600, 1000);
+    // Append an EXIF chunk inside the RIFF.
+    final exif = [...'EXIF'.codeUnits, 2, 0, 0, 0, 1, 2];
+    final bytes = Uint8List.fromList([...withExif, ...exif]);
+    ByteData.sublistView(bytes).setUint32(4, bytes.length - 8, Endian.little);
+    final api = FakeUploadApi();
+    final service = ImageUploadService(
+      processor: FakeProcessor(processed(fullBytes: bytes)),
+      api: api,
+    );
+    expect(await codeOf(service.upload(source)), 'client_output_invalid');
+    expect(api.sent, isEmpty);
+  });
+
+  test('diagnose describes chunks, flags and the pair rule', () async {
+    final service = ImageUploadService(
+      processor: FakeProcessor(
+        processed(
+          fullBytes: chromeShapedWebp(1600, 1000),
+          thumbBytes: chromeShapedWebp(480, 300),
+        ),
+      ),
+      api: FakeUploadApi(),
+    );
+    final report = await service.diagnose(source);
+    expect(report, contains('VP8X:10'));
+    expect(report, contains('ICCP:456'));
+    expect(report, contains('bayrak=0x20'));
+    expect(report, contains('RET webp_metadata'));
+    expect(report, contains('ICCP temizlendikten sonra'));
+    expect(report, contains('KABUL 1600x1000'));
+    expect(report, contains('oran_kontrolü: GEÇTİ'));
+    expect(report, contains('beklenen_thumb=480x300'));
   });
 
   test(
