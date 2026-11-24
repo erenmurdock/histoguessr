@@ -118,6 +118,12 @@ abstract final class AppSizes {
   static const double adminTableMinWidth = 860;
   static const double adminBadgeHeight = 26;
 
+  /// Admin image form (A8.3c): input height and the base widths of the
+  /// image column (left) and the form column (right).
+  static const double adminFieldHeight = 44;
+  static const double adminFormLeftColumn = 420;
+  static const double adminFormRightColumn = 560;
+
   /// MFA enrolment QR code (A8.1b): at least 200 px, always black on white
   /// with a quiet zone of [qrQuietZoneModules] white modules.
   static const double adminMfaCardMaxWidth = 640;

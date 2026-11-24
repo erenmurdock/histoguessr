@@ -46,7 +46,11 @@ class ImageUploadService {
       );
       if (problem != null) throw ImageUploadError(problem);
 
-      return await _api.upload(full: fullBytes, thumb: thumbBytes);
+      final uploaded = await _api.upload(full: fullBytes, thumb: thumbBytes);
+      return uploaded.withBytes(
+        full: fullBytes.length,
+        thumb: thumbBytes.length,
+      );
     } finally {
       _busy = false;
     }

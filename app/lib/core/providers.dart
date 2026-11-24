@@ -15,6 +15,7 @@ import 'captcha/captcha_factory.dart';
 import 'captcha/captcha_provider.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
+import 'upload/file_pick.dart';
 import 'upload/image_processor.dart';
 import 'upload/image_upload_api.dart';
 import 'upload/image_upload_service.dart';
@@ -161,4 +162,9 @@ final imageUploadServiceProvider = Provider<ImageUploadService>(
     processor: ref.watch(imageProcessorProvider),
     api: ref.watch(imageUploadApiProvider),
   ),
+);
+
+/// Opens the browser's image chooser (A8.3c admin form); tests use a fake.
+final imageFilePickerProvider = Provider<Future<PickedFile?> Function()>(
+  (ref) => pickImageFile,
 );

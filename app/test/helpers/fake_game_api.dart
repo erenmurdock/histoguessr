@@ -201,6 +201,88 @@ class FakeGameApi implements GameApi {
     return _next(guessResults, 'submitGuess') as GuessResult;
   }
 
+  // ---- A8.3c admin image form ----
+
+  /// `admin_get_image` answer: an [AdminImageDetail] or an error to throw.
+  Object adminDetail = makeAdminDetail();
+  final List<String> adminGetCalls = [];
+
+  /// Gate for `adminGetImage` (keeps the skeleton).
+  Completer<void>? adminGetGate;
+
+  /// Scripted failure of create / update (thrown as is); null = success.
+  Object? adminWriteError;
+  final List<({String uploadId, Map<String, Object?> fields})> adminCreates =
+      [];
+  final List<
+    ({String id, int revision, Map<String, Object?>? fields, String? uploadId})
+  >
+  adminUpdates = [];
+
+  @override
+  Future<AdminImageDetail> adminGetImage(String imageId) async {
+    calls.add('adminGetImage');
+    adminGetCalls.add(imageId);
+    final gate = adminGetGate;
+    if (gate != null) await gate.future;
+    final v = adminDetail;
+    if (v is AdminImageDetail) return v;
+    throw v;
+  }
+
+  @override
+  Future<AdminImageDetail> adminCreateImage({
+    required String uploadId,
+    required AdminImageFields fields,
+  }) async {
+    calls.add('adminCreateImage');
+    adminCreates.add((uploadId: uploadId, fields: fields.toJson()));
+    final e = adminWriteError;
+    if (e != null) throw e;
+    final f = fields.toJson();
+    return makeAdminDetail(
+      id: '99999999-9999-4999-8999-999999999999',
+      revision: 1,
+      kind: f['kind'] as String,
+      eraId: f['era_id'] as String,
+      regionId: f['region_id'] as String,
+      countryCode: f['country_code'] as String,
+      title: f['internal_title'] as String,
+      withAnswer: false,
+    );
+  }
+
+  @override
+  Future<AdminImageDetail> adminUpdateImage(
+    String imageId, {
+    required int revision,
+    AdminImageFields? fields,
+    String? uploadId,
+  }) async {
+    calls.add('adminUpdateImage');
+    adminUpdates.add((
+      id: imageId,
+      revision: revision,
+      fields: fields?.toJson(),
+      uploadId: uploadId,
+    ));
+    final e = adminWriteError;
+    if (e != null) throw e;
+    final base = adminDetail as AdminImageDetail;
+    final f = fields?.toJson() ?? const {};
+    return makeAdminDetail(
+      id: imageId,
+      revision: revision + 1,
+      status: base.status,
+      kind: (f['kind'] ?? base.kind) as String,
+      eraId: (f['era_id'] ?? base.eraId) as String,
+      regionId: (f['region_id'] ?? base.regionId) as String,
+      countryCode: (f['country_code'] ?? base.countryCode) as String,
+      title: (f['internal_title'] ?? base.internalTitle) as String,
+      withAnswer: base.answer != null,
+    );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -844,3 +926,67 @@ AdminImagePage makeAdminPage({
     ],
   );
 }
+
+/// An `admin_get_image` answer (A8.3c tests).
+AdminImageDetail makeAdminDetail({
+  String id = '83000000-0000-4000-8000-0000000000aa',
+  int revision = 3,
+  String status = 'draft',
+  String kind = 'real',
+  String eraId = 'nineteenth_century',
+  String regionId = 'turkey',
+  String countryCode = 'TR',
+  String title = 'Galata Köprüsü',
+  bool withAnswer = true,
+  bool inUse = false,
+  int width = 1600,
+  int height = 1067,
+}) => AdminImageDetail.fromJson({
+  'id': id,
+  'kind': kind,
+  'status': status,
+  'archived_at': null,
+  'revision': revision,
+  'era_id': eraId,
+  'region_id': regionId,
+  'country_code': countryCode,
+  'storage_key': fakeKey,
+  'width': width,
+  'height': height,
+  'internal_title': title,
+  'ai_checks': {
+    'clothing': false,
+    'architecture': false,
+    'objects_text': false,
+  },
+  'created_at': '2026-11-24T10:00:00+00:00',
+  'updated_at': '2026-11-24T10:05:00+00:00',
+  'in_use': inUse,
+  'daily_locked': false,
+  'publish_problems': <String>[],
+  'answer': withAnswer
+      ? {
+          'year_min': 1881,
+          'year_max': 1885,
+          'lat': 41.01,
+          'lng': 28.97,
+          'acceptance_radius_km': 3.5,
+          'location_label_tr': 'Yer',
+          'location_label_en': 'Place',
+          'result_title_tr': 'Başlık',
+          'result_title_en': 'Title',
+          'source_url': 'https://example.org/x',
+          'author': 'Yazar',
+          'license': 'CC0 1.0',
+          'source_name': 'Arşiv',
+          'ai_model': null,
+          'ai_prompt': null,
+          'ai_generated_on': null,
+          'story_tr': null,
+          'story_en': null,
+          'story_source_url': null,
+          'theme_tags': <String>[],
+        }
+      : null,
+  'hints': <Object>[],
+});

@@ -15,6 +15,8 @@ class UploadedImage {
     required this.storageKey,
     required this.width,
     required this.height,
+    this.bytesFull,
+    this.bytesThumb,
   });
 
   factory UploadedImage.fromJson(Object? json) {
@@ -31,6 +33,20 @@ class UploadedImage {
   final String storageKey;
   final int width;
   final int height;
+
+  /// Sizes of the two files as sent (A8.3c; set by the upload service).
+  final int? bytesFull;
+  final int? bytesThumb;
+
+  UploadedImage withBytes({required int full, required int thumb}) =>
+      UploadedImage(
+        uploadId: uploadId,
+        storageKey: storageKey,
+        width: width,
+        height: height,
+        bytesFull: full,
+        bytesThumb: thumb,
+      );
 }
 
 /// Sends the two prepared WebP files to the `admin-upload` Edge Function.

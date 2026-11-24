@@ -412,6 +412,17 @@ Seçenek C: istemci (tarayıcı) işler, Edge Function doğrular ve R2'ye koyar.
 - Öksüz R2 dosyaları (K8): `content/tools/upload/r2_orphans.py` (SQL Editor'den saklanacak anahtarlar → listeler; `--delete` ile ≤ 200 siler; anahtar dosyası ≤ 1 saat ve boş değil; ≥ 25 [varsayılan 48] saatlik nesneler; tanınmayan adlar dokunulmaz) + `test_r2_orphans.py`.
 - Bilinen: reddedilen yükleme rezervasyonu 24 saat açık kalır (≤ 20 açık sınırı; temizleme SQL'i belgede); R2'ye yazılıp tamamlanamayan dosyalar öksüz kalır; fonksiyon piksel çözmez; farklı tarayıcıda aynı görsel farklı sha256. Hile listesi satır 31–34, sınır 12–14.
 
+### Admin görsel formu – iskelet, okuma, taslak kaydı (A8.3c-1)
+
+Yeni SQL yok. Tasarım: `docs/design/a8_3c_tasarim12.md`. Rotalar (`AdminGate` içinde): `/admin/gorsel/yeni`, `/admin/gorsel/:id` (`AppRoutes.adminImageNew/adminImage`); `sanitizeReturnPath` izin listesine ikisi de eklendi (id UUID biçimi).
+- Kod: `features/admin/image_form/` (`admin_image_form_screen.dart`, `image_form_controller.dart` [`imageFormControllerProvider(id?)`], `image_form_state.dart` [saf: `ImageFormValues`, `checkImageForm`, `fieldForErrorCode`]); ortak yan menü `features/admin/admin_shell.dart` (`adminSidebarFor`); widget'lar `core/widgets/admin_section_card|admin_form_field (Field, FieldGrid, TextInput, Select)|admin_image_preview|admin_file_checks_card|admin_breadcrumb|admin_notice|admin_unsaved_dialog`. `AdminScaffold`'a `above` (breadcrumb) ve `titleBadge` eklendi. Yeni token'lar: `AppSizes.adminFieldHeight/adminFormLeftColumn/adminFormRightColumn`, `AppTextStyles.adminSectionTitle/adminFieldLabel`.
+- Havuz tablosu: satır tıklaması ve "Düzenle" düğmesi `/admin/gorsel/:id`'yi açar; "Yeni görsel" `/yeni`'yi. Dosya seçici `core/upload/file_pick*.dart`'a taşındı (`imageFilePickerProvider`).
+- Bu parçada YALNIZ "Taslak olarak kaydet" çalışır; "Kontrole gönder"/"Yayınla" görünür ama kapalı. Taslak kaydı yalnız `kind, era_id, region_id, country_code, internal_title` gönderir (yeni görselde hepsi + `uploadId`; var olanda yalnız değişenler + `revision`). Yıl, kaynak adı/bağlantısı, eser sahibi, lisans formda görünür ve durumda tutulur ama GÖNDERİLMEZ (cevap satırı konumla birlikte yazılır; c2'de konumla birlikte açılacak); kirli sayılır (çıkışta onay), "Bu alanlar konum eklendikten sonra kaydedilir" notu. Yeni görsel oluşunca bu değerler `go_router extra` ile yeni sayfaya taşınır. Tür AI iken kaynak alanları gizli ve hiçbir yerde gönderilmez (null ile temizleme yok).
+- Doğrulama yalnız yardım (sunucu karar verir); sunucu hata kodları `AdminL10n.adminImageErrorMessage` ile alan altında ya da sayfa üstünde gösterilir (`stale_image/image_archived/image_locked` → "Yeniden yükle"). Çekirdek alanlar `coreLocked` iken salt okunur.
+- Çıkış onayı: yalnız uygulama içi (breadcrumb, yan menü) + `PopScope` (tarayıcı geri); `beforeunload` yok.
+- Yükleme: A8.3b `imageUploadServiceProvider` (kopya yok); `UploadedImage.bytesFull/bytesThumb` "Dosya kontrolleri"nde gerçek değerler. Saydam PNG artık BEYAZ zemine düzleşir (`core/upload/canvas_backdrop.dart` `drawOnWhite`, eskiden siyah). Tolerans önizlemesi YOK (Dart'ta A3 puanlama karşılığı yok).
+- Testler: `test/features/admin/image_form/` (`image_form_state_test`, `image_form_test`, ortam `image_form_env.dart`), `test/core/upload/canvas_backdrop_test.dart`, `return_path_test`; sahte API'ye `adminGetImage/Create/Update` + `makeAdminDetail`.
+
 ## Mobil oyun ekranı (A9.1a)
 
 Tasarım: `docs/design/a9_tasarim.md` (tasarım 9 ve 10, 390×844). Yeni SQL yok. Masaüstü (genişlik ≥ 900 VE yükseklik ≥ 500) AYNEN kalır; ona dokunulmadı.
@@ -537,7 +548,8 @@ Statik HTML (`landing/`, A9.2 ile aynı yapı): `kvkk.html`, `gizlilik.html`, `k
 - A9.3 – Yasal sayfalar TASLAK olarak yazıldı (dal: a9-mobil): bkz. "Yasal sayfalar (A9.3, TASLAK)". Python testleri geçti; Dart'a dokunulmadı. Avukat onayı, yer tutucu değerleri ve kurum listesi bekliyor.
 - A8.3a dev'e gönderildi (schema check 0 problem, 346 test geçti).
 - A8.3b – Yükleme altyapısı yazıldı (dal: a8-3-gorsel-yukleme): `admin-upload` Edge Function, ortak WebP denetleyicisi (TS + Dart, ortak vektörler), tarayıcıda yeniden kodlama, `ImageUploadService`, `DEV_PAGE=upload`, öksüz temizleme betiği, kurulum belgesi. Ağsız testler, analyze, format temiz; golden'lar değişmedi. Fonksiyon dağıtılıp (`supabase functions deploy`) belgedeki uçtan uca deneme yapılınca tamamlanmış sayılır (henüz yapılmadı).
-- Sıradaki parça: A8.3c (form), sonra A10
+- A8.3c-1 – Admin görsel formu iskeleti, okuma ve taslak kaydı yazıldı (dal: a8-3-gorsel-yukleme): bkz. "Admin görsel formu (A8.3c-1)". Ağsız testler yazıldı; tarayıcıda ve gerçek veritabanında denenmedi.
+- Sıradaki parça: A8.3c-2 (konum/harita, yıl-kaynak kaydı, ipuçları, hikâye, etiketler), A8.3c-3 (durum geçişleri, yayın kontrolü, çakışma), sonra A10
 
 ## Bilinen eksikler ve açık sorular
 

@@ -1,4 +1,5 @@
 import '../core/auth/mfa_service.dart';
+import '../features/admin/image_form/image_form_state.dart';
 import 'app_localizations.dart';
 
 extension AdminL10n on AppLocalizations {
@@ -100,5 +101,20 @@ extension AdminL10n on AppLocalizations {
     'review' => adminStatusReview,
     'published' => adminStatusPublished,
     _ => status,
+  };
+
+  /// Help text of a form check (A8.3c).
+  String adminFormIssueText(ImageFormIssue issue) => switch (issue) {
+    ImageFormIssue.titleRequired => adminFormIssueTitleRequired,
+    ImageFormIssue.titleTooLong => adminFormIssueTitleTooLong,
+    ImageFormIssue.eraRequired => adminFormIssueEraRequired,
+    ImageFormIssue.regionRequired => adminFormIssueRegionRequired,
+    ImageFormIssue.countryFormat => adminFormIssueCountryFormat,
+    ImageFormIssue.countryRegion => adminFormIssueCountryRegion,
+    ImageFormIssue.yearNotNumber => adminFormIssueYearNotNumber,
+    ImageFormIssue.yearRange => adminFormIssueYearRange,
+    ImageFormIssue.yearOrder => adminFormIssueYearOrder,
+    ImageFormIssue.urlFormat => adminFormIssueUrlFormat,
+    ImageFormIssue.tooLong => adminFormIssueTooLong,
   };
 }

@@ -1640,9 +1640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminEdit => 'Edit';
 
   @override
-  String get adminEditSoon => 'In A8.3';
-
-  @override
   String get adminRetry => 'Try again';
 
   @override
@@ -1790,4 +1787,211 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessMobileHintPenaltyLabel => 'Hint';
+
+  @override
+  String get adminFormTitleNew => 'New image';
+
+  @override
+  String get adminFormBreadcrumbLabel => 'Page path';
+
+  @override
+  String get adminFormSaveDraft => 'Save as draft';
+
+  @override
+  String get adminFormSaving => 'Saving…';
+
+  @override
+  String get adminFormToReview => 'Send for review';
+
+  @override
+  String get adminFormPublish => 'Publish';
+
+  @override
+  String get adminFormSavedNotice => 'Draft saved.';
+
+  @override
+  String get adminFormSectionBasics => 'Basics';
+
+  @override
+  String get adminFormSectionTime => 'Time';
+
+  @override
+  String get adminFormSectionSource => 'Source and licence';
+
+  @override
+  String get adminFormTimeDescription =>
+      'BC years are entered as negative numbers (500 BC = −500)';
+
+  @override
+  String get adminFormHeldBackNote =>
+      'These fields are saved once the location is added.';
+
+  @override
+  String get adminFormAiSourceNote =>
+      'Fields for AI images will be added in a later step.';
+
+  @override
+  String get adminFormFieldTitle => 'Title';
+
+  @override
+  String get adminFormFieldTitleHelp => 'Players do not see it';
+
+  @override
+  String get adminFormFieldKind => 'Image type';
+
+  @override
+  String get adminFormKindReal => 'Real photograph';
+
+  @override
+  String get adminFormKindAi => 'AI recreation';
+
+  @override
+  String get adminFormFieldEra => 'Era';
+
+  @override
+  String get adminFormFieldRegion => 'Region';
+
+  @override
+  String get adminFormFieldCountry => 'Country';
+
+  @override
+  String get adminFormFieldCountryHelp => 'Two-letter country code, e.g. TR';
+
+  @override
+  String get adminFormSelectHint => 'Select…';
+
+  @override
+  String get adminFormFieldYearMin => 'Earliest year';
+
+  @override
+  String get adminFormFieldYearMax => 'Latest year';
+
+  @override
+  String get adminFormFieldSourceUrl => 'Source link';
+
+  @override
+  String get adminFormFieldSourceName => 'Source name';
+
+  @override
+  String get adminFormFieldAuthor => 'Author';
+
+  @override
+  String get adminFormFieldLicense => 'Licence';
+
+  @override
+  String get adminFormLicenseOther => 'Other…';
+
+  @override
+  String get adminFormFieldLicenseOther => 'Licence name';
+
+  @override
+  String get adminFormPreviewLabel => 'Image preview';
+
+  @override
+  String get adminFormEmptyImage => 'No image chosen yet';
+
+  @override
+  String get adminFormPickImage => 'Choose image';
+
+  @override
+  String get adminFormChangeImage => 'Change image';
+
+  @override
+  String get adminFormPreparing => 'Preparing and uploading…';
+
+  @override
+  String get adminFormChecksTitle => 'File checks';
+
+  @override
+  String get adminFormChecksEmpty => 'Shown here once an image is chosen.';
+
+  @override
+  String get adminFormCheckPassed => 'Passed';
+
+  @override
+  String get adminFormCheckFailed => 'Not passed';
+
+  @override
+  String adminFormCheckSize(int width, int height) {
+    return 'Size: $width × $height px';
+  }
+
+  @override
+  String get adminFormCheckFormat =>
+      'WebP; EXIF, location and colour profile removed';
+
+  @override
+  String get adminFormCheckThumb => 'Thumbnail (480 px) ready';
+
+  @override
+  String adminFormCheckBytes(String full, String thumb) {
+    return 'File size: full $full, thumbnail $thumb';
+  }
+
+  @override
+  String get adminFormCheckDraftMin => 'Long side at least 1000 px for a draft';
+
+  @override
+  String get adminFormCheckPublishMin =>
+      'Long side at least 1600 px to publish';
+
+  @override
+  String get adminFormCoreLocked =>
+      'To change this, archive it and add a new one.';
+
+  @override
+  String get adminFormReload => 'Reload';
+
+  @override
+  String get adminFormUnsavedTitle => 'You have unsaved changes';
+
+  @override
+  String get adminFormUnsavedBody =>
+      'If you leave this page your changes are lost.';
+
+  @override
+  String get adminFormLeave => 'Leave without saving';
+
+  @override
+  String get adminFormStay => 'Stay on page';
+
+  @override
+  String get adminFormIssueTitleRequired => 'The title cannot be empty.';
+
+  @override
+  String get adminFormIssueTitleTooLong =>
+      'The title can have at most 200 characters.';
+
+  @override
+  String get adminFormIssueEraRequired => 'Choose an era.';
+
+  @override
+  String get adminFormIssueRegionRequired => 'Choose a region.';
+
+  @override
+  String get adminFormIssueCountryFormat =>
+      'Type two capital letters, e.g. TR.';
+
+  @override
+  String get adminFormIssueCountryRegion =>
+      'TR images must be in the Turkey region.';
+
+  @override
+  String get adminFormIssueYearNotNumber =>
+      'The year must be a whole number (minus sign for BC).';
+
+  @override
+  String get adminFormIssueYearRange =>
+      'The year must be between −9999 and 2100.';
+
+  @override
+  String get adminFormIssueYearOrder =>
+      'The earliest year cannot be after the latest year.';
+
+  @override
+  String get adminFormIssueUrlFormat =>
+      'Enter an address starting with http:// or https://.';
+
+  @override
+  String get adminFormIssueTooLong => 'The text is too long.';
 }

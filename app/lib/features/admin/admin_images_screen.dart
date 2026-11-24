@@ -30,6 +30,7 @@ import '../../l10n/game_error_l10n.dart';
 import '../../l10n/play_setup_l10n.dart';
 import '../guess/guess_providers.dart';
 import 'admin_providers.dart';
+import 'admin_shell.dart';
 
 /// `/admin` (A8.1b, A8.2b): the admin frame with the "Image pool" page:
 /// counters, search + status / kind filters and the image table. Shown only
@@ -90,43 +91,11 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     });
   }
 
-  AdminSidebar _sidebar(AppLocalizations l, bool horizontal) {
-    return AdminSidebar(
-      horizontal: horizontal,
-      brandTag: l.adminBrandTag,
-      menuLabel: l.adminNavLabel,
-      backLabel: l.adminBackToGame,
-      onBack: () => context.go(AppRoutes.play),
-      items: [
-        AdminNavItem(
-          icon: LucideIcons.image,
-          label: l.adminNavImages,
-          active: true,
-          onTap: () {},
-        ),
-        AdminNavItem(
-          icon: LucideIcons.calendarDays,
-          label: l.adminNavDaily,
-          disabledHint: l.adminComingSoon,
-        ),
-        AdminNavItem(
-          icon: LucideIcons.flag,
-          label: l.adminNavReports,
-          disabledHint: l.adminComingSoon,
-        ),
-        AdminNavItem(
-          icon: LucideIcons.chartColumn,
-          label: l.adminNavStats,
-          disabledHint: l.adminComingSoon,
-        ),
-        AdminNavItem(
-          icon: LucideIcons.slidersHorizontal,
-          label: l.adminNavScoring,
-          disabledHint: l.adminComingSoon,
-        ),
-      ],
-    );
-  }
+  AdminSidebar _sidebar(AppLocalizations l, bool horizontal) => adminSidebarFor(
+    l,
+    horizontal: horizontal,
+    go: (location) => context.go(location),
+  );
 
   /// A server refusal sends the visitor where they belong (the gate would do
   /// the same on the next status read).
@@ -171,6 +140,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
           final license = a?.license ?? _noValue;
           final shortId = i.id.length > 8 ? i.id.substring(0, 8) : i.id;
           return AdminImageRow(
+            id: i.id,
             thumb: _thumb(i),
             title: i.internalTitle,
             shortId: shortId,
@@ -233,6 +203,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
         data: (p) => _PageBody(
           page: p,
           rows: _rows(l, p.items),
+          onOpen: (id) => context.go(AppRoutes.adminImage(id)),
           onPrevious: p.hasPrevious
               ? () => setState(
                   () => _offset = (p.offset - adminPageSize).clamp(0, p.total),
@@ -253,8 +224,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
         size: AppButtonSize.cta,
         leadingIcon: LucideIcons.plus,
         leadingIconColor: AppColors.onAccent,
-        // A8.3 adds the upload form; for now the action is off.
-        onPressed: null,
+        onPressed: () => context.go(AppRoutes.adminImageNew),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -433,12 +403,14 @@ class _PageBody extends StatelessWidget {
   const _PageBody({
     required this.page,
     required this.rows,
+    required this.onOpen,
     required this.onPrevious,
     required this.onNext,
   });
 
   final AdminImagePage page;
   final List<AdminImageRow> rows;
+  final ValueChanged<String> onOpen;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -454,7 +426,6 @@ class _PageBody extends StatelessWidget {
       license: l.adminColLicense,
       status: l.adminColStatus,
       edit: l.adminEdit,
-      editHint: l.adminEditSoon,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -474,7 +445,7 @@ class _PageBody extends StatelessWidget {
             ),
           )
         else
-          AdminImagesTable(labels: labels, rows: rows),
+          AdminImagesTable(labels: labels, rows: rows, onOpen: onOpen),
         if (page.total > page.limit) ...[
           const SizedBox(height: AppSpacing.s20),
           Wrap(

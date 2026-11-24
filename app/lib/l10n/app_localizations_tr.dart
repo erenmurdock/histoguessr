@@ -1629,9 +1629,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminEdit => 'Düzenle';
 
   @override
-  String get adminEditSoon => 'A8.3\'te';
-
-  @override
   String get adminRetry => 'Tekrar dene';
 
   @override
@@ -1780,4 +1777,208 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessMobileHintPenaltyLabel => 'İpucu';
+
+  @override
+  String get adminFormTitleNew => 'Yeni görsel';
+
+  @override
+  String get adminFormBreadcrumbLabel => 'Sayfa yolu';
+
+  @override
+  String get adminFormSaveDraft => 'Taslak olarak kaydet';
+
+  @override
+  String get adminFormSaving => 'Kaydediliyor…';
+
+  @override
+  String get adminFormToReview => 'Kontrole gönder';
+
+  @override
+  String get adminFormPublish => 'Yayınla';
+
+  @override
+  String get adminFormSavedNotice => 'Taslak kaydedildi.';
+
+  @override
+  String get adminFormSectionBasics => 'Temel bilgiler';
+
+  @override
+  String get adminFormSectionTime => 'Zaman';
+
+  @override
+  String get adminFormSectionSource => 'Kaynak ve lisans';
+
+  @override
+  String get adminFormTimeDescription =>
+      'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)';
+
+  @override
+  String get adminFormHeldBackNote =>
+      'Bu alanlar konum eklendikten sonra kaydedilir.';
+
+  @override
+  String get adminFormAiSourceNote =>
+      'Yapay zekâ görselleri için alanlar sonraki parçada eklenecek.';
+
+  @override
+  String get adminFormFieldTitle => 'Başlık';
+
+  @override
+  String get adminFormFieldTitleHelp => 'Oyuncu görmez';
+
+  @override
+  String get adminFormFieldKind => 'Görsel türü';
+
+  @override
+  String get adminFormKindReal => 'Gerçek fotoğraf';
+
+  @override
+  String get adminFormKindAi => 'AI canlandırma';
+
+  @override
+  String get adminFormFieldEra => 'Dönem';
+
+  @override
+  String get adminFormFieldRegion => 'Bölge';
+
+  @override
+  String get adminFormFieldCountry => 'Ülke';
+
+  @override
+  String get adminFormFieldCountryHelp => 'İki harfli ülke kodu, ör. TR';
+
+  @override
+  String get adminFormSelectHint => 'Seç…';
+
+  @override
+  String get adminFormFieldYearMin => 'En erken yıl';
+
+  @override
+  String get adminFormFieldYearMax => 'En geç yıl';
+
+  @override
+  String get adminFormFieldSourceUrl => 'Kaynak bağlantısı';
+
+  @override
+  String get adminFormFieldSourceName => 'Kaynak adı';
+
+  @override
+  String get adminFormFieldAuthor => 'Eser sahibi';
+
+  @override
+  String get adminFormFieldLicense => 'Lisans';
+
+  @override
+  String get adminFormLicenseOther => 'Diğer…';
+
+  @override
+  String get adminFormFieldLicenseOther => 'Lisans adı';
+
+  @override
+  String get adminFormPreviewLabel => 'Görsel önizlemesi';
+
+  @override
+  String get adminFormEmptyImage => 'Henüz görsel seçilmedi';
+
+  @override
+  String get adminFormPickImage => 'Görsel seç';
+
+  @override
+  String get adminFormChangeImage => 'Görseli değiştir';
+
+  @override
+  String get adminFormPreparing => 'Hazırlanıyor ve yükleniyor…';
+
+  @override
+  String get adminFormChecksTitle => 'Dosya kontrolleri';
+
+  @override
+  String get adminFormChecksEmpty => 'Görsel seçilince burada görünür.';
+
+  @override
+  String get adminFormCheckPassed => 'Geçti';
+
+  @override
+  String get adminFormCheckFailed => 'Geçmedi';
+
+  @override
+  String adminFormCheckSize(int width, int height) {
+    return 'Boyut: $width × $height px';
+  }
+
+  @override
+  String get adminFormCheckFormat =>
+      'WebP; EXIF, konum ve renk profili temizlendi';
+
+  @override
+  String get adminFormCheckThumb => 'Küçük görsel (480 px) hazır';
+
+  @override
+  String adminFormCheckBytes(String full, String thumb) {
+    return 'Dosya boyutu: tam $full, küçük $thumb';
+  }
+
+  @override
+  String get adminFormCheckDraftMin => 'Taslak için uzun kenar en az 1000 px';
+
+  @override
+  String get adminFormCheckPublishMin => 'Yayın için uzun kenar en az 1600 px';
+
+  @override
+  String get adminFormCoreLocked =>
+      'Değiştirmek için arşivle ve yenisini ekle.';
+
+  @override
+  String get adminFormReload => 'Yeniden yükle';
+
+  @override
+  String get adminFormUnsavedTitle => 'Kaydedilmemiş değişiklikler var';
+
+  @override
+  String get adminFormUnsavedBody =>
+      'Sayfadan çıkarsan yaptığın değişiklikler kaybolur.';
+
+  @override
+  String get adminFormLeave => 'Kaydetmeden çık';
+
+  @override
+  String get adminFormStay => 'Sayfada kal';
+
+  @override
+  String get adminFormIssueTitleRequired => 'Başlık boş olamaz.';
+
+  @override
+  String get adminFormIssueTitleTooLong =>
+      'Başlık en çok 200 karakter olabilir.';
+
+  @override
+  String get adminFormIssueEraRequired => 'Bir dönem seç.';
+
+  @override
+  String get adminFormIssueRegionRequired => 'Bir bölge seç.';
+
+  @override
+  String get adminFormIssueCountryFormat => 'İki büyük harf yaz, ör. TR.';
+
+  @override
+  String get adminFormIssueCountryRegion =>
+      'TR görselleri Türkiye bölgesinde olmalı.';
+
+  @override
+  String get adminFormIssueYearNotNumber =>
+      'Yıl tam sayı olmalı (MÖ için eksi işareti).';
+
+  @override
+  String get adminFormIssueYearRange => 'Yıl −9999 ile 2100 arasında olmalı.';
+
+  @override
+  String get adminFormIssueYearOrder =>
+      'En erken yıl, en geç yıldan büyük olamaz.';
+
+  @override
+  String get adminFormIssueUrlFormat =>
+      'http:// ya da https:// ile başlayan bir adres yaz.';
+
+  @override
+  String get adminFormIssueTooLong => 'Metin çok uzun.';
 }

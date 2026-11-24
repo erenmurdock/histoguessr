@@ -18,12 +18,20 @@ class AdminScaffold extends StatelessWidget {
     required this.title,
     required this.child,
     this.action,
+    this.above,
+    this.titleBadge,
   });
 
   /// Built for the current layout (`horizontal` = narrow strip).
   final AdminSidebar Function(bool horizontal) sidebar;
   final String title;
   final Widget? action;
+
+  /// Shown above the title row (a breadcrumb, A8.3c).
+  final Widget? above;
+
+  /// Shown right of the title (a status badge, A8.3c).
+  final Widget? titleBadge;
   final Widget child;
 
   @override
@@ -42,15 +50,27 @@ class AdminScaffold extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (above != null) ...[
+                  above!,
+                  const SizedBox(height: AppSpacing.s4),
+                ],
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: AppSpacing.s16,
                   runSpacing: AppSpacing.s16,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(title, style: AppTextStyles.adminTitle),
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.s12,
+                      runSpacing: AppSpacing.s8,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(title, style: AppTextStyles.adminTitle),
+                        ),
+                        ?titleBadge,
+                      ],
                     ),
                     ?action,
                   ],

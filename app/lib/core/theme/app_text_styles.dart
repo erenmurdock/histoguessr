@@ -183,6 +183,23 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
+  /// Admin form section title (A8.3c): Fraunces 20/700.
+  static const TextStyle adminSectionTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontWeight: FontWeight.w700,
+    fontSize: 20,
+    height: 1.2,
+    color: AppColors.textPrimary,
+  );
+
+  /// Admin form field label (A8.3c): Inter 13/600.
+  static const TextStyle adminFieldLabel = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontWeight: FontWeight.w600,
+    fontSize: 13,
+    color: AppColors.textPrimary,
+  );
+
   /// The "Admin" tag next to the menu logo (A8.1b): Inter 12/600.
   static const TextStyle adminBrandTag = TextStyle(
     fontFamily: fontFamilyBody,

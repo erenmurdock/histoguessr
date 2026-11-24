@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import 'canvas_backdrop.dart';
 import 'image_processor.dart';
 import 'upload_rules.dart';
 
@@ -101,8 +102,15 @@ class BrowserImageProcessor implements ImageProcessor {
     ) as web.OffscreenCanvasRenderingContext2D;
     ctx
       ..imageSmoothingEnabled = true
-      ..imageSmoothingQuality = 'high'
-      ..drawImage(src, 0, 0, w, h);
+      ..imageSmoothingQuality = 'high';
+    // Transparent PNG pixels are flattened onto white (A8.3c).
+    drawOnWhite(
+      setFillColor: (c) => ctx.fillStyle = c.toJS,
+      fillRect: (x, y, fw, fh) => ctx.fillRect(x, y, fw, fh),
+      draw: () => ctx.drawImage(src, 0, 0, w, h),
+      width: w,
+      height: h,
+    );
     return canvas;
   }
 

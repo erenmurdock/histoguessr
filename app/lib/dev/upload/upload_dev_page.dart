@@ -18,7 +18,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/upload/upload_error.dart';
 import '../../l10n/admin_l10n.dart';
 import '../../l10n/app_localizations.dart';
-import 'file_pick.dart';
+import '../../core/upload/file_pick.dart';
 
 class UploadDevBootstrap extends StatefulWidget {
   const UploadDevBootstrap({super.key});
