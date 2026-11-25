@@ -3133,7 +3133,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminFormTimeDescription.
   ///
   /// In tr, this message translates to:
-  /// **'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)'**
+  /// **'MÖ yıllar astronomik sayıyla girilir: MÖ 1 = 0, MÖ 500 = −499.'**
   String get adminFormTimeDescription;
 
   /// No description provided for @adminFormFieldTitle.
@@ -4036,11 +4036,485 @@ abstract class AppLocalizations {
   /// **'En fazla 10 etiket olabilir.'**
   String get adminFormIssueTagsTooMany;
 
+  /// No description provided for @adminFormIssueLicenseNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu lisans kabul edilmiyor (Public Domain, CC0, CC BY, CC BY-SA).'**
+  String get adminFormIssueLicenseNotAllowed;
+
   /// No description provided for @adminFormAnswerInvalid.
   ///
   /// In tr, this message translates to:
   /// **'Cevap kaydedilmedi: {parts} geçersiz.'**
   String adminFormAnswerInvalid(String parts);
+
+  /// No description provided for @adminBulkOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu içe aktar'**
+  String get adminBulkOpen;
+
+  /// No description provided for @adminBulkTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu içe aktar'**
+  String get adminBulkTitle;
+
+  /// No description provided for @adminBulkBreadcrumb.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu içe aktar'**
+  String get adminBulkBreadcrumb;
+
+  /// No description provided for @adminBulkIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir CSV dosyası ve görseller seç. Satırlar TASLAK olarak eklenir; yayın her zaman görselin kendi formundan yapılır.'**
+  String get adminBulkIntro;
+
+  /// No description provided for @adminBulkHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem ve bölge için veritabanı kodunu ya da görünen adı (Türkçe/İngilizce) yazabilirsin. Dosya adı \"file\" sütunuyla eşleşir (büyük/küçük harf fark etmez). Etiketler \"|\" ile ayrılır. Tek seferde en çok 100 satır ve 100 görsel.'**
+  String get adminBulkHelp;
+
+  /// No description provided for @adminBulkStepCsv.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. CSV dosyası'**
+  String get adminBulkStepCsv;
+
+  /// No description provided for @adminBulkPickCsv.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV seç'**
+  String get adminBulkPickCsv;
+
+  /// No description provided for @adminBulkStepFiles.
+  ///
+  /// In tr, this message translates to:
+  /// **'2. Görsel dosyaları'**
+  String get adminBulkStepFiles;
+
+  /// No description provided for @adminBulkPickFiles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselleri seç'**
+  String get adminBulkPickFiles;
+
+  /// No description provided for @adminBulkTemplate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş şablon CSV indir'**
+  String get adminBulkTemplate;
+
+  /// No description provided for @adminBulkCsvChosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV: {name}'**
+  String adminBulkCsvChosen(String name);
+
+  /// No description provided for @adminBulkFilesChosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Görsel seçilmedi} =1{1 görsel seçildi} other{{count} görsel seçildi}}'**
+  String adminBulkFilesChosen(int count);
+
+  /// No description provided for @adminBulkMeasuring.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel boyutları okunuyor…'**
+  String get adminBulkMeasuring;
+
+  /// No description provided for @adminBulkPoolLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mükerrer kontrolü için havuz taranıyor…'**
+  String get adminBulkPoolLoading;
+
+  /// No description provided for @adminBulkPoolPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'Havuz kısmen tarandı (ilk 5.000 kayıt); mükerrer kontrolü eksik olabilir.'**
+  String get adminBulkPoolPartial;
+
+  /// No description provided for @adminBulkPoolFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Havuz taranamadı; mükerrer kontrolü yapılmıyor.'**
+  String get adminBulkPoolFailed;
+
+  /// No description provided for @adminBulkLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem ve bölge listesi okunamadı; CSV çözümlenemedi. Tekrar dene.'**
+  String get adminBulkLoadFailed;
+
+  /// No description provided for @adminBulkProblemNotUtf8.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV UTF-8 olarak okunamadı. Dosyayı UTF-8 olarak kaydet.'**
+  String get adminBulkProblemNotUtf8;
+
+  /// No description provided for @adminBulkProblemMalformed.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV biçimi bozuk (kapanmayan ya da yersiz tırnak).'**
+  String get adminBulkProblemMalformed;
+
+  /// No description provided for @adminBulkProblemNoHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV boş: başlık satırı yok.'**
+  String get adminBulkProblemNoHeader;
+
+  /// No description provided for @adminBulkProblemFileColumn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık satırında \"file\" sütunu yok.'**
+  String get adminBulkProblemFileColumn;
+
+  /// No description provided for @adminBulkProblemDuplicateColumn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık satırında aynı sütun birden çok kez var.'**
+  String get adminBulkProblemDuplicateColumn;
+
+  /// No description provided for @adminBulkProblemTooManyRows.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV\'de en çok 100 satır olabilir; dosyayı gruplara böl.'**
+  String get adminBulkProblemTooManyRows;
+
+  /// No description provided for @adminBulkProblemTooManyFiles.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok 100 görsel seçilebilir; gruplara böl.'**
+  String get adminBulkProblemTooManyFiles;
+
+  /// No description provided for @adminBulkProblemNoRows.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV\'de veri satırı yok.'**
+  String get adminBulkProblemNoRows;
+
+  /// No description provided for @adminBulkUnknownColumns.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen sütunlar yok sayıldı: {columns}'**
+  String adminBulkUnknownColumns(String columns);
+
+  /// No description provided for @adminBulkUnusedFiles.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV\'de adı geçmeyen {count} görsel var: {names}'**
+  String adminBulkUnusedFiles(int count, String names);
+
+  /// No description provided for @adminBulkSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ready} hazır · {warnings} uyarı · {errors} hata'**
+  String adminBulkSummary(int ready, int warnings, int errors);
+
+  /// No description provided for @adminBulkStatusReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get adminBulkStatusReady;
+
+  /// No description provided for @adminBulkStatusWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyarı'**
+  String get adminBulkStatusWarning;
+
+  /// No description provided for @adminBulkStatusError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata'**
+  String get adminBulkStatusError;
+
+  /// No description provided for @adminBulkStatusRunning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor'**
+  String get adminBulkStatusRunning;
+
+  /// No description provided for @adminBulkStatusAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi'**
+  String get adminBulkStatusAdded;
+
+  /// No description provided for @adminBulkStatusFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get adminBulkStatusFailed;
+
+  /// No description provided for @adminBulkColRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Satır'**
+  String get adminBulkColRow;
+
+  /// No description provided for @adminBulkColFile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya'**
+  String get adminBulkColFile;
+
+  /// No description provided for @adminBulkColTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İç başlık'**
+  String get adminBulkColTitle;
+
+  /// No description provided for @adminBulkColStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get adminBulkColStatus;
+
+  /// No description provided for @adminBulkColDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntı'**
+  String get adminBulkColDetails;
+
+  /// No description provided for @adminBulkSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsini seç'**
+  String get adminBulkSelectAll;
+
+  /// No description provided for @adminBulkStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 satırı taslak olarak ekle} other{{count} satırı taslak olarak ekle}}'**
+  String adminBulkStart(int count);
+
+  /// No description provided for @adminBulkCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get adminBulkCancel;
+
+  /// No description provided for @adminBulkCancelling.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durduruluyor… (süren satır biter)'**
+  String get adminBulkCancelling;
+
+  /// No description provided for @adminBulkReport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor CSV\'si indir'**
+  String get adminBulkReport;
+
+  /// No description provided for @adminBulkOpenImage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get adminBulkOpenImage;
+
+  /// No description provided for @adminBulkProgressLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçe aktarma ilerlemesi'**
+  String get adminBulkProgressLabel;
+
+  /// No description provided for @adminBulkProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total}'**
+  String adminBulkProgress(int done, int total);
+
+  /// No description provided for @adminBulkFinished.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} eklendi, {failed} başarısız.'**
+  String adminBulkFinished(int done, int failed);
+
+  /// No description provided for @adminBulkStopLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.'**
+  String get adminBulkStopLimit;
+
+  /// No description provided for @adminBulkStopAuth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum ya da yönetici doğrulaması düştü. Yeniden giriş yapıp devam et.'**
+  String get adminBulkStopAuth;
+
+  /// No description provided for @adminBulkOrphan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya yüklendi ama kayıt oluşmadı (öksüz yükleme).'**
+  String get adminBulkOrphan;
+
+  /// No description provided for @adminBulkLeaveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İçe aktarma sürüyor'**
+  String get adminBulkLeaveTitle;
+
+  /// No description provided for @adminBulkLeaveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi çıkarsan sıradaki satırlar eklenmez.'**
+  String get adminBulkLeaveBody;
+
+  /// No description provided for @adminBulkLeave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çık'**
+  String get adminBulkLeave;
+
+  /// No description provided for @adminBulkStay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kal'**
+  String get adminBulkStay;
+
+  /// No description provided for @adminBulkSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya indirilemedi.'**
+  String get adminBulkSaveFailed;
+
+  /// No description provided for @adminBulkIssueFileMissingCell.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya adı boş.'**
+  String get adminBulkIssueFileMissingCell;
+
+  /// No description provided for @adminBulkIssueFileNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ada sahip bir görsel seçilmedi.'**
+  String get adminBulkIssueFileNotFound;
+
+  /// No description provided for @adminBulkIssueFileAmbiguous.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla birden çok görsel seçildi.'**
+  String get adminBulkIssueFileAmbiguous;
+
+  /// No description provided for @adminBulkIssueFileDuplicate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosya CSV\'de başka bir satırda da var.'**
+  String get adminBulkIssueFileDuplicate;
+
+  /// No description provided for @adminBulkIssueUnknownEra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen dönem (kod ya da görünen ad yaz).'**
+  String get adminBulkIssueUnknownEra;
+
+  /// No description provided for @adminBulkIssueUnknownRegion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen bölge (kod ya da görünen ad yaz).'**
+  String get adminBulkIssueUnknownRegion;
+
+  /// No description provided for @adminBulkIssueInvalidKind.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"kind\" real ya da ai olmalı.'**
+  String get adminBulkIssueInvalidKind;
+
+  /// No description provided for @adminBulkIssueInvalidBoolean.
+  ///
+  /// In tr, this message translates to:
+  /// **'true ya da false (ya da boş) olmalı.'**
+  String get adminBulkIssueInvalidBoolean;
+
+  /// No description provided for @adminBulkIssueInvalidTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz etiket (2–32 karakter olmalı).'**
+  String get adminBulkIssueInvalidTag;
+
+  /// No description provided for @adminBulkIssueTooSmall.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok küçük ({size}): uzun kenar en az 1000 piksel olmalı.'**
+  String adminBulkIssueTooSmall(String size);
+
+  /// No description provided for @adminBulkIssueSourceTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya 50 MB\'tan büyük.'**
+  String get adminBulkIssueSourceTooLarge;
+
+  /// No description provided for @adminBulkIssueBelowPublish.
+  ///
+  /// In tr, this message translates to:
+  /// **'{size}: yayın için uzun kenar 1600 piksel olmalı.'**
+  String adminBulkIssueBelowPublish(String size);
+
+  /// No description provided for @adminBulkIssueRatio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunun 3:2 çerçevesinde kırpılır, yaklaşık %{percent} görünür.'**
+  String adminBulkIssueRatio(String percent);
+
+  /// No description provided for @adminBulkIssueSizeUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boyut okunamadı; kontrol yükleme sırasında yapılır.'**
+  String get adminBulkIssueSizeUnknown;
+
+  /// No description provided for @adminBulkIssueAnswerIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap eksik: yalnız taslak alanları eklenir. Eksik: {columns}'**
+  String adminBulkIssueAnswerIncomplete(String columns);
+
+  /// No description provided for @adminBulkIssueIgnoredAi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek görselde AI alanları yok sayılır: {columns}'**
+  String adminBulkIssueIgnoredAi(String columns);
+
+  /// No description provided for @adminBulkIssueIgnoredSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI görselde kaynak alanları yok sayılır: {columns}'**
+  String adminBulkIssueIgnoredSource(String columns);
+
+  /// No description provided for @adminBulkIssuePoolTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Havuzda aynı iç başlık var.'**
+  String get adminBulkIssuePoolTitle;
+
+  /// No description provided for @adminBulkIssuePoolUrl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Havuzda aynı kaynak bağlantısı var.'**
+  String get adminBulkIssuePoolUrl;
+
+  /// No description provided for @adminBulkIssueCsvTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu iç başlık CSV\'de başka bir satırda da var.'**
+  String get adminBulkIssueCsvTitle;
+
+  /// No description provided for @adminBulkIssueCsvUrl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kaynak bağlantısı CSV\'de başka bir satırda da var.'**
+  String get adminBulkIssueCsvUrl;
+
+  /// No description provided for @adminBulkColumnLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{column}: {text}'**
+  String adminBulkColumnLine(String column, String text);
 }
 
 class _AppLocalizationsDelegate

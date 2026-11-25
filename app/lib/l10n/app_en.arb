@@ -862,19 +862,7 @@
   "adminPagePrev": "Previous",
   "adminPageNext": "Next",
   "adminPageRange": "{from}–{to} of {total}",
-  "@adminPageRange": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@adminPageRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}, "total": {"type": "int"}}},
   "adminStatPublished": "Published / target",
   "adminStatReview": "In review",
   "adminStatDraft": "Draft",
@@ -920,13 +908,7 @@
   "adminMfaErrorUnknown": "The verification could not be completed. Try again in a moment.",
   "adminMfaSetupFailed": "Setup could not be started.",
   "adminMfaLocked": "You can try again in {seconds} s",
-  "@adminMfaLocked": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
+  "@adminMfaLocked": {"placeholders": {"seconds": {"type": "int"}}},
   "guessMobileTabWhen": "When?",
   "guessMobileTabWhere": "Where?",
   "guessMobileTabsSemantic": "Guess tabs",
@@ -934,61 +916,61 @@
   "guessMobileMapHint": "Pinch to zoom, tap to drop a pin",
   "guessMobileMapHintWithPin": "Pinch to zoom, tap to drop a pin · {coords}",
   "@guessMobileMapHintWithPin": {
-      "placeholders": {
-        "coords": {
-          "type": "String"
-        }
+    "placeholders": {
+      "coords": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessMobileHintsButton": "Hints",
   "guessMobileHintsButtonCount": "Hints, {count} revealed",
   "@guessMobileHintsButtonCount": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
-    },
+    }
+  },
   "guessHintsSheetTitle": "Hints",
   "guessHintsSheetEmpty": "You have not revealed a hint yet. Each hint costs {points} points.",
   "@guessHintsSheetEmpty": {
-      "placeholders": {
-        "points": {
-          "type": "String"
-        }
+    "placeholders": {
+      "points": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessHintsSheetNone": "You did not reveal a hint this round.",
   "guessHintsSheetNext": "Reveal next hint",
   "guessHintsSheetNextCost": "−{points} points",
   "@guessHintsSheetNextCost": {
-      "placeholders": {
-        "points": {
-          "type": "String"
-        }
+    "placeholders": {
+      "points": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessHintsSheetClose": "Close hints",
   "guessMobileTimeLabel": "Time",
   "guessMobilePlaceLabel": "Location",
   "guessMobileYearsOff": "{count, plural, =1{1 year off} other{{count} years off}}",
   "@guessMobileYearsOff": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
-    },
+    }
+  },
   "guessMobileYearExact": "Exact hit",
   "guessMobileYearInRange": "In range",
   "guessMobileKm": "{km} km",
   "@guessMobileKm": {
-      "placeholders": {
-        "km": {
-          "type": "String"
-        }
+    "placeholders": {
+      "km": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessMobileHintPenaltyLabel": "Hint",
   "adminFormTitleNew": "New image",
   "adminFormBreadcrumbLabel": "Page path",
@@ -1000,7 +982,7 @@
   "adminFormSectionBasics": "Basics",
   "adminFormSectionTime": "Time",
   "adminFormSectionSource": "Source and licence",
-  "adminFormTimeDescription": "BC years are entered as negative numbers (500 BC = −500)",
+  "adminFormTimeDescription": "BC years are entered as astronomical numbers: 1 BC = 0, 500 BC = −499.",
   "adminFormFieldTitle": "Title",
   "adminFormFieldTitleHelp": "Players do not see it",
   "adminFormFieldKind": "Image type",
@@ -1159,6 +1141,100 @@
   "adminFormIssueHintIncomplete": "Every hint card you start needs all four fields (title and text, TR and EN).",
   "adminFormIssueHintGap": "Fill the hint cards in order; do not leave an empty card before a filled one.",
   "adminFormIssueTagsTooMany": "At most 10 tags.",
+  "adminFormIssueLicenseNotAllowed": "This licence is not accepted (Public Domain, CC0, CC BY, CC BY-SA).",
   "adminFormAnswerInvalid": "The answer was not saved: {parts} invalid.",
-  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}}
+  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}},
+  "adminBulkOpen": "Bulk import",
+  "adminBulkTitle": "Bulk import",
+  "adminBulkBreadcrumb": "Bulk import",
+  "adminBulkIntro": "Choose a CSV file and the images. Rows are added as DRAFTS; publishing is always done from the image form.",
+  "adminBulkHelp": "For era and region you can type the database code or the shown name (Turkish or English). The file name matches the \"file\" column (case does not matter). Separate tags with \"|\". At most 100 rows and 100 images at a time.",
+  "adminBulkStepCsv": "1. CSV file",
+  "adminBulkPickCsv": "Choose CSV",
+  "adminBulkStepFiles": "2. Image files",
+  "adminBulkPickFiles": "Choose images",
+  "adminBulkTemplate": "Download blank CSV template",
+  "adminBulkCsvChosen": "CSV: {name}",
+  "@adminBulkCsvChosen": {"placeholders": {"name": {"type": "String"}}},
+  "adminBulkFilesChosen": "{count, plural, =0{No images chosen} =1{1 image chosen} other{{count} images chosen}}",
+  "@adminBulkFilesChosen": {"placeholders": {"count": {"type": "int"}}},
+  "adminBulkMeasuring": "Reading image sizes…",
+  "adminBulkPoolLoading": "Scanning the pool for duplicates…",
+  "adminBulkPoolPartial": "The pool was only partly scanned (first 5,000 records); the duplicate check may miss some.",
+  "adminBulkPoolFailed": "The pool could not be scanned; duplicates are not checked.",
+  "adminBulkLoadFailed": "The era and region lists could not be read, so the CSV was not analysed. Try again.",
+  "adminBulkProblemNotUtf8": "The CSV could not be read as UTF-8. Save the file as UTF-8.",
+  "adminBulkProblemMalformed": "The CSV is malformed (an unclosed or misplaced quote).",
+  "adminBulkProblemNoHeader": "The CSV is empty: there is no header row.",
+  "adminBulkProblemFileColumn": "The header row has no \"file\" column.",
+  "adminBulkProblemDuplicateColumn": "The header row repeats a column.",
+  "adminBulkProblemTooManyRows": "The CSV can have at most 100 rows; split the file into groups.",
+  "adminBulkProblemTooManyFiles": "At most 100 images can be chosen; split them into groups.",
+  "adminBulkProblemNoRows": "The CSV has no data rows.",
+  "adminBulkUnknownColumns": "Unknown columns were ignored: {columns}",
+  "@adminBulkUnknownColumns": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkUnusedFiles": "{count} chosen images are not named in the CSV: {names}",
+  "@adminBulkUnusedFiles": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "adminBulkSummary": "{ready} ready · {warnings} warnings · {errors} errors",
+  "@adminBulkSummary": {"placeholders": {"ready": {"type": "int"}, "warnings": {"type": "int"}, "errors": {"type": "int"}}},
+  "adminBulkStatusReady": "Ready",
+  "adminBulkStatusWarning": "Warning",
+  "adminBulkStatusError": "Error",
+  "adminBulkStatusRunning": "Uploading",
+  "adminBulkStatusAdded": "Added",
+  "adminBulkStatusFailed": "Failed",
+  "adminBulkColRow": "Row",
+  "adminBulkColFile": "File",
+  "adminBulkColTitle": "Internal title",
+  "adminBulkColStatus": "Status",
+  "adminBulkColDetails": "Details",
+  "adminBulkSelectAll": "Select all",
+  "adminBulkStart": "{count, plural, =1{Add 1 row as a draft} other{Add {count} rows as drafts}}",
+  "@adminBulkStart": {"placeholders": {"count": {"type": "int"}}},
+  "adminBulkCancel": "Cancel",
+  "adminBulkCancelling": "Stopping… (the current row finishes)",
+  "adminBulkReport": "Download report CSV",
+  "adminBulkOpenImage": "Open",
+  "adminBulkProgressLabel": "Import progress",
+  "adminBulkProgress": "{done} / {total}",
+  "@adminBulkProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "adminBulkFinished": "{done} added, {failed} failed.",
+  "@adminBulkFinished": {"placeholders": {"done": {"type": "int"}, "failed": {"type": "int"}}},
+  "adminBulkStopLimit": "The upload limit is reached (60 per hour). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.",
+  "adminBulkStopAuth": "The session or admin verification dropped. Sign in again and continue.",
+  "adminBulkOrphan": "The file was uploaded but no record was created (orphan upload).",
+  "adminBulkLeaveTitle": "The import is running",
+  "adminBulkLeaveBody": "If you leave now the remaining rows are not added.",
+  "adminBulkLeave": "Leave",
+  "adminBulkStay": "Stay",
+  "adminBulkSaveFailed": "The file could not be downloaded.",
+  "adminBulkIssueFileMissingCell": "The file name is empty.",
+  "adminBulkIssueFileNotFound": "No chosen image has this name.",
+  "adminBulkIssueFileAmbiguous": "More than one chosen image has this name.",
+  "adminBulkIssueFileDuplicate": "This file is named in another CSV row too.",
+  "adminBulkIssueUnknownEra": "Unknown era (type the code or the shown name).",
+  "adminBulkIssueUnknownRegion": "Unknown region (type the code or the shown name).",
+  "adminBulkIssueInvalidKind": "\"kind\" must be real or ai.",
+  "adminBulkIssueInvalidBoolean": "Must be true or false (or empty).",
+  "adminBulkIssueInvalidTag": "Invalid tag (2–32 characters).",
+  "adminBulkIssueTooSmall": "Too small ({size}): the long side must be at least 1000 pixels.",
+  "@adminBulkIssueTooSmall": {"placeholders": {"size": {"type": "String"}}},
+  "adminBulkIssueSourceTooLarge": "The file is larger than 50 MB.",
+  "adminBulkIssueBelowPublish": "{size}: publishing needs a long side of 1600 pixels.",
+  "@adminBulkIssueBelowPublish": {"placeholders": {"size": {"type": "String"}}},
+  "adminBulkIssueRatio": "Cropped in the game's 3:2 frame, about {percent}% stays visible.",
+  "@adminBulkIssueRatio": {"placeholders": {"percent": {"type": "String"}}},
+  "adminBulkIssueSizeUnknown": "The size could not be read; it is checked while uploading.",
+  "adminBulkIssueAnswerIncomplete": "The answer is incomplete: only the draft fields are added. Missing: {columns}",
+  "@adminBulkIssueAnswerIncomplete": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssueIgnoredAi": "AI fields are ignored on a real photo: {columns}",
+  "@adminBulkIssueIgnoredAi": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssueIgnoredSource": "Source fields are ignored on an AI image: {columns}",
+  "@adminBulkIssueIgnoredSource": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssuePoolTitle": "The pool already has this internal title.",
+  "adminBulkIssuePoolUrl": "The pool already has this source link.",
+  "adminBulkIssueCsvTitle": "This internal title is in another CSV row too.",
+  "adminBulkIssueCsvUrl": "This source link is in another CSV row too.",
+  "adminBulkColumnLine": "{column}: {text}",
+  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}}
 }

@@ -65,7 +65,7 @@ Fontlar: başlıklar Fraunces 700, geri kalan Inter.
 ## 6. Bölümler (kanvastaki sıra)
 
 1. **Temel bilgiler**: Başlık ("oyuncu görmez"), Görsel türü (Gerçek fotoğraf / AI canlandırma segmenti), Dönem (select), Bölge (select).
-2. **Zaman**: sağ açıklama "MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)"; En erken yıl / En geç yıl; altında canlı bilgi kutusu: "Tolerans k", "Aralık içi", "5 yıl dışarıda", "20 yıl dışarıda" puanları.
+2. **Zaman**: sağ açıklama "MÖ yıllar astronomik sayıyla girilir: MÖ 1 = 0, MÖ 500 = −499."; En erken yıl / En geç yıl; altında canlı bilgi kutusu: "Tolerans k", "Aralık içi", "5 yıl dışarıda", "20 yıl dışarıda" puanları.
 3. **Konum**: solda harita (oran 11:6, radius 10, kenar #5A4527; flex 1 1 280), sağda (flex 1 1 200) Enlem/Boylam (2 sütun, gap 8, padding 10), "Kabul yarıçapı: N km" kaydırıcısı (1–100) ve yardım metni. Haritada pin vurgu rengi, yarıçap dairesi vurgu %20 dolgu + 1 px kenar.
 4. **Kaynak ve lisans**: tür = gerçek ise: Kaynak bağlantısı (2 sütun kaplar), Eser sahibi, Lisans (select). Tür = AI ise: Model, Üretim tarihi, Prompt (textarea, 3 satır), "Tarihsel kontrol (yayından önce zorunlu)" fieldset'i (3 onay: kıyafet / mimari / araç-eşya-yazı).
 5. **İpucu kartları**: sağ açıklama "Sonuç ekranında gösterilir"; 3 sütun; her kart: etiket 12/600 #B5A88F, başlık input (yükseklik 40, radius 8, 13/600), açıklama textarea (2 satır, radius 8, kenar #3A3127, 13/500 #CFC4AE).

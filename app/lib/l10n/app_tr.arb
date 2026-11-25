@@ -876,19 +876,7 @@
   "adminPagePrev": "Önceki",
   "adminPageNext": "Sonraki",
   "adminPageRange": "{from}–{to} / {total}",
-  "@adminPageRange": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@adminPageRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}, "total": {"type": "int"}}},
   "adminStatPublished": "Yayında / hedef",
   "adminStatReview": "Kontrolde",
   "adminStatDraft": "Taslak",
@@ -934,13 +922,7 @@
   "adminMfaErrorUnknown": "Doğrulama tamamlanamadı. Biraz sonra tekrar dene.",
   "adminMfaSetupFailed": "Kurulum başlatılamadı.",
   "adminMfaLocked": "{seconds} sn sonra tekrar deneyebilirsin",
-  "@adminMfaLocked": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
+  "@adminMfaLocked": {"placeholders": {"seconds": {"type": "int"}}},
   "guessMobileTabWhen": "Ne zaman?",
   "guessMobileTabWhere": "Nerede?",
   "guessMobileTabsSemantic": "Tahmin sekmeleri",
@@ -948,61 +930,61 @@
   "guessMobileMapHint": "İki parmakla yakınlaştır, dokunarak iğne bırak",
   "guessMobileMapHintWithPin": "İki parmakla yakınlaştır, dokunarak iğne bırak · {coords}",
   "@guessMobileMapHintWithPin": {
-      "placeholders": {
-        "coords": {
-          "type": "String"
-        }
+    "placeholders": {
+      "coords": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessMobileHintsButton": "İpuçları",
   "guessMobileHintsButtonCount": "İpuçları, {count} ipucu açık",
   "@guessMobileHintsButtonCount": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
-    },
+    }
+  },
   "guessHintsSheetTitle": "İpuçları",
   "guessHintsSheetEmpty": "Henüz ipucu açmadın. Her ipucu {points} puana mal olur.",
   "@guessHintsSheetEmpty": {
-      "placeholders": {
-        "points": {
-          "type": "String"
-        }
+    "placeholders": {
+      "points": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessHintsSheetNone": "Bu turda ipucu açmadın.",
   "guessHintsSheetNext": "Sonraki ipucunu aç",
   "guessHintsSheetNextCost": "−{points} puan",
   "@guessHintsSheetNextCost": {
-      "placeholders": {
-        "points": {
-          "type": "String"
-        }
+    "placeholders": {
+      "points": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessHintsSheetClose": "İpuçlarını kapat",
   "guessMobileTimeLabel": "Zaman",
   "guessMobilePlaceLabel": "Konum",
   "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
   "@guessMobileYearsOff": {
-      "placeholders": {
-        "count": {
-          "type": "int"
-        }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
-    },
+    }
+  },
   "guessMobileYearExact": "Tam isabet",
   "guessMobileYearInRange": "Aralıkta",
   "guessMobileKm": "{km} km",
   "@guessMobileKm": {
-      "placeholders": {
-        "km": {
-          "type": "String"
-        }
+    "placeholders": {
+      "km": {
+        "type": "String"
       }
-    },
+    }
+  },
   "guessMobileHintPenaltyLabel": "İpucu",
   "adminFormTitleNew": "Yeni görsel",
   "adminFormBreadcrumbLabel": "Sayfa yolu",
@@ -1014,7 +996,7 @@
   "adminFormSectionBasics": "Temel bilgiler",
   "adminFormSectionTime": "Zaman",
   "adminFormSectionSource": "Kaynak ve lisans",
-  "adminFormTimeDescription": "MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)",
+  "adminFormTimeDescription": "MÖ yıllar astronomik sayıyla girilir: MÖ 1 = 0, MÖ 500 = −499.",
   "adminFormFieldTitle": "Başlık",
   "adminFormFieldTitleHelp": "Oyuncu görmez",
   "adminFormFieldKind": "Görsel türü",
@@ -1173,6 +1155,100 @@
   "adminFormIssueHintIncomplete": "Başladığın her ipucu kartında dört alan da dolu olmalı (başlık ve açıklama, TR ve EN).",
   "adminFormIssueHintGap": "İpucu kartlarını sırayla doldur; boş kartın ardına kart koyma.",
   "adminFormIssueTagsTooMany": "En fazla 10 etiket olabilir.",
+  "adminFormIssueLicenseNotAllowed": "Bu lisans kabul edilmiyor (Public Domain, CC0, CC BY, CC BY-SA).",
   "adminFormAnswerInvalid": "Cevap kaydedilmedi: {parts} geçersiz.",
-  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}}
+  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}},
+  "adminBulkOpen": "Toplu içe aktar",
+  "adminBulkTitle": "Toplu içe aktar",
+  "adminBulkBreadcrumb": "Toplu içe aktar",
+  "adminBulkIntro": "Bir CSV dosyası ve görseller seç. Satırlar TASLAK olarak eklenir; yayın her zaman görselin kendi formundan yapılır.",
+  "adminBulkHelp": "Dönem ve bölge için veritabanı kodunu ya da görünen adı (Türkçe/İngilizce) yazabilirsin. Dosya adı \"file\" sütunuyla eşleşir (büyük/küçük harf fark etmez). Etiketler \"|\" ile ayrılır. Tek seferde en çok 100 satır ve 100 görsel.",
+  "adminBulkStepCsv": "1. CSV dosyası",
+  "adminBulkPickCsv": "CSV seç",
+  "adminBulkStepFiles": "2. Görsel dosyaları",
+  "adminBulkPickFiles": "Görselleri seç",
+  "adminBulkTemplate": "Boş şablon CSV indir",
+  "adminBulkCsvChosen": "CSV: {name}",
+  "@adminBulkCsvChosen": {"placeholders": {"name": {"type": "String"}}},
+  "adminBulkFilesChosen": "{count, plural, =0{Görsel seçilmedi} =1{1 görsel seçildi} other{{count} görsel seçildi}}",
+  "@adminBulkFilesChosen": {"placeholders": {"count": {"type": "int"}}},
+  "adminBulkMeasuring": "Görsel boyutları okunuyor…",
+  "adminBulkPoolLoading": "Mükerrer kontrolü için havuz taranıyor…",
+  "adminBulkPoolPartial": "Havuz kısmen tarandı (ilk 5.000 kayıt); mükerrer kontrolü eksik olabilir.",
+  "adminBulkPoolFailed": "Havuz taranamadı; mükerrer kontrolü yapılmıyor.",
+  "adminBulkLoadFailed": "Dönem ve bölge listesi okunamadı; CSV çözümlenemedi. Tekrar dene.",
+  "adminBulkProblemNotUtf8": "CSV UTF-8 olarak okunamadı. Dosyayı UTF-8 olarak kaydet.",
+  "adminBulkProblemMalformed": "CSV biçimi bozuk (kapanmayan ya da yersiz tırnak).",
+  "adminBulkProblemNoHeader": "CSV boş: başlık satırı yok.",
+  "adminBulkProblemFileColumn": "Başlık satırında \"file\" sütunu yok.",
+  "adminBulkProblemDuplicateColumn": "Başlık satırında aynı sütun birden çok kez var.",
+  "adminBulkProblemTooManyRows": "CSV'de en çok 100 satır olabilir; dosyayı gruplara böl.",
+  "adminBulkProblemTooManyFiles": "En çok 100 görsel seçilebilir; gruplara böl.",
+  "adminBulkProblemNoRows": "CSV'de veri satırı yok.",
+  "adminBulkUnknownColumns": "Bilinmeyen sütunlar yok sayıldı: {columns}",
+  "@adminBulkUnknownColumns": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkUnusedFiles": "CSV'de adı geçmeyen {count} görsel var: {names}",
+  "@adminBulkUnusedFiles": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "adminBulkSummary": "{ready} hazır · {warnings} uyarı · {errors} hata",
+  "@adminBulkSummary": {"placeholders": {"ready": {"type": "int"}, "warnings": {"type": "int"}, "errors": {"type": "int"}}},
+  "adminBulkStatusReady": "Hazır",
+  "adminBulkStatusWarning": "Uyarı",
+  "adminBulkStatusError": "Hata",
+  "adminBulkStatusRunning": "Yükleniyor",
+  "adminBulkStatusAdded": "Eklendi",
+  "adminBulkStatusFailed": "Başarısız",
+  "adminBulkColRow": "Satır",
+  "adminBulkColFile": "Dosya",
+  "adminBulkColTitle": "İç başlık",
+  "adminBulkColStatus": "Durum",
+  "adminBulkColDetails": "Ayrıntı",
+  "adminBulkSelectAll": "Hepsini seç",
+  "adminBulkStart": "{count, plural, =1{1 satırı taslak olarak ekle} other{{count} satırı taslak olarak ekle}}",
+  "@adminBulkStart": {"placeholders": {"count": {"type": "int"}}},
+  "adminBulkCancel": "İptal",
+  "adminBulkCancelling": "Durduruluyor… (süren satır biter)",
+  "adminBulkReport": "Rapor CSV'si indir",
+  "adminBulkOpenImage": "Aç",
+  "adminBulkProgressLabel": "İçe aktarma ilerlemesi",
+  "adminBulkProgress": "{done} / {total}",
+  "@adminBulkProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "adminBulkFinished": "{done} eklendi, {failed} başarısız.",
+  "@adminBulkFinished": {"placeholders": {"done": {"type": "int"}, "failed": {"type": "int"}}},
+  "adminBulkStopLimit": "Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.",
+  "adminBulkStopAuth": "Oturum ya da yönetici doğrulaması düştü. Yeniden giriş yapıp devam et.",
+  "adminBulkOrphan": "Dosya yüklendi ama kayıt oluşmadı (öksüz yükleme).",
+  "adminBulkLeaveTitle": "İçe aktarma sürüyor",
+  "adminBulkLeaveBody": "Şimdi çıkarsan sıradaki satırlar eklenmez.",
+  "adminBulkLeave": "Çık",
+  "adminBulkStay": "Kal",
+  "adminBulkSaveFailed": "Dosya indirilemedi.",
+  "adminBulkIssueFileMissingCell": "Dosya adı boş.",
+  "adminBulkIssueFileNotFound": "Bu ada sahip bir görsel seçilmedi.",
+  "adminBulkIssueFileAmbiguous": "Bu adla birden çok görsel seçildi.",
+  "adminBulkIssueFileDuplicate": "Bu dosya CSV'de başka bir satırda da var.",
+  "adminBulkIssueUnknownEra": "Bilinmeyen dönem (kod ya da görünen ad yaz).",
+  "adminBulkIssueUnknownRegion": "Bilinmeyen bölge (kod ya da görünen ad yaz).",
+  "adminBulkIssueInvalidKind": "\"kind\" real ya da ai olmalı.",
+  "adminBulkIssueInvalidBoolean": "true ya da false (ya da boş) olmalı.",
+  "adminBulkIssueInvalidTag": "Geçersiz etiket (2–32 karakter olmalı).",
+  "adminBulkIssueTooSmall": "Çok küçük ({size}): uzun kenar en az 1000 piksel olmalı.",
+  "@adminBulkIssueTooSmall": {"placeholders": {"size": {"type": "String"}}},
+  "adminBulkIssueSourceTooLarge": "Dosya 50 MB'tan büyük.",
+  "adminBulkIssueBelowPublish": "{size}: yayın için uzun kenar 1600 piksel olmalı.",
+  "@adminBulkIssueBelowPublish": {"placeholders": {"size": {"type": "String"}}},
+  "adminBulkIssueRatio": "Oyunun 3:2 çerçevesinde kırpılır, yaklaşık %{percent} görünür.",
+  "@adminBulkIssueRatio": {"placeholders": {"percent": {"type": "String"}}},
+  "adminBulkIssueSizeUnknown": "Boyut okunamadı; kontrol yükleme sırasında yapılır.",
+  "adminBulkIssueAnswerIncomplete": "Cevap eksik: yalnız taslak alanları eklenir. Eksik: {columns}",
+  "@adminBulkIssueAnswerIncomplete": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssueIgnoredAi": "Gerçek görselde AI alanları yok sayılır: {columns}",
+  "@adminBulkIssueIgnoredAi": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssueIgnoredSource": "AI görselde kaynak alanları yok sayılır: {columns}",
+  "@adminBulkIssueIgnoredSource": {"placeholders": {"columns": {"type": "String"}}},
+  "adminBulkIssuePoolTitle": "Havuzda aynı iç başlık var.",
+  "adminBulkIssuePoolUrl": "Havuzda aynı kaynak bağlantısı var.",
+  "adminBulkIssueCsvTitle": "Bu iç başlık CSV'de başka bir satırda da var.",
+  "adminBulkIssueCsvUrl": "Bu kaynak bağlantısı CSV'de başka bir satırda da var.",
+  "adminBulkColumnLine": "{column}: {text}",
+  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}}
 }

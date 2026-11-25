@@ -43,3 +43,50 @@ Future<PickedFile?> pickImageFile() {
   input.click();
   return completer.future;
 }
+
+/// Hidden `<input type="file">` (optionally `multiple`); the files are kept as
+/// handles and read on demand.
+Future<List<PickedFileHandle>> pickFiles({
+  required String accept,
+  required bool multiple,
+}) {
+  final completer = Completer<List<PickedFileHandle>>();
+  final input = web.HTMLInputElement()
+    ..type = 'file'
+    ..accept = accept
+    ..multiple = multiple;
+
+  input.addEventListener(
+    'change',
+    ((web.Event _) {
+      final list = input.files;
+      final out = <PickedFileHandle>[];
+      if (list != null) {
+        for (var i = 0; i < list.length; i++) {
+          final file = list.item(i);
+          if (file == null) continue;
+          out.add(
+            PickedFileHandle(
+              name: file.name,
+              size: file.size,
+              read: (maxBytes) async {
+                final blob = maxBytes == null ? file : file.slice(0, maxBytes);
+                final buffer = await blob.arrayBuffer().toDart;
+                return buffer.toDart.asUint8List();
+              },
+            ),
+          );
+        }
+      }
+      if (!completer.isCompleted) completer.complete(out);
+    }).toJS,
+  );
+  input.addEventListener(
+    'cancel',
+    ((web.Event _) {
+      if (!completer.isCompleted) completer.complete(const []);
+    }).toJS,
+  );
+  input.click();
+  return completer.future;
+}

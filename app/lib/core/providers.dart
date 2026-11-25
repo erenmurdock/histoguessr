@@ -168,3 +168,13 @@ final imageUploadServiceProvider = Provider<ImageUploadService>(
 final imageFilePickerProvider = Provider<Future<PickedFile?> Function()>(
   (ref) => pickImageFile,
 );
+
+/// Opens the chooser for several images (A8.4 bulk import); tests use a fake.
+final imageFilesPickerProvider =
+    Provider<Future<List<PickedFileHandle>> Function()>(
+      (ref) => pickImageFiles,
+    );
+
+/// Opens the chooser for one CSV file (A8.4 bulk import); tests use a fake.
+final csvFilePickerProvider =
+    Provider<Future<List<PickedFileHandle>> Function()>((ref) => pickCsvFile);

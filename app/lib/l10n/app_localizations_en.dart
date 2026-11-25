@@ -1820,7 +1820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFormTimeDescription =>
-      'BC years are entered as negative numbers (500 BC = −500)';
+      'BC years are entered as astronomical numbers: 1 BC = 0, 500 BC = −499.';
 
   @override
   String get adminFormFieldTitle => 'Title';
@@ -2335,7 +2335,313 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFormIssueTagsTooMany => 'At most 10 tags.';
 
   @override
+  String get adminFormIssueLicenseNotAllowed =>
+      'This licence is not accepted (Public Domain, CC0, CC BY, CC BY-SA).';
+
+  @override
   String adminFormAnswerInvalid(String parts) {
     return 'The answer was not saved: $parts invalid.';
+  }
+
+  @override
+  String get adminBulkOpen => 'Bulk import';
+
+  @override
+  String get adminBulkTitle => 'Bulk import';
+
+  @override
+  String get adminBulkBreadcrumb => 'Bulk import';
+
+  @override
+  String get adminBulkIntro =>
+      'Choose a CSV file and the images. Rows are added as DRAFTS; publishing is always done from the image form.';
+
+  @override
+  String get adminBulkHelp =>
+      'For era and region you can type the database code or the shown name (Turkish or English). The file name matches the \"file\" column (case does not matter). Separate tags with \"|\". At most 100 rows and 100 images at a time.';
+
+  @override
+  String get adminBulkStepCsv => '1. CSV file';
+
+  @override
+  String get adminBulkPickCsv => 'Choose CSV';
+
+  @override
+  String get adminBulkStepFiles => '2. Image files';
+
+  @override
+  String get adminBulkPickFiles => 'Choose images';
+
+  @override
+  String get adminBulkTemplate => 'Download blank CSV template';
+
+  @override
+  String adminBulkCsvChosen(String name) {
+    return 'CSV: $name';
+  }
+
+  @override
+  String adminBulkFilesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images chosen',
+      one: '1 image chosen',
+      zero: 'No images chosen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminBulkMeasuring => 'Reading image sizes…';
+
+  @override
+  String get adminBulkPoolLoading => 'Scanning the pool for duplicates…';
+
+  @override
+  String get adminBulkPoolPartial =>
+      'The pool was only partly scanned (first 5,000 records); the duplicate check may miss some.';
+
+  @override
+  String get adminBulkPoolFailed =>
+      'The pool could not be scanned; duplicates are not checked.';
+
+  @override
+  String get adminBulkLoadFailed =>
+      'The era and region lists could not be read, so the CSV was not analysed. Try again.';
+
+  @override
+  String get adminBulkProblemNotUtf8 =>
+      'The CSV could not be read as UTF-8. Save the file as UTF-8.';
+
+  @override
+  String get adminBulkProblemMalformed =>
+      'The CSV is malformed (an unclosed or misplaced quote).';
+
+  @override
+  String get adminBulkProblemNoHeader =>
+      'The CSV is empty: there is no header row.';
+
+  @override
+  String get adminBulkProblemFileColumn =>
+      'The header row has no \"file\" column.';
+
+  @override
+  String get adminBulkProblemDuplicateColumn =>
+      'The header row repeats a column.';
+
+  @override
+  String get adminBulkProblemTooManyRows =>
+      'The CSV can have at most 100 rows; split the file into groups.';
+
+  @override
+  String get adminBulkProblemTooManyFiles =>
+      'At most 100 images can be chosen; split them into groups.';
+
+  @override
+  String get adminBulkProblemNoRows => 'The CSV has no data rows.';
+
+  @override
+  String adminBulkUnknownColumns(String columns) {
+    return 'Unknown columns were ignored: $columns';
+  }
+
+  @override
+  String adminBulkUnusedFiles(int count, String names) {
+    return '$count chosen images are not named in the CSV: $names';
+  }
+
+  @override
+  String adminBulkSummary(int ready, int warnings, int errors) {
+    return '$ready ready · $warnings warnings · $errors errors';
+  }
+
+  @override
+  String get adminBulkStatusReady => 'Ready';
+
+  @override
+  String get adminBulkStatusWarning => 'Warning';
+
+  @override
+  String get adminBulkStatusError => 'Error';
+
+  @override
+  String get adminBulkStatusRunning => 'Uploading';
+
+  @override
+  String get adminBulkStatusAdded => 'Added';
+
+  @override
+  String get adminBulkStatusFailed => 'Failed';
+
+  @override
+  String get adminBulkColRow => 'Row';
+
+  @override
+  String get adminBulkColFile => 'File';
+
+  @override
+  String get adminBulkColTitle => 'Internal title';
+
+  @override
+  String get adminBulkColStatus => 'Status';
+
+  @override
+  String get adminBulkColDetails => 'Details';
+
+  @override
+  String get adminBulkSelectAll => 'Select all';
+
+  @override
+  String adminBulkStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count rows as drafts',
+      one: 'Add 1 row as a draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminBulkCancel => 'Cancel';
+
+  @override
+  String get adminBulkCancelling => 'Stopping… (the current row finishes)';
+
+  @override
+  String get adminBulkReport => 'Download report CSV';
+
+  @override
+  String get adminBulkOpenImage => 'Open';
+
+  @override
+  String get adminBulkProgressLabel => 'Import progress';
+
+  @override
+  String adminBulkProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String adminBulkFinished(int done, int failed) {
+    return '$done added, $failed failed.';
+  }
+
+  @override
+  String get adminBulkStopLimit =>
+      'The upload limit is reached (60 per hour). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.';
+
+  @override
+  String get adminBulkStopAuth =>
+      'The session or admin verification dropped. Sign in again and continue.';
+
+  @override
+  String get adminBulkOrphan =>
+      'The file was uploaded but no record was created (orphan upload).';
+
+  @override
+  String get adminBulkLeaveTitle => 'The import is running';
+
+  @override
+  String get adminBulkLeaveBody =>
+      'If you leave now the remaining rows are not added.';
+
+  @override
+  String get adminBulkLeave => 'Leave';
+
+  @override
+  String get adminBulkStay => 'Stay';
+
+  @override
+  String get adminBulkSaveFailed => 'The file could not be downloaded.';
+
+  @override
+  String get adminBulkIssueFileMissingCell => 'The file name is empty.';
+
+  @override
+  String get adminBulkIssueFileNotFound => 'No chosen image has this name.';
+
+  @override
+  String get adminBulkIssueFileAmbiguous =>
+      'More than one chosen image has this name.';
+
+  @override
+  String get adminBulkIssueFileDuplicate =>
+      'This file is named in another CSV row too.';
+
+  @override
+  String get adminBulkIssueUnknownEra =>
+      'Unknown era (type the code or the shown name).';
+
+  @override
+  String get adminBulkIssueUnknownRegion =>
+      'Unknown region (type the code or the shown name).';
+
+  @override
+  String get adminBulkIssueInvalidKind => '\"kind\" must be real or ai.';
+
+  @override
+  String get adminBulkIssueInvalidBoolean =>
+      'Must be true or false (or empty).';
+
+  @override
+  String get adminBulkIssueInvalidTag => 'Invalid tag (2–32 characters).';
+
+  @override
+  String adminBulkIssueTooSmall(String size) {
+    return 'Too small ($size): the long side must be at least 1000 pixels.';
+  }
+
+  @override
+  String get adminBulkIssueSourceTooLarge => 'The file is larger than 50 MB.';
+
+  @override
+  String adminBulkIssueBelowPublish(String size) {
+    return '$size: publishing needs a long side of 1600 pixels.';
+  }
+
+  @override
+  String adminBulkIssueRatio(String percent) {
+    return 'Cropped in the game\'s 3:2 frame, about $percent% stays visible.';
+  }
+
+  @override
+  String get adminBulkIssueSizeUnknown =>
+      'The size could not be read; it is checked while uploading.';
+
+  @override
+  String adminBulkIssueAnswerIncomplete(String columns) {
+    return 'The answer is incomplete: only the draft fields are added. Missing: $columns';
+  }
+
+  @override
+  String adminBulkIssueIgnoredAi(String columns) {
+    return 'AI fields are ignored on a real photo: $columns';
+  }
+
+  @override
+  String adminBulkIssueIgnoredSource(String columns) {
+    return 'Source fields are ignored on an AI image: $columns';
+  }
+
+  @override
+  String get adminBulkIssuePoolTitle =>
+      'The pool already has this internal title.';
+
+  @override
+  String get adminBulkIssuePoolUrl => 'The pool already has this source link.';
+
+  @override
+  String get adminBulkIssueCsvTitle =>
+      'This internal title is in another CSV row too.';
+
+  @override
+  String get adminBulkIssueCsvUrl =>
+      'This source link is in another CSV row too.';
+
+  @override
+  String adminBulkColumnLine(String column, String text) {
+    return '$column: $text';
   }
 }
