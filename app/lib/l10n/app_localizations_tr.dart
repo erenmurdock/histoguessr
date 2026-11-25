@@ -1810,7 +1810,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminFormTimeDescription =>
-      'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)';
+      'MÖ yıllar astronomik sayıyla girilir: MÖ 1 = 0, MÖ 500 = −499.';
 
   @override
   String get adminFormFieldTitle => 'Başlık';
@@ -2320,7 +2320,311 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminFormIssueTagsTooMany => 'En fazla 10 etiket olabilir.';
 
   @override
+  String get adminFormIssueLicenseNotAllowed =>
+      'Bu lisans kabul edilmiyor (Public Domain, CC0, CC BY, CC BY-SA).';
+
+  @override
   String adminFormAnswerInvalid(String parts) {
     return 'Cevap kaydedilmedi: $parts geçersiz.';
+  }
+
+  @override
+  String get adminBulkOpen => 'Toplu içe aktar';
+
+  @override
+  String get adminBulkTitle => 'Toplu içe aktar';
+
+  @override
+  String get adminBulkBreadcrumb => 'Toplu içe aktar';
+
+  @override
+  String get adminBulkIntro =>
+      'Bir CSV dosyası ve görseller seç. Satırlar TASLAK olarak eklenir; yayın her zaman görselin kendi formundan yapılır.';
+
+  @override
+  String get adminBulkHelp =>
+      'Dönem ve bölge için veritabanı kodunu ya da görünen adı (Türkçe/İngilizce) yazabilirsin. Dosya adı \"file\" sütunuyla eşleşir (büyük/küçük harf fark etmez). Etiketler \"|\" ile ayrılır. Tek seferde en çok 100 satır ve 100 görsel.';
+
+  @override
+  String get adminBulkStepCsv => '1. CSV dosyası';
+
+  @override
+  String get adminBulkPickCsv => 'CSV seç';
+
+  @override
+  String get adminBulkStepFiles => '2. Görsel dosyaları';
+
+  @override
+  String get adminBulkPickFiles => 'Görselleri seç';
+
+  @override
+  String get adminBulkTemplate => 'Boş şablon CSV indir';
+
+  @override
+  String adminBulkCsvChosen(String name) {
+    return 'CSV: $name';
+  }
+
+  @override
+  String adminBulkFilesChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count görsel seçildi',
+      one: '1 görsel seçildi',
+      zero: 'Görsel seçilmedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminBulkMeasuring => 'Görsel boyutları okunuyor…';
+
+  @override
+  String get adminBulkPoolLoading => 'Mükerrer kontrolü için havuz taranıyor…';
+
+  @override
+  String get adminBulkPoolPartial =>
+      'Havuz kısmen tarandı (ilk 5.000 kayıt); mükerrer kontrolü eksik olabilir.';
+
+  @override
+  String get adminBulkPoolFailed =>
+      'Havuz taranamadı; mükerrer kontrolü yapılmıyor.';
+
+  @override
+  String get adminBulkLoadFailed =>
+      'Dönem ve bölge listesi okunamadı; CSV çözümlenemedi. Tekrar dene.';
+
+  @override
+  String get adminBulkProblemNotUtf8 =>
+      'CSV UTF-8 olarak okunamadı. Dosyayı UTF-8 olarak kaydet.';
+
+  @override
+  String get adminBulkProblemMalformed =>
+      'CSV biçimi bozuk (kapanmayan ya da yersiz tırnak).';
+
+  @override
+  String get adminBulkProblemNoHeader => 'CSV boş: başlık satırı yok.';
+
+  @override
+  String get adminBulkProblemFileColumn =>
+      'Başlık satırında \"file\" sütunu yok.';
+
+  @override
+  String get adminBulkProblemDuplicateColumn =>
+      'Başlık satırında aynı sütun birden çok kez var.';
+
+  @override
+  String get adminBulkProblemTooManyRows =>
+      'CSV\'de en çok 100 satır olabilir; dosyayı gruplara böl.';
+
+  @override
+  String get adminBulkProblemTooManyFiles =>
+      'En çok 100 görsel seçilebilir; gruplara böl.';
+
+  @override
+  String get adminBulkProblemNoRows => 'CSV\'de veri satırı yok.';
+
+  @override
+  String adminBulkUnknownColumns(String columns) {
+    return 'Bilinmeyen sütunlar yok sayıldı: $columns';
+  }
+
+  @override
+  String adminBulkUnusedFiles(int count, String names) {
+    return 'CSV\'de adı geçmeyen $count görsel var: $names';
+  }
+
+  @override
+  String adminBulkSummary(int ready, int warnings, int errors) {
+    return '$ready hazır · $warnings uyarı · $errors hata';
+  }
+
+  @override
+  String get adminBulkStatusReady => 'Hazır';
+
+  @override
+  String get adminBulkStatusWarning => 'Uyarı';
+
+  @override
+  String get adminBulkStatusError => 'Hata';
+
+  @override
+  String get adminBulkStatusRunning => 'Yükleniyor';
+
+  @override
+  String get adminBulkStatusAdded => 'Eklendi';
+
+  @override
+  String get adminBulkStatusFailed => 'Başarısız';
+
+  @override
+  String get adminBulkColRow => 'Satır';
+
+  @override
+  String get adminBulkColFile => 'Dosya';
+
+  @override
+  String get adminBulkColTitle => 'İç başlık';
+
+  @override
+  String get adminBulkColStatus => 'Durum';
+
+  @override
+  String get adminBulkColDetails => 'Ayrıntı';
+
+  @override
+  String get adminBulkSelectAll => 'Hepsini seç';
+
+  @override
+  String adminBulkStart(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count satırı taslak olarak ekle',
+      one: '1 satırı taslak olarak ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminBulkCancel => 'İptal';
+
+  @override
+  String get adminBulkCancelling => 'Durduruluyor… (süren satır biter)';
+
+  @override
+  String get adminBulkReport => 'Rapor CSV\'si indir';
+
+  @override
+  String get adminBulkOpenImage => 'Aç';
+
+  @override
+  String get adminBulkProgressLabel => 'İçe aktarma ilerlemesi';
+
+  @override
+  String adminBulkProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String adminBulkFinished(int done, int failed) {
+    return '$done eklendi, $failed başarısız.';
+  }
+
+  @override
+  String get adminBulkStopLimit =>
+      'Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.';
+
+  @override
+  String get adminBulkStopAuth =>
+      'Oturum ya da yönetici doğrulaması düştü. Yeniden giriş yapıp devam et.';
+
+  @override
+  String get adminBulkOrphan =>
+      'Dosya yüklendi ama kayıt oluşmadı (öksüz yükleme).';
+
+  @override
+  String get adminBulkLeaveTitle => 'İçe aktarma sürüyor';
+
+  @override
+  String get adminBulkLeaveBody => 'Şimdi çıkarsan sıradaki satırlar eklenmez.';
+
+  @override
+  String get adminBulkLeave => 'Çık';
+
+  @override
+  String get adminBulkStay => 'Kal';
+
+  @override
+  String get adminBulkSaveFailed => 'Dosya indirilemedi.';
+
+  @override
+  String get adminBulkIssueFileMissingCell => 'Dosya adı boş.';
+
+  @override
+  String get adminBulkIssueFileNotFound => 'Bu ada sahip bir görsel seçilmedi.';
+
+  @override
+  String get adminBulkIssueFileAmbiguous =>
+      'Bu adla birden çok görsel seçildi.';
+
+  @override
+  String get adminBulkIssueFileDuplicate =>
+      'Bu dosya CSV\'de başka bir satırda da var.';
+
+  @override
+  String get adminBulkIssueUnknownEra =>
+      'Bilinmeyen dönem (kod ya da görünen ad yaz).';
+
+  @override
+  String get adminBulkIssueUnknownRegion =>
+      'Bilinmeyen bölge (kod ya da görünen ad yaz).';
+
+  @override
+  String get adminBulkIssueInvalidKind => '\"kind\" real ya da ai olmalı.';
+
+  @override
+  String get adminBulkIssueInvalidBoolean =>
+      'true ya da false (ya da boş) olmalı.';
+
+  @override
+  String get adminBulkIssueInvalidTag =>
+      'Geçersiz etiket (2–32 karakter olmalı).';
+
+  @override
+  String adminBulkIssueTooSmall(String size) {
+    return 'Çok küçük ($size): uzun kenar en az 1000 piksel olmalı.';
+  }
+
+  @override
+  String get adminBulkIssueSourceTooLarge => 'Dosya 50 MB\'tan büyük.';
+
+  @override
+  String adminBulkIssueBelowPublish(String size) {
+    return '$size: yayın için uzun kenar 1600 piksel olmalı.';
+  }
+
+  @override
+  String adminBulkIssueRatio(String percent) {
+    return 'Oyunun 3:2 çerçevesinde kırpılır, yaklaşık %$percent görünür.';
+  }
+
+  @override
+  String get adminBulkIssueSizeUnknown =>
+      'Boyut okunamadı; kontrol yükleme sırasında yapılır.';
+
+  @override
+  String adminBulkIssueAnswerIncomplete(String columns) {
+    return 'Cevap eksik: yalnız taslak alanları eklenir. Eksik: $columns';
+  }
+
+  @override
+  String adminBulkIssueIgnoredAi(String columns) {
+    return 'Gerçek görselde AI alanları yok sayılır: $columns';
+  }
+
+  @override
+  String adminBulkIssueIgnoredSource(String columns) {
+    return 'AI görselde kaynak alanları yok sayılır: $columns';
+  }
+
+  @override
+  String get adminBulkIssuePoolTitle => 'Havuzda aynı iç başlık var.';
+
+  @override
+  String get adminBulkIssuePoolUrl => 'Havuzda aynı kaynak bağlantısı var.';
+
+  @override
+  String get adminBulkIssueCsvTitle =>
+      'Bu iç başlık CSV\'de başka bir satırda da var.';
+
+  @override
+  String get adminBulkIssueCsvUrl =>
+      'Bu kaynak bağlantısı CSV\'de başka bir satırda da var.';
+
+  @override
+  String adminBulkColumnLine(String column, String text) {
+    return '$column: $text';
   }
 }

@@ -1,4 +1,5 @@
 import '../../../core/api/models/admin_models.dart';
+import 'license_rules.dart';
 
 /// Which input a server error code belongs to (A8.3c); null = shown at the
 /// top of the page.
@@ -547,6 +548,7 @@ enum ImageFormIssue {
   hintIncomplete,
   hintGap,
   tagsTooMany,
+  licenseNotAllowed,
 }
 
 /// Help checks mirroring the server rules (A8.3a): never a replacement.
@@ -600,6 +602,11 @@ Map<ImageFormField, ImageFormIssue> checkImageForm(ImageFormValues v) {
   }
   if (v.license.trim().length > 100) {
     out[ImageFormField.license] = ImageFormIssue.tooLong;
+  } else if (!v.isAi &&
+      v.license.trim().isNotEmpty &&
+      !licenseAllowed(v.license)) {
+    // Same whitelist as the server (A8.4); AI images carry no licence.
+    out[ImageFormField.license] = ImageFormIssue.licenseNotAllowed;
   }
 
   final lat = v.lat.trim();

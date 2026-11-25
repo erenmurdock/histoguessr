@@ -95,7 +95,10 @@ List<AnswerPart> missingAnswerParts(
       out.add(AnswerPart.sourceUrl);
     }
     if (!_textOk(v.author, 300)) out.add(AnswerPart.author);
-    if (!_textOk(v.license, 100)) out.add(AnswerPart.license);
+    if (!_textOk(v.license, 100) ||
+        issues.containsKey(ImageFormField.license)) {
+      out.add(AnswerPart.license);
+    }
   }
   return out;
 }

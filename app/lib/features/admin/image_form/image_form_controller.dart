@@ -6,6 +6,7 @@ import '../../../core/providers.dart';
 import '../../../core/upload/image_upload_api.dart';
 import '../../../core/upload/upload_error.dart';
 import 'image_form_answer.dart';
+import 'image_form_payload.dart';
 import 'image_form_state.dart';
 
 enum ImageFormPhase { loading, ready, uploading, saving, failed }
@@ -259,10 +260,7 @@ class ImageFormController extends Notifier<ImageFormState> {
       if (state.detail == null) {
         d = await api.adminCreateImage(
           uploadId: upload!.uploadId,
-          fields: AdminImageFields({
-            ...values.draftFields().values,
-            ...plan.fields,
-          }),
+          fields: planCreate(values).fields,
         );
       } else {
         d = await api.adminUpdateImage(

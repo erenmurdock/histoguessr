@@ -219,12 +219,25 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     return AdminScaffold(
       sidebar: (horizontal) => _sidebar(l, horizontal),
       title: l.adminImagesTitle,
-      action: AppButton(
-        label: l.adminNewImage,
-        size: AppButtonSize.cta,
-        leadingIcon: LucideIcons.plus,
-        leadingIconColor: AppColors.onAccent,
-        onPressed: () => context.go(AppRoutes.adminImageNew),
+      action: Wrap(
+        spacing: AppSpacing.s12,
+        runSpacing: AppSpacing.s12,
+        children: [
+          AppButton(
+            label: l.adminBulkOpen,
+            variant: AppButtonVariant.secondary,
+            size: AppButtonSize.cta,
+            leadingIcon: LucideIcons.fileUp,
+            onPressed: () => context.go(AppRoutes.adminBulk),
+          ),
+          AppButton(
+            label: l.adminNewImage,
+            size: AppButtonSize.cta,
+            leadingIcon: LucideIcons.plus,
+            leadingIconColor: AppColors.onAccent,
+            onPressed: () => context.go(AppRoutes.adminImageNew),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

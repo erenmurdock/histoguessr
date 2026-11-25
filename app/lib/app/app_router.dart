@@ -5,6 +5,7 @@ import '../core/auth/return_path.dart';
 import '../features/admin/admin_gate.dart';
 import '../features/admin/admin_images_screen.dart';
 import '../features/admin/admin_mfa_screen.dart';
+import '../features/admin/bulk_import/admin_bulk_import_screen.dart';
 import '../features/admin/image_form/admin_image_form_screen.dart';
 import '../features/admin/image_form/image_form_state.dart';
 import '../features/daily/daily_screen.dart';
@@ -39,6 +40,7 @@ abstract final class AppRoutes {
 
   /// Admin image form (A8.3c): a new image, or one by id.
   static const String adminImageNew = '/admin/gorsel/yeni';
+  static const String adminBulk = '/admin/gorsel/toplu';
   static String adminImage(String id) => '/admin/gorsel/$id';
   static String game(String gameId) => '/oyun/$gameId';
 }
@@ -90,6 +92,11 @@ GoRouter buildRouter({
         path: AppRoutes.adminImageNew,
         builder: (context, state) =>
             guarded(const AdminGate(child: AdminImageFormScreen())),
+      ),
+      GoRoute(
+        path: AppRoutes.adminBulk,
+        builder: (context, state) =>
+            guarded(const AdminGate(child: AdminBulkImportScreen())),
       ),
       GoRoute(
         path: '/admin/gorsel/:id',

@@ -156,6 +156,7 @@ extension AdminL10n on AppLocalizations {
     ImageFormIssue.hintIncomplete => adminFormIssueHintIncomplete,
     ImageFormIssue.hintGap => adminFormIssueHintGap,
     ImageFormIssue.tagsTooMany => adminFormIssueTagsTooMany,
+    ImageFormIssue.licenseNotAllowed => adminFormIssueLicenseNotAllowed,
   };
 
   /// Why a typed tag was not added.
