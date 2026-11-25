@@ -1640,9 +1640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminEdit => 'Edit';
 
   @override
-  String get adminEditSoon => 'In A8.3';
-
-  @override
   String get adminRetry => 'Try again';
 
   @override
@@ -1790,4 +1787,555 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessMobileHintPenaltyLabel => 'Hint';
+
+  @override
+  String get adminFormTitleNew => 'New image';
+
+  @override
+  String get adminFormBreadcrumbLabel => 'Page path';
+
+  @override
+  String get adminFormSaveDraft => 'Save as draft';
+
+  @override
+  String get adminFormSaving => 'Saving…';
+
+  @override
+  String get adminFormToReview => 'Send for review';
+
+  @override
+  String get adminFormPublish => 'Publish';
+
+  @override
+  String get adminFormSavedNotice => 'Draft saved.';
+
+  @override
+  String get adminFormSectionBasics => 'Basics';
+
+  @override
+  String get adminFormSectionTime => 'Time';
+
+  @override
+  String get adminFormSectionSource => 'Source and licence';
+
+  @override
+  String get adminFormTimeDescription =>
+      'BC years are entered as negative numbers (500 BC = −500)';
+
+  @override
+  String get adminFormFieldTitle => 'Title';
+
+  @override
+  String get adminFormFieldTitleHelp => 'Players do not see it';
+
+  @override
+  String get adminFormFieldKind => 'Image type';
+
+  @override
+  String get adminFormKindReal => 'Real photograph';
+
+  @override
+  String get adminFormKindAi => 'AI recreation';
+
+  @override
+  String get adminFormFieldEra => 'Era';
+
+  @override
+  String get adminFormFieldRegion => 'Region';
+
+  @override
+  String get adminFormFieldCountry => 'Country';
+
+  @override
+  String get adminFormFieldCountryHelp => 'Two-letter country code, e.g. TR';
+
+  @override
+  String get adminFormSelectHint => 'Select…';
+
+  @override
+  String get adminFormFieldYearMin => 'Earliest year';
+
+  @override
+  String get adminFormFieldYearMax => 'Latest year';
+
+  @override
+  String get adminFormFieldSourceUrl => 'Source link';
+
+  @override
+  String get adminFormFieldSourceName => 'Source name';
+
+  @override
+  String get adminFormFieldAuthor => 'Author';
+
+  @override
+  String get adminFormFieldLicense => 'Licence';
+
+  @override
+  String get adminFormLicenseOther => 'Other…';
+
+  @override
+  String get adminFormFieldLicenseOther => 'Licence name';
+
+  @override
+  String get adminFormPreviewLabel => 'Image preview';
+
+  @override
+  String get adminFormEmptyImage => 'No image chosen yet';
+
+  @override
+  String get adminFormPickImage => 'Choose image';
+
+  @override
+  String get adminFormChangeImage => 'Change image';
+
+  @override
+  String get adminFormPreparing => 'Preparing and uploading…';
+
+  @override
+  String get adminFormChecksTitle => 'File checks';
+
+  @override
+  String get adminFormChecksEmpty => 'Shown here once an image is chosen.';
+
+  @override
+  String get adminFormCheckPassed => 'Passed';
+
+  @override
+  String get adminFormCheckFailed => 'Not passed';
+
+  @override
+  String adminFormCheckSize(int width, int height) {
+    return 'Size: $width × $height px';
+  }
+
+  @override
+  String get adminFormCheckFormat =>
+      'WebP; EXIF, location and colour profile removed';
+
+  @override
+  String get adminFormCheckThumb => 'Thumbnail (480 px) ready';
+
+  @override
+  String adminFormCheckBytes(String full, String thumb) {
+    return 'File size: full $full, thumbnail $thumb';
+  }
+
+  @override
+  String get adminFormCheckDraftMin => 'Long side at least 1000 px for a draft';
+
+  @override
+  String get adminFormCheckPublishMin =>
+      'Long side at least 1600 px to publish';
+
+  @override
+  String get adminFormCoreLocked =>
+      'To change this, archive it and add a new one.';
+
+  @override
+  String get adminFormReload => 'Reload';
+
+  @override
+  String get adminFormUnsavedTitle => 'You have unsaved changes';
+
+  @override
+  String get adminFormUnsavedBody =>
+      'If you leave this page your changes are lost.';
+
+  @override
+  String get adminFormLeave => 'Leave without saving';
+
+  @override
+  String get adminFormStay => 'Stay on page';
+
+  @override
+  String get adminStatusArchived => 'Archived';
+
+  @override
+  String get adminFormToDraft => 'Move to draft';
+
+  @override
+  String get adminFormArchive => 'Archive';
+
+  @override
+  String get adminFormRestore => 'Move to draft (restore)';
+
+  @override
+  String get adminFormPublishCheckTitle => 'Publish check';
+
+  @override
+  String get adminFormPublishCheckStale =>
+      'Based on the saved version; unsaved changes are not counted.';
+
+  @override
+  String get adminPublishProblemArchived => 'Image is not archived';
+
+  @override
+  String get adminPublishProblemAnswer => 'Answer (year, place, source) saved';
+
+  @override
+  String get adminPublishProblemHints => 'Exactly 3 hint cards saved';
+
+  @override
+  String get adminPublishProblemStory => 'Turkish story written';
+
+  @override
+  String get adminPublishProblemResolution => 'Long side at least 1600 px';
+
+  @override
+  String get adminPublishProblemLicense =>
+      'Licence is an allowed one (Public Domain, CC0, CC BY, CC BY-SA)';
+
+  @override
+  String get adminPublishProblemAiChecks =>
+      'All three historical checks ticked (AI)';
+
+  @override
+  String get adminPublishProblemArchivedBad =>
+      'Image is archived; move it to draft first';
+
+  @override
+  String get adminPublishProblemAnswerBad =>
+      'Answer missing: no saved answer yet';
+
+  @override
+  String get adminPublishProblemHintsBad => 'Exactly 3 hint cards are required';
+
+  @override
+  String get adminPublishProblemStoryBad => 'Turkish story missing';
+
+  @override
+  String get adminPublishProblemResolutionBad =>
+      'Resolution too low: long side under 1600 px';
+
+  @override
+  String get adminPublishProblemLicenseBad =>
+      'Licence is not in the allowed list';
+
+  @override
+  String get adminPublishProblemAiChecksBad =>
+      'All three historical checks must be ticked';
+
+  @override
+  String adminFormPublishBlockedNote(Object reasons) {
+    return 'To publish: $reasons';
+  }
+
+  @override
+  String get adminFormPublishBlockedDirty =>
+      'Save your changes as a draft before publishing.';
+
+  @override
+  String get adminFormPublishBlockedDaily =>
+      'It is in today\'s or an upcoming daily challenge and cannot be taken down.';
+
+  @override
+  String get adminFormSaveFirstTitle => 'Save first';
+
+  @override
+  String get adminFormSaveFirstBody =>
+      'There are unsaved changes. Press \"Save as draft\", then change the status.';
+
+  @override
+  String get adminFormOk => 'OK';
+
+  @override
+  String get adminFormCancel => 'Cancel';
+
+  @override
+  String get adminFormArchiveConfirmTitle => 'Archive this image?';
+
+  @override
+  String get adminFormArchiveConfirmBody =>
+      'An archived image leaves the game, cannot be edited and cannot be published. You can undo it with \"Move to draft\".';
+
+  @override
+  String get adminFormArchiveConfirmBodyPublished =>
+      'This image is published right now; archiving removes it from the game and players will no longer see it. It cannot be edited; \"Move to draft\" undoes it.';
+
+  @override
+  String get adminFormToDraftConfirmTitle => 'Take this image down?';
+
+  @override
+  String get adminFormToDraftConfirmBody =>
+      'This image is published right now; moving it to draft removes it from the game and players will no longer see it. Publishing it again checks the publish rules again.';
+
+  @override
+  String get adminFormArchivedNotice =>
+      'This image is archived: it cannot be edited and does not appear in the game. To edit it, first use \"Move to draft (restore)\".';
+
+  @override
+  String get adminFormConflictNotice =>
+      'This image changed elsewhere while you were editing. Your unsaved changes cannot be applied.';
+
+  @override
+  String get adminFormReloadConfirmTitle => 'Reload?';
+
+  @override
+  String get adminFormReloadConfirmBody =>
+      'If you reload, your unsaved changes are lost.';
+
+  @override
+  String get adminFormReloadConfirm => 'Reload and discard changes';
+
+  @override
+  String get adminFormStatusChanged => 'Status updated.';
+
+  @override
+  String get adminFormStatusChanging => 'Updating…';
+
+  @override
+  String adminFormCheckRatio(int percent) {
+    return 'Cropped to the 3:2 game frame: about $percent% of the image is visible';
+  }
+
+  @override
+  String get adminFormCheckRatioOk => 'Ratio fits the game frame (3:2)';
+
+  @override
+  String get adminFormIssueTitleRequired => 'The title cannot be empty.';
+
+  @override
+  String get adminFormIssueTitleTooLong =>
+      'The title can have at most 200 characters.';
+
+  @override
+  String get adminFormIssueEraRequired => 'Choose an era.';
+
+  @override
+  String get adminFormIssueRegionRequired => 'Choose a region.';
+
+  @override
+  String get adminFormIssueCountryFormat =>
+      'Type two capital letters, e.g. TR.';
+
+  @override
+  String get adminFormIssueCountryRegion =>
+      'TR images must be in the Turkey region.';
+
+  @override
+  String get adminFormIssueYearNotNumber =>
+      'The year must be a whole number (minus sign for BC).';
+
+  @override
+  String get adminFormIssueYearRange =>
+      'The year must be between −9999 and 2100.';
+
+  @override
+  String get adminFormIssueYearOrder =>
+      'The earliest year cannot be after the latest year.';
+
+  @override
+  String get adminFormIssueUrlFormat =>
+      'Enter an address starting with http:// or https://.';
+
+  @override
+  String get adminFormIssueTooLong => 'The text is too long.';
+
+  @override
+  String get adminFormSectionLocation => 'Location';
+
+  @override
+  String get adminFormLocationDescription =>
+      'Click the map or type latitude and longitude';
+
+  @override
+  String get adminFormMapLabel => 'Answer location map';
+
+  @override
+  String get adminFormFieldLat => 'Latitude';
+
+  @override
+  String get adminFormFieldLng => 'Longitude';
+
+  @override
+  String get adminFormFieldRadius => 'Accepted radius (km)';
+
+  @override
+  String adminFormRadiusTitle(String km) {
+    return 'Accepted radius: $km km';
+  }
+
+  @override
+  String get adminFormRadiusSlider => 'Accepted radius slider (1–100 km)';
+
+  @override
+  String get adminFormRadiusHelp =>
+      'Guesses inside this radius get full points. 1 km suits a town square, 50 km a vague rural scene.';
+
+  @override
+  String get adminFormShownTexts => 'Texts shown to the player';
+
+  @override
+  String get adminFormFieldLocationLabelTr => 'Place name (TR)';
+
+  @override
+  String get adminFormFieldLocationLabelEn => 'Place name (EN)';
+
+  @override
+  String get adminFormFieldResultTitleTr => 'Answer title (TR)';
+
+  @override
+  String get adminFormFieldResultTitleEn => 'Answer title (EN)';
+
+  @override
+  String get adminFormFieldLocationLabelHelp =>
+      'Shown next to the true location after the round, e.g. Galata Bridge, Istanbul';
+
+  @override
+  String get adminFormFieldResultTitleHelp =>
+      'Shown as the “Correct answer” title after the round';
+
+  @override
+  String get adminFormIssueCoordinateNotNumber =>
+      'Enter a number, e.g. 41.0136.';
+
+  @override
+  String get adminFormIssueLatitudeRange =>
+      'Latitude must be between −90 and 90.';
+
+  @override
+  String get adminFormIssueLongitudeRange =>
+      'Longitude must be between −180 and 180.';
+
+  @override
+  String get adminFormIssueRadiusNotNumber => 'The radius must be a number.';
+
+  @override
+  String get adminFormIssueRadiusRange =>
+      'The radius must be above 0 and at most 5000 km.';
+
+  @override
+  String get adminFormIssueAnswerRequired => 'This field is required.';
+
+  @override
+  String adminFormAnswerMissing(String parts) {
+    return 'The answer is not saved yet; the draft fields are. Missing: $parts.';
+  }
+
+  @override
+  String get adminFormFieldAiModel => 'Model';
+
+  @override
+  String get adminFormFieldAiDate => 'Generation date';
+
+  @override
+  String get adminFormFieldAiDateHelp =>
+      'As YYYY-MM-DD (e.g. 2026-03-14); earliest 2000-01-01.';
+
+  @override
+  String get adminFormFieldAiPrompt => 'Prompt';
+
+  @override
+  String get adminFormAiChecksLegend =>
+      'Historical check (required before publishing)';
+
+  @override
+  String get adminFormAiCheckClothing => 'Clothing fits the period';
+
+  @override
+  String get adminFormAiCheckArchitecture => 'Architecture fits the period';
+
+  @override
+  String get adminFormAiCheckObjectsText =>
+      'Vehicles, objects and writing fit the period';
+
+  @override
+  String get adminFormSectionHints => 'Hint cards';
+
+  @override
+  String get adminFormHintsNote => 'Shown on the result screen';
+
+  @override
+  String adminFormHintCard(int n) {
+    return 'Hint $n';
+  }
+
+  @override
+  String get adminFormHintTitleTr => 'Title (TR)';
+
+  @override
+  String get adminFormHintTitleEn => 'Title (EN)';
+
+  @override
+  String get adminFormHintBodyTr => 'Text (TR)';
+
+  @override
+  String get adminFormHintBodyEn => 'Text (EN)';
+
+  @override
+  String get adminFormSectionStory => 'Story';
+
+  @override
+  String get adminFormStoryNote => 'Meant to be shown after the round';
+
+  @override
+  String get adminFormFieldStoryTr => 'Story (TR)';
+
+  @override
+  String get adminFormFieldStoryEn => 'Story (EN)';
+
+  @override
+  String get adminFormFieldStoryUrl => 'Story source link';
+
+  @override
+  String get adminFormSectionTags => 'Tags';
+
+  @override
+  String get adminFormTagsNote => 'Up to 10; lower-case letters, digits and _';
+
+  @override
+  String get adminFormFieldTag => 'New tag';
+
+  @override
+  String get adminFormTagAdd => 'Add';
+
+  @override
+  String adminFormTagRemove(String tag) {
+    return 'Remove the tag $tag';
+  }
+
+  @override
+  String adminFormTagsCount(int n) {
+    return '$n / 10 tags';
+  }
+
+  @override
+  String get adminFormTagIssueEmpty => 'Type letters or digits for the tag.';
+
+  @override
+  String get adminFormTagIssueLength => 'A tag must be 2–32 characters.';
+
+  @override
+  String get adminFormTagIssueDuplicate => 'This tag is already added.';
+
+  @override
+  String get adminFormTagIssueFull => 'At most 10 tags can be added.';
+
+  @override
+  String get adminFormIssueAiDateFormat =>
+      'The date must be a real day as YYYY-MM-DD.';
+
+  @override
+  String get adminFormIssueAiDateRange =>
+      'The date must be between 2000-01-01 and tomorrow.';
+
+  @override
+  String get adminFormIssueStoryNeedsTr =>
+      'An English story needs the Turkish one too.';
+
+  @override
+  String get adminFormIssueHintIncomplete =>
+      'Every hint card you start needs all four fields (title and text, TR and EN).';
+
+  @override
+  String get adminFormIssueHintGap =>
+      'Fill the hint cards in order; do not leave an empty card before a filled one.';
+
+  @override
+  String get adminFormIssueTagsTooMany => 'At most 10 tags.';
+
+  @override
+  String adminFormAnswerInvalid(String parts) {
+    return 'The answer was not saved: $parts invalid.';
+  }
 }

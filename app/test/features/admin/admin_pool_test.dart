@@ -562,7 +562,7 @@ void main() {
       expect(find.text('Cevap yok'), findsOneWidget);
     });
 
-    testWidgets('"Düzenle" is there but off, with the A8.3 hint', (
+    testWidgets('"Düzenle" is on (A8.3c): one per row, each opens its image', (
       tester,
     ) async {
       await openPool(tester);
@@ -570,11 +570,12 @@ void main() {
           .widgetList<AppButton>(find.widgetWithText(AppButton, 'Düzenle'))
           .toList();
       expect(buttons, hasLength(3));
-      expect(buttons.every((b) => b.onPressed == null), isTrue);
-      final tips = tester
-          .widgetList<Tooltip>(find.byType(Tooltip))
-          .where((t) => t.message == "A8.3'te");
-      expect(tips, hasLength(3));
+      expect(buttons.every((b) => b.onPressed != null), isTrue);
+      // Each button names its image for screen readers.
+      expect(
+        buttons.map((b) => b.semanticLabel),
+        everyElement(startsWith('Düzenle: ')),
+      );
     });
 
     testWidgets('answers stay out of the table', (tester) async {

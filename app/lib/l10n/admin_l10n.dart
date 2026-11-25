@@ -1,4 +1,7 @@
+import '../core/api/models/admin_models.dart';
 import '../core/auth/mfa_service.dart';
+import '../features/admin/image_form/image_form_answer.dart';
+import '../features/admin/image_form/image_form_state.dart';
 import 'app_localizations.dart';
 
 extension AdminL10n on AppLocalizations {
@@ -99,6 +102,94 @@ extension AdminL10n on AppLocalizations {
     'draft' => adminStatusDraft,
     'review' => adminStatusReview,
     'published' => adminStatusPublished,
+    'archived' => adminStatusArchived,
     _ => status,
+  };
+
+  /// One publish rule as a line of the "Publish check" card (A8.3c-3): the
+  /// rule when it is met, the short reason when [problem] is true.
+  String adminPublishRuleText(
+    String code, {
+    required bool problem,
+  }) => switch (code) {
+    AdminPublishProblem.archived =>
+      problem ? adminPublishProblemArchivedBad : adminPublishProblemArchived,
+    AdminPublishProblem.answerMissing =>
+      problem ? adminPublishProblemAnswerBad : adminPublishProblemAnswer,
+    AdminPublishProblem.hintsMissing =>
+      problem ? adminPublishProblemHintsBad : adminPublishProblemHints,
+    AdminPublishProblem.storyMissing =>
+      problem ? adminPublishProblemStoryBad : adminPublishProblemStory,
+    AdminPublishProblem.resolutionTooLow =>
+      problem
+          ? adminPublishProblemResolutionBad
+          : adminPublishProblemResolution,
+    AdminPublishProblem.licenseNotAllowed =>
+      problem ? adminPublishProblemLicenseBad : adminPublishProblemLicense,
+    AdminPublishProblem.aiChecksMissing =>
+      problem ? adminPublishProblemAiChecksBad : adminPublishProblemAiChecks,
+    _ => code,
+  };
+
+  /// Help text of a form check (A8.3c).
+  String adminFormIssueText(ImageFormIssue issue) => switch (issue) {
+    ImageFormIssue.titleRequired => adminFormIssueTitleRequired,
+    ImageFormIssue.titleTooLong => adminFormIssueTitleTooLong,
+    ImageFormIssue.eraRequired => adminFormIssueEraRequired,
+    ImageFormIssue.regionRequired => adminFormIssueRegionRequired,
+    ImageFormIssue.countryFormat => adminFormIssueCountryFormat,
+    ImageFormIssue.countryRegion => adminFormIssueCountryRegion,
+    ImageFormIssue.yearNotNumber => adminFormIssueYearNotNumber,
+    ImageFormIssue.yearRange => adminFormIssueYearRange,
+    ImageFormIssue.yearOrder => adminFormIssueYearOrder,
+    ImageFormIssue.urlFormat => adminFormIssueUrlFormat,
+    ImageFormIssue.tooLong => adminFormIssueTooLong,
+    ImageFormIssue.coordinateNotNumber => adminFormIssueCoordinateNotNumber,
+    ImageFormIssue.latitudeRange => adminFormIssueLatitudeRange,
+    ImageFormIssue.longitudeRange => adminFormIssueLongitudeRange,
+    ImageFormIssue.radiusNotNumber => adminFormIssueRadiusNotNumber,
+    ImageFormIssue.radiusRange => adminFormIssueRadiusRange,
+    ImageFormIssue.answerRequired => adminFormIssueAnswerRequired,
+    ImageFormIssue.aiDateFormat => adminFormIssueAiDateFormat,
+    ImageFormIssue.aiDateRange => adminFormIssueAiDateRange,
+    ImageFormIssue.storyNeedsTr => adminFormIssueStoryNeedsTr,
+    ImageFormIssue.hintIncomplete => adminFormIssueHintIncomplete,
+    ImageFormIssue.hintGap => adminFormIssueHintGap,
+    ImageFormIssue.tagsTooMany => adminFormIssueTagsTooMany,
+  };
+
+  /// Why a typed tag was not added.
+  String adminTagProblemText(TagProblem p) => switch (p) {
+    TagProblem.empty => adminFormTagIssueEmpty,
+    TagProblem.length => adminFormTagIssueLength,
+    TagProblem.duplicate => adminFormTagIssueDuplicate,
+    TagProblem.full => adminFormTagIssueFull,
+  };
+
+  /// Name of an invalid optional piece in the "answer not saved" note.
+  String adminInvalidPartName(InvalidPart part) => switch (part) {
+    InvalidPart.story => adminFormSectionStory,
+    InvalidPart.storyUrl => adminFormFieldStoryUrl,
+    InvalidPart.tags => adminFormSectionTags,
+    InvalidPart.hints => adminFormSectionHints,
+  };
+
+  /// Name of an answer piece in the "missing" note.
+  String adminAnswerPartName(AnswerPart part) => switch (part) {
+    AnswerPart.yearMin => adminFormFieldYearMin,
+    AnswerPart.yearMax => adminFormFieldYearMax,
+    AnswerPart.latitude => adminFormFieldLat,
+    AnswerPart.longitude => adminFormFieldLng,
+    AnswerPart.radius => adminFormFieldRadius,
+    AnswerPart.locationLabelTr => adminFormFieldLocationLabelTr,
+    AnswerPart.locationLabelEn => adminFormFieldLocationLabelEn,
+    AnswerPart.resultTitleTr => adminFormFieldResultTitleTr,
+    AnswerPart.resultTitleEn => adminFormFieldResultTitleEn,
+    AnswerPart.sourceUrl => adminFormFieldSourceUrl,
+    AnswerPart.author => adminFormFieldAuthor,
+    AnswerPart.license => adminFormFieldLicense,
+    AnswerPart.aiModel => adminFormFieldAiModel,
+    AnswerPart.aiPrompt => adminFormFieldAiPrompt,
+    AnswerPart.aiDate => adminFormFieldAiDate,
   };
 }

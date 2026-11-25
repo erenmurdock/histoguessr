@@ -162,13 +162,15 @@ void main() {
       expect(env.path, '/admin');
     });
 
-    testWidgets('"Yeni görsel" is there but disabled', (tester) async {
+    testWidgets('"Yeni görsel" opens the new-image form (A8.3c)', (
+      tester,
+    ) async {
       final env = AdminEnv();
       await env.open(tester);
       await env.settleMore(tester);
       expect(find.text('Yeni görsel'), findsOneWidget);
       final b = button(tester, 'Yeni görsel');
-      expect(b.onPressed, isNull);
+      expect(b.onPressed, isNotNull);
       expect(b.size, AppButtonSize.cta);
     });
 

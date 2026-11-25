@@ -201,6 +201,154 @@ class FakeGameApi implements GameApi {
     return _next(guessResults, 'submitGuess') as GuessResult;
   }
 
+  // ---- A8.3c admin image form ----
+
+  /// `admin_get_image` answer: an [AdminImageDetail] or an error to throw.
+  Object adminDetail = makeAdminDetail();
+  final List<String> adminGetCalls = [];
+
+  /// Gate for `adminGetImage` (keeps the skeleton).
+  Completer<void>? adminGetGate;
+
+  /// Scripted failure of create / update (thrown as is); null = success.
+  Object? adminWriteError;
+  final List<({String uploadId, Map<String, Object?> fields})> adminCreates =
+      [];
+  final List<
+    ({String id, int revision, Map<String, Object?>? fields, String? uploadId})
+  >
+  adminUpdates = [];
+
+  @override
+  Future<AdminImageDetail> adminGetImage(String imageId) async {
+    calls.add('adminGetImage');
+    adminGetCalls.add(imageId);
+    final gate = adminGetGate;
+    if (gate != null) await gate.future;
+    final v = adminDetail;
+    if (v is AdminImageDetail) return v;
+    throw v;
+  }
+
+  @override
+  Future<AdminImageDetail> adminCreateImage({
+    required String uploadId,
+    required AdminImageFields fields,
+  }) async {
+    calls.add('adminCreateImage');
+    adminCreates.add((uploadId: uploadId, fields: fields.toJson()));
+    final e = adminWriteError;
+    if (e != null) throw e;
+    final f = fields.toJson();
+    final answer = mergeAnswerJson(null, f);
+    // The page of the new image reads what was just created.
+    return adminDetail = makeAdminDetail(
+      id: '99999999-9999-4999-8999-999999999999',
+      revision: 1,
+      kind: f['kind'] as String,
+      eraId: f['era_id'] as String,
+      regionId: f['region_id'] as String,
+      countryCode: f['country_code'] as String,
+      title: f['internal_title'] as String,
+      withAnswer: answer != null,
+      answerJson: answer,
+      aiChecks: _checksOf(f, null),
+      hints: (f['hints'] as List?)?.cast<Object>(),
+    );
+  }
+
+  @override
+  Future<AdminImageDetail> adminUpdateImage(
+    String imageId, {
+    required int revision,
+    AdminImageFields? fields,
+    String? uploadId,
+  }) async {
+    calls.add('adminUpdateImage');
+    adminUpdates.add((
+      id: imageId,
+      revision: revision,
+      fields: fields?.toJson(),
+      uploadId: uploadId,
+    ));
+    final e = adminWriteError;
+    if (e != null) throw e;
+    final base = adminDetail as AdminImageDetail;
+    final f = fields?.toJson() ?? const <String, Object?>{};
+    final a = base.answer;
+    final answer = mergeAnswerJson(a == null ? null : answerToJson(a), f);
+    return makeAdminDetail(
+      id: imageId,
+      revision: revision + 1,
+      status: base.status,
+      kind: (f['kind'] ?? base.kind) as String,
+      eraId: (f['era_id'] ?? base.eraId) as String,
+      regionId: (f['region_id'] ?? base.regionId) as String,
+      countryCode: (f['country_code'] ?? base.countryCode) as String,
+      title: (f['internal_title'] ?? base.internalTitle) as String,
+      withAnswer: answer != null,
+      answerJson: answer,
+      aiChecks: _checksOf(f, base.aiChecks),
+      hints: f.containsKey('hints')
+          ? (f['hints'] as List).cast<Object>()
+          : [
+              for (final h in base.hints)
+                {
+                  'position': h.position,
+                  'title_tr': h.titleTr,
+                  'title_en': h.titleEn,
+                  'body_tr': h.bodyTr,
+                  'body_en': h.bodyEn,
+                },
+            ],
+    );
+  }
+
+  /// Scripted failure of `adminSetImageStatus`; null = success.
+  Object? adminSetStatusError;
+  final List<({String id, int revision, String status})> adminSetStatusCalls =
+      [];
+
+  @override
+  Future<AdminImageDetail> adminSetImageStatus(
+    String imageId, {
+    required int revision,
+    required String status,
+  }) async {
+    calls.add('adminSetImageStatus');
+    adminSetStatusCalls.add((id: imageId, revision: revision, status: status));
+    final e = adminSetStatusError;
+    if (e != null) throw e;
+    final base = adminDetail as AdminImageDetail;
+    final a = base.answer;
+    return adminDetail = makeAdminDetail(
+      id: imageId,
+      revision: revision + 1,
+      status: status == 'archived' ? 'draft' : status,
+      archived: status == 'archived',
+      kind: base.kind,
+      eraId: base.eraId,
+      regionId: base.regionId,
+      countryCode: base.countryCode,
+      title: base.internalTitle,
+      withAnswer: a != null,
+      answerJson: a == null ? null : answerToJson(a),
+      aiChecks: _checksOf(const {}, base.aiChecks),
+      width: base.width,
+      height: base.height,
+      hints: [
+        for (final h in base.hints)
+          {
+            'position': h.position,
+            'title_tr': h.titleTr,
+            'title_en': h.titleEn,
+            'body_tr': h.bodyTr,
+            'body_en': h.bodyEn,
+          },
+      ],
+    );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -844,3 +992,150 @@ AdminImagePage makeAdminPage({
     ],
   );
 }
+
+/// An `admin_get_image` answer (A8.3c tests).
+AdminImageDetail makeAdminDetail({
+  String id = '83000000-0000-4000-8000-0000000000aa',
+  int revision = 3,
+  String status = 'draft',
+  String kind = 'real',
+  String eraId = 'nineteenth_century',
+  String regionId = 'turkey',
+  String countryCode = 'TR',
+  String title = 'Galata Köprüsü',
+  bool withAnswer = true,
+  bool inUse = false,
+  bool archived = false,
+  bool dailyLocked = false,
+  List<String> publishProblems = const [],
+  int width = 1600,
+  int height = 1067,
+  Map<String, Object?>? answerJson,
+  Map<String, bool>? aiChecks,
+  List<Object>? hints,
+}) => AdminImageDetail.fromJson({
+  'id': id,
+  'kind': kind,
+  'status': status,
+  'archived_at': archived ? '2026-11-24T11:00:00+00:00' : null,
+  'revision': revision,
+  'era_id': eraId,
+  'region_id': regionId,
+  'country_code': countryCode,
+  'storage_key': fakeKey,
+  'width': width,
+  'height': height,
+  'internal_title': title,
+  'ai_checks':
+      aiChecks ??
+      {'clothing': false, 'architecture': false, 'objects_text': false},
+  'created_at': '2026-11-24T10:00:00+00:00',
+  'updated_at': '2026-11-24T10:05:00+00:00',
+  'in_use': inUse,
+  'daily_locked': dailyLocked,
+  'publish_problems': publishProblems,
+  'answer':
+      answerJson ??
+      (withAnswer
+          ? {
+              'year_min': 1881,
+              'year_max': 1885,
+              'lat': 41.01,
+              'lng': 28.97,
+              'acceptance_radius_km': 3.5,
+              'location_label_tr': 'Yer',
+              'location_label_en': 'Place',
+              'result_title_tr': 'Başlık',
+              'result_title_en': 'Title',
+              'source_url': 'https://example.org/x',
+              'author': 'Yazar',
+              'license': 'CC0 1.0',
+              'source_name': 'Arşiv',
+              'ai_model': null,
+              'ai_prompt': null,
+              'ai_generated_on': null,
+              'story_tr': null,
+              'story_en': null,
+              'story_source_url': null,
+              'theme_tags': <String>[],
+            }
+          : null),
+  'hints': [
+    for (var i = 0; i < (hints?.length ?? 0); i++)
+      {...(hints![i] as Map<String, Object?>), 'position': i + 1},
+  ],
+});
+
+/// The AI check flags after a write of [f] (keys `ai_check_*`) over [before].
+Map<String, bool> _checksOf(Map<String, Object?> f, AdminAiChecks? before) => {
+  'clothing': (f['ai_check_clothing'] as bool?) ?? before?.clothing ?? false,
+  'architecture':
+      (f['ai_check_architecture'] as bool?) ?? before?.architecture ?? false,
+  'objects_text':
+      (f['ai_check_objects_text'] as bool?) ?? before?.objectsText ?? false,
+};
+
+const Set<String> _answerKeys = {
+  'year_min',
+  'year_max',
+  'lat',
+  'lng',
+  'acceptance_radius_km',
+  'location_label_tr',
+  'location_label_en',
+  'result_title_tr',
+  'result_title_en',
+  'source_url',
+  'author',
+  'license',
+  'source_name',
+  'ai_model',
+  'ai_prompt',
+  'ai_generated_on',
+  'story_tr',
+  'story_en',
+  'story_source_url',
+  'theme_tags',
+};
+
+/// The answer as the server returns it: [base] (null = no row yet) with the
+/// answer keys of [fields] on top. Null when there is no row and none given.
+Map<String, Object?>? mergeAnswerJson(
+  Map<String, Object?>? base,
+  Map<String, Object?> fields,
+) {
+  final given = fields.keys.where(_answerKeys.contains);
+  if (base == null && given.isEmpty) return null;
+  final out = <String, Object?>{
+    for (final k in _answerKeys) k: null,
+    'theme_tags': <String>[],
+    ...?base,
+  };
+  for (final k in given) {
+    out[k] = fields[k];
+  }
+  return out;
+}
+
+Map<String, Object?> answerToJson(AdminAnswer a) => {
+  'year_min': a.yearMin,
+  'year_max': a.yearMax,
+  'lat': a.lat,
+  'lng': a.lng,
+  'acceptance_radius_km': a.acceptanceRadiusKm,
+  'location_label_tr': a.locationLabelTr,
+  'location_label_en': a.locationLabelEn,
+  'result_title_tr': a.resultTitleTr,
+  'result_title_en': a.resultTitleEn,
+  'source_url': a.sourceUrl,
+  'author': a.author,
+  'license': a.license,
+  'source_name': a.sourceName,
+  'ai_model': a.aiModel,
+  'ai_prompt': a.aiPrompt,
+  'ai_generated_on': a.aiGeneratedOn,
+  'story_tr': a.storyTr,
+  'story_en': a.storyEn,
+  'story_source_url': a.storySourceUrl,
+  'theme_tags': a.themeTags,
+};
