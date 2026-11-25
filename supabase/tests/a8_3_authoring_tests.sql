@@ -343,6 +343,11 @@ declare
   v_player_forbidden constant text[] := array[
     'A83STORY', 'A83SOURCE', 'a83tag', 'A83PROMPT', 'A83INTERNAL', 'story', 'theme_tags', 'source_name',
     'example.org/a83/story', 'internal_title', 'ai_prompt', 'revision', 'archived', 'upload'];
+  -- A11.1: a CLOSED round (submit_guess, get_game_summary) shows the story;
+  -- tags, source name and internal fields stay hidden.
+  v_closed_round_forbidden constant text[] := array[
+    'A83SOURCE', 'a83tag', 'A83PROMPT', 'A83INTERNAL', 'theme_tags', 'source_name',
+    'internal_title', 'ai_prompt', 'revision', 'archived', 'upload'];
   v_detail_paths constant text[] := array[
     'id', 'kind', 'status', 'archived_at', 'revision', 'era_id', 'region_id', 'country_code', 'storage_key',
     'width', 'height', 'internal_title', 'ai_checks', 'ai_checks.clothing', 'ai_checks.architecture',
@@ -1129,16 +1134,16 @@ begin
       end if;
       v_r := pg_temp.call_as('P', format('select public.submit_guess(%L, 1900, 41, 29)', v_round));
       v_checks := v_checks || pg_temp.mk_leak('T6.guess' || v_n,
-        'submit_guess ' || v_n || ': the answer, but no story / tags / source name / internal title',
-        v_r->'resp', v_player_forbidden);
+        'submit_guess ' || v_n || ': the answer (+ story since A11.1), but no tags / source name / internal title',
+        v_r->'resp', v_closed_round_forbidden);
       v_checks := v_checks || pg_temp.mk('T6.ans' || v_n, 'submit_guess ' || v_n || ' does return the agreed answer (label, title)',
         pg_temp.err(v_r) = 'ok' and v_r->'resp'->'answer'->>'location_label_tr' like 'A83SECRET%', pg_temp.err(v_r));
     end loop;
 
     v_r := pg_temp.call_as('P', format('select public.get_game_summary(%L)', v_game));
     v_checks := v_checks || pg_temp.mk('T6.sum', 'the game is finished: summary ok', pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
-    v_checks := v_checks || pg_temp.mk_leak('T6.sum2', 'get_game_summary: no story / tags / source name / internal title',
-      v_r->'resp', v_player_forbidden);
+    v_checks := v_checks || pg_temp.mk_leak('T6.sum2', 'get_game_summary: story allowed (A11.2), no tags / source name / internal title',
+      v_r->'resp', v_closed_round_forbidden);
     v_r := pg_temp.call_as('P', 'select public.export_my_data()');
     v_checks := v_checks || pg_temp.mk_leak('T6.export', 'export_my_data: no story / tags / source name / internal title',
       v_r->'resp', v_player_forbidden);
@@ -1285,11 +1290,11 @@ begin
                        'public.admin_set_image_status(uuid, integer, text)'::regprocedure)
          and p.prosecdef and not p.proisstrict and 'search_path=""' = any (p.proconfig)
          and pg_get_userbyid(p.proowner) = 'postgres' and p.prorettype = 'jsonb'::regtype) = 6);
-    v_checks := v_checks || pg_temp.mk('T9.02', 'authenticated can execute exactly 22 public functions',
+    v_checks := v_checks || pg_temp.mk('T9.02', 'authenticated can execute exactly 23 public functions (A11.1: + resume_game)',
       (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
          and not exists (select 1 from pg_depend d
-                         where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 22,
+                         where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 23,
       (select string_agg(p.oid::regprocedure::text, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')));
     v_checks := v_checks || pg_temp.mk('T9.03', 'no new client table access: still 9 policies in public, none in private',

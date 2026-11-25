@@ -8,6 +8,7 @@ import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/merge_models.dart';
 import 'package:histoguessr/core/api/models/profile_models.dart';
+import 'package:histoguessr/core/api/models/resume_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/api/models/summary_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
@@ -180,6 +181,28 @@ class FakeGameApi implements GameApi {
   Future<RoundStart> startRound(String gameId) async {
     calls.add('startRound');
     return _next(startRounds, 'startRound') as RoundStart;
+  }
+
+  /// Scripted `resume_game` answers ([GameResume] or [GameError]). Empty =
+  /// "no round yet", so the controller falls back to [startRounds] (the
+  /// pre-A11.1 flow every older test scripts).
+  final List<Object> resumes = [];
+
+  @override
+  Future<GameResume> resumeGame(String gameId) async {
+    calls.add('resumeGame');
+    if (resumes.isEmpty) {
+      return ResumeNoRound(
+        GameSummary(
+          gameId: gameId,
+          status: 'in_progress',
+          totalScore: 0,
+          roundsPlayed: 0,
+          roundCount: 5,
+        ),
+      );
+    }
+    return _next(resumes, 'resumeGame') as GameResume;
   }
 
   @override
@@ -655,6 +678,8 @@ GuessResult makeResult({
   String? titleTr = 'Galata Köprüsü',
   String? titleEn = 'Galata Bridge',
   GameSummary? game,
+  List<HintCard> allHints = const [],
+  RoundStory? story,
 }) {
   final year = timedOut ? 0 : yearScore;
   final location = timedOut ? 0 : locationScore;
@@ -689,6 +714,8 @@ GuessResult makeResult({
       aiGeneratedOn: null,
     ),
     game: game ?? makeGame(total: 7000, played: 1),
+    allHints: allHints,
+    story: story,
   );
 }
 
@@ -741,6 +768,7 @@ FinishedRound makeFinishedRound({
   double? distanceKm = 303,
   String kind = 'real',
   String storageKey = fakeKey,
+  RoundStory? story,
 }) {
   final timedOut = guessYear == null;
   final round = timedOut
@@ -765,6 +793,7 @@ FinishedRound makeFinishedRound({
     roundScore: round,
     yearError: timedOut ? null : yearError,
     distanceKm: timedOut ? null : distanceKm,
+    story: story,
   );
 }
 

@@ -2644,4 +2644,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminBulkColumnLine(String column, String text) {
     return '$column: $text';
   }
+
+  @override
+  String get resultStoryTitle => 'Story';
+
+  @override
+  String get resultStoryReadMore => 'Read more';
+
+  @override
+  String get resultStoryClose => 'Close';
+
+  @override
+  String get resultStorySource => 'Source';
+
+  @override
+  String get gameOverStoryShow => 'Show story';
+
+  @override
+  String get gameOverStoryHide => 'Hide story';
 }

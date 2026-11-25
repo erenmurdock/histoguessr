@@ -2627,4 +2627,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String adminBulkColumnLine(String column, String text) {
     return '$column: $text';
   }
+
+  @override
+  String get resultStoryTitle => 'Hikâye';
+
+  @override
+  String get resultStoryReadMore => 'Devamını oku';
+
+  @override
+  String get resultStoryClose => 'Kapat';
+
+  @override
+  String get resultStorySource => 'Kaynak';
+
+  @override
+  String get gameOverStoryShow => 'Hikâyeyi göster';
+
+  @override
+  String get gameOverStoryHide => 'Hikâyeyi gizle';
 }

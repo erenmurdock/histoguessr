@@ -16,8 +16,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/game_error_l10n.dart';
 import '../guess_controller.dart';
 
-/// Opens the hints sheet (A9.1a). [readOnly] = the round result: only the
-/// hints opened during the round, no "reveal next". [onBuilt] hands the
+/// Opens the hints sheet (A9.1a). [readOnly] = the round result: every hint
+/// card of the closed round (A11.1; the revealed ones from an older server),
+/// no "reveal next". [onBuilt] hands the
 /// sheet's own context to the caller, so the screen can close exactly this
 /// sheet when the phase changes (time up, submit, next round).
 Future<void> showMobileHintsSheet(
@@ -64,6 +65,8 @@ class MobileHintsSheet extends ConsumerWidget {
     final controller = ref.read(guessControllerProvider(gameId).notifier);
     final points = formatScore(GameRules.hintPenaltyPoints, lang);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
+    // The result (read-only) lists every card of the closed round (A11.1).
+    final hints = readOnly ? s.resultHints : s.hints;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -99,7 +102,7 @@ class MobileHintsSheet extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.s12),
             Flexible(
-              child: s.hints.isEmpty
+              child: hints.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.s12),
                       child: Text(
@@ -114,11 +117,11 @@ class MobileHintsSheet extends ConsumerWidget {
                   : ListView.separated(
                       key: const ValueKey('hints-sheet-list'),
                       shrinkWrap: true,
-                      itemCount: s.hints.length,
+                      itemCount: hints.length,
                       separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.s8),
                       itemBuilder: (context, i) {
-                        final hint = s.hints[i];
+                        final hint = hints[i];
                         final title = lang == 'tr'
                             ? hint.titleTr
                             : hint.titleEn;

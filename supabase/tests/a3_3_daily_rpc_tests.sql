@@ -270,7 +270,10 @@ declare
     'answer.acceptance_radius_km', 'answer.location_label_tr', 'answer.location_label_en',
     'answer.result_title_tr', 'answer.result_title_en', 'answer.source_url', 'answer.author',
     'answer.license', 'answer.ai_model', 'answer.ai_generated_on',
-    'game', 'game.game_id', 'game.status', 'game.total_score', 'game.rounds_played', 'game.round_count'];
+    'game', 'game.game_id', 'game.status', 'game.total_score', 'game.rounds_played', 'game.round_count',
+    -- A11.1: the closed round also carries all hints and the story (null here)
+    'hints', 'hints[]', 'hints[].position', 'hints[].title_tr', 'hints[].title_en',
+    'hints[].body_tr', 'hints[].body_en', 'story'];
   c_markers constant text[] := array[
     'A33SECRET', 'A33HINT', 'A33PROMPT', 'A33INTERNAL', '12.3456789', '98.7654321'];
 

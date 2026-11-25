@@ -26,11 +26,14 @@ import '../../core/widgets/rounds_table.dart';
 import '../../core/widgets/score_card.dart';
 import '../../core/widgets/share_buttons.dart';
 import '../../core/widgets/skeleton_box.dart';
+import '../../core/widgets/story_card.dart';
 import '../../core/year/year_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
+import '../../l10n/story_labels_l10n.dart';
 import '../guess/guess_providers.dart';
 import 'game_over_providers.dart';
+import 'open_story_source.dart';
 import 'round_picks.dart';
 import 'share_text.dart';
 
@@ -252,6 +255,8 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
     year: l.gameOverColYear,
     location: l.gameOverColLocation,
     total: l.gameOverColTotal,
+    storyShow: l.gameOverStoryShow,
+    storyHide: l.gameOverStoryHide,
   );
 
   String _year(AppLocalizations l, int year) =>
@@ -307,6 +312,14 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
             penalty: r.hintPenalty > 0
                 ? '−${formatScore(r.hintPenalty, lang)}'
                 : null,
+            story: r.story == null
+                ? null
+                : StoryCard(
+                    labels: l.storyLabels,
+                    text: r.story!.textFor(lang),
+                    fullText: true,
+                    onOpenSource: storySourceOpener(ref, r.story),
+                  ),
             semanticLabel: l.gameOverRowSemantic(
               r.roundNumber,
               title,

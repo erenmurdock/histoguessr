@@ -1250,5 +1250,11 @@
   "adminBulkIssueCsvTitle": "Bu iç başlık CSV'de başka bir satırda da var.",
   "adminBulkIssueCsvUrl": "Bu kaynak bağlantısı CSV'de başka bir satırda da var.",
   "adminBulkColumnLine": "{column}: {text}",
-  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}}
+  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}},
+  "resultStoryTitle": "Hikâye",
+  "resultStoryReadMore": "Devamını oku",
+  "resultStoryClose": "Kapat",
+  "resultStorySource": "Kaynak",
+  "gameOverStoryShow": "Hikâyeyi göster",
+  "gameOverStoryHide": "Hikâyeyi gizle"
 }

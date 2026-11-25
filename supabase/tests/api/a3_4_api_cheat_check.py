@@ -479,6 +479,7 @@ def sec_d_free(A, B, state):
             rr = rest_get("guesses", f"?select=*&round_id=eq.{rid}", A["token"])
             check("d20 no guess row exists before guessing", rr.ok and rr.json == [], rr.brief())
             sec_f_foreign(A, B, gid, rid)
+            sec_j_resume_open(A, B, gid, rid)
 
             for k in (1, 2, 3):
                 h = rpc("reveal_hint", {"p_round_id": rid}, A["token"])
@@ -515,6 +516,8 @@ def sec_d_free(A, B, state):
                     state["seed_hits"] += 1
                 check("d35 guess echoed back", j["guess"] == {"year": 1000, "lat": 0, "lng": 0}
                       or (j["guess"]["year"] == 1000), j["guess"])
+            if j:
+                sec_j_resume_closed(A, B, gid, j)
             check("d36 second guess -> round_already_guessed", is_err(sg({"p_round_id": rid, "p_year": 1900, "p_lat": 41, "p_lng": 29}), "55000", "round_already_guessed"))
             check("d37 hint after guess rejected", is_err(rpc("reveal_hint", {"p_round_id": rid}, A["token"]), "55000"))
             rr = rest_get("guesses", f"?select=*&round_id=eq.{rid}", A["token"])
@@ -534,7 +537,44 @@ def sec_d_free(A, B, state):
         and gr.json[0]["total_score"] == sum(round_scores) and len(round_scores) == 5
     check("d41 game completed, total = sum of server round scores", ok, f"{gr.brief()} sum={sum(round_scores)}")
     check("d42 start_round on finished game -> game_finished", is_err(rpc("start_round", {"p_game_id": gid}, A["token"]), "55000", "game_finished"))
+    r = rpc("resume_game", {"p_game_id": gid}, A["token"])
+    no_leak("j9 resume_game on the completed game: no answer data", r, band=False)
+    check("j10 completed game: state completed, keys state + game only",
+          r.ok and keys_eq(r.json, {"state", "game"}) and r.json["state"] == "completed", r.brief())
     state["free_total"] = sum(round_scores)
+
+
+def sec_j_resume_open(A, B, gid, rid):
+    """A11.1: resume_game on an OPEN round returns no answer, hint or story."""
+    section("j) resume_game (A11.1), open round")
+    r = rpc("resume_game", {"p_game_id": gid}, A["token"])
+    no_leak("j1 resume_game on an open round: no leak", r)
+    ok = r.ok and keys_eq(r.json, {"state", "game", "round"}) and r.json["state"] == "open"         and r.json["round"]["round_id"] == rid and r.json["round"]["resumed"] is True
+    check("j2 open round: state open, the same round, keys state/game/round", ok, r.brief())
+    check("j3 open round: no result / story / answer keys",
+          r.ok and all(f'"{k}"' not in r.raw for k in ("result", "story", "story_tr", "answer")), r.brief())
+    rb = rpc("resume_game", {"p_game_id": gid}, B["token"])
+    rg = rpc("resume_game", {"p_game_id": str(uuid.uuid4())}, B["token"])
+    check("j4 B on A's game -> P0002 game_not_found, like a non-existent id",
+          is_err(rb, "P0002", "game_not_found") and err_body_sig(rb) == err_body_sig(rg), rb.brief())
+    r = rpc("resume_game", {"p_game_id": gid}, None)
+    check("j5 resume_game without a session (anon) -> rejected, no data",
+          r.status in (401, 403, 404) and SECRET_MARKER not in r.raw and rid not in r.raw, r.brief())
+
+
+def sec_j_resume_closed(A, B, gid, submitted):
+    """A11.1: after the guess resume_game returns exactly the submit_guess
+    result (all hints, story); never to B."""
+    section("j) resume_game (A11.1), closed round")
+    r = rpc("resume_game", {"p_game_id": gid}, A["token"])
+    ok = r.ok and keys_eq(r.json, {"state", "game", "round", "result"}) and r.json["state"] == "result"
+    check("j6 closed round: state result, keys state/game/round/result", ok, r.brief())
+    check("j7 result = the submit_guess response (scores, answer, all hints, story)",
+          ok and r.json["result"] == submitted, r.brief())
+    rb = rpc("resume_game", {"p_game_id": gid}, B["token"])
+    check("j8 B on A's game with a closed round -> P0002, nothing of A's round",
+          is_err(rb, "P0002", "game_not_found") and SECRET_MARKER not in rb.raw and HINT_MARKER not in rb.raw,
+          rb.brief())
 
 
 def sec_f_foreign(A, B, gid, rid):

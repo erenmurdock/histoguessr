@@ -97,7 +97,10 @@ declare
     'answer.acceptance_radius_km', 'answer.location_label_tr', 'answer.location_label_en',
     'answer.result_title_tr', 'answer.result_title_en', 'answer.source_url', 'answer.author',
     'answer.license', 'answer.ai_model', 'answer.ai_generated_on',
-    'game', 'game.game_id', 'game.status', 'game.total_score', 'game.rounds_played', 'game.round_count'];
+    'game', 'game.game_id', 'game.status', 'game.total_score', 'game.rounds_played', 'game.round_count',
+    -- A11.1: the closed round also carries all hints and the story (null here)
+    'hints', 'hints[]', 'hints[].position', 'hints[].title_tr', 'hints[].title_en',
+    'hints[].body_tr', 'hints[].body_en', 'story'];
   -- Secret markers.
   c_before_guess constant text[] := array[
     'A32SECRET', 'A32HINT', 'A32PROMPT', 'A32INTERNAL', '12.3456789', '98.7654321'];
@@ -952,7 +955,8 @@ begin
         'id', t.id || '.shape', 'resp', v_resp, 'paths', to_jsonb(c_paths_submit)));
       v_leaks := v_leaks || jsonb_build_array(jsonb_build_object(
         'id', t.id || '.leak', 'resp', v_resp,
-        'forbidden', to_jsonb(array['A32PROMPT', 'A32INTERNAL', 'A32HINT'])));
+        -- A11.1: hint cards are shown after the guess; prompt / internal title never
+        'forbidden', to_jsonb(array['A32PROMPT', 'A32INTERNAL'])));
 
       v_checks := v_checks || jsonb_build_array(jsonb_build_object(
         'id', t.id || '.01', 'label', t.label || ': score = private.score_round_with_scale with D ' || t.scale,

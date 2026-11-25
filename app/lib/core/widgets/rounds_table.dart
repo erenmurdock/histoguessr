@@ -5,6 +5,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'interactive_surface.dart';
 import 'skeleton_box.dart';
 
 /// Column headings of the rounds table (ready-made, already upper case).
@@ -17,6 +18,8 @@ class RoundsTableLabels {
     required this.year,
     required this.location,
     required this.total,
+    this.storyShow,
+    this.storyHide,
   });
 
   final String title;
@@ -26,6 +29,10 @@ class RoundsTableLabels {
   final String year;
   final String location;
   final String total;
+
+  /// A11.2: "Show story" / "Hide story" (needed when a row has a story).
+  final String? storyShow;
+  final String? storyHide;
 }
 
 /// One table row, all texts ready (formatted, translated).
@@ -41,6 +48,7 @@ class RoundsTableRow {
     required this.total,
     required this.penalty,
     required this.semanticLabel,
+    this.story,
   });
 
   /// Small photo; null shows the skeleton only.
@@ -66,11 +74,16 @@ class RoundsTableRow {
 
   /// One sentence for screen readers.
   final String semanticLabel;
+
+  /// A11.2: the round's story card, shown under the row behind a
+  /// "Show story" toggle; null = no story (no toggle).
+  final Widget? story;
 }
 
 /// Rounds card of the Game Over screen (A5.5): horizontally scrollable table
-/// (at least [minTableWidth] wide).
-class RoundsTable extends StatelessWidget {
+/// (at least [minTableWidth] wide). A11.2: a row with a story gets a
+/// "Show story" toggle under it; the story opens below the row.
+class RoundsTable extends StatefulWidget {
   const RoundsTable({super.key, required this.labels, required this.rows});
 
   static const double minTableWidth = 720;
@@ -82,6 +95,23 @@ class RoundsTable extends StatelessWidget {
 
   final RoundsTableLabels labels;
   final List<RoundsTableRow> rows;
+
+  @override
+  State<RoundsTable> createState() => _RoundsTableState();
+}
+
+class _RoundsTableState extends State<RoundsTable> {
+  static const double minTableWidth = RoundsTable.minTableWidth;
+  static const double thumbWidth = RoundsTable.thumbWidth;
+  static const double _edge = RoundsTable._edge;
+  static const double _numberWidth = RoundsTable._numberWidth;
+  static const double _totalWidth = RoundsTable._totalWidth;
+
+  /// Rows (by index) whose story is open.
+  final Set<int> _open = {};
+
+  RoundsTableLabels get labels => widget.labels;
+  List<RoundsTableRow> get rows => widget.rows;
 
   static final TextStyle _head = AppTextStyles.caption.copyWith(
     fontWeight: FontWeight.w600,
@@ -137,7 +167,10 @@ class RoundsTable extends StatelessWidget {
                   width: width,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: [_headRow(), for (final r in rows) _row(r)],
+                    children: [
+                      _headRow(),
+                      for (var i = 0; i < rows.length; i++) _row(i, rows[i]),
+                    ],
                   ),
                 ),
               );
@@ -206,7 +239,49 @@ class RoundsTable extends StatelessWidget {
     );
   }
 
-  Widget _row(RoundsTableRow r) {
+  Widget _row(int index, RoundsTableRow r) {
+    final story = r.story;
+    final cells = _rowCells(r);
+    if (story == null) return cells;
+    final open = _open.contains(index);
+    return Column(
+      key: ValueKey('rounds-row-$index'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        cells,
+        Padding(
+          padding: const EdgeInsets.only(
+            left: _edge + thumbWidth + AppSpacing.s16 - AppSpacing.s6,
+          ),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: _StoryToggle(
+              key: ValueKey('story-toggle-$index'),
+              label: (open ? labels.storyHide : labels.storyShow) ?? '',
+              open: open,
+              onTap: () => setState(() {
+                if (!_open.remove(index)) _open.add(index);
+              }),
+            ),
+          ),
+        ),
+        if (open)
+          Padding(
+            key: ValueKey('rounds-story-$index'),
+            padding: const EdgeInsets.fromLTRB(
+              _edge,
+              AppSpacing.s4,
+              _edge,
+              AppSpacing.s16,
+            ),
+            child: story,
+          ),
+      ],
+    );
+  }
+
+  Widget _rowCells(RoundsTableRow r) {
     final number = AppTextStyles.body.copyWith(
       fontFeatures: _tabular,
       color: AppColors.textPrimary,
@@ -273,6 +348,47 @@ class RoundsTable extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Show story" / "Hide story" under a row (44 px tall, keyboard focus ring,
+/// expanded state for screen readers).
+class _StoryToggle extends StatelessWidget {
+  const _StoryToggle({
+    super.key,
+    required this.label,
+    required this.open,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      expanded: open,
+      child: InteractiveSurface(
+        semanticLabel: label,
+        onTap: onTap,
+        radius: 4,
+        focusRingInset: const EdgeInsets.symmetric(vertical: 10),
+        builder: (context, hovered) => Padding(
+          padding: const EdgeInsets.symmetric(
+            vertical: AppSpacing.s12,
+            horizontal: AppSpacing.s6,
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.bodySmall.copyWith(
+              fontWeight: FontWeight.w600,
+              color: hovered ? AppColors.accentLight : AppColors.accent,
+            ),
+          ),
         ),
       ),
     );

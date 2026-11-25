@@ -34,6 +34,7 @@ import '../../core/widgets/info_pill.dart';
 import '../../core/widgets/mobile_top_bar.dart';
 import '../../core/widgets/round_progress_dots.dart';
 import '../../core/widgets/round_result_cards.dart';
+import '../../core/widgets/story_card.dart';
 import '../../core/widgets/where_card.dart';
 import '../../core/widgets/where_map_box.dart';
 import '../../core/widgets/year_slider_card.dart';
@@ -42,10 +43,12 @@ import '../../core/year/timeline_layout.dart';
 import '../../core/year/year_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
+import '../../l10n/story_labels_l10n.dart';
 import '../../l10n/where_card_labels_l10n.dart';
 import '../../l10n/year_slider_labels_l10n.dart';
 import '../../l10n/zoomable_photo_labels_l10n.dart';
 import '../game_over/game_over_view.dart';
+import '../game_over/open_story_source.dart';
 import 'guess_controller.dart';
 import 'guess_layout.dart';
 import 'guess_providers.dart';
@@ -585,6 +588,12 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   // rebuilds on every animation frame).
   Object? _hintSizingKey;
   GuessLayout? _hintSizing;
+  bool _hintSizingStoryInCaption = false;
+
+  /// A11.2: the story card does not fit under the photo without a page
+  /// scroll (low windows): the story opens from a button in the answer
+  /// caption instead (same dialog).
+  bool _storyInCaption = false;
 
   /// Round result only: the hints card under the photo belongs to the left
   /// column's height, it is exactly as wide as the photo (3, 2 or 1 column by
@@ -594,6 +603,14 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// steps, never below 320 px). While guessing, the revealed hints are NOT
   /// here: they are listed in the right column (A5.5) and never change the
   /// photo.
+  List<ResultHint> _resultHintItems(String lang, GuessState s) => [
+    for (final hint in s.resultHints)
+      ResultHint(
+        title: lang == 'tr' ? hint.titleTr : hint.titleEn,
+        body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
+      ),
+  ];
+
   void _sizeForOpenHints(
     BuildContext context,
     AppLocalizations l,
@@ -601,59 +618,95 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     GuessState s,
     double availableWidth,
   ) {
+    final story = s.result?.story;
+    _storyInCaption = false;
     if (s.phase != GuessPhase.result ||
-        s.hints.isEmpty ||
         s.result == null ||
+        (s.resultHints.isEmpty && story == null) ||
         _layout.photoMaxHeight.isInfinite) {
       return;
     }
+    final storyText = story?.textFor(lang);
+    final hasSource = story?.sourceUri != null;
     final base = _layout;
     final key = Object.hash(
       base.photoMaxHeight,
       base.density,
       availableWidth,
       lang,
-      Object.hashAll([for (final h in s.hints) h.position]),
+      Object.hashAll([for (final h in s.resultHints) h.position]),
+      storyText,
+      hasSource,
     );
     if (_hintSizingKey == key && _hintSizing != null) {
       _layout = _hintSizing!;
+      _storyInCaption = _hintSizingStoryInCaption;
       return;
     }
 
     final room = base.photoMaxHeight;
     final lead = base.density.isTight ? AppSpacing.s12 : AppSpacing.s16;
     const minWidth = 320.0;
-    final resultHints = [
-      for (final hint in s.hints)
-        ResultHint(
-          title: lang == 'tr' ? hint.titleTr : hint.titleEn,
-          body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
-        ),
-    ];
+    final resultHints = _resultHintItems(lang, s);
 
-    double blockAt(double width) =>
-        ResultHintsCard.measureHeight(
-          context,
-          title: l.guessResultHintsTitle,
-          hints: resultHints,
-          width: width,
-          density: base.density,
-        ) +
-        lead;
+    // Hints card and (A11.2) story card under the photo, each with its gap.
+    double blockAt(double width, {required bool withStory}) =>
+        (resultHints.isEmpty
+            ? 0
+            : ResultHintsCard.measureHeight(
+                    context,
+                    title: l.guessResultHintsTitle,
+                    hints: resultHints,
+                    width: width,
+                    density: base.density,
+                  ) +
+                  lead) +
+        (storyText == null || !withStory
+            ? 0
+            : StoryCard.measureHeight(
+                    context,
+                    labels: l.storyLabels,
+                    text: storyText,
+                    hasSource: hasSource,
+                    width: width,
+                    density: base.density,
+                  ) +
+                  lead);
 
-    var width = availableWidth < minWidth ? minWidth : availableWidth;
-    var block = blockAt(width);
-    while (width > minWidth) {
-      // fits when the photo's 3:2 height is within what the hints leave
-      if (width / 1.5 <= room - block) break;
-      width = width - 6 < minWidth ? minWidth : width - 6;
-      block = blockAt(width);
+    ({double width, double block}) search({required bool withStory}) {
+      var width = availableWidth < minWidth ? minWidth : availableWidth;
+      var block = blockAt(width, withStory: withStory);
+      while (width > minWidth) {
+        // fits when the photo's 3:2 height is within what the cards leave
+        if (width / 1.5 <= room - block) break;
+        width = width - 6 < minWidth ? minWidth : width - 6;
+        block = blockAt(width, withStory: withStory);
+      }
+      return (width: width, block: block);
     }
+
+    var found = search(withStory: storyText != null);
+    // The card must not push the page into a scroll, nor squeeze the photo
+    // below AppSizes.storyCardMinPhotoWidth (or below the width the window
+    // offers, when that is already smaller): otherwise the caption button
+    // takes its place and the photo is sized for the hints alone.
+    final minPhoto = availableWidth < AppSizes.storyCardMinPhotoWidth
+        ? availableWidth
+        : AppSizes.storyCardMinPhotoWidth;
+    if (storyText != null &&
+        (found.width / 1.5 > room - found.block + 0.5 ||
+            found.width < minPhoto - 0.5)) {
+      _storyInCaption = true;
+      found = search(withStory: false);
+    }
+    final width = found.width;
+    final block = found.block;
     _layout = base.withPhotoHeight(
       width / 1.5 < room - block ? width / 1.5 : room - block,
     );
     _hintSizingKey = key;
     _hintSizing = _layout;
+    _hintSizingStoryInCaption = _storyInCaption;
   }
 
   /// The hints list does not fit its area: give it room by shrinking the year
@@ -726,20 +779,25 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           },
         ),
         if (result != null) ...[
-          if (s.hints.isNotEmpty) ...[
+          if (s.resultHints.isNotEmpty) ...[
             SizedBox(
               height: _layout.density.isTight ? AppSpacing.s12 : AppSpacing.s16,
             ),
             ResultHintsCard(
               density: _layout.density,
               title: l.guessResultHintsTitle,
-              hints: [
-                for (final hint in s.hints)
-                  ResultHint(
-                    title: lang == 'tr' ? hint.titleTr : hint.titleEn,
-                    body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
-                  ),
-              ],
+              hints: _resultHintItems(lang, s),
+            ),
+          ],
+          if (result.story != null && !_storyInCaption) ...[
+            SizedBox(
+              height: _layout.density.isTight ? AppSpacing.s12 : AppSpacing.s16,
+            ),
+            StoryCard(
+              density: _layout.density,
+              labels: l.storyLabels,
+              text: result.story!.textFor(lang),
+              onOpenSource: storySourceOpener(ref, result.story),
             ),
           ],
         ] else ...[
@@ -766,11 +824,27 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       if (a.author != null && a.author!.trim().isNotEmpty) a.author!.trim(),
       if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
     ].join(' · ');
+    final story = result.story;
     return AnswerCaption(
       eyebrow: l.guessCorrectAnswer,
       title: title,
       yearText: _answerYears(l, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
+      trailing: story == null || !_storyInCaption
+          ? null
+          : AppButton(
+              key: const ValueKey('story-caption-button'),
+              label: l.resultStoryTitle,
+              size: AppButtonSize.small,
+              variant: AppButtonVariant.secondary,
+              leadingIcon: LucideIcons.bookOpen,
+              onPressed: () => showStoryDialog(
+                context,
+                labels: l.storyLabels,
+                text: story.textFor(lang),
+                onOpenSource: storySourceOpener(ref, story),
+              ),
+            ),
     );
   }
 

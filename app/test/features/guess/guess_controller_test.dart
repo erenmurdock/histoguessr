@@ -68,7 +68,8 @@ void main() {
       expect(h.state.remaining, isNull);
       expect(h.state.meta!.isDaily, isFalse);
       expect(h.ticker.running, isFalse);
-      expect(h.api.calls, ['getGameMeta', 'startRound']);
+      // A11.1: resume_game first; "no round yet" -> start_round.
+      expect(h.api.calls, ['getGameMeta', 'resumeGame', 'startRound']);
     });
 
     test('resumed round brings its already revealed hints', () async {

@@ -8,6 +8,7 @@ import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/merge_models.dart';
 import 'models/profile_models.dart';
+import 'models/resume_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
@@ -140,6 +141,10 @@ class SupabaseGameApi implements GameApi {
   @override
   Future<RoundStart> startRound(String gameId) =>
       _call('start_round', {'p_game_id': gameId}, RoundStart.fromJson);
+
+  @override
+  Future<GameResume> resumeGame(String gameId) =>
+      _call('resume_game', {'p_game_id': gameId}, GameResume.fromJson);
 
   @override
   Future<HintReveal> revealHint(String roundId) =>

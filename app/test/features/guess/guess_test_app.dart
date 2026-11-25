@@ -9,6 +9,8 @@ import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/theme/card_density.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
+import 'package:histoguessr/features/game_over/game_over_providers.dart';
+import 'package:histoguessr/features/game_over/share_actions.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
@@ -26,7 +28,11 @@ class GuessTestEnv {
     this.locale = const Locale('tr'),
     this.realTicker = false,
     this.placeRetries,
+    this.share,
   });
+
+  /// Replaces the outside-world actions (A11.2 story source link).
+  final ShareActions? share;
 
   /// Retries of the result place lookup (null = the tests' default 0).
   final int? placeRetries;
@@ -58,6 +64,7 @@ class GuessTestEnv {
       guessImageProviderProvider.overrideWithValue(
         (_) => MemoryImage(fakePhotoBytes),
       ),
+      if (share != null) shareActionsProvider.overrideWithValue(share!),
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,

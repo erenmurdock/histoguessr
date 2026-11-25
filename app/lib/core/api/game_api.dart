@@ -4,6 +4,7 @@ import 'models/game_models.dart';
 import 'models/guess_models.dart';
 import 'models/merge_models.dart';
 import 'models/profile_models.dart';
+import 'models/resume_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
@@ -26,6 +27,12 @@ abstract interface class GameApi {
   Future<FilterOptions> getFilterOptions();
 
   Future<RoundStart> startRound(String gameId);
+
+  /// A11.1: the state of the player's own game for a page load: the open
+  /// round (no answer), the result of the closed last round, no round yet,
+  /// completed or abandoned. Closes an expired round with 0 points on the
+  /// server. Throws [GameNotFound] for a missing or foreign game.
+  Future<GameResume> resumeGame(String gameId);
 
   Future<HintReveal> revealHint(String roundId);
 

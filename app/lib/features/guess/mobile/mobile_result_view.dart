@@ -57,7 +57,15 @@ class MobileResultView extends StatelessWidget {
     this.errorText,
     this.penaltyLabel,
     this.penaltyText,
+    this.story,
   });
+
+  /// A11.2: the story card under the breakdown (null = no story). With a
+  /// story the middle part always scrolls and the map keeps its fixed height.
+  final Widget? story;
+
+  /// Preview lines of the story card on a phone.
+  static const int storyPreviewLines = 4;
 
   final MobileTopBar topBar;
 
@@ -310,12 +318,14 @@ class MobileResultView extends StatelessWidget {
       builder: (context, box) {
         final fixed = _scoreBlock + _gap + _cardHeight + _gap;
         final room = box.maxHeight - fixed;
-        final scroll = room < AppSizes.mobileResultMapMinHeight;
+        final scroll =
+            room < AppSizes.mobileResultMapMinHeight || story != null;
         final children = <Widget>[
           _score(),
           const SizedBox(height: _gap),
           _card(),
           const SizedBox(height: _gap),
+          if (story != null) ...[story!, const SizedBox(height: _gap)],
         ];
         return Semantics(
           container: true,
@@ -380,6 +390,10 @@ class MobileResultView extends StatelessWidget {
                                 const SizedBox(height: _gap),
                                 _card(),
                                 const SizedBox(height: _gap),
+                                if (story != null) ...[
+                                  story!,
+                                  const SizedBox(height: _gap),
+                                ],
                                 SizedBox(
                                   height:
                                       AppSizes.mobileResultMapMinHeight + 30,

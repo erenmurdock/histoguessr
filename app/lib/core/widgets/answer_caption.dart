@@ -21,6 +21,7 @@ class AnswerCaption extends StatelessWidget {
     required this.yearText,
     this.sourceLine,
     this.reservedRight = 0,
+    this.trailing,
   });
 
   /// Already upper-cased in the l10n text (Turkish "İ"/"I" rules).
@@ -36,8 +37,27 @@ class AnswerCaption extends StatelessWidget {
   /// Space kept free on the right (the photo's zoom buttons sit there).
   final double reservedRight;
 
+  /// A11.2: an action at the bottom right of the caption (the "Story" button
+  /// when the story card does not fit under the photo). Null = the caption
+  /// is text only, exactly as before.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
+    final text = _text();
+    final action = trailing;
+    if (action == null) return text;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(child: text),
+        const SizedBox(width: AppSpacing.s12),
+        action,
+      ],
+    );
+  }
+
+  Widget _text() {
     final headline = title.isEmpty ? yearText : '$title · $yearText';
     return IgnorePointer(
       child: Padding(
