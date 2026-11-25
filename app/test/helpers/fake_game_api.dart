@@ -252,6 +252,8 @@ class FakeGameApi implements GameApi {
       title: f['internal_title'] as String,
       withAnswer: answer != null,
       answerJson: answer,
+      aiChecks: _checksOf(f, null),
+      hints: (f['hints'] as List?)?.cast<Object>(),
     );
   }
 
@@ -286,6 +288,19 @@ class FakeGameApi implements GameApi {
       title: (f['internal_title'] ?? base.internalTitle) as String,
       withAnswer: answer != null,
       answerJson: answer,
+      aiChecks: _checksOf(f, base.aiChecks),
+      hints: f.containsKey('hints')
+          ? (f['hints'] as List).cast<Object>()
+          : [
+              for (final h in base.hints)
+                {
+                  'position': h.position,
+                  'title_tr': h.titleTr,
+                  'title_en': h.titleEn,
+                  'body_tr': h.bodyTr,
+                  'body_en': h.bodyEn,
+                },
+            ],
     );
   }
 
@@ -948,6 +963,8 @@ AdminImageDetail makeAdminDetail({
   int width = 1600,
   int height = 1067,
   Map<String, Object?>? answerJson,
+  Map<String, bool>? aiChecks,
+  List<Object>? hints,
 }) => AdminImageDetail.fromJson({
   'id': id,
   'kind': kind,
@@ -961,11 +978,9 @@ AdminImageDetail makeAdminDetail({
   'width': width,
   'height': height,
   'internal_title': title,
-  'ai_checks': {
-    'clothing': false,
-    'architecture': false,
-    'objects_text': false,
-  },
+  'ai_checks':
+      aiChecks ??
+      {'clothing': false, 'architecture': false, 'objects_text': false},
   'created_at': '2026-11-24T10:00:00+00:00',
   'updated_at': '2026-11-24T10:05:00+00:00',
   'in_use': inUse,
@@ -997,8 +1012,20 @@ AdminImageDetail makeAdminDetail({
               'theme_tags': <String>[],
             }
           : null),
-  'hints': <Object>[],
+  'hints': [
+    for (var i = 0; i < (hints?.length ?? 0); i++)
+      {...(hints![i] as Map<String, Object?>), 'position': i + 1},
+  ],
 });
+
+/// The AI check flags after a write of [f] (keys `ai_check_*`) over [before].
+Map<String, bool> _checksOf(Map<String, Object?> f, AdminAiChecks? before) => {
+  'clothing': (f['ai_check_clothing'] as bool?) ?? before?.clothing ?? false,
+  'architecture':
+      (f['ai_check_architecture'] as bool?) ?? before?.architecture ?? false,
+  'objects_text':
+      (f['ai_check_objects_text'] as bool?) ?? before?.objectsText ?? false,
+};
 
 const Set<String> _answerKeys = {
   'year_min',

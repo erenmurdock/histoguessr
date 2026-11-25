@@ -13,7 +13,9 @@ import '../../../core/map/map_overlay.dart';
 import '../../../core/map/map_regions.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/image_variant.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_opacity.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -25,6 +27,7 @@ import '../../../core/widgets/admin_location_editor.dart';
 import '../../../core/widgets/admin_notice.dart';
 import '../../../core/widgets/admin_scaffold.dart';
 import '../../../core/widgets/admin_section_card.dart';
+import '../../../core/widgets/admin_tag_chip.dart';
 import '../../../core/widgets/admin_unsaved_dialog.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/pool_badge.dart';
@@ -80,6 +83,22 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
   final _locationLabelEn = TextEditingController();
   final _resultTitleTr = TextEditingController();
   final _resultTitleEn = TextEditingController();
+  final _aiModel = TextEditingController();
+  final _aiDate = TextEditingController();
+  final _aiPrompt = TextEditingController();
+  final _storyTr = TextEditingController();
+  final _storyEn = TextEditingController();
+  final _storyUrl = TextEditingController();
+  final _tagInput = TextEditingController();
+
+  /// [hintSlots] cards x (title TR, title EN, text TR, text EN).
+  final List<List<TextEditingController>> _hintCtrls = [
+    for (var i = 0; i < hintSlots; i++)
+      [for (var k = 0; k < 4; k++) TextEditingController()],
+  ];
+
+  /// Why the typed tag was not added (help text, cleared when typing).
+  TagProblem? _tagProblem;
 
   /// One map instance for the form (the game's map abstraction).
   final GuessMapController _mapController = GuessMapController();
@@ -137,6 +156,14 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       _locationLabelEn,
       _resultTitleTr,
       _resultTitleEn,
+      _aiModel,
+      _aiDate,
+      _aiPrompt,
+      _storyTr,
+      _storyEn,
+      _storyUrl,
+      _tagInput,
+      for (final row in _hintCtrls) ...row,
     ]) {
       c.dispose();
     }
@@ -162,6 +189,19 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     set(_locationLabelEn, v.locationLabelEn);
     set(_resultTitleTr, v.resultTitleTr);
     set(_resultTitleEn, v.resultTitleEn);
+    set(_aiModel, v.aiModel);
+    set(_aiDate, v.aiGeneratedOn);
+    set(_aiPrompt, v.aiPrompt);
+    set(_storyTr, v.storyTr);
+    set(_storyEn, v.storyEn);
+    set(_storyUrl, v.storySourceUrl);
+    for (var i = 0; i < hintSlots; i++) {
+      final h = v.hints[i];
+      set(_hintCtrls[i][0], h.titleTr);
+      set(_hintCtrls[i][1], h.titleEn);
+      set(_hintCtrls[i][2], h.bodyTr);
+      set(_hintCtrls[i][3], h.bodyEn);
+    }
     final known = imageFormLicenses.contains(v.license);
     _licenseIsOther = v.license.isNotEmpty && !known;
     set(_licenseOther, _licenseIsOther ? v.license : '');
@@ -174,6 +214,10 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     Object? eraId = _keepValue,
     Object? regionId = _keepValue,
     String? license,
+    bool? aiClothing,
+    bool? aiArchitecture,
+    bool? aiObjectsText,
+    List<String>? tags,
   }) {
     final current = ref.read(imageFormControllerProvider(widget.imageId));
     final base = current.values;
@@ -195,6 +239,25 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       locationLabelEn: _locationLabelEn.text,
       resultTitleTr: _resultTitleTr.text,
       resultTitleEn: _resultTitleEn.text,
+      aiModel: _aiModel.text,
+      aiPrompt: _aiPrompt.text,
+      aiGeneratedOn: _aiDate.text,
+      aiClothing: aiClothing,
+      aiArchitecture: aiArchitecture,
+      aiObjectsText: aiObjectsText,
+      hints: [
+        for (final row in _hintCtrls)
+          HintDraft(
+            titleTr: row[0].text,
+            titleEn: row[1].text,
+            bodyTr: row[2].text,
+            bodyEn: row[3].text,
+          ),
+      ],
+      storyTr: _storyTr.text,
+      storyEn: _storyEn.text,
+      storySourceUrl: _storyUrl.text,
+      tags: tags,
       license: license ?? (_licenseIsOther ? _licenseOther.text : base.license),
     );
     _synced = next;
@@ -569,6 +632,15 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
               isError: false,
             ),
           ),
+        if (form.answerInvalidNoteVisible)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+            child: AdminNotice(
+              message: l.adminFormAnswerInvalid(
+                form.answerInvalid.map(l.adminInvalidPartName).join(', '),
+              ),
+            ),
+          ),
         AdminSectionCard(
           title: l.adminFormSectionBasics,
           child: AdminFieldGrid(
@@ -708,9 +780,8 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
         const SizedBox(height: AppSpacing.s16),
         AdminSectionCard(
           title: l.adminFormSectionSource,
-          note: v.isAi ? l.adminFormAiSourceNote : null,
           child: v.isAi
-              ? const SizedBox.shrink()
+              ? _aiFields(l, form, issue, enabled)
               : AdminFieldGrid(
                   children: [
                     AdminFieldSpan(
@@ -799,7 +870,388 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
                   ],
                 ),
         ),
+        const SizedBox(height: AppSpacing.s16),
+        _hintsCard(l, form, issue, enabled),
+        const SizedBox(height: AppSpacing.s16),
+        _storyCard(l, form, issue, enabled),
+        const SizedBox(height: AppSpacing.s16),
+        _tagsCard(l, form, issue, enabled),
       ],
+    );
+  }
+
+  // --- AI, hints, story, tags (A8.3c-2b) ------------------------------------
+
+  Widget _aiFields(
+    AppLocalizations l,
+    ImageFormState form,
+    String? Function(ImageFormField, [List<AnswerPart>]) issue,
+    bool enabled,
+  ) {
+    final v = form.values;
+    final modelIssue = issue(ImageFormField.aiModel, const [
+      AnswerPart.aiModel,
+    ]);
+    final dateIssue = issue(ImageFormField.aiDate, const [AnswerPart.aiDate]);
+    final promptIssue = issue(ImageFormField.aiPrompt, const [
+      AnswerPart.aiPrompt,
+    ]);
+    final checksIssue = issue(ImageFormField.aiChecks);
+    return AdminFieldGrid(
+      children: [
+        AdminFormField(
+          label: l.adminFormFieldAiModel,
+          error: modelIssue,
+          child: AdminTextInput(
+            controller: _aiModel,
+            semanticLabel: l.adminFormFieldAiModel,
+            enabled: enabled,
+            hasError: modelIssue != null,
+            onChanged: (_) => _changed(),
+          ),
+        ),
+        AdminFormField(
+          label: l.adminFormFieldAiDate,
+          help: l.adminFormFieldAiDateHelp,
+          error: dateIssue,
+          child: AdminTextInput(
+            controller: _aiDate,
+            semanticLabel: l.adminFormFieldAiDate,
+            enabled: enabled,
+            hasError: dateIssue != null,
+            maxLength: 10,
+            keyboardType: TextInputType.datetime,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9-]')),
+            ],
+            onChanged: (_) => _changed(),
+          ),
+        ),
+        AdminFieldSpan(
+          child: AdminFormField(
+            label: l.adminFormFieldAiPrompt,
+            error: promptIssue,
+            child: AdminTextArea(
+              controller: _aiPrompt,
+              semanticLabel: l.adminFormFieldAiPrompt,
+              enabled: enabled,
+              hasError: promptIssue != null,
+              minLines: 3,
+              onChanged: (_) => _changed(),
+            ),
+          ),
+        ),
+        AdminFieldSpan(
+          child: Semantics(
+            container: true,
+            label: l.adminFormAiChecksLegend,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s14,
+                vertical: AppSpacing.s12,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.r10),
+                border: Border.all(
+                  color: checksIssue != null
+                      ? AppColors.danger
+                      : AppColors.border,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.adminFormAiChecksLegend,
+                    style: AppTextStyles.adminFieldLabel,
+                  ),
+                  AdminCheckbox(
+                    label: l.adminFormAiCheckClothing,
+                    value: v.aiClothing,
+                    onChanged: enabled ? (b) => _changed(aiClothing: b) : null,
+                  ),
+                  AdminCheckbox(
+                    label: l.adminFormAiCheckArchitecture,
+                    value: v.aiArchitecture,
+                    onChanged: enabled
+                        ? (b) => _changed(aiArchitecture: b)
+                        : null,
+                  ),
+                  AdminCheckbox(
+                    label: l.adminFormAiCheckObjectsText,
+                    value: v.aiObjectsText,
+                    onChanged: enabled
+                        ? (b) => _changed(aiObjectsText: b)
+                        : null,
+                  ),
+                  if (checksIssue != null)
+                    Text(
+                      checksIssue,
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.danger,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hintsCard(
+    AppLocalizations l,
+    ImageFormState form,
+    String? Function(ImageFormField, [List<AnswerPart>]) issue,
+    bool enabled,
+  ) {
+    final hintsIssue = issue(ImageFormField.hints);
+    Widget card(int i) {
+      final c = _hintCtrls[i];
+      Widget input(int k, String label) => AdminFormField(
+        label: label,
+        child: AdminTextInput(
+          controller: c[k],
+          semanticLabel: '${l.adminFormHintCard(i + 1)} – $label',
+          enabled: enabled,
+          hasError: hintsIssue != null,
+          onChanged: (_) => _changed(),
+        ),
+      );
+      Widget area(int k, String label) => AdminFormField(
+        label: label,
+        child: AdminTextArea(
+          controller: c[k],
+          semanticLabel: '${l.adminFormHintCard(i + 1)} – $label',
+          enabled: enabled,
+          hasError: hintsIssue != null,
+          minLines: 2,
+          maxLines: 6,
+          onChanged: (_) => _changed(),
+        ),
+      );
+      return Container(
+        padding: const EdgeInsets.all(AppSpacing.s12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.r10),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.adminFormHintCard(i + 1),
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.textMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.s10),
+            input(0, l.adminFormHintTitleTr),
+            const SizedBox(height: AppSpacing.s10),
+            area(2, l.adminFormHintBodyTr),
+            const SizedBox(height: AppSpacing.s10),
+            input(1, l.adminFormHintTitleEn),
+            const SizedBox(height: AppSpacing.s10),
+            area(3, l.adminFormHintBodyEn),
+          ],
+        ),
+      );
+    }
+
+    return AdminSectionCard(
+      title: l.adminFormSectionHints,
+      description: l.adminFormHintsNote,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = AppSpacing.s10;
+              final three = constraints.maxWidth >= 560;
+              final w = three
+                  ? (constraints.maxWidth - 2 * gap) / 3
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (var i = 0; i < hintSlots; i++)
+                    SizedBox(width: w, child: card(i)),
+                ],
+              );
+            },
+          ),
+          if (hintsIssue != null) ...[
+            const SizedBox(height: AppSpacing.s10),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                hintsIssue,
+                style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _storyCard(
+    AppLocalizations l,
+    ImageFormState form,
+    String? Function(ImageFormField, [List<AnswerPart>]) issue,
+    bool enabled,
+  ) {
+    final storyIssue = issue(ImageFormField.story);
+    final urlIssue = issue(ImageFormField.storyUrl);
+    return AdminSectionCard(
+      title: l.adminFormSectionStory,
+      description: l.adminFormStoryNote,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AdminFormField(
+            label: l.adminFormFieldStoryTr,
+            error: storyIssue,
+            child: AdminTextArea(
+              controller: _storyTr,
+              semanticLabel: l.adminFormFieldStoryTr,
+              enabled: enabled,
+              hasError: storyIssue != null,
+              minLines: 4,
+              maxLines: 12,
+              onChanged: (_) => _changed(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s14),
+          AdminFormField(
+            label: l.adminFormFieldStoryEn,
+            child: AdminTextArea(
+              controller: _storyEn,
+              semanticLabel: l.adminFormFieldStoryEn,
+              enabled: enabled,
+              hasError: storyIssue != null,
+              minLines: 4,
+              maxLines: 12,
+              onChanged: (_) => _changed(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s14),
+          AdminFormField(
+            label: l.adminFormFieldStoryUrl,
+            error: urlIssue,
+            child: AdminTextInput(
+              controller: _storyUrl,
+              semanticLabel: l.adminFormFieldStoryUrl,
+              enabled: enabled,
+              hasError: urlIssue != null,
+              keyboardType: TextInputType.url,
+              onChanged: (_) => _changed(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<String> get _currentTags =>
+      ref.read(imageFormControllerProvider(widget.imageId)).values.tags;
+
+  void _addTag() {
+    final tags = _currentTags;
+    final slug = slugifyTag(_tagInput.text);
+    final problem = tagProblem(slug, tags);
+    if (problem != null) {
+      setState(() => _tagProblem = problem);
+      return;
+    }
+    _tagInput.clear();
+    setState(() => _tagProblem = null);
+    _changed(tags: [...tags, slug!]);
+  }
+
+  void _removeTag(String tag) {
+    _changed(
+      tags: [
+        for (final t in _currentTags)
+          if (t != tag) t,
+      ],
+    );
+  }
+
+  Widget _tagsCard(
+    AppLocalizations l,
+    ImageFormState form,
+    String? Function(ImageFormField, [List<AnswerPart>]) issue,
+    bool enabled,
+  ) {
+    final tags = form.values.tags;
+    final tagsIssue =
+        issue(ImageFormField.tags) ??
+        (_tagProblem == null ? null : l.adminTagProblemText(_tagProblem!));
+    final full = tags.length >= tagsMax;
+    return AdminSectionCard(
+      title: l.adminFormSectionTags,
+      description: l.adminFormTagsNote,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AdminFormField(
+                  label: l.adminFormFieldTag,
+                  error: tagsIssue,
+                  child: AdminTextInput(
+                    controller: _tagInput,
+                    semanticLabel: l.adminFormFieldTag,
+                    enabled: enabled && !full,
+                    hasError: tagsIssue != null,
+                    maxLength: 64,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) {
+                      if (_tagProblem != null) {
+                        setState(() => _tagProblem = null);
+                      }
+                    },
+                    onSubmitted: (_) => _addTag(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s10),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.s20),
+                child: AppButton(
+                  label: l.adminFormTagAdd,
+                  variant: AppButtonVariant.tonal,
+                  onPressed: enabled && !full ? _addTag : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s10),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final t in tags)
+                AdminTagChip(
+                  tag: t,
+                  removeLabel: l.adminFormTagRemove(t),
+                  onRemove: enabled ? () => _removeTag(t) : null,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.s8),
+          Text(
+            l.adminFormTagsCount(tags.length),
+            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+          ),
+        ],
+      ),
     );
   }
 

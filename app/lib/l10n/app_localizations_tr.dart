@@ -1813,10 +1813,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)';
 
   @override
-  String get adminFormAiSourceNote =>
-      'Yapay zekâ görselleri için alanlar sonraki parçada eklenecek.';
-
-  @override
   String get adminFormFieldTitle => 'Başlık';
 
   @override
@@ -2058,5 +2054,129 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get adminFormPartAi => 'Yapay zekâ bilgileri (sonraki parçada)';
+  String get adminFormFieldAiModel => 'Model';
+
+  @override
+  String get adminFormFieldAiDate => 'Üretim tarihi';
+
+  @override
+  String get adminFormFieldAiDateHelp =>
+      'YYYY-AA-GG biçiminde (ör. 2026-03-14); en erken 2000-01-01.';
+
+  @override
+  String get adminFormFieldAiPrompt => 'Prompt';
+
+  @override
+  String get adminFormAiChecksLegend =>
+      'Tarihsel kontrol (yayından önce zorunlu)';
+
+  @override
+  String get adminFormAiCheckClothing => 'Kıyafetler dönemine uygun';
+
+  @override
+  String get adminFormAiCheckArchitecture => 'Mimari dönemine uygun';
+
+  @override
+  String get adminFormAiCheckObjectsText =>
+      'Araç, eşya ve yazılar dönemine uygun';
+
+  @override
+  String get adminFormSectionHints => 'İpucu kartları';
+
+  @override
+  String get adminFormHintsNote => 'Sonuç ekranında gösterilir';
+
+  @override
+  String adminFormHintCard(int n) {
+    return 'İpucu $n';
+  }
+
+  @override
+  String get adminFormHintTitleTr => 'Başlık (TR)';
+
+  @override
+  String get adminFormHintTitleEn => 'Başlık (EN)';
+
+  @override
+  String get adminFormHintBodyTr => 'Açıklama (TR)';
+
+  @override
+  String get adminFormHintBodyEn => 'Açıklama (EN)';
+
+  @override
+  String get adminFormSectionStory => 'Hikâye';
+
+  @override
+  String get adminFormStoryNote => 'Tur bittikten sonra gösterilmek üzere';
+
+  @override
+  String get adminFormFieldStoryTr => 'Hikâye (TR)';
+
+  @override
+  String get adminFormFieldStoryEn => 'Hikâye (EN)';
+
+  @override
+  String get adminFormFieldStoryUrl => 'Hikâye kaynağı bağlantısı';
+
+  @override
+  String get adminFormSectionTags => 'Etiketler';
+
+  @override
+  String get adminFormTagsNote => 'En fazla 10; küçük harf, rakam ve _';
+
+  @override
+  String get adminFormFieldTag => 'Yeni etiket';
+
+  @override
+  String get adminFormTagAdd => 'Ekle';
+
+  @override
+  String adminFormTagRemove(String tag) {
+    return '$tag etiketini kaldır';
+  }
+
+  @override
+  String adminFormTagsCount(int n) {
+    return '$n / 10 etiket';
+  }
+
+  @override
+  String get adminFormTagIssueEmpty => 'Etiket için harf ya da rakam yaz.';
+
+  @override
+  String get adminFormTagIssueLength => 'Etiket 2–32 karakter olmalı.';
+
+  @override
+  String get adminFormTagIssueDuplicate => 'Bu etiket zaten ekli.';
+
+  @override
+  String get adminFormTagIssueFull => 'En fazla 10 etiket eklenebilir.';
+
+  @override
+  String get adminFormIssueAiDateFormat =>
+      'Tarih YYYY-AA-GG biçiminde ve geçerli bir gün olmalı.';
+
+  @override
+  String get adminFormIssueAiDateRange =>
+      'Tarih 2000-01-01 ile yarın arasında olmalı.';
+
+  @override
+  String get adminFormIssueStoryNeedsTr =>
+      'İngilizce hikâye için Türkçesi de gerekir.';
+
+  @override
+  String get adminFormIssueHintIncomplete =>
+      'Başladığın her ipucu kartında dört alan da dolu olmalı (başlık ve açıklama, TR ve EN).';
+
+  @override
+  String get adminFormIssueHintGap =>
+      'İpucu kartlarını sırayla doldur; boş kartın ardına kart koyma.';
+
+  @override
+  String get adminFormIssueTagsTooMany => 'En fazla 10 etiket olabilir.';
+
+  @override
+  String adminFormAnswerInvalid(String parts) {
+    return 'Cevap kaydedilmedi: $parts geçersiz.';
+  }
 }

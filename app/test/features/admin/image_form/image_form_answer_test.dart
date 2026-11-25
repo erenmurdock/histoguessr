@@ -198,15 +198,34 @@ void main() {
       ]);
     });
 
-    test('an AI image: its AI details are asked for until the row exists', () {
+    test('an AI image: model, prompt and day are asked for (A8.3c-2b)', () {
       final ai = complete().copyWith(kind: 'ai');
-      expect(missing(ai), [AnswerPart.aiFields]);
+      expect(missing(ai), [
+        AnswerPart.aiModel,
+        AnswerPart.aiPrompt,
+        AnswerPart.aiDate,
+      ]);
       // The source fields are not asked for.
       expect(missing(ai.copyWith(sourceUrl: '', author: '', license: '')), [
-        AnswerPart.aiFields,
+        AnswerPart.aiModel,
+        AnswerPart.aiPrompt,
+        AnswerPart.aiDate,
       ]);
-      // A stored row keeps its AI details on the server.
-      expect(missing(ai, server: true), isEmpty);
+      // Filled, the AI answer is complete (also with a stored row).
+      final full = ai.copyWith(
+        aiModel: 'Model X',
+        aiPrompt: 'a street',
+        aiGeneratedOn: '2026-03-14',
+      );
+      expect(missing(full), isEmpty);
+      expect(missing(full, server: true), isEmpty);
+      expect(missing(full.copyWith(aiGeneratedOn: '2026-02-30')), [
+        AnswerPart.aiDate,
+      ]);
+      expect(missing(full.copyWith(aiGeneratedOn: '1999-12-31')), [
+        AnswerPart.aiDate,
+      ]);
+      expect(missing(full.copyWith(aiModel: 'x' * 101)), [AnswerPart.aiModel]);
     });
   });
 
@@ -254,14 +273,26 @@ void main() {
       ]);
     });
 
-    test('a new AI image never sends an answer (A8.3c-2b)', () {
+    test('a complete NEW AI image sends its AI details, no source keys', () {
       final plan = planAnswer(
-        complete().copyWith(kind: 'ai'),
+        complete().copyWith(
+          kind: 'ai',
+          aiModel: ' Model X ',
+          aiPrompt: 'a street',
+          aiGeneratedOn: '2026-03-14',
+          sourceName: 'x',
+        ),
         draft(),
         hasServerAnswer: false,
       );
-      expect(plan.send, isFalse);
-      expect(plan.missing, [AnswerPart.aiFields]);
+      expect(plan.missing, isEmpty);
+      expect(plan.send, isTrue);
+      expect(plan.fields['ai_model'], 'Model X');
+      expect(plan.fields['ai_prompt'], 'a street');
+      expect(plan.fields['ai_generated_on'], '2026-03-14');
+      for (final k in ['source_url', 'author', 'license', 'source_name']) {
+        expect(plan.fields.containsKey(k), isFalse, reason: k);
+      }
     });
 
     test('a stored answer: only the changed keys', () {

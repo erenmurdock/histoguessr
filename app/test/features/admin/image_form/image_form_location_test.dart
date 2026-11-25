@@ -325,21 +325,25 @@ void main() {
       expect(find.textContaining('Cevap henüz kaydedilmedi'), findsOneWidget);
     });
 
-    testWidgets('a new AI image: the answer is never sent, the note says why', (
-      tester,
-    ) async {
+    testWidgets('a new AI image without its AI details: no answer, the note '
+        'names them (A8.3c-2b)', (tester) async {
       final env = FormEnv();
       await env.open(tester, size: tall);
       await env.settleMore(tester);
       await fillNew(tester);
+      await tester.ensureVisible(find.text('AI canlandırma'));
       await tester.tap(find.text('AI canlandırma'));
       await env.settleMore(tester);
       await typeInto(tester, _lat, '52.5');
       await typeInto(tester, _lng, '13.4');
       await tapButton(tester, 'Taslak olarak kaydet');
       await env.settleMore(tester);
-      expect(env.api.adminCreates.single.fields.keys, isNot(contains('lat')));
-      expect(find.textContaining('Yapay zekâ bilgileri'), findsWidgets);
+      final fields = env.api.adminCreates.single.fields;
+      expect(fields.keys, isNot(contains('lat')));
+      // The check boxes are draft fields: they go with the draft.
+      expect(fields['ai_check_clothing'], false);
+      expect(find.textContaining('Cevap henüz kaydedilmedi'), findsOneWidget);
+      expect(find.textContaining('Üretim tarihi'), findsWidgets);
     });
 
     testWidgets('editing: only the changed answer keys + the revision', (

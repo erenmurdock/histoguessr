@@ -1823,10 +1823,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'BC years are entered as negative numbers (500 BC = −500)';
 
   @override
-  String get adminFormAiSourceNote =>
-      'Fields for AI images will be added in a later step.';
-
-  @override
   String get adminFormFieldTitle => 'Title';
 
   @override
@@ -2073,5 +2069,129 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminFormPartAi => 'AI details (a later part)';
+  String get adminFormFieldAiModel => 'Model';
+
+  @override
+  String get adminFormFieldAiDate => 'Generation date';
+
+  @override
+  String get adminFormFieldAiDateHelp =>
+      'As YYYY-MM-DD (e.g. 2026-03-14); earliest 2000-01-01.';
+
+  @override
+  String get adminFormFieldAiPrompt => 'Prompt';
+
+  @override
+  String get adminFormAiChecksLegend =>
+      'Historical check (required before publishing)';
+
+  @override
+  String get adminFormAiCheckClothing => 'Clothing fits the period';
+
+  @override
+  String get adminFormAiCheckArchitecture => 'Architecture fits the period';
+
+  @override
+  String get adminFormAiCheckObjectsText =>
+      'Vehicles, objects and writing fit the period';
+
+  @override
+  String get adminFormSectionHints => 'Hint cards';
+
+  @override
+  String get adminFormHintsNote => 'Shown on the result screen';
+
+  @override
+  String adminFormHintCard(int n) {
+    return 'Hint $n';
+  }
+
+  @override
+  String get adminFormHintTitleTr => 'Title (TR)';
+
+  @override
+  String get adminFormHintTitleEn => 'Title (EN)';
+
+  @override
+  String get adminFormHintBodyTr => 'Text (TR)';
+
+  @override
+  String get adminFormHintBodyEn => 'Text (EN)';
+
+  @override
+  String get adminFormSectionStory => 'Story';
+
+  @override
+  String get adminFormStoryNote => 'Meant to be shown after the round';
+
+  @override
+  String get adminFormFieldStoryTr => 'Story (TR)';
+
+  @override
+  String get adminFormFieldStoryEn => 'Story (EN)';
+
+  @override
+  String get adminFormFieldStoryUrl => 'Story source link';
+
+  @override
+  String get adminFormSectionTags => 'Tags';
+
+  @override
+  String get adminFormTagsNote => 'Up to 10; lower-case letters, digits and _';
+
+  @override
+  String get adminFormFieldTag => 'New tag';
+
+  @override
+  String get adminFormTagAdd => 'Add';
+
+  @override
+  String adminFormTagRemove(String tag) {
+    return 'Remove the tag $tag';
+  }
+
+  @override
+  String adminFormTagsCount(int n) {
+    return '$n / 10 tags';
+  }
+
+  @override
+  String get adminFormTagIssueEmpty => 'Type letters or digits for the tag.';
+
+  @override
+  String get adminFormTagIssueLength => 'A tag must be 2–32 characters.';
+
+  @override
+  String get adminFormTagIssueDuplicate => 'This tag is already added.';
+
+  @override
+  String get adminFormTagIssueFull => 'At most 10 tags can be added.';
+
+  @override
+  String get adminFormIssueAiDateFormat =>
+      'The date must be a real day as YYYY-MM-DD.';
+
+  @override
+  String get adminFormIssueAiDateRange =>
+      'The date must be between 2000-01-01 and tomorrow.';
+
+  @override
+  String get adminFormIssueStoryNeedsTr =>
+      'An English story needs the Turkish one too.';
+
+  @override
+  String get adminFormIssueHintIncomplete =>
+      'Every hint card you start needs all four fields (title and text, TR and EN).';
+
+  @override
+  String get adminFormIssueHintGap =>
+      'Fill the hint cards in order; do not leave an empty card before a filled one.';
+
+  @override
+  String get adminFormIssueTagsTooMany => 'At most 10 tags.';
+
+  @override
+  String adminFormAnswerInvalid(String parts) {
+    return 'The answer was not saved: $parts invalid.';
+  }
 }

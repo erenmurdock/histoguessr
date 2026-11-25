@@ -123,6 +123,28 @@ extension AdminL10n on AppLocalizations {
     ImageFormIssue.radiusNotNumber => adminFormIssueRadiusNotNumber,
     ImageFormIssue.radiusRange => adminFormIssueRadiusRange,
     ImageFormIssue.answerRequired => adminFormIssueAnswerRequired,
+    ImageFormIssue.aiDateFormat => adminFormIssueAiDateFormat,
+    ImageFormIssue.aiDateRange => adminFormIssueAiDateRange,
+    ImageFormIssue.storyNeedsTr => adminFormIssueStoryNeedsTr,
+    ImageFormIssue.hintIncomplete => adminFormIssueHintIncomplete,
+    ImageFormIssue.hintGap => adminFormIssueHintGap,
+    ImageFormIssue.tagsTooMany => adminFormIssueTagsTooMany,
+  };
+
+  /// Why a typed tag was not added.
+  String adminTagProblemText(TagProblem p) => switch (p) {
+    TagProblem.empty => adminFormTagIssueEmpty,
+    TagProblem.length => adminFormTagIssueLength,
+    TagProblem.duplicate => adminFormTagIssueDuplicate,
+    TagProblem.full => adminFormTagIssueFull,
+  };
+
+  /// Name of an invalid optional piece in the "answer not saved" note.
+  String adminInvalidPartName(InvalidPart part) => switch (part) {
+    InvalidPart.story => adminFormSectionStory,
+    InvalidPart.storyUrl => adminFormFieldStoryUrl,
+    InvalidPart.tags => adminFormSectionTags,
+    InvalidPart.hints => adminFormSectionHints,
   };
 
   /// Name of an answer piece in the "missing" note.
@@ -139,6 +161,8 @@ extension AdminL10n on AppLocalizations {
     AnswerPart.sourceUrl => adminFormFieldSourceUrl,
     AnswerPart.author => adminFormFieldAuthor,
     AnswerPart.license => adminFormFieldLicense,
-    AnswerPart.aiFields => adminFormPartAi,
+    AnswerPart.aiModel => adminFormFieldAiModel,
+    AnswerPart.aiPrompt => adminFormFieldAiPrompt,
+    AnswerPart.aiDate => adminFormFieldAiDate,
   };
 }

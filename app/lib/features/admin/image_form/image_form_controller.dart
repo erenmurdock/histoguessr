@@ -76,11 +76,23 @@ class ImageFormState {
   /// Required answer pieces still empty or invalid.
   List<AnswerPart> get answerMissing => answerPlan.missing;
 
+  /// Optional pieces (story, link, tags, hints) that are filled but invalid.
+  List<InvalidPart> get answerInvalid => answerPlan.invalid;
+
+  /// Something of the answer part was typed (a fresh form stays quiet).
+  bool get _answerTyped =>
+      values.answerView.values.any(
+        (v) => v != null && !(v is List && v.isEmpty),
+      ) ||
+      values.hints.any((h) => !h.isEmpty);
+
   /// The "answer not saved, missing: …" note shows once a save was tried or
-  /// answer values were typed (a fresh form stays quiet).
+  /// answer values were typed.
   bool get answerNoteVisible =>
-      answerMissing.isNotEmpty &&
-      (showIssues || values.answerView.values.any((v) => v != null));
+      answerMissing.isNotEmpty && (showIssues || _answerTyped);
+
+  /// The separate "answer not saved: piece is invalid" note.
+  bool get answerInvalidNoteVisible => answerInvalid.isNotEmpty;
 
   /// "Save as draft" has something to send: a file, a changed draft field, or
   /// a complete answer part with changes (a new image needs its file). The
@@ -100,7 +112,17 @@ class ImageFormState {
   /// Input the last save error points at.
   ImageFormField? get errorField {
     final e = saveError;
-    return e == null ? null : fieldForErrorCode(e.code);
+    if (e == null) return null;
+    // `invalid_url` is the code of two inputs: the story link when only that
+    // one fails the help check, else the source link.
+    if (e.code == 'invalid_url') {
+      final issues = checkImageForm(values);
+      if (issues.containsKey(ImageFormField.storyUrl) &&
+          !issues.containsKey(ImageFormField.sourceUrl)) {
+        return ImageFormField.storyUrl;
+      }
+    }
+    return fieldForErrorCode(e.code);
   }
 
   ImageFormState copyWith({

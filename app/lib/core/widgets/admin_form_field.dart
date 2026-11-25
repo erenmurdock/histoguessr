@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'interactive_surface.dart';
 
 /// A labelled form row of the admin image page (A8.3c): visible label (13/600)
 /// above the [child], a [help] line (12, muted) and an [error] below it. The
@@ -113,6 +115,7 @@ class AdminTextInput extends StatelessWidget {
     required this.controller,
     required this.semanticLabel,
     this.onChanged,
+    this.onSubmitted,
     this.enabled = true,
     this.hasError = false,
     this.keyboardType,
@@ -126,6 +129,7 @@ class AdminTextInput extends StatelessWidget {
   final TextEditingController controller;
   final String semanticLabel;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final bool enabled;
   final bool hasError;
   final TextInputType? keyboardType;
@@ -154,6 +158,7 @@ class AdminTextInput extends StatelessWidget {
           controller: controller,
           enabled: enabled,
           onChanged: onChanged,
+          onSubmitted: onSubmitted,
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           textInputAction: textInputAction,
@@ -281,6 +286,146 @@ class AdminSelect<T> extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Multi-line text input of the admin form (A8.3c-2b): padding 10×12, radius
+/// 10, 14/500 with a 1.5 line height; grows downwards up to [maxLines].
+class AdminTextArea extends StatelessWidget {
+  const AdminTextArea({
+    super.key,
+    required this.controller,
+    required this.semanticLabel,
+    this.onChanged,
+    this.enabled = true,
+    this.hasError = false,
+    this.minLines = 3,
+    this.maxLines = 8,
+    this.maxLength,
+  });
+
+  final TextEditingController controller;
+  final String semanticLabel;
+  final ValueChanged<String>? onChanged;
+  final bool enabled;
+  final bool hasError;
+  final int minLines;
+  final int maxLines;
+  final int? maxLength;
+
+  OutlineInputBorder _border(Color color, {double width = 1}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticLabel,
+      textField: true,
+      multiline: true,
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        onChanged: onChanged,
+        minLines: minLines,
+        maxLines: maxLines,
+        maxLength: maxLength,
+        keyboardType: TextInputType.multiline,
+        textInputAction: TextInputAction.newline,
+        scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+        cursorColor: AppColors.accent,
+        style: AppTextStyles.body.copyWith(
+          color: AppColors.textPrimary,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          height: 1.5,
+        ),
+        decoration: InputDecoration(
+          counterText: '',
+          filled: true,
+          fillColor: AppColors.background,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s12,
+            vertical: AppSpacing.s10,
+          ),
+          enabledBorder: _border(
+            hasError ? AppColors.danger : AppColors.borderStrong,
+          ),
+          disabledBorder: _border(AppColors.border),
+          focusedBorder: _border(
+            hasError ? AppColors.danger : AppColors.accent,
+            width: AppSizes.focusRingWidth,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A check box of the admin form (A8.3c-2b): a 20×20 box with the accent
+/// fill when ticked, in a row of at least 44 px; announced as a toggle.
+class AdminCheckbox extends StatelessWidget {
+  const AdminCheckbox({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+
+  /// Null = read only.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return InteractiveSurface(
+      semanticLabel: label,
+      toggled: value,
+      radius: AppRadius.r8,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      builder: (context, hovered) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                color: value ? AppColors.accent : AppColors.background,
+                borderRadius: BorderRadius.circular(AppRadius.r6),
+                border: Border.all(
+                  color: value || hovered
+                      ? AppColors.accent
+                      : AppColors.borderStrong,
+                ),
+              ),
+              child: value
+                  ? const Icon(
+                      LucideIcons.check,
+                      size: 14,
+                      color: AppColors.onAccent,
+                    )
+                  : null,
+            ),
+            const SizedBox(width: AppSpacing.s10),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.textPrimary,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

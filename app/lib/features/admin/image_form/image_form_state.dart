@@ -18,14 +18,96 @@ enum ImageFormField {
   radius,
   locationLabels,
   resultTitles,
+  aiModel,
+  aiPrompt,
+  aiDate,
+  aiChecks,
+  hints,
+  story,
+  storyUrl,
+  tags,
 }
+
+/// One hint card as typed: both languages (A8.3c-2b). The server wants all
+/// four texts of a card (title 1–80, text 1–500).
+class HintDraft {
+  const HintDraft({
+    this.titleTr = '',
+    this.titleEn = '',
+    this.bodyTr = '',
+    this.bodyEn = '',
+  });
+
+  final String titleTr;
+  final String titleEn;
+  final String bodyTr;
+  final String bodyEn;
+
+  bool get isEmpty =>
+      titleTr.trim().isEmpty &&
+      titleEn.trim().isEmpty &&
+      bodyTr.trim().isEmpty &&
+      bodyEn.trim().isEmpty;
+
+  bool get isFilled =>
+      titleTr.trim().isNotEmpty &&
+      titleEn.trim().isNotEmpty &&
+      bodyTr.trim().isNotEmpty &&
+      bodyEn.trim().isNotEmpty;
+
+  bool get tooLong =>
+      titleTr.trim().length > hintTitleMax ||
+      titleEn.trim().length > hintTitleMax ||
+      bodyTr.trim().length > hintBodyMax ||
+      bodyEn.trim().length > hintBodyMax;
+
+  HintDraft copyWith({
+    String? titleTr,
+    String? titleEn,
+    String? bodyTr,
+    String? bodyEn,
+  }) => HintDraft(
+    titleTr: titleTr ?? this.titleTr,
+    titleEn: titleEn ?? this.titleEn,
+    bodyTr: bodyTr ?? this.bodyTr,
+    bodyEn: bodyEn ?? this.bodyEn,
+  );
+
+  /// Trimmed texts: what is compared and sent.
+  AdminHintInput toInput() => AdminHintInput(
+    titleTr: titleTr.trim(),
+    titleEn: titleEn.trim(),
+    bodyTr: bodyTr.trim(),
+    bodyEn: bodyEn.trim(),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is HintDraft &&
+      titleTr == other.titleTr &&
+      titleEn == other.titleEn &&
+      bodyTr == other.bodyTr &&
+      bodyEn == other.bodyEn;
+
+  @override
+  int get hashCode => Object.hash(titleTr, titleEn, bodyTr, bodyEn);
+}
+
+const int hintSlots = 3;
+const int hintTitleMax = 80;
+const int hintBodyMax = 500;
+const int storyMax = 2000;
+const int tagsMax = 10;
+const int aiModelMax = 100;
+const int aiPromptMax = 4000;
 
 /// The values of the form as text, the way the inputs hold them (pure Dart).
 ///
-/// Two groups are saved by "Save as draft" (A8.3c-2a): the five draft fields
-/// (always) and the ANSWER fields (years, place, radius, texts, source), which
-/// the server only writes as a complete row. `image_form_answer.dart` decides
-/// whether the answer part is complete enough to go along.
+/// Two groups are saved by "Save as draft" (A8.3c-2a): the draft fields
+/// (always) and the ANSWER fields (years, place, radius, texts, source, and
+/// since A8.3c-2b the AI details, story and tags, plus the hint cards), which
+/// the server only writes with a complete answer row. `image_form_answer.dart`
+/// decides whether the answer part is complete enough to go along.
 class ImageFormValues {
   const ImageFormValues({
     this.kind = 'real',
@@ -46,11 +128,23 @@ class ImageFormValues {
     this.locationLabelEn = '',
     this.resultTitleTr = '',
     this.resultTitleEn = '',
+    this.aiModel = '',
+    this.aiPrompt = '',
+    this.aiGeneratedOn = '',
+    this.aiClothing = false,
+    this.aiArchitecture = false,
+    this.aiObjectsText = false,
+    this.hints = _emptyHints,
+    this.storyTr = '',
+    this.storyEn = '',
+    this.storySourceUrl = '',
+    this.tags = const [],
   });
 
   /// Initial values of an existing image.
   factory ImageFormValues.fromDetail(AdminImageDetail d) {
     final a = d.answer;
+    final sorted = [...d.hints]..sort((x, y) => x.position - y.position);
     return ImageFormValues(
       kind: d.kind,
       eraId: d.eraId,
@@ -70,6 +164,27 @@ class ImageFormValues {
       locationLabelEn: a?.locationLabelEn ?? '',
       resultTitleTr: a?.resultTitleTr ?? '',
       resultTitleEn: a?.resultTitleEn ?? '',
+      aiModel: a?.aiModel ?? '',
+      aiPrompt: a?.aiPrompt ?? '',
+      aiGeneratedOn: a?.aiGeneratedOn ?? '',
+      aiClothing: d.aiChecks.clothing,
+      aiArchitecture: d.aiChecks.architecture,
+      aiObjectsText: d.aiChecks.objectsText,
+      hints: [
+        for (var i = 0; i < hintSlots; i++)
+          i < sorted.length
+              ? HintDraft(
+                  titleTr: sorted[i].titleTr,
+                  titleEn: sorted[i].titleEn,
+                  bodyTr: sorted[i].bodyTr,
+                  bodyEn: sorted[i].bodyEn,
+                )
+              : const HintDraft(),
+      ],
+      storyTr: a?.storyTr ?? '',
+      storyEn: a?.storyEn ?? '',
+      storySourceUrl: a?.storySourceUrl ?? '',
+      tags: List.unmodifiable(a?.themeTags ?? const <String>[]),
     );
   }
 
@@ -92,6 +207,23 @@ class ImageFormValues {
   final String resultTitleTr;
   final String resultTitleEn;
 
+  /// AI details (A8.3c-2b); `aiGeneratedOn` is an ISO day `YYYY-MM-DD`.
+  final String aiModel;
+  final String aiPrompt;
+  final String aiGeneratedOn;
+
+  /// "Historical check" boxes (columns of `images`, not of the answer row).
+  final bool aiClothing;
+  final bool aiArchitecture;
+  final bool aiObjectsText;
+
+  /// Always [hintSlots] cards (empty ones are not sent).
+  final List<HintDraft> hints;
+  final String storyTr;
+  final String storyEn;
+  final String storySourceUrl;
+  final List<String> tags;
+
   bool get isAi => kind == 'ai';
 
   ImageFormValues copyWith({
@@ -113,6 +245,17 @@ class ImageFormValues {
     String? locationLabelEn,
     String? resultTitleTr,
     String? resultTitleEn,
+    String? aiModel,
+    String? aiPrompt,
+    String? aiGeneratedOn,
+    bool? aiClothing,
+    bool? aiArchitecture,
+    bool? aiObjectsText,
+    List<HintDraft>? hints,
+    String? storyTr,
+    String? storyEn,
+    String? storySourceUrl,
+    List<String>? tags,
   }) => ImageFormValues(
     kind: kind ?? this.kind,
     eraId: identical(eraId, _keep) ? this.eraId : eraId as String?,
@@ -132,10 +275,22 @@ class ImageFormValues {
     locationLabelEn: locationLabelEn ?? this.locationLabelEn,
     resultTitleTr: resultTitleTr ?? this.resultTitleTr,
     resultTitleEn: resultTitleEn ?? this.resultTitleEn,
+    aiModel: aiModel ?? this.aiModel,
+    aiPrompt: aiPrompt ?? this.aiPrompt,
+    aiGeneratedOn: aiGeneratedOn ?? this.aiGeneratedOn,
+    aiClothing: aiClothing ?? this.aiClothing,
+    aiArchitecture: aiArchitecture ?? this.aiArchitecture,
+    aiObjectsText: aiObjectsText ?? this.aiObjectsText,
+    hints: hints ?? this.hints,
+    storyTr: storyTr ?? this.storyTr,
+    storyEn: storyEn ?? this.storyEn,
+    storySourceUrl: storySourceUrl ?? this.storySourceUrl,
+    tags: tags ?? this.tags,
   );
 
   /// These values with the ANSWER fields of [o] (years, place, radius, texts,
-  /// source): what stays in the form when the answer was not sent.
+  /// source, AI details, hints, story, tags): what stays in the form when the
+  /// answer was not sent. The check boxes are draft fields and are saved.
   ImageFormValues withAnswerOf(ImageFormValues o) => copyWith(
     yearMin: o.yearMin,
     yearMax: o.yearMax,
@@ -150,12 +305,21 @@ class ImageFormValues {
     locationLabelEn: o.locationLabelEn,
     resultTitleTr: o.resultTitleTr,
     resultTitleEn: o.resultTitleEn,
+    aiModel: o.aiModel,
+    aiPrompt: o.aiPrompt,
+    aiGeneratedOn: o.aiGeneratedOn,
+    hints: o.hints,
+    storyTr: o.storyTr,
+    storyEn: o.storyEn,
+    storySourceUrl: o.storySourceUrl,
+    tags: o.tags,
   );
 
   /// The answer fields as the server key -> value, normalised for comparing
   /// and sending: numbers parsed (the raw text when it is not a number),
-  /// texts trimmed, an empty optional field = null. Real photos carry the
-  /// source fields, AI images do not (their AI fields come in A8.3c-2b).
+  /// texts trimmed, an empty optional field = null, tags as a list. Real
+  /// photos carry the source fields and null AI fields (so a switch from AI
+  /// clears them); AI images carry the AI fields and no source fields.
   Map<String, Object?> get answerView {
     Object? text(String raw) {
       final t = raw.trim();
@@ -178,8 +342,15 @@ class ImageFormValues {
       'location_label_en': text(locationLabelEn),
       'result_title_tr': text(resultTitleTr),
       'result_title_en': text(resultTitleEn),
-      'source_name': text(sourceName),
+      'ai_model': isAi ? text(aiModel) : null,
+      'ai_prompt': isAi ? text(aiPrompt) : null,
+      'ai_generated_on': isAi ? text(aiGeneratedOn) : null,
+      'story_tr': text(storyTr),
+      'story_en': text(storyEn),
+      'story_source_url': text(storySourceUrl),
+      'theme_tags': List<String>.of(tags),
       if (!isAi) ...{
+        'source_name': text(sourceName),
         'source_url': text(sourceUrl),
         'author': text(author),
         'license': text(license),
@@ -192,10 +363,37 @@ class ImageFormValues {
     final before = base.answerView;
     return {
       for (final e in answerView.entries)
-        if (!before.containsKey(e.key) || before[e.key] != e.value)
+        if (!before.containsKey(e.key) || !_same(before[e.key], e.value))
           e.key: e.value,
     };
   }
+
+  /// The hint cards that would be stored (filled ones only, in order).
+  List<AdminHintInput> get hintInputs => [
+    for (final h in hints)
+      if (h.isFilled) h.toInput(),
+  ];
+
+  /// True when the hint cards differ from [base] (compared as typed, trimmed).
+  bool hintsDiffer(ImageFormValues base) {
+    List<HintDraft> kept(ImageFormValues v) => [
+      for (final h in v.hints)
+        if (!h.isEmpty)
+          HintDraft(
+            titleTr: h.titleTr.trim(),
+            titleEn: h.titleEn.trim(),
+            bodyTr: h.bodyTr.trim(),
+            bodyEn: h.bodyEn.trim(),
+          ),
+    ];
+    return !_listEq(kept(this), kept(base));
+  }
+
+  Map<String, bool> get _checks => {
+    'ai_check_clothing': aiClothing,
+    'ai_check_architecture': aiArchitecture,
+    'ai_check_objects_text': aiObjectsText,
+  };
 
   /// The five fields `admin_create_image` needs and "Save as draft" sends.
   Map<String, Object?> get _draftMap => {
@@ -206,18 +404,31 @@ class ImageFormValues {
     'internal_title': title.trim(),
   };
 
-  /// What a NEW draft sends: every draft key.
-  AdminImageFields draftFields() => AdminImageFields(_draftMap);
+  /// What a NEW draft sends: every draft key (the AI check boxes only for AI
+  /// images; a real photo cannot carry them).
+  AdminImageFields draftFields() =>
+      AdminImageFields({..._draftMap, if (isAi) ..._checks});
 
-  /// What an update sends: only the draft keys that differ from [base].
-  /// Null when nothing changed.
+  /// What an update sends: only the draft keys that differ from [base] (the
+  /// check boxes: AI images send their changes; a real photo that was an AI
+  /// image with ticks clears them). Null when nothing changed.
   AdminImageFields? draftChanges(ImageFormValues base) {
     final now = _draftMap;
     final before = base._draftMap;
-    final changed = {
+    final changed = <String, Object?>{
       for (final e in now.entries)
         if (e.value != before[e.key]) e.key: e.value,
     };
+    if (isAi) {
+      final was = base._checks;
+      for (final e in _checks.entries) {
+        if (e.value != was[e.key]) changed[e.key] = e.value;
+      }
+    } else if (base._checks.values.any((v) => v)) {
+      for (final k in base._checks.keys) {
+        changed[k] = false;
+      }
+    }
     return changed.isEmpty ? null : AdminImageFields(changed);
   }
 
@@ -226,7 +437,7 @@ class ImageFormValues {
 
   /// True when any field differs from [base].
   bool differs(ImageFormValues base) =>
-      draftDiffers(base) || answerChanges(base).isNotEmpty;
+      draftDiffers(base) || answerChanges(base).isNotEmpty || hintsDiffer(base);
 
   @override
   bool operator ==(Object other) =>
@@ -248,7 +459,18 @@ class ImageFormValues {
       locationLabelTr == other.locationLabelTr &&
       locationLabelEn == other.locationLabelEn &&
       resultTitleTr == other.resultTitleTr &&
-      resultTitleEn == other.resultTitleEn;
+      resultTitleEn == other.resultTitleEn &&
+      aiModel == other.aiModel &&
+      aiPrompt == other.aiPrompt &&
+      aiGeneratedOn == other.aiGeneratedOn &&
+      aiClothing == other.aiClothing &&
+      aiArchitecture == other.aiArchitecture &&
+      aiObjectsText == other.aiObjectsText &&
+      _listEq(hints, other.hints) &&
+      storyTr == other.storyTr &&
+      storyEn == other.storyEn &&
+      storySourceUrl == other.storySourceUrl &&
+      _listEq(tags, other.tags);
 
   @override
   int get hashCode => Object.hashAll([
@@ -270,8 +492,32 @@ class ImageFormValues {
     locationLabelEn,
     resultTitleTr,
     resultTitleEn,
+    aiModel,
+    aiPrompt,
+    aiGeneratedOn,
+    aiClothing,
+    aiArchitecture,
+    aiObjectsText,
+    Object.hashAll(hints),
+    storyTr,
+    storyEn,
+    storySourceUrl,
+    Object.hashAll(tags),
   ]);
 }
+
+const List<HintDraft> _emptyHints = [HintDraft(), HintDraft(), HintDraft()];
+
+bool _listEq(List<Object?> a, List<Object?> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
+
+bool _same(Object? a, Object? b) =>
+    a is List && b is List ? _listEq(a, b) : a == b;
 
 const Object _keep = Object();
 
@@ -295,6 +541,12 @@ enum ImageFormIssue {
   radiusNotNumber,
   radiusRange,
   answerRequired,
+  aiDateFormat,
+  aiDateRange,
+  storyNeedsTr,
+  hintIncomplete,
+  hintGap,
+  tagsTooMany,
 }
 
 /// Help checks mirroring the server rules (A8.3a): never a replacement.
@@ -377,6 +629,46 @@ Map<ImageFormField, ImageFormIssue> checkImageForm(ImageFormValues v) {
       out[ImageFormField.radius] = ImageFormIssue.radiusRange;
     }
   }
+  if (v.isAi) {
+    if (v.aiModel.trim().length > aiModelMax) {
+      out[ImageFormField.aiModel] = ImageFormIssue.tooLong;
+    }
+    if (v.aiPrompt.trim().length > aiPromptMax) {
+      out[ImageFormField.aiPrompt] = ImageFormIssue.tooLong;
+    }
+    final date = v.aiGeneratedOn.trim();
+    if (date.isNotEmpty) {
+      final d = parseIsoDay(date);
+      if (d == null) {
+        out[ImageFormField.aiDate] = ImageFormIssue.aiDateFormat;
+      } else if (!aiDayInRange(d)) {
+        out[ImageFormField.aiDate] = ImageFormIssue.aiDateRange;
+      }
+    }
+  }
+  if (v.storyTr.trim().length > storyMax ||
+      v.storyEn.trim().length > storyMax) {
+    out[ImageFormField.story] = ImageFormIssue.tooLong;
+  } else if (v.storyEn.trim().isNotEmpty && v.storyTr.trim().isEmpty) {
+    out[ImageFormField.story] = ImageFormIssue.storyNeedsTr;
+  }
+  final storyUrl = v.storySourceUrl.trim();
+  if (storyUrl.isNotEmpty) {
+    final uri = Uri.tryParse(storyUrl);
+    if (uri == null ||
+        !(uri.scheme == 'http' || uri.scheme == 'https') ||
+        uri.host.isEmpty ||
+        storyUrl.contains(RegExp(r'\s'))) {
+      out[ImageFormField.storyUrl] = ImageFormIssue.urlFormat;
+    } else if (storyUrl.length > 2000) {
+      out[ImageFormField.storyUrl] = ImageFormIssue.tooLong;
+    }
+  }
+  final hintIssue = hintsIssue(v.hints);
+  if (hintIssue != null) out[ImageFormField.hints] = hintIssue;
+  if (v.tags.length > tagsMax) {
+    out[ImageFormField.tags] = ImageFormIssue.tagsTooMany;
+  }
   if (v.locationLabelTr.trim().length > 200 ||
       v.locationLabelEn.trim().length > 200) {
     out[ImageFormField.locationLabels] = ImageFormIssue.tooLong;
@@ -444,6 +736,13 @@ ImageFormField? fieldForErrorCode(String code) => switch (code) {
   'invalid_country' || 'region_country_mismatch' => ImageFormField.country,
   'invalid_year' => ImageFormField.years,
   'invalid_url' => ImageFormField.sourceUrl,
+  'invalid_ai_model' => ImageFormField.aiModel,
+  'invalid_ai_prompt' => ImageFormField.aiPrompt,
+  'invalid_ai_date' => ImageFormField.aiDate,
+  'invalid_ai_checks' => ImageFormField.aiChecks,
+  'invalid_hints' => ImageFormField.hints,
+  'invalid_story' => ImageFormField.story,
+  'invalid_tags' => ImageFormField.tags,
   'invalid_source_name' => ImageFormField.sourceName,
   'invalid_author' => ImageFormField.author,
   'invalid_license' => ImageFormField.license,
@@ -454,6 +753,82 @@ ImageFormField? fieldForErrorCode(String code) => switch (code) {
   'invalid_result_title' => ImageFormField.resultTitles,
   _ => null,
 };
+
+/// The first problem of the hint cards, or null. Cards are positioned by their
+/// order on the server, so a gap would silently move a later card up: it is
+/// reported instead.
+ImageFormIssue? hintsIssue(List<HintDraft> hints) {
+  var sawEmpty = false;
+  ImageFormIssue? issue;
+  for (final h in hints) {
+    if (h.isEmpty) {
+      sawEmpty = true;
+      continue;
+    }
+    if (!h.isFilled) return ImageFormIssue.hintIncomplete;
+    if (h.tooLong) return ImageFormIssue.tooLong;
+    if (sawEmpty) issue = ImageFormIssue.hintGap;
+  }
+  return issue;
+}
+
+/// A tag the way the server wants it (`[a-z0-9_]{2,32}`) made from what was
+/// typed: lower case, Turkish letters turned into plain ones, every other
+/// run of characters one underscore, no leading or trailing underscore. Help
+/// only; null when nothing usable is left. The server decides.
+String? slugifyTag(String raw) {
+  const map = {
+    'ç': 'c',
+    'ğ': 'g',
+    'ı': 'i',
+    'ö': 'o',
+    'ş': 's',
+    'ü': 'u',
+    'â': 'a',
+    'î': 'i',
+    'û': 'u',
+  };
+  final lower = raw.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+  final buf = StringBuffer();
+  for (final rune in lower.runes) {
+    final ch = String.fromCharCode(rune);
+    buf.write(map[ch] ?? ch);
+  }
+  final slug = buf
+      .toString()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
+  return slug.isEmpty ? null : slug;
+}
+
+/// Why a typed tag cannot be added: null when it can.
+enum TagProblem { empty, length, duplicate, full }
+
+TagProblem? tagProblem(String? slug, List<String> existing) {
+  if (slug == null) return TagProblem.empty;
+  if (slug.length < 2 || slug.length > 32) return TagProblem.length;
+  if (existing.contains(slug)) return TagProblem.duplicate;
+  if (existing.length >= tagsMax) return TagProblem.full;
+  return null;
+}
+
+/// `YYYY-MM-DD` that is a real calendar day, else null.
+DateTime? parseIsoDay(String raw) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(raw.trim());
+  if (m == null) return null;
+  final y = int.parse(m.group(1)!);
+  final mo = int.parse(m.group(2)!);
+  final d = int.parse(m.group(3)!);
+  final day = DateTime.utc(y, mo, d);
+  return day.year == y && day.month == mo && day.day == d ? day : null;
+}
+
+/// The server accepts 2000-01-01 up to tomorrow (Istanbul). Help check that
+/// is a day more lenient than the server at the far end ([now] for tests).
+bool aiDayInRange(DateTime day, {DateTime? now}) {
+  final latest = (now ?? DateTime.now()).toUtc().add(const Duration(days: 2));
+  return !day.isBefore(DateTime.utc(2000)) && !day.isAfter(latest);
+}
 
 /// Sample licences the select offers (all on the server whitelist); anything
 /// else is typed under "Other" and the server checks it.

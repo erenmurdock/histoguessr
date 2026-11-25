@@ -451,12 +451,9 @@ void main() {
       await env.settleMore(tester);
       expect(inputOf('Kaynak bağlantısı'), findsNothing);
       expect(inputOf('Eser sahibi'), findsNothing);
-      expect(
-        find.text(
-          'Yapay zekâ görselleri için alanlar sonraki parçada eklenecek.',
-        ),
-        findsOneWidget,
-      );
+      // The AI fields take their place (A8.3c-2b).
+      expect(inputOf('Model'), findsOneWidget);
+      expect(inputOf('Üretim tarihi'), findsOneWidget);
       await tapButton(tester, 'Taslak olarak kaydet');
       await env.settleMore(tester);
       final fields = env.api.adminUpdates.single.fields!;

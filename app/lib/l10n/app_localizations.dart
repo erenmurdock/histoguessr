@@ -3136,12 +3136,6 @@ abstract class AppLocalizations {
   /// **'MÖ yıllar eksi sayıyla girilir (MÖ 500 = −500)'**
   String get adminFormTimeDescription;
 
-  /// No description provided for @adminFormAiSourceNote.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yapay zekâ görselleri için alanlar sonraki parçada eklenecek.'**
-  String get adminFormAiSourceNote;
-
   /// No description provided for @adminFormFieldTitle.
   ///
   /// In tr, this message translates to:
@@ -3580,11 +3574,227 @@ abstract class AppLocalizations {
   /// **'Cevap henüz kaydedilmedi; taslak alanları kaydedilir. Eksik: {parts}.'**
   String adminFormAnswerMissing(String parts);
 
-  /// No description provided for @adminFormPartAi.
+  /// No description provided for @adminFormFieldAiModel.
   ///
   /// In tr, this message translates to:
-  /// **'Yapay zekâ bilgileri (sonraki parçada)'**
-  String get adminFormPartAi;
+  /// **'Model'**
+  String get adminFormFieldAiModel;
+
+  /// No description provided for @adminFormFieldAiDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üretim tarihi'**
+  String get adminFormFieldAiDate;
+
+  /// No description provided for @adminFormFieldAiDateHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'YYYY-AA-GG biçiminde (ör. 2026-03-14); en erken 2000-01-01.'**
+  String get adminFormFieldAiDateHelp;
+
+  /// No description provided for @adminFormFieldAiPrompt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Prompt'**
+  String get adminFormFieldAiPrompt;
+
+  /// No description provided for @adminFormAiChecksLegend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarihsel kontrol (yayından önce zorunlu)'**
+  String get adminFormAiChecksLegend;
+
+  /// No description provided for @adminFormAiCheckClothing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kıyafetler dönemine uygun'**
+  String get adminFormAiCheckClothing;
+
+  /// No description provided for @adminFormAiCheckArchitecture.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mimari dönemine uygun'**
+  String get adminFormAiCheckArchitecture;
+
+  /// No description provided for @adminFormAiCheckObjectsText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç, eşya ve yazılar dönemine uygun'**
+  String get adminFormAiCheckObjectsText;
+
+  /// No description provided for @adminFormSectionHints.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu kartları'**
+  String get adminFormSectionHints;
+
+  /// No description provided for @adminFormHintsNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç ekranında gösterilir'**
+  String get adminFormHintsNote;
+
+  /// No description provided for @adminFormHintCard.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu {n}'**
+  String adminFormHintCard(int n);
+
+  /// No description provided for @adminFormHintTitleTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık (TR)'**
+  String get adminFormHintTitleTr;
+
+  /// No description provided for @adminFormHintTitleEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlık (EN)'**
+  String get adminFormHintTitleEn;
+
+  /// No description provided for @adminFormHintBodyTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (TR)'**
+  String get adminFormHintBodyTr;
+
+  /// No description provided for @adminFormHintBodyEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (EN)'**
+  String get adminFormHintBodyEn;
+
+  /// No description provided for @adminFormSectionStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye'**
+  String get adminFormSectionStory;
+
+  /// No description provided for @adminFormStoryNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur bittikten sonra gösterilmek üzere'**
+  String get adminFormStoryNote;
+
+  /// No description provided for @adminFormFieldStoryTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye (TR)'**
+  String get adminFormFieldStoryTr;
+
+  /// No description provided for @adminFormFieldStoryEn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye (EN)'**
+  String get adminFormFieldStoryEn;
+
+  /// No description provided for @adminFormFieldStoryUrl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye kaynağı bağlantısı'**
+  String get adminFormFieldStoryUrl;
+
+  /// No description provided for @adminFormSectionTags.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiketler'**
+  String get adminFormSectionTags;
+
+  /// No description provided for @adminFormTagsNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 10; küçük harf, rakam ve _'**
+  String get adminFormTagsNote;
+
+  /// No description provided for @adminFormFieldTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni etiket'**
+  String get adminFormFieldTag;
+
+  /// No description provided for @adminFormTagAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get adminFormTagAdd;
+
+  /// No description provided for @adminFormTagRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tag} etiketini kaldır'**
+  String adminFormTagRemove(String tag);
+
+  /// No description provided for @adminFormTagsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} / 10 etiket'**
+  String adminFormTagsCount(int n);
+
+  /// No description provided for @adminFormTagIssueEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiket için harf ya da rakam yaz.'**
+  String get adminFormTagIssueEmpty;
+
+  /// No description provided for @adminFormTagIssueLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiket 2–32 karakter olmalı.'**
+  String get adminFormTagIssueLength;
+
+  /// No description provided for @adminFormTagIssueDuplicate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu etiket zaten ekli.'**
+  String get adminFormTagIssueDuplicate;
+
+  /// No description provided for @adminFormTagIssueFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 10 etiket eklenebilir.'**
+  String get adminFormTagIssueFull;
+
+  /// No description provided for @adminFormIssueAiDateFormat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih YYYY-AA-GG biçiminde ve geçerli bir gün olmalı.'**
+  String get adminFormIssueAiDateFormat;
+
+  /// No description provided for @adminFormIssueAiDateRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih 2000-01-01 ile yarın arasında olmalı.'**
+  String get adminFormIssueAiDateRange;
+
+  /// No description provided for @adminFormIssueStoryNeedsTr.
+  ///
+  /// In tr, this message translates to:
+  /// **'İngilizce hikâye için Türkçesi de gerekir.'**
+  String get adminFormIssueStoryNeedsTr;
+
+  /// No description provided for @adminFormIssueHintIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başladığın her ipucu kartında dört alan da dolu olmalı (başlık ve açıklama, TR ve EN).'**
+  String get adminFormIssueHintIncomplete;
+
+  /// No description provided for @adminFormIssueHintGap.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu kartlarını sırayla doldur; boş kartın ardına kart koyma.'**
+  String get adminFormIssueHintGap;
+
+  /// No description provided for @adminFormIssueTagsTooMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 10 etiket olabilir.'**
+  String get adminFormIssueTagsTooMany;
+
+  /// No description provided for @adminFormAnswerInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap kaydedilmedi: {parts} geçersiz.'**
+  String adminFormAnswerInvalid(String parts);
 }
 
 class _AppLocalizationsDelegate
