@@ -84,6 +84,14 @@ abstract final class AppSizes {
   static const double textFieldHeight = 50;
   static const double loginBackdropBlur = 40;
 
+  /// Story of a closed round (A11.2): width of the "Read more" dialog.
+  static const double storyDialogMaxWidth = 560;
+
+  /// Narrowest photo the round result accepts for the story card under it
+  /// (A11.2): when the card would push the photo below this width, the story
+  /// opens from the "Story" button in the answer caption instead.
+  static const double storyCardMinPhotoWidth = 560;
+
   /// Round result screen (A5.4).
   static const double resultMapAspectRatio = 11 / 6;
   static const double resultBarHeight = 8;

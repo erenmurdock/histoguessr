@@ -197,7 +197,8 @@ declare
     'rounds[].timed_out',
     'rounds[].score', 'rounds[].score.year_score', 'rounds[].score.location_score',
     'rounds[].score.hint_penalty', 'rounds[].score.round_score',
-    'rounds[].score.year_error', 'rounds[].score.distance_km'];
+    'rounds[].score.year_error', 'rounds[].score.distance_km',
+    'rounds[].story'];  -- A11.2 (null here: the fixture has no story)
   c_forbidden constant text[] := array[
     'A55PROMPT', 'A55MODEL', 'A55INTERNAL', 'A55HINT', 'A55SRC', 'A55AUTHOR', 'A55LICENSE',
     'ai_prompt', 'internal_title', 'source_url', 'acceptance_radius_km'];

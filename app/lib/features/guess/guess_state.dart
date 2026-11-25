@@ -70,6 +70,14 @@ class GuessState {
 
   bool get isTimed => round?.deadlineAt != null;
 
+  /// Hints shown in the round result: every card of the image once the round
+  /// is closed (A11.1), or the ones revealed during the round when the server
+  /// sent none (older server).
+  List<HintCard> get resultHints {
+    final all = result?.allHints ?? const <HintCard>[];
+    return all.isNotEmpty ? all : hints;
+  }
+
   bool get canRevealHint =>
       phase == GuessPhase.playing &&
       !revealingHint &&

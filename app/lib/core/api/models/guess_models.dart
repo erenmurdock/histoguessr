@@ -1,6 +1,7 @@
 import '../../map/geo_point.dart';
 import '../json_reader.dart';
 import 'game_models.dart';
+import 'round_models.dart';
 
 /// The guess as the server recorded it. Null on a timed-out round.
 class GuessEcho {
@@ -92,7 +93,40 @@ class RoundAnswer {
   final String? aiGeneratedOn;
 }
 
-/// `submit_guess` result.
+/// The story of a closed round (A11.2). Plain text: never interpreted as
+/// HTML or Markdown. Exists only after the guess.
+class RoundStory {
+  const RoundStory({required this.tr, this.en, this.sourceUrl});
+
+  factory RoundStory.fromJson(JsonReader r) => RoundStory(
+    tr: r.string('story_tr'),
+    en: r.optString('story_en'),
+    sourceUrl: r.optString('story_source_url'),
+  );
+
+  final String tr;
+  final String? en;
+  final String? sourceUrl;
+
+  /// The story in [languageCode]; English falls back to Turkish when empty.
+  String textFor(String languageCode) {
+    final english = en?.trim() ?? '';
+    if (languageCode == 'en' && english.isNotEmpty) return english;
+    return tr.trim();
+  }
+
+  /// [sourceUrl] when it is an absolute http(s) address, otherwise null
+  /// (nothing else is ever opened).
+  Uri? get sourceUri {
+    final raw = sourceUrl?.trim() ?? '';
+    if (raw.isEmpty) return null;
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasAuthority || uri.host.isEmpty) return null;
+    return uri.scheme == 'http' || uri.scheme == 'https' ? uri : null;
+  }
+}
+
+/// `submit_guess` result (and the `result` of `resume_game`, A11.1).
 class GuessResult {
   const GuessResult({
     required this.roundId,
@@ -102,14 +136,19 @@ class GuessResult {
     required this.score,
     required this.answer,
     required this.game,
+    this.allHints = const [],
+    this.story,
   });
 
-  factory GuessResult.fromJson(Object? json) {
-    final r = JsonReader.root(json);
+  factory GuessResult.fromJson(Object? json) =>
+      GuessResult.fromReader(JsonReader.root(json));
+
+  factory GuessResult.fromReader(JsonReader r) {
     final g = r.object('guess');
     final year = g.optInteger('year');
     final lat = g.optNumber('lat');
     final lng = g.optNumber('lng');
+    final story = r.optObject('story');
     return GuessResult(
       roundId: r.string('round_id'),
       roundNumber: r.integer('round_number'),
@@ -120,6 +159,9 @@ class GuessResult {
       score: ScoreBreakdown.fromJson(r.object('score')),
       answer: RoundAnswer.fromJson(r.object('answer')),
       game: GameSummary.fromJson(r.object('game')),
+      allHints: [for (final h in r.optObjects('hints')) HintCard.fromJson(h)]
+        ..sort((a, b) => a.position.compareTo(b.position)),
+      story: story == null ? null : RoundStory.fromJson(story),
     );
   }
 
@@ -130,4 +172,11 @@ class GuessResult {
   final ScoreBreakdown score;
   final RoundAnswer answer;
   final GameSummary game;
+
+  /// A11.1: every hint card of the image (revealed or not), in order. Empty
+  /// from a server without A11.1.
+  final List<HintCard> allHints;
+
+  /// A11.2: null when the image has no story.
+  final RoundStory? story;
 }

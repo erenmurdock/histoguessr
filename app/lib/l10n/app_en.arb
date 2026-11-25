@@ -1236,5 +1236,11 @@
   "adminBulkIssueCsvTitle": "This internal title is in another CSV row too.",
   "adminBulkIssueCsvUrl": "This source link is in another CSV row too.",
   "adminBulkColumnLine": "{column}: {text}",
-  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}}
+  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}},
+  "resultStoryTitle": "Story",
+  "resultStoryReadMore": "Read more",
+  "resultStoryClose": "Close",
+  "resultStorySource": "Source",
+  "gameOverStoryShow": "Show story",
+  "gameOverStoryHide": "Hide story"
 }

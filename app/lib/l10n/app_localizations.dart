@@ -4515,6 +4515,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{column}: {text}'**
   String adminBulkColumnLine(String column, String text);
+
+  /// No description provided for @resultStoryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye'**
+  String get resultStoryTitle;
+
+  /// No description provided for @resultStoryReadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamını oku'**
+  String get resultStoryReadMore;
+
+  /// No description provided for @resultStoryClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get resultStoryClose;
+
+  /// No description provided for @resultStorySource.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak'**
+  String get resultStorySource;
+
+  /// No description provided for @gameOverStoryShow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâyeyi göster'**
+  String get gameOverStoryShow;
+
+  /// No description provided for @gameOverStoryHide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâyeyi gizle'**
+  String get gameOverStoryHide;
 }
 
 class _AppLocalizationsDelegate

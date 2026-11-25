@@ -259,11 +259,20 @@ extension _MobileGuess on _GuessScreenState {
       onNext: _controller.nextRound,
       nextFocusNode: _nextFocus,
       hintsLabel: l.guessMobileHintsButton,
-      onHints: s.hints.isEmpty
+      // A11.1: every hint card of the closed round (also in the Daily).
+      onHints: s.resultHints.isEmpty
           ? null
           : () => _openHintsSheet(context, readOnly: true),
-      hintCount: s.hints.length,
+      hintCount: s.resultHints.length,
       errorText: s.actionError == null ? null : l.messageFor(s.actionError!),
+      story: r.story == null
+          ? null
+          : StoryCard(
+              labels: l.storyLabels,
+              text: r.story!.textFor(lang),
+              previewLines: MobileResultView.storyPreviewLines,
+              onOpenSource: storySourceOpener(ref, r.story),
+            ),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/game_api.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/game_models.dart';
+import '../../core/api/models/resume_models.dart';
 import '../../core/api/models/round_models.dart';
 import '../../core/map/geo_point.dart';
 import '../../core/providers.dart';
@@ -59,7 +60,9 @@ class GuessController extends Notifier<GuessState> {
 
   // ---- loading ------------------------------------------------------------
 
-  /// Opens (or resumes) the current round. Also the retry action.
+  /// Opens the game where it stands (A11.1 `resume_game`): the open round
+  /// (timer continues), the result of the closed last round (also after a
+  /// page reload), the Game Over view, or a new round. Also the retry action.
   Future<void> load() async {
     final token = ++_loadToken;
     _stopTick();
@@ -71,10 +74,24 @@ class GuessController extends Notifier<GuessState> {
     try {
       await ref.read(sessionProvider.future);
       final meta = state.meta ?? await _api.getGameMeta(gameId);
-      final start = await _api.startRound(gameId);
+      final resume = await _api.resumeGame(gameId);
       if (token != _loadToken) return;
       state = state.copyWith(meta: meta);
-      _apply(start);
+      switch (resume) {
+        case ResumeOpen(:final start):
+          _apply(start);
+        case ResumeResult():
+          _applyResult(resume);
+        case ResumeCompleted(:final game):
+          _showFinished(game);
+        case ResumeAbandoned():
+          // Unchanged pre-A11.1 behaviour: handled like `game_finished`.
+          throw const GameFinished();
+        case ResumeNoRound():
+          final start = await _api.startRound(gameId);
+          if (token != _loadToken) return;
+          _apply(start);
+      }
     } on Object catch (e) {
       if (token != _loadToken) return;
       final error = GameError.fromException(e);
@@ -152,6 +169,33 @@ class GuessController extends Notifier<GuessState> {
     if (round.deadlineAt != null) {
       _stopTicker = ref.read(tickSchedulerProvider)(_onTick);
     }
+  }
+
+  /// A11.1: the last round is already closed on the server (page reload after
+  /// the guess, or an expired round the server just closed): the result view
+  /// again, with no timer and no further submission for that round.
+  void _applyResult(ResumeResult resume) {
+    final round = resume.round;
+    final result = resume.result;
+    _offset = round.serverNow.difference(_clock());
+    _answeredRounds.add(round.roundId);
+    _pendingNext = null;
+    _autoRetries = 0;
+    _nextAutoAt = null;
+    _autoGaveUp = false;
+    _stopTick();
+    state = state.copyWith(
+      phase: GuessPhase.result,
+      round: round,
+      game: result.game,
+      result: result,
+      year: result.guess?.year ?? GuessState.defaultYear,
+      pin: result.guess?.point,
+      hints: [...round.hints]..sort((a, b) => a.position.compareTo(b.position)),
+      remaining: round.deadlineAt != null ? Duration.zero : null,
+      actionError: null,
+      revealingHint: false,
+    );
   }
 
   // ---- countdown ----------------------------------------------------------

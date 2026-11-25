@@ -218,6 +218,24 @@ Notlar:
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `346 passed, 0 failed`, şema kontrolü `0 problem(s) in 236 checks`; önceki A3.1–A7.2 testleri değişmeden geçti.
 - **Bugünkü günlükteki görseli acilen kaldırmak** (panel `image_in_daily` verir, bilinçli): SQL Editor'de o günün 5 görselinden birini yayındaki başka bir görselle değiştir, sonra görseli panelden yayından al. Örnek (yer tutucular): `update public.daily_challenge_images set image_id = '<YENİ_YAYINDAKİ_GÖRSEL>' where challenge_date = '<TARİH>' and image_id = '<KALDIRILACAK_GÖRSEL>';` (yeni görsel o günün setinde olmamalı; işlem sonunda kurallar yine denetlenir).
 
+## A11.1 kuru deneme ve test sırası
+
+Ön koşul: A8.3 dev'e gönderilmiş olmalı (assert 22 + 1 = 23 RPC bekler).
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261125100000_a11_1_round_result.sql` içeriği, `20261125100100_a11_1_security_assert.sql` içeriği, `a11_1_round_result_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A11.1 round result tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A11.1 security assertion passed.` görünür. Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz, çıktı bana iletilir.
+4. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('public.resume_game(uuid)') as a, to_regprocedure('private.closed_round_extras(uuid, uuid)') as b;` → ikisi de boş (null).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a11_1_schema_check.sql` (`00 SUMMARY … 0 problem(s)`) → `a11_1_round_result_tests.sql` → regresyon: `a3_2_game_rpc_tests.sql`, `a3_3_daily_rpc_tests.sql`, `a5_5_game_summary_tests.sql`, `a8_3_authoring_tests.sql` (dördü de A11.1 için güncellendi, aşağıda). İsteğe bağlı: A3.4 API betiği (yeni `j)` bölümü).
+
+Notlar:
+- Güncellenen eski testler (bilinçli sözleşme değişikliği): `submit_guess` yanıtına `hints` (tüm ipucu kartları) ve `story` eklendi → `a3_2` ve `a3_3` beklenen alan listeleri (`c_paths_submit`) ve `a3_2` S5 sızıntı listesinden `A32HINT` (tahminden SONRA ipucu artık serbest); `get_game_summary` turlarına `story` eklendi → `a5_5` `c_paths`; `a8_3` T6'da tahmin sonrası ve özet yanıtında hikâye artık serbest (etiket / kaynak adı / iç başlık hâlâ yasak) ve T9.02 "23 RPC". Tahminden ÖNCEKİ yanıtlar için sızıntı denetimleri değişmedi.
+- A11.1'den sonra bilerek kırılan şema kontrolleri: `a8_3_schema_check.sql` "rpc count" satırı (22 bekler, artık 23). Eski `a8_1_*`/`a8_2_*` zaten önceden kırıktı (A8.3 notu).
+- Test, mevcut satırları değiştirmez: 3 sahte kullanıcı, kendi dönem/bölge kayıtları (`a111_*`), 10 sahte görsel (+ cevap, ipucu, hikâye), bugünün günlük seti (görsel 6–10) ve oyunlar ekler; tüm mevcut görselleri geçici olarak `draft` yapar ve mevcut günlük oyun/setleri siler. Hepsi geri alınır.
+- Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `114 passed, 0 failed`; şema kontrolü `0 problem(s) in 102 checks`; `a3_2` 210, `a3_3` 99, `a5_5` 45, `a8_3` 346, `a7_2` 54 geçti. Testlerin gerçekten yakaladığı üç bozuk varyantla (kapı kaldırılmış, `year_error` yanlış, terk edilmiş oyun kontrolü yok) doğrulandı.
+
 ## A8.3b yükleme fonksiyonu (Edge Function)
 
 Yeni migration yok. Kurulum, dağıtım, uçtan uca deneme, takılan rezervasyonların temizliği ve öksüz R2 dosyaları: `docs/ops/a8_3_upload_setup.md`.

@@ -23,6 +23,7 @@ class FinishedRound {
     required this.roundScore,
     required this.yearError,
     required this.distanceKm,
+    this.story,
   });
 
   factory FinishedRound.fromJson(JsonReader r) {
@@ -30,6 +31,7 @@ class FinishedRound {
     final answer = r.object('answer');
     final score = r.object('score');
     final g = r.optObject('guess');
+    final story = r.optObject('story');
     return FinishedRound(
       roundNumber: r.integer('round_number'),
       storageKey: image.string('storage_key'),
@@ -54,8 +56,13 @@ class FinishedRound {
       roundScore: score.integer('round_score'),
       yearError: score.optNumber('year_error'),
       distanceKm: score.optNumber('distance_km'),
+      story: story == null ? null : RoundStory.fromJson(story),
     );
   }
+
+  /// A11.2: the story of the round's image; null without one (or from a
+  /// server without A11.2).
+  final RoundStory? story;
 
   final int roundNumber;
   final String storageKey;

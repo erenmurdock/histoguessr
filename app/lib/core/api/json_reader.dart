@@ -91,6 +91,11 @@ class JsonReader {
     ];
   }
 
+  /// Like [objects], but a missing or null key is an empty list (fields added
+  /// to a response later, e.g. A11.1 `hints`).
+  List<JsonReader> optObjects(String key) =>
+      _json[key] == null ? const [] : objects(key);
+
   /// List of strings; null is an empty list.
   List<String> strings(String key) {
     final v = _json[key];
