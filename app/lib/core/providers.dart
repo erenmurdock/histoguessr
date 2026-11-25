@@ -15,6 +15,10 @@ import 'captcha/captcha_factory.dart';
 import 'captcha/captcha_provider.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
+import 'upload/file_pick.dart';
+import 'upload/image_processor.dart';
+import 'upload/image_upload_api.dart';
+import 'upload/image_upload_service.dart';
 
 /// Validated at start-up; overridden in `main` (throws if used un-overridden).
 final supabaseConfigProvider = Provider<SupabaseConfig>(
@@ -141,4 +145,26 @@ final gameApiProvider = Provider<GameApi>(
 
 final imageUrlBuilderProvider = Provider<ImageUrlBuilder>(
   (ref) => ImageUrlBuilder.fromEnvironment(),
+);
+
+/// Browser re-encoding for admin uploads (A8.3b); tests use a fake.
+final imageProcessorProvider = Provider<ImageProcessor>(
+  (ref) => createImageProcessor(),
+);
+
+/// The `admin-upload` Edge Function (A8.3b); tests use a fake.
+final imageUploadApiProvider = Provider<ImageUploadApi>(
+  (ref) => SupabaseImageUploadApi.fromClient(ref.watch(supabaseClientProvider)),
+);
+
+final imageUploadServiceProvider = Provider<ImageUploadService>(
+  (ref) => ImageUploadService(
+    processor: ref.watch(imageProcessorProvider),
+    api: ref.watch(imageUploadApiProvider),
+  ),
+);
+
+/// Opens the browser's image chooser (A8.3c admin form); tests use a fake.
+final imageFilePickerProvider = Provider<Future<PickedFile?> Function()>(
+  (ref) => pickImageFile,
 );

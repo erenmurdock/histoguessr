@@ -7,6 +7,13 @@ void main() {
       expect(sanitizeReturnPath('/oyna'), '/oyna');
       expect(sanitizeReturnPath('/gunluk'), '/gunluk');
       expect(sanitizeReturnPath('/admin'), '/admin');
+      expect(sanitizeReturnPath('/admin/gorsel/yeni'), '/admin/gorsel/yeni');
+      expect(
+        sanitizeReturnPath(
+          '/admin/gorsel/0b8c1f3e-1111-4222-8333-444455556666?x=1',
+        ),
+        '/admin/gorsel/0b8c1f3e-1111-4222-8333-444455556666',
+      );
       expect(sanitizeReturnPath('/oyun/abc-123'), '/oyun/abc-123');
       expect(
         sanitizeReturnPath('/oyun/0b9d2a4e-1c3f-4d5a-8e7b-123456789abc'),
@@ -34,6 +41,14 @@ void main() {
         r'/\/evil.com',
         r'\\evil.com',
         '/admin/mfa',
+        '/admin/gorsel',
+        '/admin/gorsel/',
+        '/admin/gorsel/abc',
+        '/admin/gorsel/YENI',
+        '/admin/gorsel/yeni/x',
+        '/admin/gorsel/../mfa',
+        '/admin/gorsel/0b8c1f3e-1111-4222-8333-444455556666/x',
+        '/admin/gorsel/0B8C1F3E-1111-4222-8333-444455556666',
         '/admin/',
         '/admin/../oyna',
         '/adminx',

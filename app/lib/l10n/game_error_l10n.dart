@@ -1,4 +1,5 @@
 import '../core/api/game_error.dart';
+import 'admin_l10n.dart';
 import 'app_localizations.dart';
 
 extension GameErrorL10n on AppLocalizations {
@@ -30,6 +31,7 @@ extension GameErrorL10n on AppLocalizations {
     InvalidOffset() => errorInvalidOffset,
     InvalidFilter() => errorInvalidFilter,
     InvalidQuery() => errorInvalidQuery,
+    AdminImageError(:final code) => adminImageErrorMessage(code),
     InvalidDisplayName() => errorInvalidDisplayName,
     RoundAlreadyGuessed() => errorRoundAlreadyGuessed,
     RoundClosed() => errorRoundClosed,

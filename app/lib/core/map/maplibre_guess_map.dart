@@ -244,7 +244,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         _ringFill,
         FillLayerProperties(
           fillColor: colorToHex(AppColors.accent),
-          fillOpacity: AppOpacity.halo,
+          fillOpacity: widget.config.ringStyle?.fillOpacity ?? AppOpacity.halo,
         ),
         belowLayerId: _lineHaloLayer,
       );
@@ -253,7 +253,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         _ringLine,
         LineLayerProperties(
           lineColor: colorToHex(AppColors.accent),
-          lineWidth: 2,
+          lineWidth: widget.config.ringStyle?.lineWidth ?? 2,
         ),
         belowLayerId: _lineHaloLayer,
       );

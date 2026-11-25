@@ -4,6 +4,16 @@ import 'geo_point.dart';
 import 'map_overlay.dart';
 import 'nearest_place.dart';
 
+/// Look of the acceptance-radius ring (A8.3c-2a: the admin form draws a
+/// calmer ring than the result view). Null in [GuessMapConfig] = the game's
+/// look, unchanged.
+class GuessRingStyle {
+  const GuessRingStyle({required this.fillOpacity, required this.lineWidth});
+
+  final double fillOpacity;
+  final double lineWidth;
+}
+
 /// Everything the map needs from the card. The map is a platform view, so the
 /// card only talks to this abstraction; widget tests plug in a fake.
 class GuessMapConfig {
@@ -13,10 +23,14 @@ class GuessMapConfig {
     required this.languageCode,
     required this.onTap,
     this.initialBounds,
+    this.ringStyle,
   });
 
   /// Region box to open on; null = world view.
   final MapBounds? initialBounds;
+
+  /// Ring look; null = the game's (fill [AppOpacity.halo], 2 px line).
+  final GuessRingStyle? ringStyle;
   final GuessMapOverlay overlay;
 
   /// false in the result view: a click must not move the pin.

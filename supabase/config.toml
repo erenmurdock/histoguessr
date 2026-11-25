@@ -397,6 +397,16 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# A8.3b image upload (docs/ops/a8_3_upload_setup.md). The gateway checks the
+# JWT first; the real gate is admin_reserve_upload (admin + aal2) inside the
+# function. If every call fails with 401 "Invalid JWT" (new JWT signing keys),
+# set verify_jwt = false and deploy again: authorisation stays in the RPC.
+[functions.admin-upload]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/admin-upload/index.ts"
+import_map = "./functions/admin-upload/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

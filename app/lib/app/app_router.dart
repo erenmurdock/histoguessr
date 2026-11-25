@@ -5,6 +5,8 @@ import '../core/auth/return_path.dart';
 import '../features/admin/admin_gate.dart';
 import '../features/admin/admin_images_screen.dart';
 import '../features/admin/admin_mfa_screen.dart';
+import '../features/admin/image_form/admin_image_form_screen.dart';
+import '../features/admin/image_form/image_form_state.dart';
 import '../features/daily/daily_screen.dart';
 import '../features/guess/guess_screen.dart';
 import '../features/login/auth_callback_screen.dart';
@@ -34,6 +36,10 @@ abstract final class AppRoutes {
   /// Admin panel (A8.1b): the image pool, and its MFA (TOTP) step.
   static const String admin = '/admin';
   static const String adminMfa = '/admin/mfa';
+
+  /// Admin image form (A8.3c): a new image, or one by id.
+  static const String adminImageNew = '/admin/gorsel/yeni';
+  static String adminImage(String id) => '/admin/gorsel/$id';
   static String game(String gameId) => '/oyun/$gameId';
 }
 
@@ -79,6 +85,25 @@ GoRouter buildRouter({
         path: AppRoutes.admin,
         builder: (context, state) =>
             guarded(const AdminGate(child: AdminImagesScreen())),
+      ),
+      GoRoute(
+        path: AppRoutes.adminImageNew,
+        builder: (context, state) =>
+            guarded(const AdminGate(child: AdminImageFormScreen())),
+      ),
+      GoRoute(
+        path: '/admin/gorsel/:id',
+        builder: (context, state) => guarded(
+          AdminGate(
+            child: AdminImageFormScreen(
+              key: ValueKey(state.pathParameters['id']),
+              imageId: state.pathParameters['id'],
+              carried: state.extra is ImageFormValues
+                  ? state.extra as ImageFormValues
+                  : null,
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.adminMfa,

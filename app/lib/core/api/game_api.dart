@@ -7,7 +7,10 @@ import 'models/profile_models.dart';
 import 'models/round_models.dart';
 import 'models/summary_models.dart';
 
-/// The only way the app talks to game logic: the 15 server RPCs (A3.2/A3.3/A5.5/A7.2/A7.3/A8.1).
+/// The only way the app talks to game logic: the server RPCs
+/// (A3.2/A3.3/A5.5/A7.2/A7.3/A8.1/A8.2/A8.3). The two upload RPCs of A8.3
+/// (`admin_reserve_upload`, `admin_complete_upload`) are called by the upload
+/// Edge Function, not from here.
 /// Every method throws [GameError] (never a raw exception).
 abstract interface class GameApi {
   Future<FreeGameCount> countFreeGameImages(FreeGameFilters filters);
@@ -88,7 +91,8 @@ abstract interface class GameApi {
   /// [AdminRequired] for anyone who is not an admin and [MfaRequired] for an
   /// admin session below aal2. The answers are secret: never log them.
   ///
-  /// [status] (`draft` | `review` | `published`), [kind] (`real` | `ai`) and
+  /// [status] (`draft` | `review` | `published` | `archived` [A8.3; `draft`
+  /// no longer lists archived images]), [kind] (`real` | `ai`) and
   /// [query] (text search in title, id, place and country) are optional
   /// filters (A8.2); `total` is the filtered count. A bad value throws
   /// [InvalidFilter] / [InvalidQuery].
@@ -103,4 +107,37 @@ abstract interface class GameApi {
   /// A8.2: image counts per status, the pool target and the scheduled daily
   /// days (admin + aal2 only; numbers, no image data).
   Future<AdminPoolStats> adminPoolStats();
+
+  /// A8.3: one image with its SECRET answer, hints, story and tags, the
+  /// publish problems and the lock flags (admin + aal2). Throws
+  /// [AdminImageError] `image_not_found`. Never log the result.
+  Future<AdminImageDetail> adminGetImage(String imageId);
+
+  /// A8.3: a new draft from a completed upload ([uploadId], made by the
+  /// upload Edge Function) and the form [fields] (at least
+  /// [AdminImageFields.draftKeys]). Throws [AdminImageError] for a field rule
+  /// or an unusable upload.
+  Future<AdminImageDetail> adminCreateImage({
+    required String uploadId,
+    required AdminImageFields fields,
+  });
+
+  /// A8.3: changes the given [fields] (and the file, with [uploadId]) of the
+  /// image at [revision]. Throws [AdminImageError] `stale_image`,
+  /// `image_locked`, `image_archived`, `not_publishable`, a field rule, ...
+  Future<AdminImageDetail> adminUpdateImage(
+    String imageId, {
+    required int revision,
+    AdminImageFields? fields,
+    String? uploadId,
+  });
+
+  /// A8.3: [status] is one of [AdminImageStatus.all] (`draft` also restores
+  /// an archived image). Throws [AdminImageError] `not_publishable`,
+  /// `image_in_daily`, `image_archived`, `stale_image`, `invalid_status`.
+  Future<AdminImageDetail> adminSetImageStatus(
+    String imageId, {
+    required int revision,
+    required String status,
+  });
 }

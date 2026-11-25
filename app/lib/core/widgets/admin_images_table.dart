@@ -16,6 +16,7 @@ enum AdminRowStatus { draft, review, published }
 /// licence is shown because it is attribution, not part of the answer.
 class AdminImageRow {
   const AdminImageRow({
+    required this.id,
     required this.thumb,
     required this.title,
     required this.shortId,
@@ -29,6 +30,9 @@ class AdminImageRow {
     required this.statusLabel,
     required this.semanticLabel,
   });
+
+  /// Full image id (passed to [AdminImagesTable.onOpen]).
+  final String id;
 
   /// Small photo; null shows the skeleton only.
   final ImageProvider? thumb;
@@ -67,7 +71,6 @@ class AdminImagesTableLabels {
     required this.license,
     required this.status,
     required this.edit,
-    required this.editHint,
   });
 
   final String image;
@@ -78,18 +81,20 @@ class AdminImagesTableLabels {
   final String license;
   final String status;
 
-  /// Label of the (still disabled) edit button.
+  /// Label of the edit button.
   final String edit;
-
-  /// Tooltip of the disabled edit button ("In A8.3").
-  final String editHint;
 }
 
 /// Admin image table (A8.2b): image | kind | year range | country | era |
 /// licence | status | edit. Scrolls sideways below
 /// [AppSizes.adminTableMinWidth].
 class AdminImagesTable extends StatelessWidget {
-  const AdminImagesTable({super.key, required this.labels, required this.rows});
+  const AdminImagesTable({
+    super.key,
+    required this.labels,
+    required this.rows,
+    required this.onOpen,
+  });
 
   static const double _edge = AppSpacing.s16;
   static const double _gap = AppSpacing.s8;
@@ -104,6 +109,9 @@ class AdminImagesTable extends StatelessWidget {
   final AdminImagesTableLabels labels;
   final List<AdminImageRow> rows;
 
+  /// Opens one image (row click and the edit button).
+  final ValueChanged<String> onOpen;
+
   Widget _cells({
     required Widget image,
     required Widget kind,
@@ -113,37 +121,41 @@ class AdminImagesTable extends StatelessWidget {
     required Widget license,
     required Widget status,
     required Widget edit,
-  }) => Row(
-    crossAxisAlignment: CrossAxisAlignment.center,
-    children: [
-      const SizedBox(width: _edge),
-      Expanded(child: image),
-      const SizedBox(width: _gap),
-      SizedBox(
-        width: _kindWidth,
-        child: Align(alignment: Alignment.centerLeft, child: kind),
-      ),
-      const SizedBox(width: _gap),
-      SizedBox(width: _yearsWidth, child: years),
-      const SizedBox(width: _gap),
-      SizedBox(width: _countryWidth, child: country),
-      const SizedBox(width: _gap),
-      SizedBox(width: _eraWidth, child: era),
-      const SizedBox(width: _gap),
-      SizedBox(width: _licenseWidth, child: license),
-      const SizedBox(width: _gap),
-      SizedBox(
-        width: _statusWidth,
-        child: Align(alignment: Alignment.centerLeft, child: status),
-      ),
-      const SizedBox(width: _gap),
-      SizedBox(
-        width: _editWidth,
-        child: Align(alignment: Alignment.centerRight, child: edit),
-      ),
-      const SizedBox(width: _edge),
-    ],
-  );
+    bool dataExcluded = false,
+  }) {
+    Widget x(Widget w) => dataExcluded ? ExcludeSemantics(child: w) : w;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        const SizedBox(width: _edge),
+        Expanded(child: x(image)),
+        const SizedBox(width: _gap),
+        SizedBox(
+          width: _kindWidth,
+          child: Align(alignment: Alignment.centerLeft, child: x(kind)),
+        ),
+        const SizedBox(width: _gap),
+        SizedBox(width: _yearsWidth, child: x(years)),
+        const SizedBox(width: _gap),
+        SizedBox(width: _countryWidth, child: x(country)),
+        const SizedBox(width: _gap),
+        SizedBox(width: _eraWidth, child: x(era)),
+        const SizedBox(width: _gap),
+        SizedBox(width: _licenseWidth, child: x(license)),
+        const SizedBox(width: _gap),
+        SizedBox(
+          width: _statusWidth,
+          child: Align(alignment: Alignment.centerLeft, child: x(status)),
+        ),
+        const SizedBox(width: _gap),
+        SizedBox(
+          width: _editWidth,
+          child: Align(alignment: Alignment.centerRight, child: edit),
+        ),
+        const SizedBox(width: _edge),
+      ],
+    );
+  }
 
   static final TextStyle _cell = AppTextStyles.bodySmall.copyWith(
     color: AppColors.textSecondary,
@@ -218,62 +230,65 @@ class AdminImagesTable extends StatelessWidget {
             child: Semantics(
               container: true,
               label: r.semanticLabel,
-              excludeSemantics: true,
-              child: _cells(
-                image: Row(
-                  children: [
-                    _Thumb(provider: r.thumb),
-                    const SizedBox(width: AppSpacing.s10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            r.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.bodySmall.copyWith(
-                              fontWeight: FontWeight.w600,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onOpen(r.id),
+                child: _cells(
+                  dataExcluded: true,
+                  image: Row(
+                    children: [
+                      _Thumb(provider: r.thumb),
+                      const SizedBox(width: AppSpacing.s10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              r.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          Text(
-                            r.shortId,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.caption.copyWith(
-                              color: AppColors.textMuted,
+                            Text(
+                              r.shortId,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption.copyWith(
+                                color: AppColors.textMuted,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                  kind: r.isAi
+                      ? PoolBadge.kindAi(label: r.kindLabel)
+                      : PoolBadge.kindReal(label: r.kindLabel),
+                  years: _yearRange(r.years),
+                  country: _text(r.country),
+                  era: _text(r.era),
+                  license: _text(r.license),
+                  status: switch (r.status) {
+                    AdminRowStatus.published => PoolBadge.published(
+                      label: r.statusLabel,
                     ),
-                  ],
-                ),
-                kind: r.isAi
-                    ? PoolBadge.kindAi(label: r.kindLabel)
-                    : PoolBadge.kindReal(label: r.kindLabel),
-                years: _yearRange(r.years),
-                country: _text(r.country),
-                era: _text(r.era),
-                license: _text(r.license),
-                status: switch (r.status) {
-                  AdminRowStatus.published => PoolBadge.published(
-                    label: r.statusLabel,
-                  ),
-                  AdminRowStatus.review => PoolBadge.review(
-                    label: r.statusLabel,
-                  ),
-                  AdminRowStatus.draft => PoolBadge.draft(label: r.statusLabel),
-                },
-                // Editing comes with A8.3: the button is there but off.
-                edit: Tooltip(
-                  message: labels.editHint,
-                  child: AppButton(
+                    AdminRowStatus.review => PoolBadge.review(
+                      label: r.statusLabel,
+                    ),
+                    AdminRowStatus.draft => PoolBadge.draft(
+                      label: r.statusLabel,
+                    ),
+                  },
+                  edit: AppButton(
                     label: labels.edit,
+                    semanticLabel: '${labels.edit}: ${r.title}',
                     variant: AppButtonVariant.secondary,
                     size: AppButtonSize.small,
-                    onPressed: null,
+                    onPressed: () => onOpen(r.id),
                   ),
                 ),
               ),
