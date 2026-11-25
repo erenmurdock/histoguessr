@@ -27,6 +27,7 @@ class AdminFileChecksCard extends StatelessWidget {
     required this.okLabel,
     required this.notOkLabel,
     this.emptyText,
+    this.note,
   });
 
   final String title;
@@ -38,6 +39,9 @@ class AdminFileChecksCard extends StatelessWidget {
 
   /// Shown instead of the list when there is no file yet.
   final String? emptyText;
+
+  /// A muted line under the list (e.g. "based on the saved version").
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +114,16 @@ class AdminFileChecksCard extends StatelessWidget {
                 ),
               ),
             ],
+          if (note != null) ...[
+            const SizedBox(height: AppSpacing.s10),
+            Text(
+              note!,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textMuted,
+                fontSize: 12,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -25,6 +25,7 @@ class ImageFormState {
     this.showIssues = false,
     this.savedId,
     this.carryAnswer = false,
+    this.statusChanged = false,
   });
 
   final ImageFormPhase phase;
@@ -55,6 +56,9 @@ class ImageFormState {
   /// The new image was saved without its answer part (incomplete): the typed
   /// answer values travel to the new page so they are not lost.
   final bool carryAnswer;
+
+  /// The last successful write was a status change (not a draft save).
+  final bool statusChanged;
 
   bool get isNew => detail == null;
 
@@ -137,6 +141,7 @@ class ImageFormState {
     bool? showIssues,
     Object? savedId = _keep,
     bool? carryAnswer,
+    bool? statusChanged,
   }) => ImageFormState(
     phase: phase ?? this.phase,
     values: values ?? this.values,
@@ -155,6 +160,7 @@ class ImageFormState {
     showIssues: showIssues ?? this.showIssues,
     savedId: identical(savedId, _keep) ? this.savedId : savedId as String?,
     carryAnswer: carryAnswer ?? this.carryAnswer,
+    statusChanged: statusChanged ?? this.statusChanged,
   );
 }
 
@@ -279,6 +285,36 @@ class ImageFormController extends Notifier<ImageFormState> {
         uploadError: null,
         savedId: wasNew ? d.id : null,
         carryAnswer: wasNew && !plan.send && values.differs(base),
+        statusChanged: false,
+      );
+    } on Object catch (e) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        phase: ImageFormPhase.ready,
+        saveError: GameError.fromException(e),
+      );
+    }
+  }
+
+  /// Moves the stored image to [status] (`draft` | `review` | `published` |
+  /// `archived`; `draft` also restores an archived one). Never with unsaved
+  /// changes: the screen asks to save first, nothing is saved silently here.
+  Future<void> setStatus(String status) async {
+    final d = state.detail;
+    if (state.busy || d == null || state.dirty) return;
+    state = state.copyWith(phase: ImageFormPhase.saving, saveError: null);
+    try {
+      final next = await ref
+          .read(gameApiProvider)
+          .adminSetImageStatus(d.id, revision: d.revision, status: status);
+      if (!ref.mounted) return;
+      final base = ImageFormValues.fromDetail(next);
+      state = state.copyWith(
+        phase: ImageFormPhase.ready,
+        detail: next,
+        baseline: base,
+        values: base,
+        statusChanged: true,
       );
     } on Object catch (e) {
       if (!ref.mounted) return;

@@ -1948,6 +1948,150 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFormStay => 'Stay on page';
 
   @override
+  String get adminStatusArchived => 'Archived';
+
+  @override
+  String get adminFormToDraft => 'Move to draft';
+
+  @override
+  String get adminFormArchive => 'Archive';
+
+  @override
+  String get adminFormRestore => 'Move to draft (restore)';
+
+  @override
+  String get adminFormPublishCheckTitle => 'Publish check';
+
+  @override
+  String get adminFormPublishCheckStale =>
+      'Based on the saved version; unsaved changes are not counted.';
+
+  @override
+  String get adminPublishProblemArchived => 'Image is not archived';
+
+  @override
+  String get adminPublishProblemAnswer => 'Answer (year, place, source) saved';
+
+  @override
+  String get adminPublishProblemHints => 'Exactly 3 hint cards saved';
+
+  @override
+  String get adminPublishProblemStory => 'Turkish story written';
+
+  @override
+  String get adminPublishProblemResolution => 'Long side at least 1600 px';
+
+  @override
+  String get adminPublishProblemLicense =>
+      'Licence is an allowed one (Public Domain, CC0, CC BY, CC BY-SA)';
+
+  @override
+  String get adminPublishProblemAiChecks =>
+      'All three historical checks ticked (AI)';
+
+  @override
+  String get adminPublishProblemArchivedBad =>
+      'Image is archived; move it to draft first';
+
+  @override
+  String get adminPublishProblemAnswerBad =>
+      'Answer missing: no saved answer yet';
+
+  @override
+  String get adminPublishProblemHintsBad => 'Exactly 3 hint cards are required';
+
+  @override
+  String get adminPublishProblemStoryBad => 'Turkish story missing';
+
+  @override
+  String get adminPublishProblemResolutionBad =>
+      'Resolution too low: long side under 1600 px';
+
+  @override
+  String get adminPublishProblemLicenseBad =>
+      'Licence is not in the allowed list';
+
+  @override
+  String get adminPublishProblemAiChecksBad =>
+      'All three historical checks must be ticked';
+
+  @override
+  String adminFormPublishBlockedNote(Object reasons) {
+    return 'To publish: $reasons';
+  }
+
+  @override
+  String get adminFormPublishBlockedDirty =>
+      'Save your changes as a draft before publishing.';
+
+  @override
+  String get adminFormPublishBlockedDaily =>
+      'It is in today\'s or an upcoming daily challenge and cannot be taken down.';
+
+  @override
+  String get adminFormSaveFirstTitle => 'Save first';
+
+  @override
+  String get adminFormSaveFirstBody =>
+      'There are unsaved changes. Press \"Save as draft\", then change the status.';
+
+  @override
+  String get adminFormOk => 'OK';
+
+  @override
+  String get adminFormCancel => 'Cancel';
+
+  @override
+  String get adminFormArchiveConfirmTitle => 'Archive this image?';
+
+  @override
+  String get adminFormArchiveConfirmBody =>
+      'An archived image leaves the game, cannot be edited and cannot be published. You can undo it with \"Move to draft\".';
+
+  @override
+  String get adminFormArchiveConfirmBodyPublished =>
+      'This image is published right now; archiving removes it from the game and players will no longer see it. It cannot be edited; \"Move to draft\" undoes it.';
+
+  @override
+  String get adminFormToDraftConfirmTitle => 'Take this image down?';
+
+  @override
+  String get adminFormToDraftConfirmBody =>
+      'This image is published right now; moving it to draft removes it from the game and players will no longer see it. Publishing it again checks the publish rules again.';
+
+  @override
+  String get adminFormArchivedNotice =>
+      'This image is archived: it cannot be edited and does not appear in the game. To edit it, first use \"Move to draft (restore)\".';
+
+  @override
+  String get adminFormConflictNotice =>
+      'This image changed elsewhere while you were editing. Your unsaved changes cannot be applied.';
+
+  @override
+  String get adminFormReloadConfirmTitle => 'Reload?';
+
+  @override
+  String get adminFormReloadConfirmBody =>
+      'If you reload, your unsaved changes are lost.';
+
+  @override
+  String get adminFormReloadConfirm => 'Reload and discard changes';
+
+  @override
+  String get adminFormStatusChanged => 'Status updated.';
+
+  @override
+  String get adminFormStatusChanging => 'Updating…';
+
+  @override
+  String adminFormCheckRatio(int percent) {
+    return 'Cropped to the 3:2 game frame: about $percent% of the image is visible';
+  }
+
+  @override
+  String get adminFormCheckRatioOk => 'Ratio fits the game frame (3:2)';
+
+  @override
   String get adminFormIssueTitleRequired => 'The title cannot be empty.';
 
   @override

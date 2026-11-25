@@ -844,3 +844,39 @@ const List<String> imageFormLicenses = [
 /// Long-side thresholds shown in the file checks (A8.3a K5).
 const int publishMinLongSide = 1600;
 const int draftMinLongSide = 1000;
+
+// --- A8.3c-3: game frame ratio and publish rules --------------------------
+
+/// The game shows every photo cropped (`BoxFit.cover`) in a 3:2 frame.
+const double gameFrameRatio = 3 / 2;
+
+/// A warning shows when less of the image than this stays visible.
+const double ratioWarnBelow = 0.80;
+
+/// The share (0..1) of the image the game's 3:2 frame shows: the long side
+/// of the mismatch is cropped. 3:2 = 1, 4:3 = 0.89, 1:1 = 0.67, 16:9 = 0.84.
+double visibleShareInGameFrame(int width, int height) {
+  if (width <= 0 || height <= 0) return 1;
+  final r = width / height;
+  return r < gameFrameRatio ? r / gameFrameRatio : gameFrameRatio / r;
+}
+
+/// Warn (never block) when too much of the image is cropped in the game.
+bool ratioWarning(int width, int height) =>
+    // The small margin keeps the exact edges (1.2 and 1.875) warning-free.
+    visibleShareInGameFrame(width, height) < ratioWarnBelow - 1e-9;
+
+/// The publish rules the "Publish check" card lists, in a fixed order; the
+/// licence rule is for real photos, the historical checks for AI images.
+/// The server's list decides which of them fail.
+List<String> publishRuleCodes(String kind) => [
+  AdminPublishProblem.archived,
+  AdminPublishProblem.answerMissing,
+  AdminPublishProblem.hintsMissing,
+  AdminPublishProblem.storyMissing,
+  AdminPublishProblem.resolutionTooLow,
+  if (kind == 'ai')
+    AdminPublishProblem.aiChecksMissing
+  else
+    AdminPublishProblem.licenseNotAllowed,
+];

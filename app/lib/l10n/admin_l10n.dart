@@ -1,3 +1,4 @@
+import '../core/api/models/admin_models.dart';
 import '../core/auth/mfa_service.dart';
 import '../features/admin/image_form/image_form_answer.dart';
 import '../features/admin/image_form/image_form_state.dart';
@@ -101,7 +102,33 @@ extension AdminL10n on AppLocalizations {
     'draft' => adminStatusDraft,
     'review' => adminStatusReview,
     'published' => adminStatusPublished,
+    'archived' => adminStatusArchived,
     _ => status,
+  };
+
+  /// One publish rule as a line of the "Publish check" card (A8.3c-3): the
+  /// rule when it is met, the short reason when [problem] is true.
+  String adminPublishRuleText(
+    String code, {
+    required bool problem,
+  }) => switch (code) {
+    AdminPublishProblem.archived =>
+      problem ? adminPublishProblemArchivedBad : adminPublishProblemArchived,
+    AdminPublishProblem.answerMissing =>
+      problem ? adminPublishProblemAnswerBad : adminPublishProblemAnswer,
+    AdminPublishProblem.hintsMissing =>
+      problem ? adminPublishProblemHintsBad : adminPublishProblemHints,
+    AdminPublishProblem.storyMissing =>
+      problem ? adminPublishProblemStoryBad : adminPublishProblemStory,
+    AdminPublishProblem.resolutionTooLow =>
+      problem
+          ? adminPublishProblemResolutionBad
+          : adminPublishProblemResolution,
+    AdminPublishProblem.licenseNotAllowed =>
+      problem ? adminPublishProblemLicenseBad : adminPublishProblemLicense,
+    AdminPublishProblem.aiChecksMissing =>
+      problem ? adminPublishProblemAiChecksBad : adminPublishProblemAiChecks,
+    _ => code,
   };
 
   /// Help text of a form check (A8.3c).

@@ -15,6 +15,25 @@ Future<bool> showAdminUnsavedDialog(
   required String body,
   required String leaveLabel,
   required String stayLabel,
+}) => showAdminConfirmDialog(
+  context,
+  title: title,
+  body: body,
+  confirmLabel: leaveLabel,
+  cancelLabel: stayLabel,
+);
+
+/// Confirmation dialog of the admin pages (A8.3c-3). Resolves true on
+/// [confirmLabel]; false on [cancelLabel] or dismissal. With no [cancelLabel]
+/// it is a notice with one button (resolves false: nothing was confirmed).
+/// [confirmDanger] draws the confirm button as the red text button.
+Future<bool> showAdminConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String confirmLabel,
+  String? cancelLabel,
+  bool confirmDanger = true,
 }) async {
   final leave = await showDialog<bool>(
     context: context,
@@ -55,15 +74,24 @@ Future<bool> showAdminUnsavedDialog(
                 spacing: AppSpacing.s10,
                 runSpacing: AppSpacing.s10,
                 children: [
-                  AppButton(
-                    label: leaveLabel,
-                    variant: AppButtonVariant.dangerText,
-                    onPressed: () => Navigator.of(dialogContext).pop(true),
-                  ),
-                  AppButton(
-                    label: stayLabel,
-                    onPressed: () => Navigator.of(dialogContext).pop(false),
-                  ),
+                  if (cancelLabel == null)
+                    AppButton(
+                      label: confirmLabel,
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                    )
+                  else ...[
+                    AppButton(
+                      label: confirmLabel,
+                      variant: confirmDanger
+                          ? AppButtonVariant.dangerText
+                          : AppButtonVariant.secondary,
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                    ),
+                    AppButton(
+                      label: cancelLabel,
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                    ),
+                  ],
                 ],
               ),
             ],

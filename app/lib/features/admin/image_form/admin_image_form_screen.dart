@@ -350,7 +350,9 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
           ],
         ),
         title: title,
-        titleBadge: detail == null ? null : _statusBadge(l, detail.status),
+        titleBadge: detail == null
+            ? null
+            : _statusBadge(l, detail.isArchived ? 'archived' : detail.status),
         action: _actions(l, form),
         child: _body(l, form),
       ),
@@ -369,33 +371,207 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     };
   }
 
+  /// Status steps (A8.3c-3). Which buttons show follows the server's
+  /// transitions: draft -> review / published / archived, review -> draft /
+  /// published / archived, published -> draft / archived (not while a daily
+  /// challenge needs it), archived -> draft only.
   Widget _actions(AppLocalizations l, ImageFormState form) {
-    return Wrap(
-      spacing: AppSpacing.s10,
-      runSpacing: AppSpacing.s10,
+    final d = form.detail;
+    final saving = form.phase == ImageFormPhase.saving;
+    final busy = form.busy;
+    final save = AppButton(
+      label: saving ? l.adminFormSaving : l.adminFormSaveDraft,
+      variant: AppButtonVariant.secondary,
+      size: AppButtonSize.cta,
+      onPressed: form.canSave && !(d?.isArchived ?? false)
+          ? _ctrl.saveDraft
+          : null,
+    );
+    if (d == null) {
+      // A new image has no status yet: only the draft save.
+      return Wrap(
+        spacing: AppSpacing.s10,
+        runSpacing: AppSpacing.s10,
+        children: [
+          save,
+          AppButton(
+            label: l.adminFormToReview,
+            variant: AppButtonVariant.tonal,
+            size: AppButtonSize.cta,
+            onPressed: null,
+          ),
+          AppButton(
+            label: l.adminFormPublish,
+            size: AppButtonSize.cta,
+            onPressed: null,
+          ),
+        ],
+      );
+    }
+    if (d.isArchived) {
+      return Wrap(
+        spacing: AppSpacing.s10,
+        runSpacing: AppSpacing.s10,
+        children: [
+          AppButton(
+            label: l.adminFormRestore,
+            variant: AppButtonVariant.tonal,
+            size: AppButtonSize.cta,
+            onPressed: busy ? null : () => _changeStatus(form, 'draft'),
+          ),
+        ],
+      );
+    }
+    final published = d.isPublished;
+    // Taking an image down is refused by the server while a daily needs it.
+    final dailyBlocked = published && d.dailyLocked;
+    final publishBlock = _publishBlock(l, form);
+    final note = dailyBlocked ? l.adminFormPublishBlockedDaily : publishBlock;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        AppButton(
-          label: form.phase == ImageFormPhase.saving
-              ? l.adminFormSaving
-              : l.adminFormSaveDraft,
-          variant: AppButtonVariant.secondary,
-          size: AppButtonSize.cta,
-          onPressed: form.canSave ? _ctrl.saveDraft : null,
+        Wrap(
+          spacing: AppSpacing.s10,
+          runSpacing: AppSpacing.s10,
+          alignment: WrapAlignment.end,
+          children: [
+            save,
+            if (d.status == 'draft')
+              AppButton(
+                label: l.adminFormToReview,
+                variant: AppButtonVariant.tonal,
+                size: AppButtonSize.cta,
+                onPressed: busy ? null : () => _changeStatus(form, 'review'),
+              )
+            else
+              AppButton(
+                label: l.adminFormToDraft,
+                variant: AppButtonVariant.tonal,
+                size: AppButtonSize.cta,
+                onPressed: busy || dailyBlocked
+                    ? null
+                    : () => _changeStatus(form, 'draft'),
+              ),
+            if (!published)
+              AppButton(
+                label: l.adminFormPublish,
+                size: AppButtonSize.cta,
+                onPressed: busy || publishBlock != null
+                    ? null
+                    : () => _changeStatus(form, 'published'),
+              ),
+            AppButton(
+              label: l.adminFormArchive,
+              variant: AppButtonVariant.secondary,
+              size: AppButtonSize.cta,
+              onPressed: busy || dailyBlocked
+                  ? null
+                  : () => _changeStatus(form, 'archived'),
+            ),
+          ],
         ),
-        // The status steps come with A8.3c-3.
-        AppButton(
-          label: l.adminFormToReview,
-          variant: AppButtonVariant.tonal,
-          size: AppButtonSize.cta,
-          onPressed: null,
-        ),
-        AppButton(
-          label: l.adminFormPublish,
-          size: AppButtonSize.cta,
-          onPressed: null,
-        ),
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s8),
+            child: Text(
+              note,
+              key: const ValueKey('publish-blocked-note'),
+              textAlign: TextAlign.end,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textMuted,
+              ),
+            ),
+          ),
       ],
     );
+  }
+
+  /// Why "Publish" is closed, as a visible sentence; null = it can be
+  /// pressed. The server decides again when it is.
+  String? _publishBlock(AppLocalizations l, ImageFormState form) {
+    final d = form.detail;
+    if (d == null || d.isPublished) return null;
+    if (form.dirty) return l.adminFormPublishBlockedDirty;
+    if (d.publishProblems.isEmpty) return null;
+    final shown = [
+      for (final c in d.publishProblems.take(2))
+        l.adminPublishRuleText(c, problem: true),
+    ];
+    final more = d.publishProblems.length - shown.length;
+    return l.adminFormPublishBlockedNote(
+      more > 0 ? '${shown.join('; ')} (+$more)' : shown.join('; '),
+    );
+  }
+
+  /// A status button: unsaved changes first ask to save (nothing is saved
+  /// silently); taking a published image down and archiving ask to confirm.
+  Future<void> _changeStatus(ImageFormState form, String status) async {
+    final l = AppLocalizations.of(context);
+    final d = form.detail;
+    if (d == null) return;
+    if (form.dirty) {
+      await showAdminConfirmDialog(
+        context,
+        title: l.adminFormSaveFirstTitle,
+        body: l.adminFormSaveFirstBody,
+        confirmLabel: l.adminFormOk,
+      );
+      return;
+    }
+    if (status == 'archived') {
+      final ok = await showAdminConfirmDialog(
+        context,
+        title: l.adminFormArchiveConfirmTitle,
+        body: d.isPublished
+            ? l.adminFormArchiveConfirmBodyPublished
+            : l.adminFormArchiveConfirmBody,
+        confirmLabel: l.adminFormArchive,
+        cancelLabel: l.adminFormCancel,
+      );
+      if (!ok || !mounted) return;
+    } else if (status == 'draft' && d.isPublished) {
+      final ok = await showAdminConfirmDialog(
+        context,
+        title: l.adminFormToDraftConfirmTitle,
+        body: l.adminFormToDraftConfirmBody,
+        confirmLabel: l.adminFormToDraft,
+        cancelLabel: l.adminFormCancel,
+      );
+      if (!ok || !mounted) return;
+    }
+    setState(() => _justSaved = false);
+    await _ctrl.setStatus(status);
+  }
+
+  /// "Reload": unsaved changes are lost, so they are confirmed first.
+  Future<void> _reloadConfirmed() async {
+    final form = ref.read(imageFormControllerProvider(widget.imageId));
+    if (form.dirty) {
+      final l = AppLocalizations.of(context);
+      final ok = await showAdminConfirmDialog(
+        context,
+        title: l.adminFormReloadConfirmTitle,
+        body: l.adminFormReloadConfirmBody,
+        confirmLabel: l.adminFormReloadConfirm,
+        cancelLabel: l.adminFormCancel,
+      );
+      if (!ok || !mounted) return;
+    }
+    await _ctrl.reload();
+  }
+
+  List<AdminFileCheck> _publishChecks(AppLocalizations l, ImageFormState form) {
+    final d = form.detail!;
+    return [
+      for (final code in publishRuleCodes(d.kind))
+        AdminFileCheck(
+          text: l.adminPublishRuleText(
+            code,
+            problem: d.publishProblems.contains(code),
+          ),
+          ok: !d.publishProblems.contains(code),
+        ),
+    ];
   }
 
   Widget _body(AppLocalizations l, ImageFormState form) {
@@ -484,6 +660,15 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
         text: l.adminFormCheckPublishMin,
         ok: long >= publishMinLongSide,
       ),
+      // A warning only: the game crops the photo into its 3:2 frame.
+      AdminFileCheck(
+        text: ratioWarning(w, h)
+            ? l.adminFormCheckRatio(
+                (visibleShareInGameFrame(w, h) * 100).round(),
+              )
+            : l.adminFormCheckRatioOk,
+        ok: !ratioWarning(w, h),
+      ),
     ];
   }
 
@@ -492,7 +677,9 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       : '${(n / 1024).round()} KB';
 
   Widget _leftColumn(AppLocalizations l, ImageFormState form) {
-    final locked = form.detail?.coreLocked ?? false;
+    final locked =
+        (form.detail?.coreLocked ?? false) ||
+        (form.detail?.isArchived ?? false);
     final uploading = form.phase == ImageFormPhase.uploading;
     final hasImage = form.storageKey != null;
     return Column(
@@ -519,6 +706,16 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
           notOkLabel: l.adminFormCheckFailed,
           checks: _checks(l, form),
         ),
+        if (form.detail != null) ...[
+          const SizedBox(height: AppSpacing.s14),
+          AdminFileChecksCard(
+            title: l.adminFormPublishCheckTitle,
+            okLabel: l.adminFormCheckPassed,
+            notOkLabel: l.adminFormCheckFailed,
+            checks: _publishChecks(l, form),
+            note: form.dirty ? l.adminFormPublishCheckStale : null,
+          ),
+        ],
       ],
     );
   }
@@ -558,8 +755,11 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
 
   Widget _rightColumn(AppLocalizations l, ImageFormState form) {
     final v = form.values;
-    final locked = form.detail?.coreLocked ?? false;
-    final enabled = !form.busy;
+    final archived = form.detail?.isArchived ?? false;
+    // Core fields are locked on published / played images; an archived image
+    // is read only as a whole.
+    final locked = (form.detail?.coreLocked ?? false) || archived;
+    final enabled = !form.busy && !archived;
     final options = ref.watch(filterOptionsProvider).value;
     final issues = checkImageForm(v);
     String? issue(ImageFormField f, [List<AnswerPart> parts = const []]) =>
@@ -571,13 +771,11 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     final pageError = form.saveError != null && form.errorField == null
         ? form.saveError
         : null;
+    final conflict =
+        pageError is AdminImageError && pageError.code == 'stale_image';
     final needsReload =
         pageError is AdminImageError &&
-        const {
-          'stale_image',
-          'image_archived',
-          'image_locked',
-        }.contains(pageError.code);
+        const {'image_archived', 'image_locked'}.contains(pageError.code);
 
     final eraOptions = [
       for (final e in options?.eraIds ?? <String>[])
@@ -606,9 +804,36 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
         if (_justSaved)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-            child: AdminNotice(message: l.adminFormSavedNotice, isError: false),
+            child: AdminNotice(
+              message: form.statusChanged
+                  ? l.adminFormStatusChanged
+                  : l.adminFormSavedNotice,
+              isError: false,
+            ),
           ),
-        if (pageError != null)
+        if (conflict)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+            child: AdminNotice(
+              key: const ValueKey('conflict-notice'),
+              message:
+                  '${l.adminFormConflictNotice} '
+                  '${_errorText(l, pageError)}',
+              isError: false,
+              actionLabel: l.adminFormReload,
+              onAction: _reloadConfirmed,
+            ),
+          ),
+        if (archived)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+            child: AdminNotice(
+              key: const ValueKey('archived-notice'),
+              message: l.adminFormArchivedNotice,
+              isError: false,
+            ),
+          ),
+        if (pageError != null && !conflict)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s16),
             child: AdminNotice(
@@ -617,7 +842,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
               onAction: needsReload ? _ctrl.reload : null,
             ),
           ),
-        if (locked)
+        if (locked && !archived)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.s16),
             child: AdminNotice(message: l.adminFormCoreLocked, isError: false),

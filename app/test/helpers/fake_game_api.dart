@@ -304,6 +304,51 @@ class FakeGameApi implements GameApi {
     );
   }
 
+  /// Scripted failure of `adminSetImageStatus`; null = success.
+  Object? adminSetStatusError;
+  final List<({String id, int revision, String status})> adminSetStatusCalls =
+      [];
+
+  @override
+  Future<AdminImageDetail> adminSetImageStatus(
+    String imageId, {
+    required int revision,
+    required String status,
+  }) async {
+    calls.add('adminSetImageStatus');
+    adminSetStatusCalls.add((id: imageId, revision: revision, status: status));
+    final e = adminSetStatusError;
+    if (e != null) throw e;
+    final base = adminDetail as AdminImageDetail;
+    final a = base.answer;
+    return adminDetail = makeAdminDetail(
+      id: imageId,
+      revision: revision + 1,
+      status: status == 'archived' ? 'draft' : status,
+      archived: status == 'archived',
+      kind: base.kind,
+      eraId: base.eraId,
+      regionId: base.regionId,
+      countryCode: base.countryCode,
+      title: base.internalTitle,
+      withAnswer: a != null,
+      answerJson: a == null ? null : answerToJson(a),
+      aiChecks: _checksOf(const {}, base.aiChecks),
+      width: base.width,
+      height: base.height,
+      hints: [
+        for (final h in base.hints)
+          {
+            'position': h.position,
+            'title_tr': h.titleTr,
+            'title_en': h.titleEn,
+            'body_tr': h.bodyTr,
+            'body_en': h.bodyEn,
+          },
+      ],
+    );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -960,6 +1005,9 @@ AdminImageDetail makeAdminDetail({
   String title = 'Galata Köprüsü',
   bool withAnswer = true,
   bool inUse = false,
+  bool archived = false,
+  bool dailyLocked = false,
+  List<String> publishProblems = const [],
   int width = 1600,
   int height = 1067,
   Map<String, Object?>? answerJson,
@@ -969,7 +1017,7 @@ AdminImageDetail makeAdminDetail({
   'id': id,
   'kind': kind,
   'status': status,
-  'archived_at': null,
+  'archived_at': archived ? '2026-11-24T11:00:00+00:00' : null,
   'revision': revision,
   'era_id': eraId,
   'region_id': regionId,
@@ -984,8 +1032,8 @@ AdminImageDetail makeAdminDetail({
   'created_at': '2026-11-24T10:00:00+00:00',
   'updated_at': '2026-11-24T10:05:00+00:00',
   'in_use': inUse,
-  'daily_locked': false,
-  'publish_problems': <String>[],
+  'daily_locked': dailyLocked,
+  'publish_problems': publishProblems,
   'answer':
       answerJson ??
       (withAnswer

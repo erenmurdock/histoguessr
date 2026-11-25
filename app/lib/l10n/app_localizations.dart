@@ -3370,6 +3370,252 @@ abstract class AppLocalizations {
   /// **'Sayfada kal'**
   String get adminFormStay;
 
+  /// No description provided for @adminStatusArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivde'**
+  String get adminStatusArchived;
+
+  /// No description provided for @adminFormToDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslağa al'**
+  String get adminFormToDraft;
+
+  /// No description provided for @adminFormArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivle'**
+  String get adminFormArchive;
+
+  /// No description provided for @adminFormRestore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslağa al (geri yükle)'**
+  String get adminFormRestore;
+
+  /// No description provided for @adminFormPublishCheckTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayın kontrolü'**
+  String get adminFormPublishCheckTitle;
+
+  /// No description provided for @adminFormPublishCheckStale.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilmiş hâle göre; kaydedilmemiş değişiklikler sayılmaz.'**
+  String get adminFormPublishCheckStale;
+
+  /// No description provided for @adminPublishProblemArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel arşivde değil'**
+  String get adminPublishProblemArchived;
+
+  /// No description provided for @adminPublishProblemAnswer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap (yıl, konum, kaynak) kaydedilmiş'**
+  String get adminPublishProblemAnswer;
+
+  /// No description provided for @adminPublishProblemHints.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam 3 ipucu kartı kaydedilmiş'**
+  String get adminPublishProblemHints;
+
+  /// No description provided for @adminPublishProblemStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe hikâye yazılmış'**
+  String get adminPublishProblemStory;
+
+  /// No description provided for @adminPublishProblemResolution.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun kenar en az 1600 px'**
+  String get adminPublishProblemResolution;
+
+  /// No description provided for @adminPublishProblemLicense.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisans izin verilenlerden (Public Domain, CC0, CC BY, CC BY-SA)'**
+  String get adminPublishProblemLicense;
+
+  /// No description provided for @adminPublishProblemAiChecks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üç tarihsel kontrol işaretli (AI)'**
+  String get adminPublishProblemAiChecks;
+
+  /// No description provided for @adminPublishProblemArchivedBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel arşivde; önce taslağa al'**
+  String get adminPublishProblemArchivedBad;
+
+  /// No description provided for @adminPublishProblemAnswerBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap eksik: kaydedilmiş bir cevap yok'**
+  String get adminPublishProblemAnswerBad;
+
+  /// No description provided for @adminPublishProblemHintsBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam 3 ipucu kartı gerekli'**
+  String get adminPublishProblemHintsBad;
+
+  /// No description provided for @adminPublishProblemStoryBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe hikâye eksik'**
+  String get adminPublishProblemStoryBad;
+
+  /// No description provided for @adminPublishProblemResolutionBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözünürlük düşük: uzun kenar 1600 px\'ten az'**
+  String get adminPublishProblemResolutionBad;
+
+  /// No description provided for @adminPublishProblemLicenseBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lisans izin verilen listede değil'**
+  String get adminPublishProblemLicenseBad;
+
+  /// No description provided for @adminPublishProblemAiChecksBad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarihsel kontrollerin üçü de işaretlenmeli'**
+  String get adminPublishProblemAiChecksBad;
+
+  /// No description provided for @adminFormPublishBlockedNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayınlamak için: {reasons}'**
+  String adminFormPublishBlockedNote(Object reasons);
+
+  /// No description provided for @adminFormPublishBlockedDirty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayınlamadan önce değişiklikleri taslak olarak kaydet.'**
+  String get adminFormPublishBlockedDirty;
+
+  /// No description provided for @adminFormPublishBlockedDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü ya da gelecek bir günlükte; yayından alınamaz.'**
+  String get adminFormPublishBlockedDaily;
+
+  /// No description provided for @adminFormSaveFirstTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce kaydet'**
+  String get adminFormSaveFirstTitle;
+
+  /// No description provided for @adminFormSaveFirstBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilmemiş değişiklikler var. \"Taslak olarak kaydet\"e bas, sonra durumu değiştir.'**
+  String get adminFormSaveFirstBody;
+
+  /// No description provided for @adminFormOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get adminFormOk;
+
+  /// No description provided for @adminFormCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get adminFormCancel;
+
+  /// No description provided for @adminFormArchiveConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel arşivlensin mi?'**
+  String get adminFormArchiveConfirmTitle;
+
+  /// No description provided for @adminFormArchiveConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenen görsel oyundan kalkar, düzenlenemez ve yayınlanamaz. \"Taslağa al\" ile geri alabilirsin.'**
+  String get adminFormArchiveConfirmBody;
+
+  /// No description provided for @adminFormArchiveConfirmBodyPublished.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel şu an yayında; arşivlenince oyundan kalkar ve oyunculara gösterilmez. Düzenlenemez; \"Taslağa al\" ile geri alabilirsin.'**
+  String get adminFormArchiveConfirmBodyPublished;
+
+  /// No description provided for @adminFormToDraftConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yayından alınsın mı?'**
+  String get adminFormToDraftConfirmTitle;
+
+  /// No description provided for @adminFormToDraftConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel şu an yayında; taslağa alınca oyundan kalkar ve oyunculara gösterilmez. Yeniden yayınlamak için yayın şartları tekrar denetlenir.'**
+  String get adminFormToDraftConfirmBody;
+
+  /// No description provided for @adminFormArchivedNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel arşivde: düzenlenemez ve oyunda çıkmaz. Düzenlemek için önce \"Taslağa al (geri yükle)\".'**
+  String get adminFormArchivedNotice;
+
+  /// No description provided for @adminFormConflictNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel sen düzenlerken başka yerde değişti. Kaydedilmemiş değişiklikler uygulanamaz.'**
+  String get adminFormConflictNotice;
+
+  /// No description provided for @adminFormReloadConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden yüklensin mi?'**
+  String get adminFormReloadConfirmTitle;
+
+  /// No description provided for @adminFormReloadConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden yüklersen kaydedilmemiş değişikliklerin kaybolur.'**
+  String get adminFormReloadConfirmBody;
+
+  /// No description provided for @adminFormReloadConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden yükle ve değişiklikleri at'**
+  String get adminFormReloadConfirm;
+
+  /// No description provided for @adminFormStatusChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum güncellendi.'**
+  String get adminFormStatusChanged;
+
+  /// No description provided for @adminFormStatusChanging.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleniyor…'**
+  String get adminFormStatusChanging;
+
+  /// No description provided for @adminFormCheckRatio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunda 3:2 çerçeveye kırpılır: görselin yaklaşık %{percent} kadarı görünür'**
+  String adminFormCheckRatio(int percent);
+
+  /// No description provided for @adminFormCheckRatioOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oran oyun çerçevesine (3:2) uygun'**
+  String get adminFormCheckRatioOk;
+
   /// No description provided for @adminFormIssueTitleRequired.
   ///
   /// In tr, this message translates to:

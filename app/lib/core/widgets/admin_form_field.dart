@@ -167,14 +167,16 @@ class AdminTextInput extends StatelessWidget {
           scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
           cursorColor: AppColors.accent,
           style: AppTextStyles.body.copyWith(
-            color: AppColors.textPrimary,
+            color: enabled ? AppColors.textPrimary : AppColors.textMuted,
             fontSize: bold ? 15 : 14,
             fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
           ),
           decoration: InputDecoration(
             counterText: '',
             filled: true,
-            fillColor: AppColors.background,
+            // A closed (locked or busy) input looks the same everywhere:
+            // muted text, surface fill, soft border.
+            fillColor: enabled ? AppColors.background : AppColors.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.s12,
             ),
@@ -340,7 +342,7 @@ class AdminTextArea extends StatelessWidget {
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
         cursorColor: AppColors.accent,
         style: AppTextStyles.body.copyWith(
-          color: AppColors.textPrimary,
+          color: enabled ? AppColors.textPrimary : AppColors.textMuted,
           fontSize: 14,
           fontWeight: FontWeight.w500,
           height: 1.5,
@@ -348,7 +350,7 @@ class AdminTextArea extends StatelessWidget {
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: AppColors.background,
+          fillColor: enabled ? AppColors.background : AppColors.surface,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s12,
             vertical: AppSpacing.s10,

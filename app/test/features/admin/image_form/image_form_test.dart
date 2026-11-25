@@ -522,12 +522,12 @@ void main() {
       await typeInto(tester, 'Başlık', 'Başka');
       await tapButton(tester, 'Taslak olarak kaydet');
       await env.settleMore(tester);
-      expect(
-        find.text('Görsel bu arada değişti. Sayfayı yenileyip yeniden dene.'),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('conflict-notice')), findsOneWidget);
       env.api.adminWriteError = null;
       await tester.tap(buttonOf('Yeniden yükle'));
+      await env.settleMore(tester);
+      // Unsaved changes are lost: confirmed first.
+      await tester.tap(buttonOf('Yeniden yükle ve değişiklikleri at'));
       await env.settleMore(tester);
       expect(env.api.adminGetCalls, hasLength(2));
       expect(textOf(tester, 'Başlık'), 'Galata Köprüsü');
@@ -619,20 +619,6 @@ void main() {
       await tester.binding.handlePopRoute();
       await env.settleMore(tester);
       expect(find.text('Kaydedilmemiş değişiklikler var'), findsOneWidget);
-    });
-  });
-
-  group('scope of this step', () {
-    testWidgets('"Send for review" and "Publish" are shown but off', (
-      tester,
-    ) async {
-      final env = FormEnv(initialLocation: existing);
-      await env.open(tester, size: tall);
-      await env.settleMore(tester);
-      expect(buttonOf('Kontrole gönder'), findsOneWidget);
-      expect(buttonOf('Yayınla'), findsOneWidget);
-      expect(appButton(tester, 'Kontrole gönder').onPressed, isNull);
-      expect(appButton(tester, 'Yayınla').onPressed, isNull);
     });
   });
 

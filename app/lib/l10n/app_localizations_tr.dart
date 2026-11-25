@@ -1937,6 +1937,150 @@ class AppLocalizationsTr extends AppLocalizations {
   String get adminFormStay => 'Sayfada kal';
 
   @override
+  String get adminStatusArchived => 'Arşivde';
+
+  @override
+  String get adminFormToDraft => 'Taslağa al';
+
+  @override
+  String get adminFormArchive => 'Arşivle';
+
+  @override
+  String get adminFormRestore => 'Taslağa al (geri yükle)';
+
+  @override
+  String get adminFormPublishCheckTitle => 'Yayın kontrolü';
+
+  @override
+  String get adminFormPublishCheckStale =>
+      'Kaydedilmiş hâle göre; kaydedilmemiş değişiklikler sayılmaz.';
+
+  @override
+  String get adminPublishProblemArchived => 'Görsel arşivde değil';
+
+  @override
+  String get adminPublishProblemAnswer =>
+      'Cevap (yıl, konum, kaynak) kaydedilmiş';
+
+  @override
+  String get adminPublishProblemHints => 'Tam 3 ipucu kartı kaydedilmiş';
+
+  @override
+  String get adminPublishProblemStory => 'Türkçe hikâye yazılmış';
+
+  @override
+  String get adminPublishProblemResolution => 'Uzun kenar en az 1600 px';
+
+  @override
+  String get adminPublishProblemLicense =>
+      'Lisans izin verilenlerden (Public Domain, CC0, CC BY, CC BY-SA)';
+
+  @override
+  String get adminPublishProblemAiChecks => 'Üç tarihsel kontrol işaretli (AI)';
+
+  @override
+  String get adminPublishProblemArchivedBad =>
+      'Görsel arşivde; önce taslağa al';
+
+  @override
+  String get adminPublishProblemAnswerBad =>
+      'Cevap eksik: kaydedilmiş bir cevap yok';
+
+  @override
+  String get adminPublishProblemHintsBad => 'Tam 3 ipucu kartı gerekli';
+
+  @override
+  String get adminPublishProblemStoryBad => 'Türkçe hikâye eksik';
+
+  @override
+  String get adminPublishProblemResolutionBad =>
+      'Çözünürlük düşük: uzun kenar 1600 px\'ten az';
+
+  @override
+  String get adminPublishProblemLicenseBad =>
+      'Lisans izin verilen listede değil';
+
+  @override
+  String get adminPublishProblemAiChecksBad =>
+      'Tarihsel kontrollerin üçü de işaretlenmeli';
+
+  @override
+  String adminFormPublishBlockedNote(Object reasons) {
+    return 'Yayınlamak için: $reasons';
+  }
+
+  @override
+  String get adminFormPublishBlockedDirty =>
+      'Yayınlamadan önce değişiklikleri taslak olarak kaydet.';
+
+  @override
+  String get adminFormPublishBlockedDaily =>
+      'Bugünkü ya da gelecek bir günlükte; yayından alınamaz.';
+
+  @override
+  String get adminFormSaveFirstTitle => 'Önce kaydet';
+
+  @override
+  String get adminFormSaveFirstBody =>
+      'Kaydedilmemiş değişiklikler var. \"Taslak olarak kaydet\"e bas, sonra durumu değiştir.';
+
+  @override
+  String get adminFormOk => 'Tamam';
+
+  @override
+  String get adminFormCancel => 'Vazgeç';
+
+  @override
+  String get adminFormArchiveConfirmTitle => 'Görsel arşivlensin mi?';
+
+  @override
+  String get adminFormArchiveConfirmBody =>
+      'Arşivlenen görsel oyundan kalkar, düzenlenemez ve yayınlanamaz. \"Taslağa al\" ile geri alabilirsin.';
+
+  @override
+  String get adminFormArchiveConfirmBodyPublished =>
+      'Bu görsel şu an yayında; arşivlenince oyundan kalkar ve oyunculara gösterilmez. Düzenlenemez; \"Taslağa al\" ile geri alabilirsin.';
+
+  @override
+  String get adminFormToDraftConfirmTitle => 'Görsel yayından alınsın mı?';
+
+  @override
+  String get adminFormToDraftConfirmBody =>
+      'Bu görsel şu an yayında; taslağa alınca oyundan kalkar ve oyunculara gösterilmez. Yeniden yayınlamak için yayın şartları tekrar denetlenir.';
+
+  @override
+  String get adminFormArchivedNotice =>
+      'Bu görsel arşivde: düzenlenemez ve oyunda çıkmaz. Düzenlemek için önce \"Taslağa al (geri yükle)\".';
+
+  @override
+  String get adminFormConflictNotice =>
+      'Bu görsel sen düzenlerken başka yerde değişti. Kaydedilmemiş değişiklikler uygulanamaz.';
+
+  @override
+  String get adminFormReloadConfirmTitle => 'Yeniden yüklensin mi?';
+
+  @override
+  String get adminFormReloadConfirmBody =>
+      'Yeniden yüklersen kaydedilmemiş değişikliklerin kaybolur.';
+
+  @override
+  String get adminFormReloadConfirm => 'Yeniden yükle ve değişiklikleri at';
+
+  @override
+  String get adminFormStatusChanged => 'Durum güncellendi.';
+
+  @override
+  String get adminFormStatusChanging => 'Güncelleniyor…';
+
+  @override
+  String adminFormCheckRatio(int percent) {
+    return 'Oyunda 3:2 çerçeveye kırpılır: görselin yaklaşık %$percent kadarı görünür';
+  }
+
+  @override
+  String get adminFormCheckRatioOk => 'Oran oyun çerçevesine (3:2) uygun';
+
+  @override
   String get adminFormIssueTitleRequired => 'Başlık boş olamaz.';
 
   @override
