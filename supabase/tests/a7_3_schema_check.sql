@@ -58,7 +58,9 @@ checks(section, item, ok, info) as (
   select '03 body', 'delete_my_account: confirmation, admin role, fresh sign-in, auth.users delete',
          coalesce((select p.prosrc ~* 'confirm_mismatch' and p.prosrc ~* 'admin_account'
                           and p.prosrc ~* 'reauth_required' and p.prosrc ~* 'last_sign_in_at'
-                          and p.prosrc ~* 'delete\s+from\s+auth\.users'
+                          -- A10.6: the deletion step moved to private.delete_account_cascade
+                          and (p.prosrc ~* 'delete\s+from\s+auth\.users'
+                               or p.prosrc ~* 'delete_account_cascade\s*\(\s*v_uid\s*,\s*false\s*\)')
                    from pg_proc p where p.oid = to_regprocedure('public.delete_my_account(text)')), false), ''
   union all
   select '04 private', 'private.require_permanent_uid exists, SECURITY DEFINER, closed to clients',

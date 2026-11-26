@@ -236,6 +236,25 @@ Notlar:
 - Test, mevcut satırları değiştirmez: 3 sahte kullanıcı, kendi dönem/bölge kayıtları (`a111_*`), 10 sahte görsel (+ cevap, ipucu, hikâye), bugünün günlük seti (görsel 6–10) ve oyunlar ekler; tüm mevcut görselleri geçici olarak `draft` yapar ve mevcut günlük oyun/setleri siler. Hepsi geri alınır.
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `114 passed, 0 failed`; şema kontrolü `0 problem(s) in 102 checks`; `a3_2` 210, `a3_3` 99, `a5_5` 45, `a8_3` 346, `a7_2` 54 geçti. Testlerin gerçekten yakaladığı üç bozuk varyantla (kapı kaldırılmış, `year_error` yanlış, terk edilmiş oyun kontrolü yok) doğrulandı.
 
+## A10.6 kuru deneme ve test sırası
+
+Ön koşul: A11.1 dev'e gönderilmiş olmalı (assert 23 RPC ve A11.1 gövde kurallarını bekler). pg_cron GEREKMEZ (migration cron'a dokunmaz).
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261126100000_a10_6_guest_cleanup.sql` içeriği, `20261126100100_a10_6_security_assert.sql` içeriği, `a10_6_guest_cleanup_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A10.6 guest cleanup tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A10.6 security assertion passed.` görünür. Başka bir hata (ör. `A10.6 needs SELECT and DELETE on auth.users…`, `A10.6 needs SELECT on auth.identities…`, `A10.6 security assertion failed: …`) ya da `FAIL` satırı görülürse push yapılmaz, çıktı bana iletilir.
+4. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('private.cleanup_guest_accounts(boolean, integer)') as a, to_regprocedure('private.delete_account_cascade(uuid, boolean)') as b;` → ikisi de boş (null).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a10_6_schema_check.sql` (`00 SUMMARY … 0 problem(s)`; `09 info` satırı yalnızca pg_cron durumunu gösterir) → `a10_6_guest_cleanup_tests.sql` → regresyon: `a7_3_profile_tests.sql` (`delete_my_account` artık ortak silme adımını kullanıyor). Sonra işletim adımları: `docs/ops/a10_6_guest_cleanup.md` (dry run → onay → cron).
+
+Notlar:
+- Test GERÇEK HESAPLARA DOKUNMAZ: her temizlik çağrısı `private.cleanup_guest_accounts_run(..., p_scope => <test kimlikleri>)` ile yalnızca 16 sahte hesabı görür. Kapsamsız giriş noktası yalnızca bir kez, dry run olarak çağrılır (gerçek misafirleri sayar, silmez). Her şey geri alınır.
+- Test, eski tarihli bir günlük set (`2001-01-02`) ve kendi dönem/bölge/görsel kayıtlarını (`a106_*`, taslak) ekler. Profilleri, eski zaman damgalarıyla silip yeniden ekler (INSERT, `updated_at` tetikleyicisini çalıştırmaz).
+- `a7_3_schema_check.sql` "03 body" satırı, `delete_my_account` gövdesinde `delete from auth.users` YA DA `delete_account_cascade(v_uid, false)` kabul edecek biçimde güncellendi. "rpc count" satırı A8'den beri bilerek kırık (13 bekler).
+- Kilit davranışı tek oturumlu betikte yarıştırılamaz. Elle deneme: bir sekmede `begin; select 1 from public.profiles where user_id = '<ESKİ_MİSAFİR>' for update;` açık bırakılır, diğer sekmede `select private.cleanup_guest_accounts(false, 10);` çalıştırılır: o hesap 2 sn sonra `skipped.busy` sayılır, diğerleri silinmeye devam eder. Yalnızca dev'de ve gerçekten silinmesi uygun bir hesapla yapılmalıdır.
+- Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `86 passed, 0 failed`, şema kontrolü `0 problem(s) in 74 checks`. Regresyonlar: `a7_3` 96, `a11_1` 114, `a7_2` 54, `a5_5` 45, `a8_3` 346, `a3_2` 210, `a3_3` 99 test geçti. Testlerin gerçekten yakaladığı beş bozuk varyantla doğrulandı (DELETE koşulunda hesap türü yok, rol atlaması yok, eşik `<=`, parti sınırı yok, identity atlaması yok). Kilit davranışı iki oturumla denendi (`busy` 1, diğer hesap silindi, sonraki çalıştırmada kalan hesap da silindi).
+
 ## A8.3b yükleme fonksiyonu (Edge Function)
 
 Yeni migration yok. Kurulum, dağıtım, uçtan uca deneme, takılan rezervasyonların temizliği ve öksüz R2 dosyaları: `docs/ops/a8_3_upload_setup.md`.
