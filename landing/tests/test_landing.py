@@ -285,7 +285,6 @@ class LegalPages(unittest.TestCase):
         homes = {
             "[KURUM LİSTESİ]": {"kaynaklar"},
             "[E-POSTA SAĞLAYICISI]": {"kvkk"},
-            "[SAKLAMA SÜRESİ]": {"kvkk"},
             "[ANALİTİK KARARI]": {"kvkk", "gizlilik"},
             "[YAŞ SINIRI]": {"kosullar"},
             "[YETKİLİ MAHKEME]": {"kosullar"},
@@ -309,15 +308,34 @@ class LegalPages(unittest.TestCase):
             for found in set(check_site.BRACKET_PLACEHOLDER.findall(read_page(slug))):
                 self.assertIn(found, known, f"{slug}: unknown placeholder {found}")
 
-    def test_no_claim_that_guest_accounts_are_cleaned_up(self):
-        # A10.6 (guest clean-up) is not implemented; the text keeps a placeholder.
-        for slug in LEGAL:
-            text = visible_text(read_page(slug)).lower()
-            self.assertNotRegex(text, r"misafir[^.]{0,80}(otomatik|silinir|temizlen)")
+    def test_guest_clean_up_is_stated_as_implemented(self):
+        # A10.6: guests inactive for 30 days are deleted
+        # (private.guest_retention_days() in the A10.6 migration). The number
+        # must match the database; only kvkk and kosullar make the claim.
+        migration = (
+            ROOT / "supabase" / "migrations" / "20261126100000_a10_6_guest_cleanup.sql"
+        ).read_text(encoding="utf-8")
+        days = re.search(
+            r"function private\.guest_retention_days\(\).*?select (\d+)", migration, re.S
+        ).group(1)
+        self.assertEqual(days, "30")
         self.assertIn(
-            "Misafir (anonim) hesapların saklama süresi: [SAKLAMA SÜRESİ]",
+            f"Misafir (anonim) hesaplar, {days} gün boyunca hiç oynanmazsa profil, oyun, "
+            "tur ve tahminleriyle birlikte otomatik olarak silinir.",
             read_page("kvkk"),
         )
+        self.assertIn(
+            f"{days} gün boyunca hiç oynanmayan misafir hesapları, oyunlarıyla birlikte "
+            "otomatik olarak silinir.",
+            read_page("kosullar"),
+        )
+        for slug in LEGAL:
+            self.assertNotIn("[SAKLAMA SÜRESİ]", read_page(slug))
+            if slug in ("kvkk", "kosullar"):
+                continue
+            text = visible_text(read_page(slug)).lower()
+            self.assertNotRegex(text, r"misafir[^.]{0,80}(otomatik|silinir|temizlen)", slug)
+            self.assertNotRegex(text, r"\b30 gün\b", slug)
 
     def test_local_storage_list_matches_the_code(self):
         keys = set()
