@@ -40,6 +40,12 @@ class AdminScaffold extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: LayoutBuilder(
         builder: (context, constraints) {
+          // Far too small to lay out (a transient near-zero window): draw the
+          // empty background instead of overflowing.
+          if (constraints.maxWidth < AppSizes.adminMinFrameSide ||
+              constraints.maxHeight < AppSizes.adminMinFrameSide) {
+            return const SizedBox.shrink();
+          }
           final wide = constraints.maxWidth >= AppSizes.adminSidebarBreakpoint;
           final padding = EdgeInsets.symmetric(
             vertical: AppSpacing.s28,

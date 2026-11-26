@@ -74,17 +74,21 @@
         </table>
         <p>Bu veriler yalnızca hizmetin çalışması içindir; reklam ya da izleme amacı taşımaz. Tarayıcı ayarlarından silebilirsin; silersen misafir oturumun ve tercihlerin sıfırlanır.</p>
         <p>Bot doğrulaması (Cloudflare Turnstile) kendi çerez ya da depolamasını kullanabilir; bunu Cloudflare yönetir.</p>
-        <p>Analitik ve ölçüm: [ANALİTİK KARARI]</p>
+
+        <h2 id="analitik">Sayfa istatistiği ve hata kaydı</h2>
+        <p><strong>Sayfa istatistiği (yalnızca ana sayfa ve bilgi sayfaları).</strong> Ana sayfada ve bu tür bilgi sayfalarında (KVKK, gizlilik, koşullar, kaynaklar, iletişim) Cloudflare Web Analytics kullanılır. Çerez ya da benzeri bir tanımlayıcı bırakmaz, seni sayfalar arasında izleyen bir profil çıkarmaz; yalnızca toplu sayfa istatistiği (hangi sayfa görüntülendi, ülke, tarayıcı ve cihaz türü gibi) üretir. Oyun uygulamasında (oyun, günlük meydan okuma, giriş, profil, yönetim) bu ölçüm yoktur. Cloudflare bu veriyi küresel ağında işler: [AVUKAT KONTROLÜ].</p>
+        <p><strong>Hata kaydı (oyun uygulaması).</strong> Uygulamada beklenmedik bir teknik hata olursa hata ayrıntısı Sentry'ye gönderilir. Kullanıcı kimliği, e-posta, IP adresi, oyun cevapları, ipuçları ve hikâyeler gönderilmez; adreslerdeki oyun ve görsel kimlikleri ile sorgu parametreleri silinir; oturum tekrarı (replay) ve ekran görüntüsü yoktur. Sentry verisi Avrupa Birliği'nde (Almanya) işlenir. [AVUKAT KONTROLÜ].</p>
 
         <h2 id="ucuncu-taraf">Üçüncü taraf hizmetler</h2>
-        <p>Ana sayfa ve bu yasal sayfalar üçüncü taraf bir sunucuya istek atmaz. Oyun uygulaması çalışırken tarayıcın şu hizmetlere bağlanır; bu bağlantılarda IP adresin ilgili hizmet tarafından görülür:</p>
+        <p>Ana sayfa ve bu yasal sayfalar yalnızca çerezsiz sayfa istatistiği için Cloudflare'a (static.cloudflareinsights.com, cloudflareinsights.com) istek atar; başka üçüncü taraf sunucuya istek atmaz. Oyun uygulaması çalışırken tarayıcın şu hizmetlere bağlanır; bu bağlantılarda IP adresin ilgili hizmet tarafından görülür:</p>
         <ul>
           <li><strong>Supabase</strong> (Frankfurt): oturum, oyun ve profil verileri.</li>
-          <li><strong>Cloudflare</strong>: siteyi yayımlama, oyun görsellerinin sunulması (R2) ve bot doğrulaması (Turnstile, challenges.cloudflare.com).</li>
+          <li><strong>Cloudflare</strong>: siteyi yayımlama, oyun görsellerinin sunulması (R2), bot doğrulaması (Turnstile, challenges.cloudflare.com) ve ana sayfa ile bilgi sayfalarında çerezsiz sayfa istatistiği (Web Analytics).</li>
           <li><strong>OpenFreeMap</strong> (tiles.openfreemap.org): harita stili ve harita parçaları; baktığın harita alanı bu hizmete iletilir.</li>
           <li><strong>Google</strong>: yalnızca Google ile girişte.</li>
           <li><strong>Google altyapısı (www.gstatic.com, fonts.gstatic.com):</strong> uygulama motorunun (CanvasKit) yüklenmesi ve yalnızca uygulamanın yazı tiplerinde bulunmayan karakterler için yedek yazı tipi.</li>
           <li><strong>unpkg.com:</strong> harita kütüphanesinin (MapLibre) yüklenmesi.</li>
+          <li><strong>Sentry</strong> (sentry.io): yalnızca oyun uygulamasında, beklenmedik teknik hataların kaydı.</li>
         </ul>
         <p>Bu kaynakların bir kısmı yayına geçmeden kendi alan adımıza taşınacaktır; taşındıkça bu liste güncellenir.</p>
 

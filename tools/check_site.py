@@ -31,6 +31,11 @@ from urllib.parse import urlparse
 
 SITE_PLACEHOLDER = "https://[ALAN ADI]"
 
+# Cloudflare Web Analytics (A10.2a): the ONE third-party script a static page
+# may load, and only with a well-formed token. Never in the app page.
+BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js"
+BEACON_TOKEN = re.compile(r'"token"\s*:\s*"[0-9a-f]{32}"')
+
 # [UPPERCASE WORDS] (also Turkish capitals); JSON arrays and Markdown-ish
 # brackets with lowercase / digits do not match.
 BRACKET_PLACEHOLDER = re.compile(r"\[[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9 _/.-]{2,}\]")
@@ -80,6 +85,7 @@ class _Page(HTMLParser):
         self.img_without_alt = 0
         self.jsonld: list[str] = []
         self._in_jsonld = False
+        self.beacons: list[str] = []  # data-cf-beacon values of beacon scripts
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -105,7 +111,9 @@ class _Page(HTMLParser):
             if "href" in a:
                 self.links.append(a["href"])
         elif tag == "script":
-            if a.get("src"):
+            if a.get("src") == BEACON_URL:
+                self.beacons.append(a.get("data-cf-beacon", ""))
+            elif a.get("src"):
                 self.refs.append(("script", a["src"]))
             self._in_jsonld = a.get("type") == "application/ld+json"
             if self._in_jsonld:
@@ -211,7 +219,11 @@ def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
     if not page.jsonld:
         r.error(f"{rel}: JSON-LD (WebSite / VideoGame) is missing")
 
-    # No third-party request from a static page.
+    for value in page.beacons:
+        if not BEACON_TOKEN.search(value):
+            r.error(f"{rel}: analytics beacon without a valid data-cf-beacon token")
+
+    # No third-party request from a static page (the beacon is checked above).
     for tag, url in page.refs:
         host = urlparse(url).netloc
         if url.startswith("//") or (host and not host.startswith("[")):
@@ -288,6 +300,8 @@ def _check_app_page(site: Path, r: Report) -> None:
     page = _parse(app)
     if "noindex" not in page.meta.get("robots", ""):
         r.error("app.html must carry <meta name=\"robots\" content=\"noindex\">")
+    if page.beacons or "beacon.min.js" in app.read_text(encoding="utf-8"):
+        r.error("app.html must not load the analytics beacon (game urls carry ids)")
 
 
 def check_site(
@@ -308,6 +322,11 @@ def check_site(
         _check_page(page, site, pages, report)
     _check_robots_and_sitemap(site, pages, report)
     _check_app_page(site, report)
+    if production and not any(_parse(p).beacons for p in pages):
+        # Optional: only a reminder.
+        report.warnings.append(
+            "no analytics beacon on the static pages (build_site -AnalyticsToken)"
+        )
 
     # Leftovers.
     for path in _text_files(site):

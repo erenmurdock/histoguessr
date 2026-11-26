@@ -107,6 +107,10 @@ abstract final class AppSizes {
   /// becomes a strip on top, menu item height and icon size.
   static const double adminSidebarWidth = 260;
   static const double adminSidebarBreakpoint = 900;
+
+  /// Below this width or height the admin frame draws nothing (a transient
+  /// near-zero window, e.g. while DevTools opens, must not overflow).
+  static const double adminMinFrameSide = 200;
   static const double adminNavItemHeight = 44;
   static const double adminNavIcon = 18;
   static const double adminNavBadge = 22;

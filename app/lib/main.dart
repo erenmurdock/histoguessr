@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'app/app_router.dart';
 import 'core/layout/safe_insets.dart';
 import 'core/locale/locale_controller.dart';
+import 'core/telemetry/telemetry_bootstrap.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/captcha_challenge_announcer.dart';
 import 'dev/api/api_bootstrap.dart';
@@ -28,10 +29,13 @@ const String _devPage = String.fromEnvironment('DEV_PAGE');
 /// the page is not part of the build (and `/` redirects to /oyna anyway).
 const bool _devUploadPage = _devPage == 'upload';
 
-void main() {
-  // /oyun/<id> must open straight from the address bar (no #/ prefix).
-  usePathUrlStrategy();
-  runApp(const ProviderScope(child: HistoGuessrApp()));
+Future<void> main() async {
+  // Error tracking (A10.2a): starts only when SENTRY_DSN is given.
+  await runWithTelemetry(() {
+    // /oyun/<id> must open straight from the address bar (no #/ prefix).
+    usePathUrlStrategy();
+    runApp(const ProviderScope(child: HistoGuessrApp()));
+  });
 }
 
 class HistoGuessrApp extends ConsumerStatefulWidget {
