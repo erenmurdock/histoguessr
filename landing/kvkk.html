@@ -86,13 +86,21 @@
             <tr><td>Yasal yükümlülüklerin yerine getirilmesi, yetkili makam taleplerine yanıt</td><td>Hukuki yükümlülük (m. 5/2-ç)</td></tr>
           </tbody>
         </table>
-        <p>Analitik amaçlı ölçümlere ilişkin karar: [ANALİTİK KARARI]</p>
+        <table>
+          <thead><tr><th scope="col">Amaç</th><th scope="col">Hukuki sebep (KVKK m. 5/2)</th></tr></thead>
+          <tbody>
+            <tr><td>Beklenmedik teknik hataları saptamak ve gidermek (hata kaydı; kullanıcı kimliği, e-posta, IP, oyun cevabı gönderilmez)</td><td>Meşru menfaat (m. 5/2-f)</td></tr>
+            <tr><td>Ana sayfa ve bilgi sayfalarında çerezsiz, toplu sayfa istatistiği</td><td>Meşru menfaat (m. 5/2-f)</td></tr>
+          </tbody>
+        </table>
+        <p>Sayfa istatistiği yalnızca ana sayfada ve bilgi sayfalarında yapılır; oyun uygulamasında yoktur.</p>
 
         <h2 id="aktarim">4. Aktarım ve veri işleyenler</h2>
         <p>Verilerin hizmetin sunulması için aşağıdaki hizmet sağlayıcılara aktarılır ya da onlar tarafından işlenir. Yurt dışı aktarımların KVKK m. 9 kapsamındaki hukuki dayanağı, yayımdan önce avukat onayıyla netleştirilecektir.</p>
         <ul>
           <li><strong>Supabase</strong> (veritabanı ve kimlik doğrulama; veri Frankfurt, Almanya bölgesinde barındırılır).</li>
-          <li><strong>Cloudflare</strong> (siteyi yayımlama, görsel depolama ve bot doğrulaması).</li>
+          <li><strong>Cloudflare</strong> (siteyi yayımlama, görsel depolama, bot doğrulaması ve ana sayfa ile bilgi sayfalarında çerezsiz sayfa istatistiği; Web Analytics). [AVUKAT KONTROLÜ]</li>
+          <li><strong>Sentry</strong> (oyun uygulamasındaki beklenmedik teknik hataların kaydı; veri bölgesi: Avrupa Birliği (Almanya)). [AVUKAT KONTROLÜ]</li>
           <li><strong>Google</strong> (yalnızca Google ile giriş yaparsan).</li>
           <li><strong>E-posta gönderim sağlayıcısı:</strong> [E-POSTA SAĞLAYICISI] (e-posta ile giriş bağlantısı gönderirken).</li>
           <li><strong>OpenFreeMap</strong> (harita; haritayı görüntülerken tarayıcın doğrudan bu hizmete bağlanır).</li>

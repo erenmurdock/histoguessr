@@ -285,7 +285,7 @@ class LegalPages(unittest.TestCase):
         homes = {
             "[KURUM LİSTESİ]": {"kaynaklar"},
             "[E-POSTA SAĞLAYICISI]": {"kvkk"},
-            "[ANALİTİK KARARI]": {"kvkk", "gizlilik"},
+            "[AVUKAT KONTROLÜ]": {"kvkk", "gizlilik"},
             "[YAŞ SINIRI]": {"kosullar"},
             "[YETKİLİ MAHKEME]": {"kosullar"},
             "[VERBİS DURUMU]": {"kvkk"},
@@ -372,6 +372,8 @@ class LegalPages(unittest.TestCase):
             "fonts.gstatic.com",
             "unpkg.com",
             "Google",
+            "Sentry",
+            "cloudflareinsights.com",
         ):
             self.assertIn(needle, text)
         kvkk = visible_text(read_page("kvkk"))
@@ -381,8 +383,26 @@ class LegalPages(unittest.TestCase):
             "OpenFreeMap",
             "Google",
             "[E-POSTA SAĞLAYICISI]",
+            "Sentry",
+            "Web Analytics",
         ):
             self.assertIn(needle, kvkk)
+
+    def test_analytics_and_error_tracking_wording_matches_the_build(self):
+        # A10.2a: the beacon is only on the static pages, never in the app;
+        # Sentry only in the app. The legal text must say the same.
+        text = visible_text(read_page("gizlilik"))
+        self.assertIn("yalnızca ana sayfa ve bilgi sayfaları", text)
+        self.assertIn("Oyun uygulamasında", text)
+        self.assertIn("çerez", text)
+        self.assertIn("Avrupa Birliği (Almanya)", visible_text(read_page("kvkk")))
+        self.assertIn("Avrupa Birliği'nde (Almanya)", text)
+        for private in ("kullanıcı kimliği", "e-posta", "IP adresi", "oyun cevapları"):
+            self.assertIn(private.lower(), text.lower())
+        self.assertNotIn("üçüncü taraf bir sunucuya istek atmaz. Oyun", text)
+        # No script of any kind in the source (the beacon is added at build time).
+        for slug in LEGAL:
+            self.assertNotIn("<script src", read_page(slug))
 
     def test_rights_match_what_the_app_offers(self):
         kvkk = visible_text(read_page("kvkk"))

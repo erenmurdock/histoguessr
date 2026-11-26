@@ -14,6 +14,11 @@
   TASLAK banner, [ALAN ADI]). With -Production every one of them, and a
   missing -SiteUrl, is an ERROR and the build fails (exit code 1).
 
+  -AnalyticsToken adds the Cloudflare Web Analytics beacon to the STATIC pages
+  only (never app.html); without it no script is added (and -Production only
+  warns). The token is passed to tools/inject_analytics.py through the
+  environment and is not printed.
+
   Nothing is deployed. Dart defines (Supabase address, keys, map style, ...)
   come from -DefineFile (a --dart-define-from-file JSON, e.g. the PRODUCTION
   file; never commit it).
@@ -27,6 +32,7 @@ param(
   [switch]$Production,
   [string]$SiteUrl,
   [string]$DefineFile,
+  [string]$AnalyticsToken,
   [switch]$SkipFlutterBuild
 )
 
@@ -72,6 +78,16 @@ Move-Item -Force (Join-Path $site 'index.html') (Join-Path $site 'app.html')
 Copy-Item -Recurse -Force (Join-Path $landing '*') $site
 # Tests of the static pages are not part of the site.
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $site 'tests')
+
+if ($AnalyticsToken) {
+  $env:CF_ANALYTICS_TOKEN = $AnalyticsToken
+  try {
+    & $python (Join-Path $PSScriptRoot 'inject_analytics.py') $site
+    if ($LASTEXITCODE -ne 0) { Write-Error 'build_site: the analytics beacon step failed.'; exit 1 }
+  } finally {
+    Remove-Item Env:\CF_ANALYTICS_TOKEN -ErrorAction SilentlyContinue
+  }
+}
 
 $checkArgs = @((Join-Path $PSScriptRoot 'check_site.py'), $site)
 if ($SiteUrl) { $checkArgs += @('--site-url', $SiteUrl) }

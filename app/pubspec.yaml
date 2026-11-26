@@ -55,6 +55,7 @@ dependencies:
   shared_preferences: 2.5.6
   # TOTP enrolment QR code for the admin panel (A8.1b); BSD-3.
   qr_flutter: 4.1.0
+  sentry_flutter: 10.6.0
 
 dev_dependencies:
   flutter_test:

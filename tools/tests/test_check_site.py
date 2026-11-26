@@ -58,7 +58,7 @@ LEGAL_PLACEHOLDERS = (
     "[YÜRÜRLÜK TARİHİ]",
     "[KURUM LİSTESİ]",
     "[E-POSTA SAĞLAYICISI]",
-    "[ANALİTİK KARARI]",
+    "[AVUKAT KONTROLÜ]",
 )
 
 
@@ -157,7 +157,9 @@ class ProductionGuard(Base):
     def test_clean_site_passes(self):
         report = self.prod(make_clean_site(self.tmp))
         self.assertEqual(report.errors, [], self.joined(report.errors))
-        self.assertEqual(report.warnings, [])
+        # Analytics is optional: without a beacon a production build only warns.
+        self.assertEqual(len(report.warnings), 1, report.warnings)
+        self.assertIn("analytics beacon", report.warnings[0])
 
     def test_site_url_is_required(self):
         report = self.prod(make_clean_site(self.tmp), url=None)
