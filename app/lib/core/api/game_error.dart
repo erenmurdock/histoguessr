@@ -48,6 +48,12 @@ sealed class GameError implements Exception {
     'invalid_offset': InvalidOffset.new,
     'invalid_filter': InvalidFilter.new,
     'invalid_query': InvalidQuery.new,
+    'nickname_invalid': NicknameInvalid.new,
+    'nickname_reserved': NicknameReserved.new,
+    'nickname_taken': NicknameTaken.new,
+    'nickname_rate_limited': NicknameRateLimited.new,
+    'nickname_check_limited': NicknameCheckLimited.new,
+    'avatar_invalid': AvatarInvalid.new,
   };
 
   /// A8.3 admin image authoring codes -> their SQLSTATE. All of them are one
@@ -292,6 +298,41 @@ class AdminImageError extends GameError {
 /// characters); checked on the client first, the database is the last word.
 class InvalidDisplayName extends GameError {
   const InvalidDisplayName() : super('invalid_display_name', sqlState: '23514');
+}
+
+/// The nickname breaks the format rules: 3-20 characters, letters (Turkish
+/// included), digits, space _ . -, at least one letter (A11.0a).
+class NicknameInvalid extends GameError {
+  const NicknameInvalid() : super('nickname_invalid', sqlState: '22023');
+}
+
+/// The nickname is reserved or not allowed. The server never says which word
+/// (A11.0a).
+class NicknameReserved extends GameError {
+  const NicknameReserved() : super('nickname_reserved', sqlState: '22023');
+}
+
+/// Another account already uses this nickname (case and Turkish letters
+/// folded, A11.0a).
+class NicknameTaken extends GameError {
+  const NicknameTaken() : super('nickname_taken', sqlState: '55000');
+}
+
+/// Three nickname changes in the last 30 days already (A11.0a).
+class NicknameRateLimited extends GameError {
+  const NicknameRateLimited()
+    : super('nickname_rate_limited', sqlState: '55000');
+}
+
+/// Too many availability checks in a short time (A11.0a).
+class NicknameCheckLimited extends GameError {
+  const NicknameCheckLimited()
+    : super('nickname_check_limited', sqlState: '55000');
+}
+
+/// The avatar number is not 1-12 (A11.0a).
+class AvatarInvalid extends GameError {
+  const AvatarInvalid() : super('avatar_invalid', sqlState: '22023');
 }
 
 /// No connection / timeout; the request may or may not have reached the server.

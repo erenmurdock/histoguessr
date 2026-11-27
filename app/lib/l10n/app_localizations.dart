@@ -1942,18 +1942,6 @@ abstract class AppLocalizations {
   /// **'Ayarlar'**
   String get profileSettings;
 
-  /// No description provided for @profileDisplayName.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görünen ad'**
-  String get profileDisplayName;
-
-  /// No description provided for @profileDisplayNameHint.
-  ///
-  /// In tr, this message translates to:
-  /// **'Adın'**
-  String get profileDisplayNameHint;
-
   /// No description provided for @profileSave.
   ///
   /// In tr, this message translates to:
@@ -1972,23 +1960,161 @@ abstract class AppLocalizations {
   /// **'Kaydedildi.'**
   String get profileSaved;
 
-  /// No description provided for @profileNameTooShort.
+  /// No description provided for @identitySetupTitle.
   ///
   /// In tr, this message translates to:
-  /// **'En az 2 karakter olmalı.'**
-  String get profileNameTooShort;
+  /// **'Takma adını ve avatarını seç'**
+  String get identitySetupTitle;
 
-  /// No description provided for @profileNameTooLong.
+  /// No description provided for @identitySetupBody.
   ///
   /// In tr, this message translates to:
-  /// **'En çok 30 karakter olabilir.'**
-  String get profileNameTooLong;
+  /// **'Diğer oyuncular seni bu adla ve avatarla görecek. Hazır gelen seçimle devam edebilir ya da değiştirebilirsin; profilinden her zaman güncelleyebilirsin.'**
+  String get identitySetupBody;
 
-  /// No description provided for @profileNameControl.
+  /// No description provided for @identitySetupContinue.
   ///
   /// In tr, this message translates to:
-  /// **'Kontrol karakteri kullanılamaz.'**
-  String get profileNameControl;
+  /// **'Devam'**
+  String get identitySetupContinue;
+
+  /// No description provided for @identitySaving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor…'**
+  String get identitySaving;
+
+  /// No description provided for @identitySectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad ve avatar'**
+  String get identitySectionTitle;
+
+  /// No description provided for @identityAvatarLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avatar'**
+  String get identityAvatarLabel;
+
+  /// No description provided for @identityAvatarItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avatar {number} / {total}'**
+  String identityAvatarItem(int number, int total);
+
+  /// No description provided for @identityAvatarPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili avatar {number}'**
+  String identityAvatarPreview(int number);
+
+  /// No description provided for @identityNicknameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad'**
+  String get identityNicknameLabel;
+
+  /// No description provided for @identityNicknameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Kâşif Ada'**
+  String get identityNicknameHint;
+
+  /// No description provided for @identityNicknameRules.
+  ///
+  /// In tr, this message translates to:
+  /// **'3–20 karakter; harf, rakam, boşluk, _ . - kullanılabilir.'**
+  String get identityNicknameRules;
+
+  /// No description provided for @identityChecking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol ediliyor…'**
+  String get identityChecking;
+
+  /// No description provided for @identityAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ad kullanılabilir.'**
+  String get identityAvailable;
+
+  /// No description provided for @identityNameTooShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 3 karakter olmalı.'**
+  String get identityNameTooShort;
+
+  /// No description provided for @identityNameTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok 20 karakter olabilir.'**
+  String get identityNameTooLong;
+
+  /// No description provided for @identityNameBadCharacter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız harf, rakam, boşluk ve _ . - kullanılabilir.'**
+  String get identityNameBadCharacter;
+
+  /// No description provided for @identityNameNoLetter.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir harf içermeli.'**
+  String get identityNameNoLetter;
+
+  /// No description provided for @identityChangesLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Bu ay takma ad değiştirme hakkın kalmadı.} =1{Takma adını 30 gün içinde 1 kez daha değiştirebilirsin.} other{Takma adını 30 gün içinde {count} kez daha değiştirebilirsin.}}'**
+  String identityChangesLeft(int count);
+
+  /// No description provided for @identityNextChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma adını {date} tarihinden sonra yeniden değiştirebilirsin. Avatarını istediğin zaman değiştirebilirsin.'**
+  String identityNextChange(String date);
+
+  /// No description provided for @identityPublicNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma adın ve avatarın diğer oyunculara görünebilir; e-posta adresin görünmez.'**
+  String get identityPublicNote;
+
+  /// No description provided for @errorNicknameInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma ad 3–20 karakter olmalı; harf, rakam, boşluk ve _ . - kullanılabilir.'**
+  String get errorNicknameInvalid;
+
+  /// No description provided for @errorNicknameReserved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ad kullanılamaz. Başka bir ad dene.'**
+  String get errorNicknameReserved;
+
+  /// No description provided for @errorNicknameTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ad başka bir oyuncuda. Başka bir ad dene.'**
+  String get errorNicknameTaken;
+
+  /// No description provided for @errorNicknameRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takma adını 30 günde en çok 3 kez değiştirebilirsin.'**
+  String get errorNicknameRateLimited;
+
+  /// No description provided for @errorNicknameCheckLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok sık kontrol ettin. Biraz bekleyip tekrar dene.'**
+  String get errorNicknameCheckLimited;
+
+  /// No description provided for @errorAvatarInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu avatar seçilemiyor.'**
+  String get errorAvatarInvalid;
 
   /// No description provided for @profileLanguage.
   ///

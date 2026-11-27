@@ -697,14 +697,66 @@
   "profileAvatarSemantic": "Profil resmi",
   "profileNoName": "Oyuncu",
   "profileSettings": "Ayarlar",
-  "profileDisplayName": "Görünen ad",
-  "profileDisplayNameHint": "Adın",
   "profileSave": "Kaydet",
   "profileSaving": "Kaydediliyor…",
   "profileSaved": "Kaydedildi.",
-  "profileNameTooShort": "En az 2 karakter olmalı.",
-  "profileNameTooLong": "En çok 30 karakter olabilir.",
-  "profileNameControl": "Kontrol karakteri kullanılamaz.",
+  "identitySetupTitle": "Takma adını ve avatarını seç",
+  "identitySetupBody": "Diğer oyuncular seni bu adla ve avatarla görecek. Hazır gelen seçimle devam edebilir ya da değiştirebilirsin; profilinden her zaman güncelleyebilirsin.",
+  "identitySetupContinue": "Devam",
+  "identitySaving": "Kaydediliyor…",
+  "identitySectionTitle": "Takma ad ve avatar",
+  "identityAvatarLabel": "Avatar",
+  "identityAvatarItem": "Avatar {number} / {total}",
+  "@identityAvatarItem": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "identityAvatarPreview": "Seçili avatar {number}",
+  "@identityAvatarPreview": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "identityNicknameLabel": "Takma ad",
+  "identityNicknameHint": "Örn. Kâşif Ada",
+  "identityNicknameRules": "3–20 karakter; harf, rakam, boşluk, _ . - kullanılabilir.",
+  "identityChecking": "Kontrol ediliyor…",
+  "identityAvailable": "Bu ad kullanılabilir.",
+  "identityNameTooShort": "En az 3 karakter olmalı.",
+  "identityNameTooLong": "En çok 20 karakter olabilir.",
+  "identityNameBadCharacter": "Yalnız harf, rakam, boşluk ve _ . - kullanılabilir.",
+  "identityNameNoLetter": "En az bir harf içermeli.",
+  "identityChangesLeft": "{count, plural, =0{Bu ay takma ad değiştirme hakkın kalmadı.} =1{Takma adını 30 gün içinde 1 kez daha değiştirebilirsin.} other{Takma adını 30 gün içinde {count} kez daha değiştirebilirsin.}}",
+  "@identityChangesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "identityNextChange": "Takma adını {date} tarihinden sonra yeniden değiştirebilirsin. Avatarını istediğin zaman değiştirebilirsin.",
+  "@identityNextChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "identityPublicNote": "Takma adın ve avatarın diğer oyunculara görünebilir; e-posta adresin görünmez.",
+  "errorNicknameInvalid": "Takma ad 3–20 karakter olmalı; harf, rakam, boşluk ve _ . - kullanılabilir.",
+  "errorNicknameReserved": "Bu ad kullanılamaz. Başka bir ad dene.",
+  "errorNicknameTaken": "Bu ad başka bir oyuncuda. Başka bir ad dene.",
+  "errorNicknameRateLimited": "Takma adını 30 günde en çok 3 kez değiştirebilirsin.",
+  "errorNicknameCheckLimited": "Çok sık kontrol ettin. Biraz bekleyip tekrar dene.",
+  "errorAvatarInvalid": "Bu avatar seçilemiyor.",
   "profileLanguage": "Dil",
   "profileLanguageTr": "Türkçe",
   "profileLanguageEn": "English",
@@ -876,7 +928,19 @@
   "adminPagePrev": "Önceki",
   "adminPageNext": "Sonraki",
   "adminPageRange": "{from}–{to} / {total}",
-  "@adminPageRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}, "total": {"type": "int"}}},
+  "@adminPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adminStatPublished": "Yayında / hedef",
   "adminStatReview": "Kontrolde",
   "adminStatDraft": "Taslak",
@@ -922,7 +986,13 @@
   "adminMfaErrorUnknown": "Doğrulama tamamlanamadı. Biraz sonra tekrar dene.",
   "adminMfaSetupFailed": "Kurulum başlatılamadı.",
   "adminMfaLocked": "{seconds} sn sonra tekrar deneyebilirsin",
-  "@adminMfaLocked": {"placeholders": {"seconds": {"type": "int"}}},
+  "@adminMfaLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "guessMobileTabWhen": "Ne zaman?",
   "guessMobileTabWhere": "Nerede?",
   "guessMobileTabsSemantic": "Tahmin sekmeleri",
@@ -1025,11 +1095,29 @@
   "adminFormCheckPassed": "Geçti",
   "adminFormCheckFailed": "Geçmedi",
   "adminFormCheckSize": "Boyut: {width} × {height} px",
-  "@adminFormCheckSize": {"placeholders": {"width": {"type": "int"}, "height": {"type": "int"}}},
+  "@adminFormCheckSize": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormCheckFormat": "WebP; EXIF, konum ve renk profili temizlendi",
   "adminFormCheckThumb": "Küçük görsel (480 px) hazır",
   "adminFormCheckBytes": "Dosya boyutu: tam {full}, küçük {thumb}",
-  "@adminFormCheckBytes": {"placeholders": {"full": {"type": "String"}, "thumb": {"type": "String"}}},
+  "@adminFormCheckBytes": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      },
+      "thumb": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormCheckDraftMin": "Taslak için uzun kenar en az 1000 px",
   "adminFormCheckPublishMin": "Yayın için uzun kenar en az 1600 px",
   "adminFormCoreLocked": "Değiştirmek için arşivle ve yenisini ekle.",
@@ -1078,7 +1166,13 @@
   "adminFormStatusChanged": "Durum güncellendi.",
   "adminFormStatusChanging": "Güncelleniyor…",
   "adminFormCheckRatio": "Oyunda 3:2 çerçeveye kırpılır: görselin yaklaşık %{percent} kadarı görünür",
-  "@adminFormCheckRatio": {"placeholders": {"percent": {"type": "int"}}},
+  "@adminFormCheckRatio": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormCheckRatioOk": "Oran oyun çerçevesine (3:2) uygun",
   "adminFormIssueTitleRequired": "Başlık boş olamaz.",
   "adminFormIssueTitleTooLong": "Başlık en çok 200 karakter olabilir.",
@@ -1098,7 +1192,13 @@
   "adminFormFieldLng": "Boylam",
   "adminFormFieldRadius": "Kabul yarıçapı (km)",
   "adminFormRadiusTitle": "Kabul yarıçapı: {km} km",
-  "@adminFormRadiusTitle": {"placeholders": {"km": {"type": "String"}}},
+  "@adminFormRadiusTitle": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormRadiusSlider": "Kabul yarıçapı kaydırıcısı (1–100 km)",
   "adminFormRadiusHelp": "Bu yarıçap içindeki tahminler tam puan alır. Şehir meydanı için 1 km, belirsiz kırsal sahne için 50 km önerilir.",
   "adminFormShownTexts": "Oyuncuya gösterilen metinler",
@@ -1115,7 +1215,13 @@
   "adminFormIssueRadiusRange": "Yarıçap 0'dan büyük, en fazla 5000 km olmalı.",
   "adminFormIssueAnswerRequired": "Bu alan zorunlu.",
   "adminFormAnswerMissing": "Cevap henüz kaydedilmedi; taslak alanları kaydedilir. Eksik: {parts}.",
-  "@adminFormAnswerMissing": {"placeholders": {"parts": {"type": "String"}}},
+  "@adminFormAnswerMissing": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormFieldAiModel": "Model",
   "adminFormFieldAiDate": "Üretim tarihi",
   "adminFormFieldAiDateHelp": "YYYY-AA-GG biçiminde (ör. 2026-03-14); en erken 2000-01-01.",
@@ -1127,7 +1233,13 @@
   "adminFormSectionHints": "İpucu kartları",
   "adminFormHintsNote": "Sonuç ekranında gösterilir",
   "adminFormHintCard": "İpucu {n}",
-  "@adminFormHintCard": {"placeholders": {"n": {"type": "int"}}},
+  "@adminFormHintCard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormHintTitleTr": "Başlık (TR)",
   "adminFormHintTitleEn": "Başlık (EN)",
   "adminFormHintBodyTr": "Açıklama (TR)",
@@ -1142,9 +1254,21 @@
   "adminFormFieldTag": "Yeni etiket",
   "adminFormTagAdd": "Ekle",
   "adminFormTagRemove": "{tag} etiketini kaldır",
-  "@adminFormTagRemove": {"placeholders": {"tag": {"type": "String"}}},
+  "@adminFormTagRemove": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormTagsCount": "{n} / 10 etiket",
-  "@adminFormTagsCount": {"placeholders": {"n": {"type": "int"}}},
+  "@adminFormTagsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormTagIssueEmpty": "Etiket için harf ya da rakam yaz.",
   "adminFormTagIssueLength": "Etiket 2–32 karakter olmalı.",
   "adminFormTagIssueDuplicate": "Bu etiket zaten ekli.",
@@ -1157,7 +1281,13 @@
   "adminFormIssueTagsTooMany": "En fazla 10 etiket olabilir.",
   "adminFormIssueLicenseNotAllowed": "Bu lisans kabul edilmiyor (Public Domain, CC0, CC BY, CC BY-SA).",
   "adminFormAnswerInvalid": "Cevap kaydedilmedi: {parts} geçersiz.",
-  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}},
+  "@adminFormAnswerInvalid": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkOpen": "Toplu içe aktar",
   "adminBulkTitle": "Toplu içe aktar",
   "adminBulkBreadcrumb": "Toplu içe aktar",
@@ -1169,9 +1299,21 @@
   "adminBulkPickFiles": "Görselleri seç",
   "adminBulkTemplate": "Boş şablon CSV indir",
   "adminBulkCsvChosen": "CSV: {name}",
-  "@adminBulkCsvChosen": {"placeholders": {"name": {"type": "String"}}},
+  "@adminBulkCsvChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkFilesChosen": "{count, plural, =0{Görsel seçilmedi} =1{1 görsel seçildi} other{{count} görsel seçildi}}",
-  "@adminBulkFilesChosen": {"placeholders": {"count": {"type": "int"}}},
+  "@adminBulkFilesChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkMeasuring": "Görsel boyutları okunuyor…",
   "adminBulkPoolLoading": "Mükerrer kontrolü için havuz taranıyor…",
   "adminBulkPoolPartial": "Havuz kısmen tarandı (ilk 5.000 kayıt); mükerrer kontrolü eksik olabilir.",
@@ -1186,11 +1328,38 @@
   "adminBulkProblemTooManyFiles": "En çok 100 görsel seçilebilir; gruplara böl.",
   "adminBulkProblemNoRows": "CSV'de veri satırı yok.",
   "adminBulkUnknownColumns": "Bilinmeyen sütunlar yok sayıldı: {columns}",
-  "@adminBulkUnknownColumns": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkUnknownColumns": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkUnusedFiles": "CSV'de adı geçmeyen {count} görsel var: {names}",
-  "@adminBulkUnusedFiles": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "@adminBulkUnusedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkSummary": "{ready} hazır · {warnings} uyarı · {errors} hata",
-  "@adminBulkSummary": {"placeholders": {"ready": {"type": "int"}, "warnings": {"type": "int"}, "errors": {"type": "int"}}},
+  "@adminBulkSummary": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "warnings": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkStatusReady": "Hazır",
   "adminBulkStatusWarning": "Uyarı",
   "adminBulkStatusError": "Hata",
@@ -1204,16 +1373,40 @@
   "adminBulkColDetails": "Ayrıntı",
   "adminBulkSelectAll": "Hepsini seç",
   "adminBulkStart": "{count, plural, =1{1 satırı taslak olarak ekle} other{{count} satırı taslak olarak ekle}}",
-  "@adminBulkStart": {"placeholders": {"count": {"type": "int"}}},
+  "@adminBulkStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkCancel": "İptal",
   "adminBulkCancelling": "Durduruluyor… (süren satır biter)",
   "adminBulkReport": "Rapor CSV'si indir",
   "adminBulkOpenImage": "Aç",
   "adminBulkProgressLabel": "İçe aktarma ilerlemesi",
   "adminBulkProgress": "{done} / {total}",
-  "@adminBulkProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@adminBulkProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkFinished": "{done} eklendi, {failed} başarısız.",
-  "@adminBulkFinished": {"placeholders": {"done": {"type": "int"}, "failed": {"type": "int"}}},
+  "@adminBulkFinished": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkStopLimit": "Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.",
   "adminBulkStopAuth": "Oturum ya da yönetici doğrulaması düştü. Yeniden giriş yapıp devam et.",
   "adminBulkOrphan": "Dosya yüklendi ama kayıt oluşmadı (öksüz yükleme).",
@@ -1232,25 +1425,70 @@
   "adminBulkIssueInvalidBoolean": "true ya da false (ya da boş) olmalı.",
   "adminBulkIssueInvalidTag": "Geçersiz etiket (2–32 karakter olmalı).",
   "adminBulkIssueTooSmall": "Çok küçük ({size}): uzun kenar en az 1000 piksel olmalı.",
-  "@adminBulkIssueTooSmall": {"placeholders": {"size": {"type": "String"}}},
+  "@adminBulkIssueTooSmall": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueSourceTooLarge": "Dosya 50 MB'tan büyük.",
   "adminBulkIssueBelowPublish": "{size}: yayın için uzun kenar 1600 piksel olmalı.",
-  "@adminBulkIssueBelowPublish": {"placeholders": {"size": {"type": "String"}}},
+  "@adminBulkIssueBelowPublish": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueRatio": "Oyunun 3:2 çerçevesinde kırpılır, yaklaşık %{percent} görünür.",
-  "@adminBulkIssueRatio": {"placeholders": {"percent": {"type": "String"}}},
+  "@adminBulkIssueRatio": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueSizeUnknown": "Boyut okunamadı; kontrol yükleme sırasında yapılır.",
   "adminBulkIssueAnswerIncomplete": "Cevap eksik: yalnız taslak alanları eklenir. Eksik: {columns}",
-  "@adminBulkIssueAnswerIncomplete": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueAnswerIncomplete": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueIgnoredAi": "Gerçek görselde AI alanları yok sayılır: {columns}",
-  "@adminBulkIssueIgnoredAi": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueIgnoredAi": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueIgnoredSource": "AI görselde kaynak alanları yok sayılır: {columns}",
-  "@adminBulkIssueIgnoredSource": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueIgnoredSource": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssuePoolTitle": "Havuzda aynı iç başlık var.",
   "adminBulkIssuePoolUrl": "Havuzda aynı kaynak bağlantısı var.",
   "adminBulkIssueCsvTitle": "Bu iç başlık CSV'de başka bir satırda da var.",
   "adminBulkIssueCsvUrl": "Bu kaynak bağlantısı CSV'de başka bir satırda da var.",
   "adminBulkColumnLine": "{column}: {text}",
-  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}},
+  "@adminBulkColumnLine": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "resultStoryTitle": "Hikâye",
   "resultStoryReadMore": "Devamını oku",
   "resultStoryClose": "Kapat",

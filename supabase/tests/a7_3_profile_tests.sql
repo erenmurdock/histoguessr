@@ -402,8 +402,11 @@ begin
       and jsonb_array_length(v_ov->'eras') >= 3);
     v_checks := v_checks || pg_temp.mk('T2.04', 'profile block: name and creation time',
       v_ov->'profile'->>'display_name' = 'Ada Test' and v_ov->'profile'->>'created_at' is not null);
+    -- A11.0a: + avatar_id, nickname_set_at, nickname{changes_left, next_change_at}
     v_checks := v_checks || pg_temp.mk_shape('T2.05', 'overview has exactly the allowed fields', v_ov, array[
       'profile', 'profile.display_name', 'profile.created_at',
+      'profile.avatar_id', 'profile.nickname_set_at', 'profile.nickname',
+      'profile.nickname.changes_left', 'profile.nickname.next_change_at',
       'stats', 'stats.games_played', 'stats.average_score', 'stats.best_score', 'stats.daily_streak',
       'eras', 'eras[]', 'eras[].era_id', 'eras[].average_round_score', 'eras[].rounds',
       'recent']);
@@ -582,19 +585,22 @@ begin
   end;
 
   -- =========================================================================
-  -- T5 display name rules (profiles_update_own + constraints)
+  -- T5 display name rules
+  -- A11.0a: the client can no longer UPDATE display_name (public.set_profile
+  -- is the only writer, tested in a11_0a_profile_identity_tests.sql). The
+  -- table constraints stay and are exercised here as the table owner.
   -- =========================================================================
   begin
     v_step := 'T5';
     v_r := pg_temp.call_as('A', 'update public.profiles set display_name = ''Ada Lovelace'' where user_id = auth.uid() returning to_jsonb(display_name)');
-    v_checks := v_checks || pg_temp.mk('T5.01', 'a permanent account sets a valid name',
-      pg_temp.err(v_r) = 'ok' and v_r->'resp' = '"Ada Lovelace"'::jsonb, v_r::text);
-    v_r := pg_temp.call_as('A', 'update public.profiles set display_name = ''Çağrı Ünal İş'' where user_id = auth.uid() returning to_jsonb(display_name)');
-    v_checks := v_checks || pg_temp.mk('T5.02', 'non-ASCII letters are fine', pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
-    v_r := pg_temp.call_as('A', 'update public.profiles set display_name = ''AB'' where user_id = auth.uid() returning to_jsonb(display_name)');
-    v_checks := v_checks || pg_temp.mk('T5.03', '2 characters are accepted', pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
-    v_r := pg_temp.call_as('A', 'update public.profiles set display_name = repeat(''a'', 30) where user_id = auth.uid() returning to_jsonb(display_name)');
-    v_checks := v_checks || pg_temp.mk('T5.04', '30 characters are accepted', pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
+    v_checks := v_checks || pg_temp.mk('T5.01', 'a permanent account cannot write display_name directly (A11.0a: 42501)',
+      pg_temp.st(v_r) = '42501', pg_temp.err(v_r));
+    update public.profiles set display_name = 'Çağrı Ünal İş' where user_id = pg_temp.uid('A');
+    v_checks := v_checks || pg_temp.mk('T5.02', 'non-ASCII letters are fine for the table', true);
+    update public.profiles set display_name = 'AB' where user_id = pg_temp.uid('A');
+    v_checks := v_checks || pg_temp.mk('T5.03', '2 characters are accepted by the table', true);
+    update public.profiles set display_name = repeat('a', 30) where user_id = pg_temp.uid('A');
+    v_checks := v_checks || pg_temp.mk('T5.04', '30 characters are accepted by the table', true);
 
     for c in select * from (values
       ('T5.05', '1 character', '''A'''),
@@ -608,18 +614,22 @@ begin
       ('T5.13', 'line separator (U+2028)', 'E''Ad a''')
     ) v(id, label, expr)
     loop
-      v_r := pg_temp.call_as('A', format('update public.profiles set display_name = %s where user_id = auth.uid() returning to_jsonb(display_name)', c.expr));
-      v_checks := v_checks || pg_temp.mk(c.id, c.label || ' is rejected (23514)', pg_temp.st(v_r) = '23514', pg_temp.err(v_r));
+      begin
+        execute format('update public.profiles set display_name = %s where user_id = %L', c.expr, pg_temp.uid('A'));
+        v_checks := v_checks || pg_temp.mk(c.id, c.label || ' is rejected (23514)', false, 'accepted');
+      exception when others then
+        v_checks := v_checks || pg_temp.mk(c.id, c.label || ' is rejected (23514)', sqlstate = '23514', sqlstate);
+      end;
     end loop;
     v_checks := v_checks || pg_temp.mk('T5.14', 'the stored name is unchanged by the rejected writes',
       (select display_name from public.profiles where user_id = pg_temp.uid('A')) = repeat('a', 30));
 
     v_r := pg_temp.call_as('G', 'update public.profiles set display_name = ''Guest Name'' where user_id = auth.uid() returning to_jsonb(display_name)');
-    v_checks := v_checks || pg_temp.mk('T5.15', 'a guest cannot set a display name (RLS)',
+    v_checks := v_checks || pg_temp.mk('T5.15', 'a guest cannot set a display name (column privilege)',
       pg_temp.st(v_r) <> 'ok', pg_temp.err(v_r));
     v_r := pg_temp.call_as('A', format('update public.profiles set display_name = ''Hijack'' where user_id = %L returning to_jsonb(display_name)', pg_temp.uid('B')));
-    v_checks := v_checks || pg_temp.mk('T5.16', 'another user''s name cannot be changed (no row)',
-      pg_temp.err(v_r) = 'ok'
+    v_checks := v_checks || pg_temp.mk('T5.16', 'another user''s name cannot be changed (A11.0a: 42501)',
+      pg_temp.st(v_r) = '42501'
       and (select display_name from public.profiles where user_id = pg_temp.uid('B')) = 'B73NAME');
     v_checks := v_checks || pg_temp.mk('T5.17', 'the control-character constraint exists (not validated: old rows untouched)',
       exists (select 1 from pg_constraint where conname = 'profiles_display_name_no_control'
@@ -679,7 +689,7 @@ begin
     v_checks := v_checks || pg_temp.mk_shape('T6.08', 'export has exactly the allowed fields',
       v_ex - 'games', array[
         'version', 'generated_at', 'account', 'account.email', 'account.created_at',
-        'profile', 'profile.display_name', 'profile.locale', 'profile.created_at', 'roles']);
+        'profile', 'profile.display_name', 'profile.locale', 'profile.avatar_id', 'profile.created_at', 'roles']);
     v_checks := v_checks || pg_temp.mk_shape('T6.09', 'game and round entries have exactly the allowed fields',
       jsonb_build_object('games', v_ex->'games'), array[
         'games', 'games[]', 'games[].id', 'games[].mode', 'games[].daily_date', 'games[].status',

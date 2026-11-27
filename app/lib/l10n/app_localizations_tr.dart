@@ -1110,12 +1110,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileSettings => 'Ayarlar';
 
   @override
-  String get profileDisplayName => 'Görünen ad';
-
-  @override
-  String get profileDisplayNameHint => 'Adın';
-
-  @override
   String get profileSave => 'Kaydet';
 
   @override
@@ -1125,13 +1119,105 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileSaved => 'Kaydedildi.';
 
   @override
-  String get profileNameTooShort => 'En az 2 karakter olmalı.';
+  String get identitySetupTitle => 'Takma adını ve avatarını seç';
 
   @override
-  String get profileNameTooLong => 'En çok 30 karakter olabilir.';
+  String get identitySetupBody =>
+      'Diğer oyuncular seni bu adla ve avatarla görecek. Hazır gelen seçimle devam edebilir ya da değiştirebilirsin; profilinden her zaman güncelleyebilirsin.';
 
   @override
-  String get profileNameControl => 'Kontrol karakteri kullanılamaz.';
+  String get identitySetupContinue => 'Devam';
+
+  @override
+  String get identitySaving => 'Kaydediliyor…';
+
+  @override
+  String get identitySectionTitle => 'Takma ad ve avatar';
+
+  @override
+  String get identityAvatarLabel => 'Avatar';
+
+  @override
+  String identityAvatarItem(int number, int total) {
+    return 'Avatar $number / $total';
+  }
+
+  @override
+  String identityAvatarPreview(int number) {
+    return 'Seçili avatar $number';
+  }
+
+  @override
+  String get identityNicknameLabel => 'Takma ad';
+
+  @override
+  String get identityNicknameHint => 'Örn. Kâşif Ada';
+
+  @override
+  String get identityNicknameRules =>
+      '3–20 karakter; harf, rakam, boşluk, _ . - kullanılabilir.';
+
+  @override
+  String get identityChecking => 'Kontrol ediliyor…';
+
+  @override
+  String get identityAvailable => 'Bu ad kullanılabilir.';
+
+  @override
+  String get identityNameTooShort => 'En az 3 karakter olmalı.';
+
+  @override
+  String get identityNameTooLong => 'En çok 20 karakter olabilir.';
+
+  @override
+  String get identityNameBadCharacter =>
+      'Yalnız harf, rakam, boşluk ve _ . - kullanılabilir.';
+
+  @override
+  String get identityNameNoLetter => 'En az bir harf içermeli.';
+
+  @override
+  String identityChangesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Takma adını 30 gün içinde $count kez daha değiştirebilirsin.',
+      one: 'Takma adını 30 gün içinde 1 kez daha değiştirebilirsin.',
+      zero: 'Bu ay takma ad değiştirme hakkın kalmadı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String identityNextChange(String date) {
+    return 'Takma adını $date tarihinden sonra yeniden değiştirebilirsin. Avatarını istediğin zaman değiştirebilirsin.';
+  }
+
+  @override
+  String get identityPublicNote =>
+      'Takma adın ve avatarın diğer oyunculara görünebilir; e-posta adresin görünmez.';
+
+  @override
+  String get errorNicknameInvalid =>
+      'Takma ad 3–20 karakter olmalı; harf, rakam, boşluk ve _ . - kullanılabilir.';
+
+  @override
+  String get errorNicknameReserved => 'Bu ad kullanılamaz. Başka bir ad dene.';
+
+  @override
+  String get errorNicknameTaken =>
+      'Bu ad başka bir oyuncuda. Başka bir ad dene.';
+
+  @override
+  String get errorNicknameRateLimited =>
+      'Takma adını 30 günde en çok 3 kez değiştirebilirsin.';
+
+  @override
+  String get errorNicknameCheckLimited =>
+      'Çok sık kontrol ettin. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get errorAvatarInvalid => 'Bu avatar seçilemiyor.';
 
   @override
   String get profileLanguage => 'Dil';

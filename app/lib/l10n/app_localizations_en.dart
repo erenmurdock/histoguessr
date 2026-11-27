@@ -1111,12 +1111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSettings => 'Settings';
 
   @override
-  String get profileDisplayName => 'Display name';
-
-  @override
-  String get profileDisplayNameHint => 'Your name';
-
-  @override
   String get profileSave => 'Save';
 
   @override
@@ -1126,13 +1120,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSaved => 'Saved.';
 
   @override
-  String get profileNameTooShort => 'It must be at least 2 characters.';
+  String get identitySetupTitle => 'Choose your nickname and avatar';
 
   @override
-  String get profileNameTooLong => 'It can be at most 30 characters.';
+  String get identitySetupBody =>
+      'Other players will see you with this name and avatar. Keep the suggestion or change it; you can update both on your profile at any time.';
 
   @override
-  String get profileNameControl => 'Control characters are not allowed.';
+  String get identitySetupContinue => 'Continue';
+
+  @override
+  String get identitySaving => 'Saving…';
+
+  @override
+  String get identitySectionTitle => 'Nickname and avatar';
+
+  @override
+  String get identityAvatarLabel => 'Avatar';
+
+  @override
+  String identityAvatarItem(int number, int total) {
+    return 'Avatar $number of $total';
+  }
+
+  @override
+  String identityAvatarPreview(int number) {
+    return 'Selected avatar $number';
+  }
+
+  @override
+  String get identityNicknameLabel => 'Nickname';
+
+  @override
+  String get identityNicknameHint => 'e.g. Explorer Ada';
+
+  @override
+  String get identityNicknameRules =>
+      '3–20 characters; letters, digits, spaces and _ . - are allowed.';
+
+  @override
+  String get identityChecking => 'Checking…';
+
+  @override
+  String get identityAvailable => 'This name is available.';
+
+  @override
+  String get identityNameTooShort => 'It must be at least 3 characters.';
+
+  @override
+  String get identityNameTooLong => 'It can be at most 20 characters.';
+
+  @override
+  String get identityNameBadCharacter =>
+      'Only letters, digits, spaces and _ . - are allowed.';
+
+  @override
+  String get identityNameNoLetter => 'It must contain at least one letter.';
+
+  @override
+  String identityChangesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can change your nickname $count more times within 30 days.',
+      one: 'You can change your nickname 1 more time within 30 days.',
+      zero: 'You have no nickname changes left for now.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String identityNextChange(String date) {
+    return 'You can change your nickname again after $date. You can change your avatar at any time.';
+  }
+
+  @override
+  String get identityPublicNote =>
+      'Your nickname and avatar may be visible to other players; your e-mail address is not.';
+
+  @override
+  String get errorNicknameInvalid =>
+      'A nickname has 3–20 characters; letters, digits, spaces and _ . - are allowed.';
+
+  @override
+  String get errorNicknameReserved =>
+      'This name cannot be used. Try another one.';
+
+  @override
+  String get errorNicknameTaken =>
+      'Another player already has this name. Try another one.';
+
+  @override
+  String get errorNicknameRateLimited =>
+      'You can change your nickname at most 3 times in 30 days.';
+
+  @override
+  String get errorNicknameCheckLimited =>
+      'You checked too often. Wait a little and try again.';
+
+  @override
+  String get errorAvatarInvalid => 'This avatar cannot be chosen.';
 
   @override
   String get profileLanguage => 'Language';

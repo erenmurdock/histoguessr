@@ -60,6 +60,18 @@ abstract final class AppSizes {
   static const double profileAvatar = 64;
   static const double profileTwoColumnBreakpoint = 900;
 
+  /// Nickname + avatar (A11.0a): avatar grid item (wide / narrow), the
+  /// full-body preview, the selected ring and the check badge.
+  static const double avatarPickerItem = 64;
+  static const double avatarPickerItemCompact = 56;
+  static const double avatarPreview = 168;
+  static const double avatarSelectedRing = 3;
+  static const double avatarCheckBadge = 20;
+  static const double avatarCheckIcon = 13;
+
+  /// Setup card width (one card, centred).
+  static const double profileSetupCardWidth = 560;
+
   /// Enlarged map panel (A5.3c): fractions of the photo area (width and
   /// height), the level used first, the gap to the photo corner, the size
   /// change animation and the shadow.

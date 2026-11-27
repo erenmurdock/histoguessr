@@ -5,6 +5,8 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/admin_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/widgets/avatar_button.dart';
+import 'package:histoguessr/core/widgets/avatar_image.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
 import '../../helpers/fake_game_api.dart';
@@ -50,7 +52,7 @@ void main() {
   });
 
   group('permanent account', () {
-    testWidgets('shows the initial as an avatar and a sign-out menu (S9)', (
+    testWidgets('shows the chosen avatar and a sign-out menu (S9, A11.0a)', (
       tester,
     ) async {
       final gw = FakeAuthGateway(
@@ -61,9 +63,18 @@ void main() {
       final env = PlayEnv(authGateway: gw);
       await env.open(tester);
       expect(find.text('Giriş yap'), findsNothing);
-      expect(find.text('E'), findsOneWidget);
+      final button = tester.widget<AvatarButton>(find.byType(AvatarButton));
+      expect(button.avatarId, 3);
+      expect(
+        find.descendant(
+          of: find.byType(AvatarButton),
+          matching: find.byType(AvatarImage),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('E'), findsNothing);
 
-      await tester.tap(find.text('E'));
+      await tester.tap(find.byType(AvatarButton));
       await tester.pump();
       expect(find.text('Çıkış yap'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
@@ -72,6 +83,21 @@ void main() {
       expect(gw.calls, ['signOut', 'signInAnonymously']);
       expect(gw.isAnonymous, isTrue);
       expect(env.path, '/oyna');
+    });
+
+    testWidgets('without a known avatar the initial is shown (A11.0a)', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway(
+        anonymous: false,
+        email: 'eren@example.com',
+        name: 'Eren Makraç',
+      );
+      final env = PlayEnv(authGateway: gw);
+      env.api.myProfile = makeMyProfile(avatarId: null);
+      await env.open(tester);
+      expect(find.text('E'), findsOneWidget);
+      expect(find.byType(AvatarImage), findsNothing);
     });
 
     testWidgets('the avatar has a semantic label', (tester) async {
@@ -170,7 +196,7 @@ void main() {
         aal: 'aal2',
       );
       await env.open(tester);
-      await tester.tap(find.text('A'));
+      await tester.tap(find.byType(AvatarButton));
       await tester.pump();
       expect(find.text('Yönetici paneli'), findsOneWidget);
       // Between "Profil" and "Çıkış yap".
@@ -188,7 +214,7 @@ void main() {
       final gw = FakeAuthGateway(anonymous: false, email: 'eren@example.com');
       final env = PlayEnv(authGateway: gw);
       await env.open(tester);
-      await tester.tap(find.text('E'));
+      await tester.tap(find.byType(AvatarButton));
       await tester.pump();
       expect(find.text('Çıkış yap'), findsOneWidget);
       expect(find.text('Yönetici paneli'), findsNothing);
@@ -210,7 +236,7 @@ void main() {
       final env = PlayEnv(authGateway: gw);
       env.api.adminStatus = const NetworkError();
       await env.open(tester);
-      await tester.tap(find.text('A'));
+      await tester.tap(find.byType(AvatarButton));
       await tester.pump();
       expect(find.text('Yönetici paneli'), findsNothing);
       expect(find.text('Çıkış yap'), findsOneWidget);

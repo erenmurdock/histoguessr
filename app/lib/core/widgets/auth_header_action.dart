@@ -6,6 +6,7 @@ import '../../app/app_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/merge_service.dart';
 import '../auth/return_path.dart';
+import '../profile/my_profile_providers.dart';
 import '../../features/admin/admin_providers.dart';
 import '../providers.dart';
 import '../theme/app_colors.dart';
@@ -117,6 +118,8 @@ class _AccountMenu extends ConsumerWidget {
     // Guests never reach here, so only permanent accounts ask the server.
     final isAdmin =
         ref.watch(currentAdminStatusProvider).value?.isAdmin ?? false;
+    // A11.0a: the chosen avatar; the initial until it is known.
+    final avatarId = ref.watch(currentMyProfileProvider).value?.avatarId;
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceRaised),
@@ -164,6 +167,7 @@ class _AccountMenu extends ConsumerWidget {
       ],
       builder: (context, controller, child) => AvatarButton(
         initials: initial,
+        avatarId: avatarId,
         semanticLabel: l.authMenuLabel,
         active: active || controller.isOpen,
         onTap: () => controller.isOpen ? controller.close() : controller.open(),

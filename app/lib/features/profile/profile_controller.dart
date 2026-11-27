@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/game_error.dart';
+import '../../core/api/models/identity_models.dart';
 import '../../core/api/models/profile_models.dart';
-import '../../core/profile/display_name.dart';
 import '../../core/providers.dart';
 import '../game_over/game_over_providers.dart';
 import '../guess/guess_providers.dart';
@@ -16,10 +16,6 @@ class ProfileState {
     this.phase = ProfilePhase.loading,
     this.overview,
     this.loadError,
-    this.nameProblem,
-    this.nameError,
-    this.nameSaving = false,
-    this.nameSaved = false,
     this.exporting = false,
     this.exportDone = false,
     this.exportFailed = false,
@@ -31,14 +27,6 @@ class ProfileState {
   final ProfilePhase phase;
   final ProfileOverview? overview;
   final GameError? loadError;
-
-  /// Early (client side) display-name feedback.
-  final DisplayNameProblem? nameProblem;
-
-  /// Server answer to the name update.
-  final GameError? nameError;
-  final bool nameSaving;
-  final bool nameSaved;
 
   final bool exporting;
   final bool exportDone;
@@ -53,11 +41,6 @@ class ProfileState {
     ProfileOverview? overview,
     GameError? loadError,
     bool clearLoadError = false,
-    DisplayNameProblem? nameProblem,
-    GameError? nameError,
-    bool clearName = false,
-    bool? nameSaving,
-    bool? nameSaved,
     bool? exporting,
     bool? exportDone,
     bool? exportFailed,
@@ -70,11 +53,6 @@ class ProfileState {
     phase: phase ?? this.phase,
     overview: overview ?? this.overview,
     loadError: clearLoadError ? null : (loadError ?? this.loadError),
-    // An explicit value wins over [clearName].
-    nameProblem: nameProblem ?? (clearName ? null : this.nameProblem),
-    nameError: nameError ?? (clearName ? null : this.nameError),
-    nameSaving: nameSaving ?? this.nameSaving,
-    nameSaved: nameSaved ?? this.nameSaved,
     exporting: exporting ?? this.exporting,
     exportDone: clearExport ? false : (exportDone ?? this.exportDone),
     exportFailed: clearExport ? false : (exportFailed ?? this.exportFailed),
@@ -108,53 +86,12 @@ class ProfileController extends Notifier<ProfileState> {
     }
   }
 
-  /// Validates, then saves the display name.
-  Future<void> saveName(String raw) async {
-    if (state.nameSaving) return;
-    final check = validateDisplayName(raw);
-    if (!check.isValid) {
-      state = state.copyWith(
-        clearName: true,
-        nameProblem: check.problem,
-        nameSaved: false,
-      );
-      return;
-    }
-    state = state.copyWith(clearName: true, nameSaving: true, nameSaved: false);
-    try {
-      await ref.read(gameApiProvider).updateDisplayName(check.name!);
-      final old = state.overview;
-      state = state.copyWith(
-        nameSaving: false,
-        nameSaved: true,
-        overview: old == null
-            ? null
-            : ProfileOverview(
-                displayName: check.name,
-                memberSince: old.memberSince,
-                gamesPlayed: old.gamesPlayed,
-                averageScore: old.averageScore,
-                bestScore: old.bestScore,
-                dailyStreak: old.dailyStreak,
-                eras: old.eras,
-                recent: old.recent,
-              ),
-      );
-    } on Object catch (e) {
-      state = state.copyWith(
-        nameSaving: false,
-        nameError: GameError.fromException(e),
-      );
-    }
-  }
-
-  /// Forgets the "saved" / error line once the user edits the field again.
-  void nameEdited() {
-    if (state.nameSaved ||
-        state.nameProblem != null ||
-        state.nameError != null) {
-      state = state.copyWith(clearName: true, nameSaved: false);
-    }
+  /// A11.0a: the nickname / avatar form saved; the page shows the new
+  /// values without reloading the numbers.
+  void identitySaved(ProfileIdentity? saved) {
+    final old = state.overview;
+    if (saved == null || old == null) return;
+    state = state.copyWith(overview: old.withIdentity(saved));
   }
 
   /// Remembers the language on the profile (best effort).

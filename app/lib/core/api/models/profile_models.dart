@@ -1,4 +1,5 @@
 import '../json_reader.dart';
+import 'identity_models.dart';
 
 /// Average round score of one era (`get_profile_overview`, A7.3).
 class EraAverage {
@@ -76,15 +77,22 @@ class ProfileOverview {
     required this.dailyStreak,
     required this.eras,
     required this.recent,
+    this.avatarId,
+    this.nicknameSetAt,
+    this.changes,
   });
 
   factory ProfileOverview.fromJson(Object? json) {
     final r = JsonReader.root(json);
     final profile = r.object('profile');
     final stats = r.object('stats');
+    final nickname = profile.optObject('nickname');
     return ProfileOverview(
       displayName: profile.optString('display_name'),
       memberSince: profile.dateTime('created_at'),
+      avatarId: profile.optInteger('avatar_id'),
+      nicknameSetAt: profile.optDateTime('nickname_set_at'),
+      changes: nickname == null ? null : NicknameChangeState.fromJson(nickname),
       gamesPlayed: stats.integer('games_played'),
       averageScore: stats.optInteger('average_score'),
       bestScore: stats.optInteger('best_score'),
@@ -103,5 +111,26 @@ class ProfileOverview {
   final List<EraAverage> eras;
   final List<RecentGame> recent;
 
+  /// A11.0a (null with an older server).
+  final int? avatarId;
+  final DateTime? nicknameSetAt;
+  final NicknameChangeState? changes;
+
   bool get hasGames => gamesPlayed > 0;
+
+  /// The same overview with a new name / avatar / change state (after
+  /// `set_profile`; the numbers do not change).
+  ProfileOverview withIdentity(ProfileIdentity id) => ProfileOverview(
+    displayName: id.displayName,
+    memberSince: memberSince,
+    gamesPlayed: gamesPlayed,
+    averageScore: averageScore,
+    bestScore: bestScore,
+    dailyStreak: dailyStreak,
+    eras: eras,
+    recent: recent,
+    avatarId: id.avatarId,
+    nicknameSetAt: id.nicknameSetAt,
+    changes: id.changes,
+  );
 }

@@ -6,6 +6,7 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/admin_models.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
+import 'package:histoguessr/core/api/models/identity_models.dart';
 import 'package:histoguessr/core/api/models/merge_models.dart';
 import 'package:histoguessr/core/api/models/profile_models.dart';
 import 'package:histoguessr/core/api/models/resume_models.dart';
@@ -387,7 +388,7 @@ class FakeGameApi implements GameApi {
 
   final List<String> savedNames = [];
 
-  /// Scripted `updateDisplayName` failure (a [GameError]); null = success.
+  /// Scripted `setProfile` failure (a [GameError]); null = success.
   Object? nameError;
 
   /// `export_my_data` document (or a [GameError] via [exportError]).
@@ -526,12 +527,85 @@ class FakeGameApi implements GameApi {
     if (e is GameError) throw e;
   }
 
+  // ---- A11.0a nickname + avatar ----
+
+  /// `getMyProfile` answer: a [MyProfile], null (no row) or a [GameError].
+  /// Default: name chosen (no setup screen).
+  Object? myProfile = makeMyProfile();
+  int myProfileCalls = 0;
+
+  /// `set_profile` calls in order.
+  final List<({String? name, int? avatar})> setProfileCalls = [];
+
+  /// When set, `setProfile` waits for it.
+  Completer<void>? setProfileGate;
+
+  /// Scripted `checkNickname` answers by name (default: available).
+  final Map<String, NicknameCheck> nicknameChecks = {};
+  final List<String> checkCalls = [];
+
+  /// When set, `checkNickname` waits for it.
+  Completer<void>? checkGate;
+
+  /// Scripted `checkNickname` failure (a [GameError]).
+  Object? checkError;
+
   @override
-  Future<void> updateDisplayName(String name) async {
-    calls.add('updateDisplayName');
+  Future<MyProfile?> getMyProfile() async {
+    calls.add('getMyProfile');
+    myProfileCalls++;
+    final p = myProfile;
+    if (p is GameError) throw p;
+    return p as MyProfile?;
+  }
+
+  @override
+  Future<ProfileIdentity> setProfile({
+    String? displayName,
+    int? avatarId,
+  }) async {
+    calls.add('setProfile');
+    setProfileCalls.add((name: displayName, avatar: avatarId));
+    final gate = setProfileGate;
+    if (gate != null) await gate.future;
     final e = nameError;
     if (e is GameError) throw e;
-    savedNames.add(name);
+    if (displayName != null) savedNames.add(displayName);
+    final current = myProfile is MyProfile ? myProfile! as MyProfile : null;
+    final ov = overview is ProfileOverview ? overview as ProfileOverview : null;
+    final name =
+        displayName?.trim().replaceAll(RegExp(' {2,}'), ' ') ??
+        current?.displayName ??
+        ov?.displayName ??
+        'Kâşif0001';
+    final avatar = avatarId ?? current?.avatarId ?? ov?.avatarId ?? 1;
+    final setAt = current?.nicknameSetAt ?? DateTime.utc(2026, 11, 26);
+    final left = ov?.changes?.changesLeft ?? 3;
+    final id = ProfileIdentity(
+      displayName: name,
+      avatarId: avatar,
+      nicknameSetAt: setAt,
+      changes: NicknameChangeState(changesLeft: left),
+    );
+    myProfile = MyProfile(
+      displayName: name,
+      avatarId: avatar,
+      nicknameSetAt: setAt,
+    );
+    if (ov != null) overview = ov.withIdentity(id);
+    return id;
+  }
+
+  @override
+  Future<NicknameCheck> checkNickname(String name) async {
+    calls.add('checkNickname');
+    checkCalls.add(name);
+    final gate = checkGate;
+    if (gate != null) await gate.future;
+    final e = checkError;
+    if (e is GameError) throw e;
+    return nicknameChecks[name] ??
+        NicknameCheck(available: true, code: null, normalized: name.trim());
   }
 
   @override
@@ -869,6 +943,17 @@ DailyStatus makeDailyStatus({
 
 /// A [ProfileOverview] with sensible defaults (7 games, a 3-day streak, two
 /// eras with data).
+/// The own profile row; by default the nickname is already chosen.
+MyProfile makeMyProfile({
+  String? displayName = 'Ada Lovelace',
+  int? avatarId = 3,
+  bool needsSetup = false,
+}) => MyProfile(
+  displayName: displayName,
+  avatarId: avatarId,
+  nicknameSetAt: needsSetup ? null : DateTime.utc(2026, 3, 14),
+);
+
 ProfileOverview makeOverview({
   String? displayName = 'Ada Lovelace',
   int gamesPlayed = 7,
@@ -877,9 +962,18 @@ ProfileOverview makeOverview({
   int dailyStreak = 3,
   List<EraAverage>? eras,
   List<RecentGame>? recent,
+  int? avatarId = 3,
+  int changesLeft = 3,
+  DateTime? nextChangeAt,
 }) => ProfileOverview(
   displayName: displayName,
   memberSince: DateTime.utc(2026, 3, 14),
+  avatarId: avatarId,
+  nicknameSetAt: DateTime.utc(2026, 3, 14),
+  changes: NicknameChangeState(
+    changesLeft: changesLeft,
+    nextChangeAt: nextChangeAt,
+  ),
   gamesPlayed: gamesPlayed,
   averageScore: averageScore,
   bestScore: bestScore,
