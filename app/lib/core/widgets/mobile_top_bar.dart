@@ -20,6 +20,7 @@ class MobileTopBar extends StatelessWidget {
     this.timeText,
     this.timeSemanticLabel,
     this.scoreSemanticLabel,
+    this.help,
   });
 
   final String roundText;
@@ -30,6 +31,9 @@ class MobileTopBar extends StatelessWidget {
   final String? timeText;
   final String? timeSemanticLabel;
   final String? scoreSemanticLabel;
+
+  /// Small "How to play?" button after the round text (A11.0b); null = none.
+  final Widget? help;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,11 @@ class MobileTopBar extends StatelessWidget {
                   ),
                 ),
               ),
+              if (help != null) ...[
+                const SizedBox(width: AppSpacing.s8),
+                help!,
+                const SizedBox(width: AppSpacing.s8),
+              ],
               Semantics(
                 container: true,
                 excludeSemantics: true,

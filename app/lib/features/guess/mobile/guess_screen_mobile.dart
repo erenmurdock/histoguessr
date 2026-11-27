@@ -46,6 +46,7 @@ extension _MobileGuess on _GuessScreenState {
       scoreLabel: l.guessScoreLabel,
       scoreText: formatScore(game?.totalScore ?? 0, lang),
       timeText: timed ? _GuessScreenState._clockText(remaining) : null,
+      help: inResult ? null : _helpButton(l, s),
       timeSemanticLabel: timed
           ? l.guessTimeSemantic(
               _GuessScreenState._seconds(remaining) ~/ 60,
@@ -63,18 +64,21 @@ extension _MobileGuess on _GuessScreenState {
   }) {
     final round = s.round!;
     final real = round.image.kind != 'ai';
-    return ZoomablePhoto(
-      key: ValueKey('photo-${round.roundId}'),
-      mobile: true,
-      image: ref.watch(guessImageProviderProvider)(
-        round.image.urlFor(ref.watch(imageUrlBuilderProvider)),
-      ),
-      labels: l.zoomablePhotoLabels,
-      semanticLabel: '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
-      caption: result == null ? null : _answerCaption(l, lang, result),
-      topLeft: ImageKindBadge(
-        kind: real ? ImageKind.real : ImageKind.ai,
-        label: real ? l.guessKindReal : l.guessKindAi,
+    return KeyedSubtree(
+      key: _tourPhotoKey,
+      child: ZoomablePhoto(
+        key: ValueKey('photo-${round.roundId}'),
+        mobile: true,
+        image: ref.watch(guessImageProviderProvider)(
+          round.image.urlFor(ref.watch(imageUrlBuilderProvider)),
+        ),
+        labels: l.zoomablePhotoLabels,
+        semanticLabel: '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
+        caption: result == null ? null : _answerCaption(l, lang, result),
+        topLeft: ImageKindBadge(
+          kind: real ? ImageKind.real : ImageKind.ai,
+          label: real ? l.guessKindReal : l.guessKindAi,
+        ),
       ),
     );
   }
@@ -176,6 +180,8 @@ extension _MobileGuess on _GuessScreenState {
           : null,
       hintCount: s.hints.length,
       actionError: s.actionError == null ? null : l.messageFor(s.actionError!),
+      tourYearKey: _tourYearKey,
+      tourSubmitKey: _tourSubmitKey,
     );
   }
 

@@ -13,6 +13,7 @@ import 'package:histoguessr/features/game_over/game_over_providers.dart';
 import 'package:histoguessr/features/game_over/share_actions.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
+import 'package:histoguessr/features/onboarding/onboarding_storage.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
 
 import '../../helpers/fake_game_api.dart';
@@ -29,7 +30,11 @@ class GuessTestEnv {
     this.realTicker = false,
     this.placeRetries,
     this.share,
-  });
+    OnboardingStorage? onboarding,
+  }) : onboarding = onboarding ?? FakeOnboardingStorage();
+
+  /// Tour flag store (A11.0b); default: already seen.
+  final OnboardingStorage onboarding;
 
   /// Replaces the outside-world actions (A11.2 story source link).
   final ShareActions? share;
@@ -59,6 +64,7 @@ class GuessTestEnv {
         clock: clock,
         ticker: realTicker ? null : ticker,
         placeRetries: placeRetries ?? 0,
+        onboarding: onboarding,
       ),
       guessMapBuilderProvider.overrideWithValue(probe.build),
       guessImageProviderProvider.overrideWithValue(

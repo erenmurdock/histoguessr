@@ -4677,6 +4677,96 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Hikâyeyi gizle'**
   String get gameOverStoryHide;
+
+  /// No description provided for @tourHelpButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nasıl oynanır?'**
+  String get tourHelpButton;
+
+  /// No description provided for @tourStepOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım {current}/{total}'**
+  String tourStepOf(int current, int total);
+
+  /// No description provided for @tourStepSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım {current}/{total}: {title}. {body}'**
+  String tourStepSemantic(int current, int total, String title, String body);
+
+  /// No description provided for @tourNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri'**
+  String get tourNext;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get tourBack;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turu atla'**
+  String get tourSkip;
+
+  /// No description provided for @tourStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get tourStart;
+
+  /// No description provided for @tourStep1Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafa iyi bak'**
+  String get tourStep1Title;
+
+  /// No description provided for @tourStep1Body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kıyafetler, araçlar ve binalar yıl ve yer için ipucu verir.'**
+  String get tourStep1Body;
+
+  /// No description provided for @tourStep2Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeri haritada işaretle'**
+  String get tourStep2Title;
+
+  /// No description provided for @tourStep2Body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafın çekildiği yere haritada dokunarak ya da tıklayarak iğne bırak.'**
+  String get tourStep2Body;
+
+  /// No description provided for @tourStep3Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yılı seç'**
+  String get tourStep3Title;
+
+  /// No description provided for @tourStep3Body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydırıcıyla ya da düğmelerle yılı ayarla. MÖ yıllar da mümkün.'**
+  String get tourStep3Body;
+
+  /// No description provided for @tourStep4Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahminini gönder'**
+  String get tourStep4Title;
+
+  /// No description provided for @tourStep4Body.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın.'**
+  String get tourStep4Body;
 }
 
 class _AppLocalizationsDelegate

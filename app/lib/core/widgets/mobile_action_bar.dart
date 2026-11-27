@@ -18,6 +18,7 @@ class MobileActionBar extends StatelessWidget {
     required this.primaryLabel,
     required this.onPrimary,
     this.primaryFocusNode,
+    this.primaryTargetKey,
     this.hintsLabel,
     this.onHints,
     this.hintCount = 0,
@@ -30,6 +31,9 @@ class MobileActionBar extends StatelessWidget {
   /// null = disabled.
   final VoidCallback? onPrimary;
   final FocusNode? primaryFocusNode;
+
+  /// Lets the first-game tour (A11.0b) find the primary button.
+  final GlobalKey? primaryTargetKey;
 
   /// Spoken label of the bulb button; null or [onHints] null = no bulb.
   final String? hintsLabel;
@@ -57,27 +61,32 @@ class MobileActionBar extends StatelessWidget {
             const SizedBox(width: AppSpacing.s10),
           ],
           Expanded(
-            child: InteractiveSurface(
-              key: const ValueKey('mobile-submit'),
-              semanticLabel: primaryLabel,
-              focusNode: primaryFocusNode,
-              onTap: onPrimary,
-              radius: AppRadius.r14,
-              builder: (context, hovered) => Container(
-                height: AppSizes.mobileSubmitHeight,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
-                decoration: BoxDecoration(
-                  color: hovered ? AppColors.accentLight : AppColors.accent,
-                  borderRadius: BorderRadius.circular(AppRadius.r14),
-                ),
-                child: Text(
-                  primaryLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.button.copyWith(
-                    fontSize: 17,
-                    color: AppColors.onAccent,
+            child: _Targeted(
+              targetKey: primaryTargetKey,
+              child: InteractiveSurface(
+                key: const ValueKey('mobile-submit'),
+                semanticLabel: primaryLabel,
+                focusNode: primaryFocusNode,
+                onTap: onPrimary,
+                radius: AppRadius.r14,
+                builder: (context, hovered) => Container(
+                  height: AppSizes.mobileSubmitHeight,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: hovered ? AppColors.accentLight : AppColors.accent,
+                    borderRadius: BorderRadius.circular(AppRadius.r14),
+                  ),
+                  child: Text(
+                    primaryLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.button.copyWith(
+                      fontSize: 17,
+                      color: AppColors.onAccent,
+                    ),
                   ),
                 ),
               ),
@@ -87,6 +96,17 @@ class MobileActionBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Targeted extends StatelessWidget {
+  const _Targeted({required this.targetKey, required this.child});
+
+  final GlobalKey? targetKey;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      targetKey == null ? child : KeyedSubtree(key: targetKey, child: child);
 }
 
 class _BulbButton extends StatelessWidget {

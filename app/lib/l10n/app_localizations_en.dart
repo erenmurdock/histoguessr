@@ -2749,4 +2749,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameOverStoryHide => 'Hide story';
+
+  @override
+  String get tourHelpButton => 'How to play?';
+
+  @override
+  String tourStepOf(int current, int total) {
+    return 'Step $current/$total';
+  }
+
+  @override
+  String tourStepSemantic(int current, int total, String title, String body) {
+    return 'Step $current/$total: $title. $body';
+  }
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourSkip => 'Skip tour';
+
+  @override
+  String get tourStart => 'Start';
+
+  @override
+  String get tourStep1Title => 'Look closely at the photo';
+
+  @override
+  String get tourStep1Body =>
+      'Clothes, vehicles and buildings are clues to the year and the place.';
+
+  @override
+  String get tourStep2Title => 'Mark the place on the map';
+
+  @override
+  String get tourStep2Body =>
+      'Tap or click the map to drop a pin where the photo was taken.';
+
+  @override
+  String get tourStep3Title => 'Pick the year';
+
+  @override
+  String get tourStep3Body =>
+      'Set the year with the slider or the buttons. BC years work too.';
+
+  @override
+  String get tourStep4Title => 'Send your guess';
+
+  @override
+  String get tourStep4Body =>
+      'The closer you are in year and place, the more points you get.';
 }
