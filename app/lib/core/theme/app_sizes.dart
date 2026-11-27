@@ -176,4 +176,15 @@ abstract final class AppSizes {
     if (width < breakpointMedium) return ScreenSize.medium;
     return ScreenSize.expanded;
   }
+
+  // ---- first-game tour (A11.0b) -------------------------------------------
+
+  /// Widest the tour card gets.
+  static const double tourCardMaxWidth = 360;
+
+  /// Space between the highlighted widget and the spotlight's edge.
+  static const double tourSpotlightPadding = 8;
+
+  /// Diameter of the "How to play?" button's attention dot.
+  static const double tourHelpDot = 10;
 }

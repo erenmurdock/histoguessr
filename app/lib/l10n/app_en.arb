@@ -1480,5 +1480,34 @@
   "resultStoryClose": "Close",
   "resultStorySource": "Source",
   "gameOverStoryShow": "Show story",
-  "gameOverStoryHide": "Hide story"
+  "gameOverStoryHide": "Hide story",
+  "tourHelpButton": "How to play?",
+  "tourStepOf": "Step {current}/{total}",
+  "@tourStepOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "tourStepSemantic": "Step {current}/{total}: {title}. {body}",
+  "@tourStepSemantic": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"},
+      "title": {"type": "String"},
+      "body": {"type": "String"}
+    }
+  },
+  "tourNext": "Next",
+  "tourBack": "Back",
+  "tourSkip": "Skip tour",
+  "tourStart": "Start",
+  "tourStep1Title": "Look closely at the photo",
+  "tourStep1Body": "Clothes, vehicles and buildings are clues to the year and the place.",
+  "tourStep2Title": "Mark the place on the map",
+  "tourStep2Body": "Tap or click the map to drop a pin where the photo was taken.",
+  "tourStep3Title": "Pick the year",
+  "tourStep3Body": "Set the year with the slider or the buttons. BC years work too.",
+  "tourStep4Title": "Send your guess",
+  "tourStep4Body": "The closer you are in year and place, the more points you get."
 }

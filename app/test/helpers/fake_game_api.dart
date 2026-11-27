@@ -17,6 +17,26 @@ import 'package:histoguessr/core/map/geo_point.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/storage/image_url_builder.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/onboarding/onboarding_controller.dart';
+import 'package:histoguessr/features/onboarding/onboarding_storage.dart';
+
+/// In-memory tour flag (A11.0b). Tests default to "seen" so the tour never
+/// appears unasked (goldens and old tests unchanged).
+class FakeOnboardingStorage implements OnboardingStorage {
+  FakeOnboardingStorage({this.seen = true});
+
+  bool seen;
+  int writes = 0;
+
+  @override
+  Future<bool> isSeen() async => seen;
+
+  @override
+  Future<void> markSeen() async {
+    seen = true;
+    writes++;
+  }
+}
 
 const String fakeKey = '0123456789abcdef0123456789abcdef.webp';
 
@@ -805,8 +825,14 @@ List<Override> guessOverrides({
 
   /// false: `sessionProvider` runs for real (on a test-supplied gateway).
   bool fakeSession = true,
+
+  /// Tour flag store; default: already seen.
+  OnboardingStorage? onboarding,
 }) => [
   gameApiProvider.overrideWithValue(api),
+  onboardingStorageProvider.overrideWithValue(
+    onboarding ?? FakeOnboardingStorage(),
+  ),
   placeLookupRetriesProvider.overrideWithValue(placeRetries),
   clockProvider.overrideWithValue(clock.call),
   if (ticker != null) tickSchedulerProvider.overrideWithValue(ticker.scheduler),

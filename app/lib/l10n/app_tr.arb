@@ -1494,5 +1494,34 @@
   "resultStoryClose": "Kapat",
   "resultStorySource": "Kaynak",
   "gameOverStoryShow": "Hikâyeyi göster",
-  "gameOverStoryHide": "Hikâyeyi gizle"
+  "gameOverStoryHide": "Hikâyeyi gizle",
+  "tourHelpButton": "Nasıl oynanır?",
+  "tourStepOf": "Adım {current}/{total}",
+  "@tourStepOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "tourStepSemantic": "Adım {current}/{total}: {title}. {body}",
+  "@tourStepSemantic": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "total": {"type": "int"},
+      "title": {"type": "String"},
+      "body": {"type": "String"}
+    }
+  },
+  "tourNext": "İleri",
+  "tourBack": "Geri",
+  "tourSkip": "Turu atla",
+  "tourStart": "Başla",
+  "tourStep1Title": "Fotoğrafa iyi bak",
+  "tourStep1Body": "Kıyafetler, araçlar ve binalar yıl ve yer için ipucu verir.",
+  "tourStep2Title": "Yeri haritada işaretle",
+  "tourStep2Body": "Fotoğrafın çekildiği yere haritada dokunarak ya da tıklayarak iğne bırak.",
+  "tourStep3Title": "Yılı seç",
+  "tourStep3Body": "Kaydırıcıyla ya da düğmelerle yılı ayarla. MÖ yıllar da mümkün.",
+  "tourStep4Title": "Tahminini gönder",
+  "tourStep4Body": "Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın."
 }

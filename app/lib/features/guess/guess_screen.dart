@@ -35,6 +35,7 @@ import '../../core/widgets/mobile_top_bar.dart';
 import '../../core/widgets/round_progress_dots.dart';
 import '../../core/widgets/round_result_cards.dart';
 import '../../core/widgets/story_card.dart';
+import '../../core/widgets/tour_help_button.dart';
 import '../../core/widgets/where_card.dart';
 import '../../core/widgets/where_map_box.dart';
 import '../../core/widgets/year_slider_card.dart';
@@ -47,6 +48,9 @@ import '../../l10n/story_labels_l10n.dart';
 import '../../l10n/where_card_labels_l10n.dart';
 import '../../l10n/year_slider_labels_l10n.dart';
 import '../../l10n/zoomable_photo_labels_l10n.dart';
+import '../onboarding/onboarding_controller.dart';
+import '../onboarding/onboarding_steps.dart';
+import '../onboarding/onboarding_tour.dart';
 import '../game_over/game_over_view.dart';
 import '../game_over/open_story_source.dart';
 import 'guess_controller.dart';
@@ -119,6 +123,15 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   NavigatorState? _sheetNavigator;
   bool _sheetReadOnly = false;
 
+  // First-game tour (A11.0b): a visual layer only, it never touches the game
+  // controller. The keys mark the real widgets the steps point at.
+  bool _tourOpen = false;
+  bool _tourAutoDecided = false;
+  final GlobalKey _tourPhotoKey = GlobalKey(debugLabel: 'tour-photo');
+  final GlobalKey _tourYearKey = GlobalKey(debugLabel: 'tour-year');
+  final GlobalKey _tourSubmitKey = GlobalKey(debugLabel: 'tour-submit');
+  final FocusNode _helpFocus = FocusNode(debugLabel: 'tour-help');
+
   GuessController get _controller =>
       ref.read(guessControllerProvider(widget.gameId).notifier);
 
@@ -130,6 +143,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     _resultAnim.controller
       ..addListener(_pushResultProgress)
       ..addStatusListener(_onResultStatus);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAutoOpenTour());
   }
 
   @override
@@ -138,6 +152,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     _resultAnim.dispose();
     _nextFocus.dispose();
     _expandFocus.dispose();
+    _helpFocus.dispose();
     _closeHintsSheet();
     super.dispose();
   }
@@ -239,6 +254,96 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     }
   }
 
+  // ---- first-game tour (A11.0b) ---------------------------------------------
+
+  /// Opens the tour by itself once, when the flag says it was never seen and
+  /// the round has no time limit. A timed round (the Daily, a timed Free Play)
+  /// keeps running on the server while the tour is open, so there it only
+  /// highlights the "How to play?" button; nothing is written then.
+  void _maybeAutoOpenTour() {
+    if (!mounted || _tourOpen || _tourAutoDecided) return;
+    final seen = ref.read(onboardingSeenProvider);
+    final s = _state;
+    if (seen == null || s.phase != GuessPhase.playing || s.round == null) {
+      return; // not decidable yet
+    }
+    _tourAutoDecided = true;
+    if (!seen && s.round!.deadlineAt == null) setState(() => _tourOpen = true);
+  }
+
+  void _openTour() {
+    if (_tourOpen || _state.phase != GuessPhase.playing) return;
+    setState(() => _tourOpen = true);
+  }
+
+  /// Skip, Start, Esc or the round moving on: the tour counts as seen.
+  void _closeTour() {
+    if (!_tourOpen) return;
+    setState(() => _tourOpen = false);
+    unawaited(ref.read(onboardingSeenProvider.notifier).markSeen());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _helpFocus.requestFocus();
+    });
+  }
+
+  /// "How to play?" button (guessing only); pulses while the tour is unseen.
+  Widget? _helpButton(
+    AppLocalizations l,
+    GuessState s, {
+    bool compact = false,
+  }) {
+    if (s.round == null ||
+        (s.phase != GuessPhase.playing && s.phase != GuessPhase.submitting)) {
+      return null;
+    }
+    return TourHelpButton(
+      label: l.tourHelpButton,
+      onPressed: _openTour,
+      focusNode: _helpFocus,
+      compactHeight: compact,
+      highlight: ref.watch(onboardingSeenProvider) == false && !_tourOpen,
+    );
+  }
+
+  /// The page with the tour layer on top. The page keeps its place in the
+  /// Stack, so the map's platform view is never rebuilt when the tour opens.
+  Widget _withTour(AppLocalizations l, Widget page) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        page,
+        if (_tourOpen)
+          Positioned.fill(
+            child: OnboardingTourOverlay(
+              steps: [
+                TourStep(
+                  target: _tourPhotoKey,
+                  title: l.tourStep1Title,
+                  body: l.tourStep1Body,
+                ),
+                TourStep(
+                  target: _mapKey,
+                  title: l.tourStep2Title,
+                  body: l.tourStep2Body,
+                ),
+                TourStep(
+                  target: _tourYearKey,
+                  title: l.tourStep3Title,
+                  body: l.tourStep3Body,
+                ),
+                TourStep(
+                  target: _tourSubmitKey,
+                  title: l.tourStep4Title,
+                  body: l.tourStep4Body,
+                ),
+              ],
+              onClose: _closeTour,
+            ),
+          ),
+      ],
+    );
+  }
+
   /// The enlarged map can be open while guessing and in the round result.
   bool _mapPhase(GuessState s) =>
       s.phase == GuessPhase.playing || s.phase == GuessPhase.result;
@@ -282,6 +387,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
         _mapController.savedCamera = null;
       }
+      if (_tourOpen && next.phase != GuessPhase.playing) _closeTour();
+      _maybeAutoOpenTour();
       // A new round opens on the game's region (or the world), not where the
       // previous round's map was left (the one map instance lives on).
       if (newRound) _mapController.resetCamera();
@@ -292,6 +399,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         _onResultLeft();
       }
     });
+    ref.listen(onboardingSeenProvider, (_, _) => _maybeAutoOpenTour());
     // Phones and small tablets (and phones held sideways): the mobile play
     // screens (A9.1a). Loading, failure and the game-over view keep the
     // regular page below.
@@ -301,7 +409,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         (s.phase == GuessPhase.playing ||
             s.phase == GuessPhase.submitting ||
             s.phase == GuessPhase.result)) {
-      return _mobileScaffold(context, l, lang, s, form);
+      return _withTour(l, _mobileScaffold(context, l, lang, s, form));
     }
 
     // Same side padding as AppHeader on a phone-width screen.
@@ -324,51 +432,54 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
                 layoutPhase,
               ));
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(l, lang, s, dense: wide && density.isTight),
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                LayoutBuilder(
-                  builder: (context, viewport) {
-                    _layout = GuessLayout.forWindow(
-                      windowHeight: MediaQuery.sizeOf(context).height,
-                      bodyHeight: viewport.maxHeight,
-                      wide: wide,
-                      phase: layoutPhase,
-                      hasHints: false,
-                      force: density,
-                    );
-                    return SingleChildScrollView(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: AppSizes.maxContentWidth,
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              sidePadding,
-                              _layout.topPadding,
-                              sidePadding,
-                              _layout.bottomPadding,
+    return _withTour(
+      l,
+      Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _header(l, lang, s, dense: wide && density.isTight),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  LayoutBuilder(
+                    builder: (context, viewport) {
+                      _layout = GuessLayout.forWindow(
+                        windowHeight: MediaQuery.sizeOf(context).height,
+                        bodyHeight: viewport.maxHeight,
+                        wide: wide,
+                        phase: layoutPhase,
+                        hasHints: false,
+                        force: density,
+                      );
+                      return SingleChildScrollView(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppSizes.maxContentWidth,
                             ),
-                            child: _body(context, l, lang, s),
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                sidePadding,
+                                _layout.topPadding,
+                                sidePadding,
+                                _layout.bottomPadding,
+                              ),
+                              child: _body(context, l, lang, s),
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
-                ),
-              ],
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -470,6 +581,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               ),
             ),
         ],
+        ?_helpButton(l, s, compact: true),
         // Sign-in only on the game-over page (never while playing).
         if (s.phase == GuessPhase.finished) const AuthHeaderAction(),
       ],
@@ -741,23 +853,26 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             return Stack(
               clipBehavior: Clip.none,
               children: [
-                ZoomablePhoto(
-                  key: ValueKey('photo-${round.roundId}'),
-                  image: ref.watch(guessImageProviderProvider)(
-                    round.image.urlFor(urls),
-                  ),
-                  labels: l.zoomablePhotoLabels,
-                  semanticLabel: _layout.density.isTight && result == null
-                      ? '${l.guessPhotoSemantic}. ${l.guessPhotoTip}'
-                      : l.guessPhotoSemantic,
-                  controlsAtLeft: wideOpen && result == null,
-                  controlsAtTop: result != null,
-                  caption: result == null
-                      ? null
-                      : _answerCaption(l, lang, result),
-                  topLeft: ImageKindBadge(
-                    kind: real ? ImageKind.real : ImageKind.ai,
-                    label: real ? l.guessKindReal : l.guessKindAi,
+                KeyedSubtree(
+                  key: _tourPhotoKey,
+                  child: ZoomablePhoto(
+                    key: ValueKey('photo-${round.roundId}'),
+                    image: ref.watch(guessImageProviderProvider)(
+                      round.image.urlFor(urls),
+                    ),
+                    labels: l.zoomablePhotoLabels,
+                    semanticLabel: _layout.density.isTight && result == null
+                        ? '${l.guessPhotoSemantic}. ${l.guessPhotoTip}'
+                        : l.guessPhotoSemantic,
+                    controlsAtLeft: wideOpen && result == null,
+                    controlsAtTop: result != null,
+                    caption: result == null
+                        ? null
+                        : _answerCaption(l, lang, result),
+                    topLeft: ImageKindBadge(
+                      kind: real ? ImageKind.real : ImageKind.ai,
+                      label: real ? l.guessKindReal : l.guessKindAi,
+                    ),
                   ),
                 ),
                 if (wideOpen)
@@ -882,13 +997,16 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        YearSliderCard(
-          year: s.year,
-          maxYear: clock().year,
-          onChanged: _controller.setYear,
-          labels: l.yearSliderLabels,
-          density: cardDensity,
-          showSteps: !ultra,
+        KeyedSubtree(
+          key: _tourYearKey,
+          child: YearSliderCard(
+            year: s.year,
+            maxYear: clock().year,
+            onChanged: _controller.setYear,
+            labels: l.yearSliderLabels,
+            density: cardDensity,
+            showSteps: !ultra,
+          ),
         ),
         gap,
         WhereCard(
@@ -925,12 +1043,15 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               const SizedBox(width: AppSpacing.s10),
             ],
             Expanded(
-              child: AppButton(
-                label: submitting ? l.guessSubmitting : l.guessSubmit,
-                size: buttonSize,
-                fullWidth: true,
-                trailingIcon: LucideIcons.arrowRight,
-                onPressed: s.canSubmit ? () => _controller.submit() : null,
+              child: KeyedSubtree(
+                key: _tourSubmitKey,
+                child: AppButton(
+                  label: submitting ? l.guessSubmitting : l.guessSubmit,
+                  size: buttonSize,
+                  fullWidth: true,
+                  trailingIcon: LucideIcons.arrowRight,
+                  onPressed: s.canSubmit ? () => _controller.submit() : null,
+                ),
               ),
             ),
           ],

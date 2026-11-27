@@ -12,6 +12,7 @@ import '../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../helpers/tap_target_audit.dart';
 import 'admin/admin_test_env.dart';
 import 'game_over/game_over_test_env.dart';
+import 'guess/guess_test_app.dart';
 import 'login/login_test_env.dart';
 import 'play_setup/play_setup_test_env.dart';
 
@@ -289,6 +290,49 @@ void main() {
         () => env.settleMore(tester),
       );
     });
+  });
+
+  group('first-game tour (A11.0b)', () {
+    for (final entry in _sizes.entries) {
+      for (final step in [0, 1, 2, 3]) {
+        testWidgets('${entry.key}, step ${step + 1}', (tester) async {
+          final handle = tester.ensureSemantics();
+          final env = GuessTestEnv(
+            onboarding: FakeOnboardingStorage(seen: false),
+          );
+          env.api.startRounds.add(makeStart(makeRound(), game: makeGame()));
+          await env.pump(tester, size: entry.value);
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 50));
+          }
+          for (var i = 0; i < step; i++) {
+            await tester.tap(find.byKey(const ValueKey('tour-next')));
+            for (var j = 0; j < 4; j++) {
+              await tester.pump(const Duration(milliseconds: 50));
+            }
+          }
+          expect(find.byKey(const ValueKey('tour-card')), findsOneWidget);
+          await _audit(tester);
+          // The card stays inside the window.
+          final rect = tester.getRect(find.byKey(const ValueKey('tour-card')));
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(entry.value.width));
+          expect(rect.top, greaterThanOrEqualTo(0));
+          expect(rect.bottom, lessThanOrEqualTo(entry.value.height));
+          handle.dispose();
+        });
+      }
+      testWidgets('${entry.key}, the help button is a 44 px target', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final env = GuessTestEnv();
+        env.api.startRounds.add(makeStart(makeRound(), game: makeGame()));
+        await env.pump(tester, size: entry.value);
+        await _audit(tester);
+        handle.dispose();
+      });
+    }
   });
 
   group('the audit itself', () {

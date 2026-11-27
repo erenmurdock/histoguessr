@@ -55,6 +55,8 @@ class MobileGuessView extends StatefulWidget {
     this.hintCount = 0,
     this.actionError,
     this.initialTab = 0,
+    this.tourYearKey,
+    this.tourSubmitKey,
   });
 
   final MobileTopBar topBar;
@@ -86,6 +88,10 @@ class MobileGuessView extends StatefulWidget {
   /// Inline error text of the last action.
   final String? actionError;
   final int initialTab;
+
+  /// Targets of the first-game tour (A11.0b); null = not tracked.
+  final GlobalKey? tourYearKey;
+  final GlobalKey? tourSubmitKey;
 
   @override
   State<MobileGuessView> createState() => _MobileGuessViewState();
@@ -119,13 +125,16 @@ class _MobileGuessViewState extends State<MobileGuessView> {
             Offstage(
               offstage: _tab != 0,
               child: SingleChildScrollView(
-                child: YearSliderCard(
-                  year: widget.year,
-                  maxYear: widget.maxYear,
-                  onChanged: widget.onYearChanged,
-                  labels: widget.yearLabels,
-                  mobile: true,
-                  mobileDense: dense,
+                child: _targeted(
+                  widget.tourYearKey,
+                  YearSliderCard(
+                    year: widget.year,
+                    maxYear: widget.maxYear,
+                    onChanged: widget.onYearChanged,
+                    labels: widget.yearLabels,
+                    mobile: true,
+                    mobileDense: dense,
+                  ),
                 ),
               ),
             ),
@@ -154,6 +163,9 @@ class _MobileGuessViewState extends State<MobileGuessView> {
     );
   }
 
+  static Widget _targeted(GlobalKey? key, Widget child) =>
+      key == null ? child : KeyedSubtree(key: key, child: child);
+
   Widget _error() => widget.actionError == null
       ? const SizedBox.shrink()
       : Padding(
@@ -173,6 +185,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
   Widget _actions({double top = AppSpacing.s12}) => MobileActionBar(
     primaryLabel: widget.submitLabel,
     onPrimary: widget.onSubmit,
+    primaryTargetKey: widget.tourSubmitKey,
     hintsLabel: widget.hintsLabel,
     onHints: widget.onHints,
     hintCount: widget.hintCount,

@@ -2731,4 +2731,57 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gameOverStoryHide => 'Hikâyeyi gizle';
+
+  @override
+  String get tourHelpButton => 'Nasıl oynanır?';
+
+  @override
+  String tourStepOf(int current, int total) {
+    return 'Adım $current/$total';
+  }
+
+  @override
+  String tourStepSemantic(int current, int total, String title, String body) {
+    return 'Adım $current/$total: $title. $body';
+  }
+
+  @override
+  String get tourNext => 'İleri';
+
+  @override
+  String get tourBack => 'Geri';
+
+  @override
+  String get tourSkip => 'Turu atla';
+
+  @override
+  String get tourStart => 'Başla';
+
+  @override
+  String get tourStep1Title => 'Fotoğrafa iyi bak';
+
+  @override
+  String get tourStep1Body =>
+      'Kıyafetler, araçlar ve binalar yıl ve yer için ipucu verir.';
+
+  @override
+  String get tourStep2Title => 'Yeri haritada işaretle';
+
+  @override
+  String get tourStep2Body =>
+      'Fotoğrafın çekildiği yere haritada dokunarak ya da tıklayarak iğne bırak.';
+
+  @override
+  String get tourStep3Title => 'Yılı seç';
+
+  @override
+  String get tourStep3Body =>
+      'Kaydırıcıyla ya da düğmelerle yılı ayarla. MÖ yıllar da mümkün.';
+
+  @override
+  String get tourStep4Title => 'Tahminini gönder';
+
+  @override
+  String get tourStep4Body =>
+      'Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın.';
 }
