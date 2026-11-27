@@ -80,6 +80,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/map/style.json
+    # A11.0a avatars (WebP, built by tools/make_avatars.py)
+    - assets/avatars/
   generate: true
 
   fonts:

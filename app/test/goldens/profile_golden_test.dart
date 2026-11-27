@@ -29,6 +29,7 @@ void main() {
   testWidgets('profile_filled', (tester) async {
     final e = env();
     await e.open(tester, size: const Size(1440, 1000));
+    await precacheImages(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('profile_filled.png'),
@@ -45,6 +46,7 @@ void main() {
       recent: const [],
     );
     await e.open(tester, size: const Size(1440, 1000));
+    await precacheImages(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('profile_empty.png'),

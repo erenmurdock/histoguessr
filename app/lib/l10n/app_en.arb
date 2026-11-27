@@ -683,14 +683,66 @@
   "profileAvatarSemantic": "Profile picture",
   "profileNoName": "Player",
   "profileSettings": "Settings",
-  "profileDisplayName": "Display name",
-  "profileDisplayNameHint": "Your name",
   "profileSave": "Save",
   "profileSaving": "Saving…",
   "profileSaved": "Saved.",
-  "profileNameTooShort": "It must be at least 2 characters.",
-  "profileNameTooLong": "It can be at most 30 characters.",
-  "profileNameControl": "Control characters are not allowed.",
+  "identitySetupTitle": "Choose your nickname and avatar",
+  "identitySetupBody": "Other players will see you with this name and avatar. Keep the suggestion or change it; you can update both on your profile at any time.",
+  "identitySetupContinue": "Continue",
+  "identitySaving": "Saving…",
+  "identitySectionTitle": "Nickname and avatar",
+  "identityAvatarLabel": "Avatar",
+  "identityAvatarItem": "Avatar {number} of {total}",
+  "@identityAvatarItem": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "identityAvatarPreview": "Selected avatar {number}",
+  "@identityAvatarPreview": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "identityNicknameLabel": "Nickname",
+  "identityNicknameHint": "e.g. Explorer Ada",
+  "identityNicknameRules": "3–20 characters; letters, digits, spaces and _ . - are allowed.",
+  "identityChecking": "Checking…",
+  "identityAvailable": "This name is available.",
+  "identityNameTooShort": "It must be at least 3 characters.",
+  "identityNameTooLong": "It can be at most 20 characters.",
+  "identityNameBadCharacter": "Only letters, digits, spaces and _ . - are allowed.",
+  "identityNameNoLetter": "It must contain at least one letter.",
+  "identityChangesLeft": "{count, plural, =0{You have no nickname changes left for now.} =1{You can change your nickname 1 more time within 30 days.} other{You can change your nickname {count} more times within 30 days.}}",
+  "@identityChangesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "identityNextChange": "You can change your nickname again after {date}. You can change your avatar at any time.",
+  "@identityNextChange": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "identityPublicNote": "Your nickname and avatar may be visible to other players; your e-mail address is not.",
+  "errorNicknameInvalid": "A nickname has 3–20 characters; letters, digits, spaces and _ . - are allowed.",
+  "errorNicknameReserved": "This name cannot be used. Try another one.",
+  "errorNicknameTaken": "Another player already has this name. Try another one.",
+  "errorNicknameRateLimited": "You can change your nickname at most 3 times in 30 days.",
+  "errorNicknameCheckLimited": "You checked too often. Wait a little and try again.",
+  "errorAvatarInvalid": "This avatar cannot be chosen.",
   "profileLanguage": "Language",
   "profileLanguageTr": "Türkçe",
   "profileLanguageEn": "English",
@@ -862,7 +914,19 @@
   "adminPagePrev": "Previous",
   "adminPageNext": "Next",
   "adminPageRange": "{from}–{to} of {total}",
-  "@adminPageRange": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}, "total": {"type": "int"}}},
+  "@adminPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adminStatPublished": "Published / target",
   "adminStatReview": "In review",
   "adminStatDraft": "Draft",
@@ -908,7 +972,13 @@
   "adminMfaErrorUnknown": "The verification could not be completed. Try again in a moment.",
   "adminMfaSetupFailed": "Setup could not be started.",
   "adminMfaLocked": "You can try again in {seconds} s",
-  "@adminMfaLocked": {"placeholders": {"seconds": {"type": "int"}}},
+  "@adminMfaLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "guessMobileTabWhen": "When?",
   "guessMobileTabWhere": "Where?",
   "guessMobileTabsSemantic": "Guess tabs",
@@ -1011,11 +1081,29 @@
   "adminFormCheckPassed": "Passed",
   "adminFormCheckFailed": "Not passed",
   "adminFormCheckSize": "Size: {width} × {height} px",
-  "@adminFormCheckSize": {"placeholders": {"width": {"type": "int"}, "height": {"type": "int"}}},
+  "@adminFormCheckSize": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormCheckFormat": "WebP; EXIF, location and colour profile removed",
   "adminFormCheckThumb": "Thumbnail (480 px) ready",
   "adminFormCheckBytes": "File size: full {full}, thumbnail {thumb}",
-  "@adminFormCheckBytes": {"placeholders": {"full": {"type": "String"}, "thumb": {"type": "String"}}},
+  "@adminFormCheckBytes": {
+    "placeholders": {
+      "full": {
+        "type": "String"
+      },
+      "thumb": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormCheckDraftMin": "Long side at least 1000 px for a draft",
   "adminFormCheckPublishMin": "Long side at least 1600 px to publish",
   "adminFormCoreLocked": "To change this, archive it and add a new one.",
@@ -1064,7 +1152,13 @@
   "adminFormStatusChanged": "Status updated.",
   "adminFormStatusChanging": "Updating…",
   "adminFormCheckRatio": "Cropped to the 3:2 game frame: about {percent}% of the image is visible",
-  "@adminFormCheckRatio": {"placeholders": {"percent": {"type": "int"}}},
+  "@adminFormCheckRatio": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormCheckRatioOk": "Ratio fits the game frame (3:2)",
   "adminFormIssueTitleRequired": "The title cannot be empty.",
   "adminFormIssueTitleTooLong": "The title can have at most 200 characters.",
@@ -1084,7 +1178,13 @@
   "adminFormFieldLng": "Longitude",
   "adminFormFieldRadius": "Accepted radius (km)",
   "adminFormRadiusTitle": "Accepted radius: {km} km",
-  "@adminFormRadiusTitle": {"placeholders": {"km": {"type": "String"}}},
+  "@adminFormRadiusTitle": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormRadiusSlider": "Accepted radius slider (1–100 km)",
   "adminFormRadiusHelp": "Guesses inside this radius get full points. 1 km suits a town square, 50 km a vague rural scene.",
   "adminFormShownTexts": "Texts shown to the player",
@@ -1101,7 +1201,13 @@
   "adminFormIssueRadiusRange": "The radius must be above 0 and at most 5000 km.",
   "adminFormIssueAnswerRequired": "This field is required.",
   "adminFormAnswerMissing": "The answer is not saved yet; the draft fields are. Missing: {parts}.",
-  "@adminFormAnswerMissing": {"placeholders": {"parts": {"type": "String"}}},
+  "@adminFormAnswerMissing": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormFieldAiModel": "Model",
   "adminFormFieldAiDate": "Generation date",
   "adminFormFieldAiDateHelp": "As YYYY-MM-DD (e.g. 2026-03-14); earliest 2000-01-01.",
@@ -1113,7 +1219,13 @@
   "adminFormSectionHints": "Hint cards",
   "adminFormHintsNote": "Shown on the result screen",
   "adminFormHintCard": "Hint {n}",
-  "@adminFormHintCard": {"placeholders": {"n": {"type": "int"}}},
+  "@adminFormHintCard": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormHintTitleTr": "Title (TR)",
   "adminFormHintTitleEn": "Title (EN)",
   "adminFormHintBodyTr": "Text (TR)",
@@ -1128,9 +1240,21 @@
   "adminFormFieldTag": "New tag",
   "adminFormTagAdd": "Add",
   "adminFormTagRemove": "Remove the tag {tag}",
-  "@adminFormTagRemove": {"placeholders": {"tag": {"type": "String"}}},
+  "@adminFormTagRemove": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
   "adminFormTagsCount": "{n} / 10 tags",
-  "@adminFormTagsCount": {"placeholders": {"n": {"type": "int"}}},
+  "@adminFormTagsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormTagIssueEmpty": "Type letters or digits for the tag.",
   "adminFormTagIssueLength": "A tag must be 2–32 characters.",
   "adminFormTagIssueDuplicate": "This tag is already added.",
@@ -1143,7 +1267,13 @@
   "adminFormIssueTagsTooMany": "At most 10 tags.",
   "adminFormIssueLicenseNotAllowed": "This licence is not accepted (Public Domain, CC0, CC BY, CC BY-SA).",
   "adminFormAnswerInvalid": "The answer was not saved: {parts} invalid.",
-  "@adminFormAnswerInvalid": {"placeholders": {"parts": {"type": "String"}}},
+  "@adminFormAnswerInvalid": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkOpen": "Bulk import",
   "adminBulkTitle": "Bulk import",
   "adminBulkBreadcrumb": "Bulk import",
@@ -1155,9 +1285,21 @@
   "adminBulkPickFiles": "Choose images",
   "adminBulkTemplate": "Download blank CSV template",
   "adminBulkCsvChosen": "CSV: {name}",
-  "@adminBulkCsvChosen": {"placeholders": {"name": {"type": "String"}}},
+  "@adminBulkCsvChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkFilesChosen": "{count, plural, =0{No images chosen} =1{1 image chosen} other{{count} images chosen}}",
-  "@adminBulkFilesChosen": {"placeholders": {"count": {"type": "int"}}},
+  "@adminBulkFilesChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkMeasuring": "Reading image sizes…",
   "adminBulkPoolLoading": "Scanning the pool for duplicates…",
   "adminBulkPoolPartial": "The pool was only partly scanned (first 5,000 records); the duplicate check may miss some.",
@@ -1172,11 +1314,38 @@
   "adminBulkProblemTooManyFiles": "At most 100 images can be chosen; split them into groups.",
   "adminBulkProblemNoRows": "The CSV has no data rows.",
   "adminBulkUnknownColumns": "Unknown columns were ignored: {columns}",
-  "@adminBulkUnknownColumns": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkUnknownColumns": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkUnusedFiles": "{count} chosen images are not named in the CSV: {names}",
-  "@adminBulkUnusedFiles": {"placeholders": {"count": {"type": "int"}, "names": {"type": "String"}}},
+  "@adminBulkUnusedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkSummary": "{ready} ready · {warnings} warnings · {errors} errors",
-  "@adminBulkSummary": {"placeholders": {"ready": {"type": "int"}, "warnings": {"type": "int"}, "errors": {"type": "int"}}},
+  "@adminBulkSummary": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "warnings": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkStatusReady": "Ready",
   "adminBulkStatusWarning": "Warning",
   "adminBulkStatusError": "Error",
@@ -1190,16 +1359,40 @@
   "adminBulkColDetails": "Details",
   "adminBulkSelectAll": "Select all",
   "adminBulkStart": "{count, plural, =1{Add 1 row as a draft} other{Add {count} rows as drafts}}",
-  "@adminBulkStart": {"placeholders": {"count": {"type": "int"}}},
+  "@adminBulkStart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkCancel": "Cancel",
   "adminBulkCancelling": "Stopping… (the current row finishes)",
   "adminBulkReport": "Download report CSV",
   "adminBulkOpenImage": "Open",
   "adminBulkProgressLabel": "Import progress",
   "adminBulkProgress": "{done} / {total}",
-  "@adminBulkProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@adminBulkProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkFinished": "{done} added, {failed} failed.",
-  "@adminBulkFinished": {"placeholders": {"done": {"type": "int"}, "failed": {"type": "int"}}},
+  "@adminBulkFinished": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "adminBulkStopLimit": "The upload limit is reached (60 per hour). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.",
   "adminBulkStopAuth": "The session or admin verification dropped. Sign in again and continue.",
   "adminBulkOrphan": "The file was uploaded but no record was created (orphan upload).",
@@ -1218,25 +1411,70 @@
   "adminBulkIssueInvalidBoolean": "Must be true or false (or empty).",
   "adminBulkIssueInvalidTag": "Invalid tag (2–32 characters).",
   "adminBulkIssueTooSmall": "Too small ({size}): the long side must be at least 1000 pixels.",
-  "@adminBulkIssueTooSmall": {"placeholders": {"size": {"type": "String"}}},
+  "@adminBulkIssueTooSmall": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueSourceTooLarge": "The file is larger than 50 MB.",
   "adminBulkIssueBelowPublish": "{size}: publishing needs a long side of 1600 pixels.",
-  "@adminBulkIssueBelowPublish": {"placeholders": {"size": {"type": "String"}}},
+  "@adminBulkIssueBelowPublish": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueRatio": "Cropped in the game's 3:2 frame, about {percent}% stays visible.",
-  "@adminBulkIssueRatio": {"placeholders": {"percent": {"type": "String"}}},
+  "@adminBulkIssueRatio": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueSizeUnknown": "The size could not be read; it is checked while uploading.",
   "adminBulkIssueAnswerIncomplete": "The answer is incomplete: only the draft fields are added. Missing: {columns}",
-  "@adminBulkIssueAnswerIncomplete": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueAnswerIncomplete": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueIgnoredAi": "AI fields are ignored on a real photo: {columns}",
-  "@adminBulkIssueIgnoredAi": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueIgnoredAi": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssueIgnoredSource": "Source fields are ignored on an AI image: {columns}",
-  "@adminBulkIssueIgnoredSource": {"placeholders": {"columns": {"type": "String"}}},
+  "@adminBulkIssueIgnoredSource": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
   "adminBulkIssuePoolTitle": "The pool already has this internal title.",
   "adminBulkIssuePoolUrl": "The pool already has this source link.",
   "adminBulkIssueCsvTitle": "This internal title is in another CSV row too.",
   "adminBulkIssueCsvUrl": "This source link is in another CSV row too.",
   "adminBulkColumnLine": "{column}: {text}",
-  "@adminBulkColumnLine": {"placeholders": {"column": {"type": "String"}, "text": {"type": "String"}}},
+  "@adminBulkColumnLine": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "resultStoryTitle": "Story",
   "resultStoryReadMore": "Read more",
   "resultStoryClose": "Close",

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
@@ -343,7 +344,11 @@ void main() {
       await env.open(tester);
       expect(find.text('Giriş yap'), findsNothing);
       expect(find.text('Skorunu kaydetmek için giriş yap'), findsNothing);
-      expect(find.text('A'), findsOneWidget);
+      // A11.0a: the header shows the chosen avatar.
+      expect(
+        tester.widget<AvatarButton>(find.byType(AvatarButton)).avatarId,
+        3,
+      );
     });
 
     testWidgets('no sign-in button while the game is being played', (

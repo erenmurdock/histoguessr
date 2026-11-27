@@ -416,6 +416,25 @@ class LegalPages(unittest.TestCase):
         for basis in ("m. 5/2-c", "m. 5/2-f", "m. 5/2-ç"):
             self.assertIn(basis, kvkk)
 
+    def test_nickname_and_avatar_are_public_but_not_the_email(self):
+        """A11.0a: the nickname / avatar may be shown to other players; the
+        automatic guest name and the change limit match the database."""
+        sentence = "diğer oyunculara açıkça görünebilir; e-posta adresin görünmez"
+        mig = (
+            ROOT / "supabase" / "migrations" / "20261127100000_a11_0a_profile_identity.sql"
+        ).read_text(encoding="utf-8")
+        for slug in ("gizlilik", "kvkk"):
+            with self.subTest(slug=slug):
+                text = visible_text(read_page(slug))
+                self.assertIn(sentence, text)
+                self.assertIn("Kâşif4821", text)
+                self.assertNotIn("görünen ad", text.lower())
+        self.assertIn("'Kâşif' || lpad", mig)
+        kvkk = visible_text(read_page("kvkk"))
+        self.assertIn("30 günde en çok 3 kez", kvkk)
+        self.assertIn("if v_used >= 3 then", mig)
+        self.assertIn("interval '30 days'", mig)
+
     def test_sources_page_matches_the_rules(self):
         text = visible_text(read_page("kaynaklar"))
         for needle in (

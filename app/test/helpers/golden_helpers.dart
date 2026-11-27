@@ -116,3 +116,16 @@ Future<void> expectGolden(
   if (act != null) await act(tester);
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('$name.png'));
 }
+
+/// Decodes every on-screen [Image] (e.g. the A11.0a avatar assets) for real,
+/// outside the fake clock, then repaints: otherwise asset images stay blank
+/// in a golden.
+Future<void> precacheImages(WidgetTester tester) async {
+  final elements = find.byType(Image).evaluate().toList();
+  await tester.runAsync(() async {
+    for (final e in elements) {
+      await precacheImage((e.widget as Image).image, e);
+    }
+  });
+  await tester.pump();
+}

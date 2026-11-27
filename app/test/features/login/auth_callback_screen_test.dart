@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/auth/login_intent_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../helpers/fake_auth_gateway.dart';
+import '../../helpers/fake_game_api.dart';
 import 'login_test_env.dart';
 
 const _converted = AuthSnapshot(
@@ -46,6 +48,52 @@ void main() {
       expect(gw.currentUserId, 'guest-user-0001');
     },
   );
+
+  group('A11.0a nickname setup after sign-in', () {
+    testWidgets('a converted guest without a chosen name goes to the setup, '
+        'carrying the return path', (tester) async {
+      final gw = FakeAuthGateway()..afterExchange = _converted;
+      final env = callbackEnv(gateway: gw);
+      env.api.myProfile = makeMyProfile(
+        displayName: 'Kâşif1234',
+        needsSetup: true,
+      );
+      await seed(LoginIntent.link, '/oyun/abc-1');
+      await env.open(tester);
+      expect(env.path, '/profil/kimlik');
+      expect(env.uri.queryParameters, {'donus': '/oyun/abc-1'});
+      expect(env.uri.toString().contains('SECRET'), isFalse);
+    });
+
+    testWidgets('a new account signing in (no guest) too', (tester) async {
+      final gw = FakeAuthGateway()
+        ..afterExchange = const AuthSnapshot(
+          userId: 'perm-new',
+          isAnonymous: false,
+        );
+      final env = callbackEnv(gateway: gw);
+      env.api.myProfile = makeMyProfile(needsSetup: true);
+      await seed(LoginIntent.signIn, '/gunluk');
+      await env.open(tester);
+      expect(env.path, '/profil/kimlik');
+      expect(env.uri.queryParameters, {'donus': '/gunluk'});
+    });
+
+    testWidgets('a chosen name or a failed read: straight to the page', (
+      tester,
+    ) async {
+      final gw = FakeAuthGateway()
+        ..afterExchange = const AuthSnapshot(
+          userId: 'perm-1',
+          isAnonymous: false,
+        );
+      final env = callbackEnv(gateway: gw);
+      env.api.myProfile = const NetworkError();
+      await seed(LoginIntent.signIn, '/profil');
+      await env.open(tester);
+      expect(env.path, '/profil');
+    });
+  });
 
   testWidgets('a normal sign-in does not sign other sessions out', (
     tester,

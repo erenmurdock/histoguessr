@@ -492,7 +492,7 @@ begin
     where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
       and not exists (select 1 from pg_depend d
                       where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e');
-    v_checks := v_checks || pg_temp.mk('T11.04', 'still exactly 23 public RPCs', v_n = 23, v_n::text);
+    v_checks := v_checks || pg_temp.mk('T11.04', 'exactly 25 public RPCs (A11.0a: + set_profile, check_nickname)', v_n = 25, v_n::text);
 
     -- =======================================================================
     -- T10: audit, one summary row per call, no personal data

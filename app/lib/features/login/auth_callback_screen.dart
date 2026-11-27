@@ -14,6 +14,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/auth_l10n.dart';
+import '../profile_setup/profile_setup_screen.dart';
 import 'login_card.dart';
 
 /// `/giris/donus` (A7.1a): finishes the Google / mail-link redirect exactly
@@ -59,13 +60,32 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
         ref.read(mergeOutcomeProvider.notifier).set(outcome);
       }
       ref.invalidate(sessionProvider);
-      if (mounted) context.replace(_returnTo);
+      final target = await _afterSignIn();
+      if (mounted) context.replace(target);
     } on AuthError catch (e) {
       if (mounted) {
         setState(() => _error = e);
         _cleanUrl();
       }
     }
+  }
+
+  /// A11.0a: a permanent account that has not chosen its nickname yet
+  /// (new account, guest just linked, or an account from before A11.0a)
+  /// goes to the one-time setup step first. A failed read never blocks the
+  /// sign-in (the page guards ask again later).
+  Future<String> _afterSignIn() async {
+    final snap = ref.read(authGatewayProvider).snapshot;
+    if (snap == null || snap.isAnonymous) return _returnTo;
+    try {
+      final row = await ref.read(gameApiProvider).getMyProfile();
+      if (row != null && row.needsSetup) {
+        return profileSetupLocation(_returnTo);
+      }
+    } on Object {
+      // fall through
+    }
+    return _returnTo;
   }
 
   /// The error query (`?error=…&error_description=…`) must not stay in the

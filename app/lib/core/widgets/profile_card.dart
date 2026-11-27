@@ -5,9 +5,11 @@ import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_card.dart';
+import 'avatar_image.dart';
 
-/// Profile header card (A7.3): round initial avatar, the display name in the
-/// display font and the "playing since" line.
+/// Profile header card (A7.3): round avatar (A11.0a: the chosen picture,
+/// the initial when none is known), the display name in the display font
+/// and the "playing since" line.
 class ProfileCard extends StatelessWidget {
   const ProfileCard({
     super.key,
@@ -15,9 +17,13 @@ class ProfileCard extends StatelessWidget {
     required this.name,
     required this.since,
     required this.avatarSemanticLabel,
+    this.avatarId,
   });
 
   final String initial;
+
+  /// The chosen avatar (1-12); null = show [initial].
+  final int? avatarId;
   final String name;
   final String since;
   final String avatarSemanticLabel;
@@ -43,12 +49,20 @@ class ProfileCard extends StatelessWidget {
                   color: AppColors.accent,
                 ),
               ),
-              child: Text(
-                initial,
-                style: AppTextStyles.title1.copyWith(
-                  color: AppColors.accentLight,
-                ),
-              ),
+              padding: avatarId == null
+                  ? null
+                  : const EdgeInsets.all(AppSizes.borderWidth),
+              child: avatarId == null
+                  ? Text(
+                      initial,
+                      style: AppTextStyles.title1.copyWith(
+                        color: AppColors.accentLight,
+                      ),
+                    )
+                  : AvatarImage(
+                      avatarId: avatarId,
+                      size: AppSizes.profileAvatar - 2 * AppSizes.borderWidth,
+                    ),
             ),
           ),
           const SizedBox(width: AppSpacing.s16),

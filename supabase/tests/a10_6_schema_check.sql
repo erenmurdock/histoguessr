@@ -126,11 +126,11 @@ checks(section, item, ok, info) as (
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p')
   union all
-  select '08 public', 'exactly 23 public functions executable by authenticated',
+  select '08 public', 'exactly 25 public functions executable by authenticated (A11.0a: + set_profile, check_nickname)',
          (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d
-                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 23,
+                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 25,
          (select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d

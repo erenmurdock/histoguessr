@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
+import 'avatar_image.dart';
 import 'interactive_surface.dart';
 
+/// The account button of the header: the chosen avatar picture (A11.0a),
+/// or the initials while none is known.
 class AvatarButton extends StatelessWidget {
   const AvatarButton({
     super.key,
@@ -12,9 +15,13 @@ class AvatarButton extends StatelessWidget {
     required this.semanticLabel,
     required this.onTap,
     this.active = false,
+    this.avatarId,
   });
 
   final String initials;
+
+  /// 1-12; null = show [initials].
+  final int? avatarId;
   final String semanticLabel;
   final VoidCallback? onTap;
   final bool active;
@@ -41,14 +48,22 @@ class AvatarButton extends StatelessWidget {
                   : AppColors.borderStrong,
             ),
           ),
-          child: Text(
-            initials,
-            maxLines: 1,
-            style: AppTextStyles.button.copyWith(
-              fontSize: 15,
-              color: active ? AppColors.onAccent : AppColors.accentLight,
-            ),
-          ),
+          padding: avatarId == null
+              ? null
+              : const EdgeInsets.all(AppSizes.focusRingGap),
+          child: avatarId == null
+              ? Text(
+                  initials,
+                  maxLines: 1,
+                  style: AppTextStyles.button.copyWith(
+                    fontSize: 15,
+                    color: active ? AppColors.onAccent : AppColors.accentLight,
+                  ),
+                )
+              : AvatarImage(
+                  avatarId: avatarId,
+                  size: AppSizes.minTouchTarget - 2 * AppSizes.focusRingGap,
+                ),
         );
       },
     );

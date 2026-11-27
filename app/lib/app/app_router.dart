@@ -14,6 +14,8 @@ import '../features/login/auth_callback_screen.dart';
 import '../features/login/login_screen.dart';
 import '../features/play_setup/play_setup_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/profile_setup/nickname_setup_guard.dart';
+import '../features/profile_setup/profile_setup_screen.dart';
 import 'session_gate.dart';
 import 'supabase_gate.dart';
 
@@ -33,6 +35,10 @@ abstract final class AppRoutes {
 
   /// Profile page (A7.3, permanent accounts only).
   static const String profile = '/profil';
+
+  /// One-time nickname + avatar step (A11.0a; `?donus=` = return path).
+  /// Never a return path itself.
+  static const String profileSetup = '/profil/kimlik';
 
   /// Admin panel (A8.1b): the image pool, and its MFA (TOTP) step.
   static const String admin = '/admin';
@@ -71,17 +77,40 @@ GoRouter buildRouter({
         : null,
     routes: [
       GoRoute(path: AppRoutes.home, builder: (context, state) => home(context)),
+      // A11.0a: these three send a permanent account without a chosen
+      // nickname to the one-time setup step first.
       GoRoute(
         path: AppRoutes.daily,
-        builder: (context, state) => guarded(const DailyScreen()),
+        builder: (context, state) => guarded(
+          const NicknameSetupGuard(
+            location: AppRoutes.daily,
+            child: DailyScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.play,
-        builder: (context, state) => guarded(const PlaySetupScreen()),
+        builder: (context, state) => guarded(
+          const NicknameSetupGuard(
+            location: AppRoutes.play,
+            child: PlaySetupScreen(),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.profile,
-        builder: (context, state) => guarded(const ProfileScreen()),
+        builder: (context, state) => guarded(
+          const NicknameSetupGuard(
+            location: AppRoutes.profile,
+            child: ProfileScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profileSetup,
+        builder: (context, state) => guarded(
+          ProfileSetupScreen(returnTo: state.uri.queryParameters['donus']),
+        ),
       ),
       GoRoute(
         path: AppRoutes.admin,

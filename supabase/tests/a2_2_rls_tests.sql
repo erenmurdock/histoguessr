@@ -264,12 +264,13 @@ begin
        $t$select user_id from public.profiles$t$, 'rows:1'),
       (51, 'A cannot see B''s profile', 'A',
        $t$select user_id from public.profiles where user_id = {B}$t$, 'rows:0'),
-      (52, 'A updates their own display_name', 'A',
-       $t$update public.profiles set display_name = 'Ayse' where user_id = {A}$t$, 'rows:1'),
+      -- A11.0a: display_name is written only by public.set_profile
+      (52, 'A cannot update their own display_name directly (A11.0a)', 'A',
+       $t$update public.profiles set display_name = 'Ayse' where user_id = {A}$t$, '42501'),
       (53, 'A updates their own locale', 'A',
        $t$update public.profiles set locale = 'en' where user_id = {A}$t$, 'rows:1'),
-      (54, 'A cannot update B''s display_name (0 rows)', 'A',
-       $t$update public.profiles set display_name = 'Hacked' where user_id = {B}$t$, 'rows:0'),
+      (54, 'A cannot update B''s display_name (A11.0a: 42501)', 'A',
+       $t$update public.profiles set display_name = 'Hacked' where user_id = {B}$t$, '42501'),
       (55, 'A cannot change user_id', 'A',
        $t$update public.profiles set user_id = {B} where user_id = {A}$t$, '42501'),
       (56, 'A cannot change created_at', 'A',
@@ -307,13 +308,13 @@ begin
           values ({G_AF}, 3, {I5})$t$, '42501'),
 
       -- Automatic profile creation
-      (80, 'New auth user gets a profile (display_name NULL, locale tr)', 'postgres',
+      (80, 'New auth user gets a profile (A11.0a: automatic name, locale tr)', 'postgres',
        $t$do $x$
           begin
             insert into auth.users (id, aud, role, email)
             values ({N}, 'authenticated', 'authenticated', 'a2-2-new-user@example.invalid');
             if not exists (select 1 from public.profiles
-                           where user_id = {N} and display_name is null and locale = 'tr') then
+                           where user_id = {N} and display_name ~ '^Kâşif[0-9]{4}$' and locale = 'tr') then
               raise exception 'profile was not created for the new auth user';
             end if;
           end $x$$t$,
@@ -592,7 +593,7 @@ begin
     set local role none;
     v_profile_ok := exists (
       select 1 from public.profiles
-      where user_id = c_admin_path and display_name is null and locale = 'tr'
+      where user_id = c_admin_path and display_name ~ '^Kâşif[0-9]{4}$' and locale = 'tr'
     );
     raise exception using errcode = 'P0001', message = '__a22_no_error__';
   exception when others then

@@ -10,6 +10,7 @@ import 'package:histoguessr/core/api/models/profile_models.dart';
 import 'package:histoguessr/core/locale/locale_controller.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
+import 'package:histoguessr/core/widgets/profile_card.dart';
 import 'package:histoguessr/features/profile/delete_account_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -249,7 +250,7 @@ void main() {
         tester.widget<AvatarButton>(find.byType(AvatarButton)).active,
         isFalse,
       );
-      await tester.tap(find.text('E'));
+      await tester.tap(find.byType(AvatarButton));
       await tester.pump();
       await tester.tap(find.text('Profil'));
       await env.settle(tester);
@@ -257,56 +258,117 @@ void main() {
     });
   });
 
-  group('display name', () {
-    testWidgets('a valid name is trimmed and saved', (tester) async {
+  group('nickname and avatar (A11.0a)', () {
+    const tall = Size(1440, 1700);
+    Finder nameField() => find.descendant(
+      of: find.byKey(const ValueKey('nickname-field')),
+      matching: find.byType(TextField),
+    );
+    Finder save() => find.byKey(const ValueKey('identity-save'));
+
+    testWidgets('a valid name is cleaned, checked and saved', (tester) async {
       final env = profileEnv();
-      await env.open(tester, size: const Size(1440, 1000));
-      await tester.enterText(find.byType(TextField).first, '  Grace Hopper ');
-      await tester.tap(find.text('Kaydet'));
+      await env.open(tester, size: tall);
+      await tester.enterText(nameField(), '  Grace   Hopper ');
       await env.settle(tester);
-      expect(env.api.savedNames, ['Grace Hopper']);
+      await tester.pump(const Duration(milliseconds: 450));
+      await env.settle(tester);
+      expect(env.api.checkCalls, ['  Grace   Hopper ']);
+      expect(find.text('Bu ad kullanılabilir.'), findsOneWidget);
+      await tester.tap(save());
+      await env.settle(tester);
+      expect(env.api.setProfileCalls, [(name: 'Grace Hopper', avatar: null)]);
       expect(find.text('Kaydedildi.'), findsOneWidget);
       expect(find.text('Grace Hopper'), findsWidgets);
     });
 
-    testWidgets('too short and too long are refused before any request', (
+    testWidgets('format problems are refused before any request', (
       tester,
     ) async {
       final env = profileEnv();
-      await env.open(tester, size: const Size(1440, 1000));
-      await tester.enterText(find.byType(TextField).first, 'A');
-      await tester.tap(find.text('Kaydet'));
-      await env.settle(tester);
-      expect(find.text('En az 2 karakter olmalı.'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).first, 'a' * 31);
-      await tester.tap(find.text('Kaydet'));
-      await env.settle(tester);
-      expect(find.text('En çok 30 karakter olabilir.'), findsOneWidget);
-      expect(env.api.savedNames, isEmpty);
-      expect(env.api.calls, isNot(contains('updateDisplayName')));
+      await env.open(tester, size: tall);
+      for (final (input, message) in [
+        ('Ab', 'En az 3 karakter olmalı.'),
+        ('a' * 21, 'En çok 20 karakter olabilir.'),
+        ('1234', 'En az bir harf içermeli.'),
+        ('René', 'Yalnız harf, rakam, boşluk ve _ . - kullanılabilir.'),
+      ]) {
+        await tester.enterText(nameField(), input);
+        await tester.pump(const Duration(milliseconds: 450));
+        await env.settle(tester);
+        expect(find.text(message), findsOneWidget, reason: input);
+        expect(tester.widget<AppButton>(save()).onPressed, isNull);
+      }
+      expect(env.api.checkCalls, isEmpty);
+      expect(env.api.setProfileCalls, isEmpty);
     });
 
-    testWidgets('a server refusal shows its message', (tester) async {
+    testWidgets('a server refusal on save shows its message', (tester) async {
       final env = profileEnv();
-      env.api.nameError = const InvalidDisplayName();
-      await env.open(tester, size: const Size(1440, 1000));
-      await tester.enterText(find.byType(TextField).first, 'Grace Hopper');
-      await tester.tap(find.text('Kaydet'));
+      env.api.nameError = const NicknameTaken();
+      await env.open(tester, size: tall);
+      await tester.enterText(nameField(), 'Grace Hopper');
+      await tester.pump(const Duration(milliseconds: 450));
       await env.settle(tester);
-      expect(find.textContaining('2–30 karakter'), findsOneWidget);
+      await tester.tap(save());
+      await env.settle(tester);
+      expect(
+        find.text('Bu ad başka bir oyuncuda. Başka bir ad dene.'),
+        findsOneWidget,
+      );
       expect(find.text('Kaydedildi.'), findsNothing);
     });
 
     testWidgets('editing clears the old message', (tester) async {
       final env = profileEnv();
-      await env.open(tester, size: const Size(1440, 1000));
-      await tester.enterText(find.byType(TextField).first, 'A');
-      await tester.tap(find.text('Kaydet'));
+      await env.open(tester, size: tall);
+      await tester.enterText(nameField(), 'Ab');
       await env.settle(tester);
-      expect(find.text('En az 2 karakter olmalı.'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).first, 'Ab');
+      expect(find.text('En az 3 karakter olmalı.'), findsOneWidget);
+      await tester.enterText(nameField(), 'Abc');
+      await tester.pump(const Duration(milliseconds: 450));
       await env.settle(tester);
-      expect(find.text('En az 2 karakter olmalı.'), findsNothing);
+      expect(find.text('En az 3 karakter olmalı.'), findsNothing);
+    });
+
+    testWidgets('only the avatar goes when only the avatar changed', (
+      tester,
+    ) async {
+      final env = profileEnv();
+      await env.open(tester, size: tall);
+      expect(tester.widget<AppButton>(save()).onPressed, isNull);
+      final seven = find.byKey(const ValueKey('avatar-choice-7'));
+      await tester.ensureVisible(seven);
+      await tester.tap(seven);
+      await env.settle(tester);
+      await tester.tap(save());
+      await env.settle(tester);
+      expect(env.api.setProfileCalls, [(name: null, avatar: 7)]);
+      expect(env.api.checkCalls, isEmpty);
+      expect(tester.widget<ProfileCard>(find.byType(ProfileCard)).avatarId, 7);
+    });
+
+    testWidgets('the change-rights line follows the server', (tester) async {
+      final env = profileEnv();
+      env.api.overview = makeOverview(changesLeft: 2);
+      await env.open(tester, size: tall);
+      expect(
+        find.text('Takma adını 30 gün içinde 2 kez daha değiştirebilirsin.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no changes left: the next date is shown', (tester) async {
+      final env = profileEnv();
+      env.api.overview = makeOverview(
+        changesLeft: 0,
+        nextChangeAt: DateTime.utc(2026, 12, 20, 12),
+      );
+      await env.open(tester, size: tall);
+      expect(
+        find.textContaining('tarihinden sonra yeniden değiştirebilirsin'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -350,7 +412,7 @@ void main() {
   group('data download', () {
     testWidgets('saves a JSON file named with today\'s date', (tester) async {
       final env = profileEnv();
-      await env.open(tester, size: const Size(1440, 1000));
+      await env.open(tester, size: const Size(1440, 1700));
       await tester.tap(find.text('Verilerimi indir'));
       await env.settle(tester);
       expect(env.share.files, hasLength(1));
@@ -366,7 +428,7 @@ void main() {
     ) async {
       final env = profileEnv();
       env.share.saveFails = true;
-      await env.open(tester, size: const Size(1440, 1000));
+      await env.open(tester, size: const Size(1440, 1700));
       await tester.tap(find.text('Verilerimi indir'));
       await env.settle(tester);
       expect(find.text('Dosya indirilemedi. Tekrar dene.'), findsOneWidget);
@@ -382,7 +444,7 @@ void main() {
 
   group('account deletion', () {
     Future<void> openDialog(WidgetTester tester, PlayEnv env) async {
-      await env.open(tester, size: const Size(1440, 1000));
+      await env.open(tester, size: const Size(1440, 1700));
       await tester.tap(find.text('Hesabımı sil'));
       await env.settle(tester);
     }
@@ -424,7 +486,7 @@ void main() {
 
     testWidgets('English users type DELETE', (tester) async {
       final env = profileEnv(locale: const Locale('en'));
-      await env.open(tester, size: const Size(1440, 1000));
+      await env.open(tester, size: const Size(1440, 1700));
       await tester.tap(find.text('Delete my account'));
       await env.settle(tester);
       expect(find.text('To confirm, type DELETE below.'), findsOneWidget);

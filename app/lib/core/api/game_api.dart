@@ -2,6 +2,7 @@ import '../map/geo_point.dart';
 import 'models/admin_models.dart';
 import 'models/game_models.dart';
 import 'models/guess_models.dart';
+import 'models/identity_models.dart';
 import 'models/merge_models.dart';
 import 'models/profile_models.dart';
 import 'models/resume_models.dart';
@@ -83,9 +84,19 @@ abstract interface class GameApi {
   /// Throws [ReauthRequired], [AdminAccount], [NotPermanent].
   Future<void> deleteMyAccount();
 
-  /// A7.3: sets the display name (trimmed, 2-30 characters, no control
-  /// characters). Throws [InvalidDisplayName].
-  Future<void> updateDisplayName(String name);
+  /// A11.0a: sets the caller's nickname and / or avatar (null = unchanged).
+  /// The server owns every rule. Throws [NotPermanent] for a guest,
+  /// [NicknameInvalid], [NicknameReserved], [NicknameTaken],
+  /// [NicknameRateLimited], [AvatarInvalid].
+  Future<ProfileIdentity> setProfile({String? displayName, int? avatarId});
+
+  /// A11.0a: could the caller use this nickname? Availability and a reason
+  /// code only. Throws [NicknameCheckLimited] when checked too often.
+  Future<NicknameCheck> checkNickname(String name);
+
+  /// A11.0a: the caller's own profile row (name, avatar, setup marker);
+  /// null when no row is visible.
+  Future<MyProfile?> getMyProfile();
 
   /// A7.3: stores the language choice on the profile (best effort).
   Future<void> updateProfileLocale(String languageCode);

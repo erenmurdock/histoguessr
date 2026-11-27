@@ -145,6 +145,23 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('nickname + avatar setup (A11.0a)', (tester) async {
+        final handle = tester.ensureSemantics();
+        final env = PlayEnv(
+          authGateway: _permanent(),
+          initialLocation: '${AppRoutes.profileSetup}?donus=/oyna',
+        );
+        env.api.myProfile = makeMyProfile(
+          displayName: 'Kâşif1234',
+          needsSetup: true,
+        );
+        await env.open(tester, size: size);
+        await env.settle(tester);
+        expect(find.text('Takma adını ve avatarını seç'), findsOneWidget);
+        await _audit(tester);
+        handle.dispose();
+      });
+
       testWidgets('admin: image pool', (tester) async {
         final handle = tester.ensureSemantics();
         final env = AdminEnv();
@@ -217,6 +234,21 @@ void main() {
         authGateway: _permanent(),
         initialLocation: AppRoutes.profile,
       );
+      await env.open(tester, size: window);
+      await env.settle(tester);
+      await expectFieldAboveKeyboard(
+        tester,
+        find.byType(TextField).first,
+        () => env.settle(tester),
+      );
+    });
+
+    testWidgets('nickname field on the setup screen (A11.0a)', (tester) async {
+      final env = PlayEnv(
+        authGateway: _permanent(),
+        initialLocation: '${AppRoutes.profileSetup}?donus=/oyna',
+      );
+      env.api.myProfile = makeMyProfile(needsSetup: true);
       await env.open(tester, size: window);
       await env.settle(tester);
       await expectFieldAboveKeyboard(

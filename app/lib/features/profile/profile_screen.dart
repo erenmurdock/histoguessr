@@ -7,7 +7,6 @@ import '../../core/api/models/profile_models.dart';
 import '../../core/auth/return_path.dart';
 import '../../core/format/score_format.dart';
 import '../../core/locale/locale_controller.dart';
-import '../../core/profile/display_name.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
@@ -16,7 +15,6 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_header.dart';
-import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/era_bars.dart';
@@ -32,11 +30,13 @@ import '../../l10n/game_error_l10n.dart';
 import '../../l10n/legal_labels_l10n.dart';
 import '../../l10n/play_setup_l10n.dart';
 import '../game_over/open_legal_page.dart';
+import '../profile_setup/identity_form.dart';
+import '../profile_setup/identity_form_view.dart';
 import 'delete_account_dialog.dart';
 import 'profile_controller.dart';
 
-/// `/profil` (A7.3): numbers about the player's finished games, display name,
-/// language, data download and account deletion. Permanent accounts only: a
+/// `/profil` (A7.3): numbers about the player's finished games, nickname and
+/// avatar (A11.0a), language, data download and account deletion. Permanent accounts only: a
 /// guest is sent to the login page and brought back here.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -49,20 +49,13 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  final TextEditingController _name = TextEditingController();
   bool _loadStarted = false;
 
   /// A permanent session was seen here: turning into a guest afterwards
   /// (sign out, deleted account) is handled by that action's own navigation,
   /// not by the guest redirect.
   bool _seenPermanent = false;
-  bool _nameFilled = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
+  bool _identityFilled = false;
 
   AppLocalizations get _l => AppLocalizations.of(context);
   String get _lang => Localizations.localeOf(context).languageCode;
@@ -113,9 +106,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     final s = ref.watch(profileControllerProvider);
     final overview = s.overview;
-    if (overview != null && !_nameFilled) {
-      _nameFilled = true;
-      _name.text = overview.displayName ?? '';
+    // A11.0a: the nickname / avatar form starts from the loaded profile
+    // (after the frame: providers cannot change during build).
+    if (overview != null && !_identityFilled) {
+      _identityFilled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(identityFormProvider.notifier)
+            .init(
+              name: overview.displayName ?? '',
+              avatarId: overview.avatarId,
+              changes: overview.changes,
+            );
+      });
     }
 
     final side = MediaQuery.sizeOf(context).width < AppSizes.breakpointCompact
@@ -210,6 +214,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             ProfileCard(
               initial: initial,
+              avatarId: o.avatarId,
               name: o.displayName ?? l.profileNoName,
               since: _since(o),
               avatarSemanticLabel: l.profileAvatarSemantic,
@@ -234,6 +239,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       children: [
         ProfileCard(
           initial: initial,
+          avatarId: o.avatarId,
           name: o.displayName ?? l.profileNoName,
           since: _since(o),
           avatarSemanticLabel: l.profileAvatarSemantic,
@@ -244,24 +250,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  String? _nameMessage(ProfileState s) {
-    final l = _l;
-    final p = s.nameProblem;
-    if (p != null) {
-      return switch (p) {
-        DisplayNameProblem.tooShort => l.profileNameTooShort,
-        DisplayNameProblem.tooLong => l.profileNameTooLong,
-        DisplayNameProblem.controlCharacter => l.profileNameControl,
-      };
-    }
-    final e = s.nameError;
-    return e == null ? null : l.messageFor(e);
-  }
-
   Widget _settings(ProfileState s) {
     final l = _l;
     final current = ref.watch(localeProvider).languageCode;
-    final nameMessage = _nameMessage(s);
     final exportMessage = s.exportError != null
         ? l.messageFor(s.exportError!)
         : s.exportFailed
@@ -279,42 +270,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.s16),
-          AppTextField(
-            label: l.profileDisplayName,
-            controller: _name,
-            hintText: l.profileDisplayNameHint,
-            errorText: nameMessage,
-            enabled: !s.nameSaving,
-            textInputAction: TextInputAction.done,
-            onChanged: (_) => _ctrl.nameEdited(),
-            onSubmitted: (v) => _ctrl.saveName(v),
+          Text(
+            l.identitySectionTitle,
+            style: AppTextStyles.label.copyWith(
+              fontSize: 13,
+              color: AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: AppSpacing.s10),
-          Row(
-            children: [
-              AppButton(
-                label: s.nameSaving ? l.profileSaving : l.profileSave,
-                size: AppButtonSize.small,
-                variant: AppButtonVariant.secondary,
-                onPressed: s.nameSaving
-                    ? null
-                    : () => _ctrl.saveName(_name.text),
-              ),
-              if (s.nameSaved) ...[
-                const SizedBox(width: AppSpacing.s12),
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      l.profileSaved,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.success,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ],
+          IdentityFormView(
+            actionLabel: l.profileSave,
+            actionKey: const ValueKey('identity-save'),
+            actionSize: AppButtonSize.small,
+            showPreview: false,
+            showSavedMessage: true,
+            onSaved: _ctrl.identitySaved,
+          ),
+          const SizedBox(height: AppSpacing.s16),
+          const Divider(
+            height: AppSizes.borderWidth,
+            thickness: AppSizes.borderWidth,
+            color: AppColors.border,
           ),
           const SizedBox(height: AppSpacing.s20),
           Text(

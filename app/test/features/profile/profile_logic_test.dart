@@ -3,7 +3,6 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/json_reader.dart';
 import 'package:histoguessr/core/api/models/profile_models.dart';
 import 'package:histoguessr/core/api/supabase_game_api.dart';
-import 'package:histoguessr/core/profile/display_name.dart';
 import 'package:histoguessr/features/profile/confirm_word.dart';
 
 void main() {
@@ -34,43 +33,6 @@ void main() {
         expect(confirmWordMatches(typed, 'SİL'), isFalse, reason: typed);
       }
       expect(confirmWordMatches('', ''), isFalse);
-    });
-  });
-
-  group('validateDisplayName', () {
-    test('trims and accepts 2-30 characters', () {
-      expect(validateDisplayName('  Ada  ').name, 'Ada');
-      expect(validateDisplayName('Ab').isValid, isTrue);
-      expect(validateDisplayName('a' * 30).isValid, isTrue);
-      expect(validateDisplayName('Çağrı Ünal İş').isValid, isTrue);
-    });
-
-    test('counts characters, not UTF-16 units', () {
-      expect(validateDisplayName('😀' * 30).isValid, isTrue);
-      expect(
-        validateDisplayName('😀' * 31).problem,
-        DisplayNameProblem.tooLong,
-      );
-    });
-
-    test('too short, too long, control characters', () {
-      expect(validateDisplayName('').problem, DisplayNameProblem.tooShort);
-      expect(validateDisplayName(' A ').problem, DisplayNameProblem.tooShort);
-      expect(validateDisplayName('a' * 31).problem, DisplayNameProblem.tooLong);
-      for (final bad in [
-        'Ad\u0007a',
-        'Ada\nLovelace',
-        'Ad\u0085a',
-        'Ad a',
-        'Ad\u007Fa',
-        'A\u0000da',
-      ]) {
-        expect(
-          validateDisplayName(bad).problem,
-          DisplayNameProblem.controlCharacter,
-          reason: bad.codeUnits.toString(),
-        );
-      }
     });
   });
 
@@ -163,30 +125,26 @@ void main() {
       expect(calls[1].$2, {'p_confirm': 'DELETE'});
     });
 
-    test(
-      'profile writes: values go to the writer, 0 rows is refused',
-      () async {
-        final written = <Map<String, dynamic>>[];
-        var rows = 1;
-        final api = SupabaseGameApi((fn, p) async => null, null, null, null, (
-          values,
-        ) async {
-          written.add(values);
-          return rows;
-        });
-        await api.updateDisplayName('Ada');
-        await api.updateProfileLocale('en');
-        expect(written, [
-          {'display_name': 'Ada'},
-          {'locale': 'en'},
-        ]);
-        rows = 0;
-        await expectLater(
-          api.updateDisplayName('Ada'),
-          throwsA(isA<NotAuthenticated>()),
-        );
-      },
-    );
+    test('profile writes: only the locale goes to the writer (A11.0a: the '
+        'name is an RPC), 0 rows is refused', () async {
+      final written = <Map<String, dynamic>>[];
+      var rows = 1;
+      final api = SupabaseGameApi((fn, p) async => null, null, null, null, (
+        values,
+      ) async {
+        written.add(values);
+        return rows;
+      });
+      await api.updateProfileLocale('en');
+      expect(written, [
+        {'locale': 'en'},
+      ]);
+      rows = 0;
+      await expectLater(
+        api.updateProfileLocale('tr'),
+        throwsA(isA<NotAuthenticated>()),
+      );
+    });
 
     test('server codes map to typed errors', () {
       expect(

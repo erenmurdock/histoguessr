@@ -289,7 +289,8 @@ def sec_b_tables(A, B):
         check(f"b5 A cannot DELETE from {t}", is_err(r, "42501"), r.brief())
     r = http("PATCH", f"/rest/v1/profiles?user_id=eq.{A['id']}", A["token"], body={"display_name": "Hacker"},
              headers={"Prefer": "return=representation"})
-    check("b6 guest cannot set display_name", r.status >= 400 and r.code == "42501", r.brief())
+    # A11.0a: nobody writes display_name directly any more (set_profile only).
+    check("b6 guest cannot set display_name directly", r.status >= 400 and r.code == "42501", r.brief())
     r = http("PATCH", f"/rest/v1/profiles?user_id=eq.{A['id']}", A["token"], body={"user_id": B["id"]})
     check("b7 user_id column is not updatable", is_err(r, "42501"), r.brief())
     r = http("PATCH", f"/rest/v1/profiles?user_id=eq.{B['id']}", A["token"], body={"locale": "tr"},
@@ -320,6 +321,46 @@ def sec_c_rpc_access(A):
         check(f"c5 {fn} does not exist in public", r.status >= 400 and r.code in ("PGRST202", "42501"), r.brief())
     r = rest_get("images", "?select=*", A["token"], headers={"Accept-Profile": "private"})
     check("c6 private schema tables not readable", r.status >= 400 and r.code in ("PGRST106", "PGRST205", "42501"), r.brief())
+
+
+NICKNAME_PRIVATE_FUNCS = ["nickname_rule_problem", "nickname_block_kind", "nickname_filter_key",
+                          "guest_nickname", "backfill_guest_nicknames", "profile_identity_view"]
+NICKNAME_PRIVATE_TABLES = ["nickname_blocklist", "nickname_changes", "nickname_check_counters"]
+GUEST_NAME_RE = re.compile(r"^Kâşif[0-9]{4}$")
+
+
+def sec_k_nickname(A):
+    """A11.0a: a guest has an automatic name + avatar and cannot use the nickname RPCs."""
+    section("k) nickname and avatar (A11.0a)")
+    r = rest_get("profiles", "?select=display_name,avatar_id,nickname_set_at", A["token"])
+    row = (r.json or [{}])[0] if r.ok and isinstance(r.json, list) else {}
+    ok = bool(GUEST_NAME_RE.match(row.get("display_name") or "")) and row.get("avatar_id") in range(1, 13) \
+        and row.get("nickname_set_at") is None
+    check("k1 guest has an automatic Kâşif name, avatar 1-12, no setup time", ok, r.brief())
+    for name, args in (("set_profile", {"p_display_name": "Kalici Olmak", "p_avatar_id": 3}),
+                       ("check_nickname", {"p_name": "Kalici Olmak"})):
+        r = rpc(name, args, A["token"])
+        check(f"k2 guest: {name} -> 55000 not_permanent", is_err(r, "55000", "not_permanent"), r.brief())
+        iss = leaks(r.json, r.raw, False, True)
+        check(f"k3 {name} refusal leaks nothing", not iss and not (r.json or {}).get("details")
+              and not (r.json or {}).get("hint"), "; ".join(iss))
+        r = rpc(name, args, use_key=False)
+        check(f"k4 {name}: no key, no user -> rejected", r.status in (401, 403), r.brief())
+        r = rpc(name, args)
+        check(f"k5 {name}: key only (anon role) -> 42501", r.status in (401, 403) and r.code == "42501", r.brief())
+    for col, val in (("avatar_id", 5), ("nickname_key", "x"), ("nickname_set_at", "2026-01-01T00:00:00Z")):
+        r = http("PATCH", f"/rest/v1/profiles?user_id=eq.{A['id']}", A["token"], body={col: val})
+        check(f"k6 guest cannot write profiles.{col}", is_err(r, "42501"), r.brief())
+    r = http("PATCH", f"/rest/v1/profiles?user_id=eq.{A['id']}", A["token"], body={"locale": "tr"},
+             headers={"Prefer": "return=representation"})
+    check("k7 guest still updates its own locale (named guest, A11.0a policy)", r.ok and isinstance(r.json, list)
+          and len(r.json) == 1, r.brief())
+    for fn in NICKNAME_PRIVATE_FUNCS:
+        r = rpc(fn, {}, token=A["token"], headers={"Content-Profile": "private"})
+        check(f"k8 private.{fn} not callable via API", r.status >= 400 and r.code in ("PGRST106", "PGRST202", "42501"), r.brief())
+    for t in NICKNAME_PRIVATE_TABLES:
+        r = rest_get(t, "?select=*", A["token"], headers={"Accept-Profile": "private"})
+        check(f"k9 private.{t} not readable", r.status >= 400 and r.code in ("PGRST106", "PGRST205", "42501"), r.brief())
 
 
 ADMIN_PRIVATE_FUNCS = ["require_admin", "is_admin", "mfa_enrolled", "session_aal", "write_admin_audit"]
@@ -730,6 +771,7 @@ def main():
         sec_e_daily(A, B, state)
         sec_g_openapi(A)
         sec_i_admin(A)
+        sec_k_nickname(A)
         check("seed images were actually served (leak scan was meaningful)", state["seed_hits"] >= 1,
               "run supabase/dev_seed/a3_4_dev_seed.sql first")
         sec_h_timeout(A, state)
