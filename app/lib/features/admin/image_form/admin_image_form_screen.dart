@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../app/app_router.dart';
 import '../../../core/api/game_error.dart';
@@ -42,6 +43,7 @@ import '../../guess/guess_providers.dart';
 import '../../play_setup/play_setup_controller.dart';
 import '../admin_providers.dart';
 import '../admin_shell.dart';
+import '../draft_delete.dart';
 import 'image_form_answer.dart';
 import 'image_form_controller.dart';
 import 'image_form_state.dart';
@@ -124,6 +126,11 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
   /// "Draft saved" notice; cleared by the next edit.
   bool _justSaved = false;
   bool _leaving = false;
+
+  /// A8.5: a permanent delete is running / was refused (shown under the
+  /// buttons; the page is left on success).
+  bool _deleting = false;
+  String? _deleteMessage;
 
   ImageFormController get _ctrl =>
       ref.read(imageFormControllerProvider(widget.imageId).notifier);
@@ -468,8 +475,23 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
                   ? null
                   : () => _changeStatus(form, 'archived'),
             ),
+            // A8.5: only a draft (not archived, not review, not published);
+            // the server also refuses when it was ever published or played.
+            if (d.status == 'draft')
+              AppButton(
+                label: _deleting ? l.adminDeleteBusy : l.adminFormDelete,
+                variant: AppButtonVariant.dangerText,
+                size: AppButtonSize.cta,
+                leadingIcon: LucideIcons.trash2,
+                onPressed: busy || _deleting ? null : () => _deleteDraft(d.id),
+              ),
           ],
         ),
+        if (_deleteMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.s8),
+            child: AdminNotice(message: _deleteMessage!),
+          ),
         if (note != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.s8),
@@ -541,6 +563,47 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     }
     setState(() => _justSaved = false);
     await _ctrl.setStatus(status);
+  }
+
+  /// "Delete permanently" (A8.5): confirmed, then one image goes through the
+  /// same server call as the bulk delete in the pool. Unsaved edits need no
+  /// save first: they go with the image. On success the pool opens.
+  Future<void> _deleteDraft(String id) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showAdminConfirmDialog(
+      context,
+      title: l.adminDeleteConfirmTitle,
+      body: l.adminDeleteConfirmBody(1),
+      confirmLabel: l.adminDeleteConfirmAction,
+      cancelLabel: l.adminFormCancel,
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _deleting = true;
+      _deleteMessage = null;
+    });
+    String? message;
+    var gone = false;
+    try {
+      final result = await deleteDraftImages(ref, [id]);
+      gone = result.deleted.contains(id);
+      if (!gone) message = deleteResultMessage(l, result);
+    } on Object catch (e) {
+      final error = GameError.fromException(e);
+      message = error is AdminImageError
+          ? l.adminImageErrorMessage(error.code)
+          : l.messageFor(error);
+    }
+    if (!mounted) return;
+    if (gone) {
+      setState(() => _leaving = true);
+      context.go(AppRoutes.admin);
+      return;
+    }
+    setState(() {
+      _deleting = false;
+      _deleteMessage = message;
+    });
   }
 
   /// "Reload": unsaved changes are lost, so they are confirmed first.

@@ -158,4 +158,12 @@ abstract interface class GameApi {
     required int revision,
     required String status,
   });
+
+  /// A8.5: permanently deletes draft images (1-100 ids) that were never
+  /// published, are not archived and are used by no round or daily set. Each
+  /// image is judged on its own: the result lists what went and what was
+  /// skipped (`image_not_found`, `image_not_deletable`, `image_in_use`).
+  /// Throws [AdminImageError] `invalid_ids` and the admin errors. The R2 files
+  /// are removed afterwards by the cleanup function (`ImageCleanupApi`).
+  Future<AdminDeleteResult> adminDeleteDraftImages(List<String> imageIds);
 }

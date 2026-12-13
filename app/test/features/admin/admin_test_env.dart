@@ -6,11 +6,23 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/admin_models.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/storage/image_url_builder.dart';
+import 'package:histoguessr/core/upload/image_cleanup_api.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
 import '../guess/guess_test_app.dart';
 import '../login/login_test_env.dart';
+
+/// A8.5: counts how often the file cleanup was asked for.
+class FakeImageCleanupApi implements ImageCleanupApi {
+  int runs = 0;
+
+  @override
+  Future<ImageCleanupResult?> run() async {
+    runs++;
+    return const ImageCleanupResult(deleted: 0, failed: 0);
+  }
+}
 
 /// A signed-in permanent account with a scripted admin status; the real
 /// router, fake gateway and fake API (same shape as [LoginEnv]).
@@ -31,9 +43,13 @@ class AdminEnv extends LoginEnv {
     api.adminStatus = status;
   }
 
+  /// A8.5: the cleanup Edge Function (never called for real).
+  final FakeImageCleanupApi cleanup = FakeImageCleanupApi();
+
   @override
   List<Override> get overrides => [
     ...super.overrides,
+    imageCleanupApiProvider.overrideWithValue(cleanup),
     imageUrlBuilderProvider.overrideWithValue(
       ImageUrlBuilder('https://img.example.test'),
     ),

@@ -2784,4 +2784,83 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get tourStep4Body =>
       'Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın.';
+
+  @override
+  String get adminImageErrorInvalidIds => 'Silinecek görsel seçimi geçersiz.';
+
+  @override
+  String get adminImageErrorImageNotDeletable =>
+      'Yalnızca hiç yayınlanmamış, arşivde olmayan taslaklar silinebilir.';
+
+  @override
+  String get adminImageErrorImageInUse =>
+      'Bu görsel bir oyunda ya da günlük sette kullanılmış; silinemez.';
+
+  @override
+  String get adminDeleteSelectAll => 'Silinebilir taslakların hepsini seç';
+
+  @override
+  String adminDeleteSelectRow(String title) {
+    return '$title görselini seç';
+  }
+
+  @override
+  String adminDeleteSelectedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString seçili';
+  }
+
+  @override
+  String get adminDeleteSelected => 'Seçilenleri sil';
+
+  @override
+  String get adminDeleteClearSelection => 'Seçimi temizle';
+
+  @override
+  String get adminDeleteConfirmTitle => 'Taslaklar silinsin mi?';
+
+  @override
+  String adminDeleteConfirmBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString taslak kalıcı olarak silinecek. Geri alınamaz.';
+  }
+
+  @override
+  String get adminDeleteConfirmAction => 'Kalıcı olarak sil';
+
+  @override
+  String adminDeleteDone(int deleted) {
+    final intl.NumberFormat deletedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String deletedString = deletedNumberFormat.format(deleted);
+
+    return '$deletedString taslak silindi.';
+  }
+
+  @override
+  String adminDeletePartial(int deleted, int skipped) {
+    final intl.NumberFormat deletedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String deletedString = deletedNumberFormat.format(deleted);
+    final intl.NumberFormat skippedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String skippedString = skippedNumberFormat.format(skipped);
+
+    return '$deletedString taslak silindi, $skippedString görsel silinemedi.';
+  }
+
+  @override
+  String get adminDeleteNone => 'Hiçbir taslak silinemedi.';
+
+  @override
+  String get adminDeleteBusy => 'Siliniyor…';
+
+  @override
+  String get adminFormDelete => 'Kalıcı olarak sil';
 }

@@ -1509,5 +1509,64 @@
   "tourStep3Title": "Pick the year",
   "tourStep3Body": "Set the year with the slider or the buttons. BC years work too.",
   "tourStep4Title": "Send your guess",
-  "tourStep4Body": "The closer you are in year and place, the more points you get."
+  "tourStep4Body": "The closer you are in year and place, the more points you get.",
+  "adminImageErrorInvalidIds": "The selection to delete is not valid.",
+  "adminImageErrorImageNotDeletable": "Only drafts that were never published and are not archived can be deleted.",
+  "adminImageErrorImageInUse": "This image was used in a game or a daily set; it cannot be deleted.",
+  "adminDeleteSelectAll": "Select all deletable drafts",
+  "adminDeleteSelectRow": "Select image {title}",
+  "@adminDeleteSelectRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDeleteSelectedCount": "{count} selected",
+  "@adminDeleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteSelected": "Delete selected",
+  "adminDeleteClearSelection": "Clear selection",
+  "adminDeleteConfirmTitle": "Delete drafts?",
+  "adminDeleteConfirmBody": "{count, plural, =1{1 draft will be deleted permanently. This cannot be undone.} other{{count} drafts will be deleted permanently. This cannot be undone.}}",
+  "@adminDeleteConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteConfirmAction": "Delete permanently",
+  "adminDeleteDone": "{deleted, plural, =1{1 draft deleted.} other{{deleted} drafts deleted.}}",
+  "@adminDeleteDone": {
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeletePartial": "{deleted} deleted, {skipped} could not be deleted.",
+  "@adminDeletePartial": {
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "skipped": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteNone": "No draft could be deleted.",
+  "adminDeleteBusy": "Deleting…",
+  "adminFormDelete": "Delete permanently"
 }

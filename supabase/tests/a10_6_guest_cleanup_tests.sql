@@ -464,7 +464,7 @@ begin
       and not exists (select 1 from public.profiles where user_id = pg_temp.uid(15)), pg_temp.st(v_r2));
 
     -- =======================================================================
-    -- T11: no client role can run any of it; still 23 public RPCs
+    -- T11: no client role can run any of it; still 28 public RPCs (A8.5)
     -- =======================================================================
     v_step := 'T11';
     for v_row in
@@ -492,7 +492,7 @@ begin
     where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
       and not exists (select 1 from pg_depend d
                       where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e');
-    v_checks := v_checks || pg_temp.mk('T11.04', 'exactly 25 public RPCs (A11.0a: + set_profile, check_nickname)', v_n = 25, v_n::text);
+    v_checks := v_checks || pg_temp.mk('T11.04', 'exactly 28 public RPCs (A11.0a: + set_profile, check_nickname; A8.5: + 3)', v_n = 28, v_n::text);
 
     -- =======================================================================
     -- T10: audit, one summary row per call, no personal data

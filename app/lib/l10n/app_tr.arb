@@ -1523,5 +1523,64 @@
   "tourStep3Title": "Yılı seç",
   "tourStep3Body": "Kaydırıcıyla ya da düğmelerle yılı ayarla. MÖ yıllar da mümkün.",
   "tourStep4Title": "Tahminini gönder",
-  "tourStep4Body": "Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın."
+  "tourStep4Body": "Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın.",
+  "adminImageErrorInvalidIds": "Silinecek görsel seçimi geçersiz.",
+  "adminImageErrorImageNotDeletable": "Yalnızca hiç yayınlanmamış, arşivde olmayan taslaklar silinebilir.",
+  "adminImageErrorImageInUse": "Bu görsel bir oyunda ya da günlük sette kullanılmış; silinemez.",
+  "adminDeleteSelectAll": "Silinebilir taslakların hepsini seç",
+  "adminDeleteSelectRow": "{title} görselini seç",
+  "@adminDeleteSelectRow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDeleteSelectedCount": "{count} seçili",
+  "@adminDeleteSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteSelected": "Seçilenleri sil",
+  "adminDeleteClearSelection": "Seçimi temizle",
+  "adminDeleteConfirmTitle": "Taslaklar silinsin mi?",
+  "adminDeleteConfirmBody": "{count} taslak kalıcı olarak silinecek. Geri alınamaz.",
+  "@adminDeleteConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteConfirmAction": "Kalıcı olarak sil",
+  "adminDeleteDone": "{deleted} taslak silindi.",
+  "@adminDeleteDone": {
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeletePartial": "{deleted} taslak silindi, {skipped} görsel silinemedi.",
+  "@adminDeletePartial": {
+    "placeholders": {
+      "deleted": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "skipped": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "adminDeleteNone": "Hiçbir taslak silinemedi.",
+  "adminDeleteBusy": "Siliniyor…",
+  "adminFormDelete": "Kalıcı olarak sil"
 }

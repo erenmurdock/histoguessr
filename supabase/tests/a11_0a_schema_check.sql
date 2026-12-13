@@ -9,7 +9,7 @@
 -- Scope: the A11.0a nickname / avatar surface (profile columns, unique index,
 -- column privileges, update policy, the private name functions and tables,
 -- the two new RPCs, the back-fill audit row) plus the surface it must not
--- change (25 public RPCs, 9 policies, RLS). Names are never shown: row 07
+-- change (28 public RPCs after A8.5, 9 policies, RLS). Names are never shown: row 07
 -- reports counts only.
 
 with
@@ -159,11 +159,11 @@ checks(section, item, ok, info) as (
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p')
   union all
-  select '08 public', 'exactly 25 public functions executable by authenticated',
+  select '08 public', 'exactly 28 public functions executable by authenticated (A8.5: + 3)',
          (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d
-                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 25,
+                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 28,
          (select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d

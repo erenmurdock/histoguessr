@@ -407,6 +407,13 @@ verify_jwt = true
 entrypoint = "./functions/admin-upload/index.ts"
 import_map = "./functions/admin-upload/deno.json"
 
+# A8.5 removes the R2 objects of deleted draft images (same gate: the RPC).
+[functions.admin-file-cleanup]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/admin-file-cleanup/index.ts"
+import_map = "./functions/admin-file-cleanup/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

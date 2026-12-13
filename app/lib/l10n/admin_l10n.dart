@@ -63,6 +63,9 @@ extension AdminL10n on AppLocalizations {
     'not_publishable' => adminImageErrorNotPublishable,
     'too_many_uploads' => adminImageErrorTooManyUploads,
     'duplicate_image' => adminImageErrorDuplicateImage,
+    'invalid_ids' => adminImageErrorInvalidIds,
+    'image_not_deletable' => adminImageErrorImageNotDeletable,
+    'image_in_use' => adminImageErrorImageInUse,
     'constraint_violation' => adminImageErrorConstraintViolation,
     _ => adminImageErrorGeneric,
   };

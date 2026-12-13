@@ -46,6 +46,37 @@ export function readR2Config(
 
 const KEY_RE = /^(full|thumb)\/[0-9a-f]{32}\.webp$/;
 
+export type DeleteResult = "ok" | "failed";
+
+/**
+ * R2 DELETE for the cleanup function (A8.5). S3 DeleteObject answers 204 also
+ * for a key that does not exist, and a 404 is treated the same way: the goal
+ * "this object is gone" holds either way. Same key whitelist as the PUT.
+ */
+export function makeR2Delete(
+  config: R2Config,
+): (key: string) => Promise<DeleteResult> {
+  const client = new AwsClient({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  const base =
+    `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/`;
+
+  return async (key) => {
+    if (!KEY_RE.test(key)) return "failed";
+    try {
+      const res = await client.fetch(base + key, { method: "DELETE" });
+      await res.body?.cancel();
+      return res.ok || res.status === 404 ? "ok" : "failed";
+    } catch {
+      return "failed";
+    }
+  };
+}
+
 export function makeR2Put(
   config: R2Config,
 ): (key: string, body: Uint8Array) => Promise<PutResult> {
