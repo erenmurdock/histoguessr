@@ -91,6 +91,12 @@ sealed class GameError implements Exception {
     'not_publishable': '55000',
     'too_many_uploads': '55000',
     'duplicate_image': '55000',
+    // A8.5: draft delete. `image_not_deletable` / `image_in_use` normally
+    // arrive per image inside the result; `invalid_ids` is raised. (The
+    // cleanup RPCs' `invalid_keys` is only ever sent by the Edge Function.)
+    'invalid_ids': '22023',
+    'image_not_deletable': '55000',
+    'image_in_use': '55000',
   };
 
   /// Maps a PostgREST error (SQLSTATE [sqlState] + constant [message]).

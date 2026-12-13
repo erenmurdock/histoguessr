@@ -303,7 +303,8 @@ void main() {
         expect(e.code, code);
         expect(e.sqlState, state);
       });
-      expect(GameError.adminImageCodes, hasLength(32));
+      // 32 from A8.3 + invalid_ids, image_not_deletable, image_in_use (A8.5)
+      expect(GameError.adminImageCodes, hasLength(35));
     });
 
     test('the older codes keep their own types', () {

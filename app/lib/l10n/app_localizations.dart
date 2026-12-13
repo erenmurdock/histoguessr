@@ -4767,6 +4767,102 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yıla ve yere ne kadar yakınsan o kadar çok puan alırsın.'**
   String get tourStep4Body;
+
+  /// No description provided for @adminImageErrorInvalidIds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silinecek görsel seçimi geçersiz.'**
+  String get adminImageErrorInvalidIds;
+
+  /// No description provided for @adminImageErrorImageNotDeletable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca hiç yayınlanmamış, arşivde olmayan taslaklar silinebilir.'**
+  String get adminImageErrorImageNotDeletable;
+
+  /// No description provided for @adminImageErrorImageInUse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görsel bir oyunda ya da günlük sette kullanılmış; silinemez.'**
+  String get adminImageErrorImageInUse;
+
+  /// No description provided for @adminDeleteSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silinebilir taslakların hepsini seç'**
+  String get adminDeleteSelectAll;
+
+  /// No description provided for @adminDeleteSelectRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} görselini seç'**
+  String adminDeleteSelectRow(String title);
+
+  /// No description provided for @adminDeleteSelectedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} seçili'**
+  String adminDeleteSelectedCount(int count);
+
+  /// No description provided for @adminDeleteSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilenleri sil'**
+  String get adminDeleteSelected;
+
+  /// No description provided for @adminDeleteClearSelection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi temizle'**
+  String get adminDeleteClearSelection;
+
+  /// No description provided for @adminDeleteConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslaklar silinsin mi?'**
+  String get adminDeleteConfirmTitle;
+
+  /// No description provided for @adminDeleteConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} taslak kalıcı olarak silinecek. Geri alınamaz.'**
+  String adminDeleteConfirmBody(int count);
+
+  /// No description provided for @adminDeleteConfirmAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak sil'**
+  String get adminDeleteConfirmAction;
+
+  /// No description provided for @adminDeleteDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{deleted} taslak silindi.'**
+  String adminDeleteDone(int deleted);
+
+  /// No description provided for @adminDeletePartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'{deleted} taslak silindi, {skipped} görsel silinemedi.'**
+  String adminDeletePartial(int deleted, int skipped);
+
+  /// No description provided for @adminDeleteNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbir taslak silinemedi.'**
+  String get adminDeleteNone;
+
+  /// No description provided for @adminDeleteBusy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siliniyor…'**
+  String get adminDeleteBusy;
+
+  /// No description provided for @adminFormDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak sil'**
+  String get adminFormDelete;
 }
 
 class _AppLocalizationsDelegate

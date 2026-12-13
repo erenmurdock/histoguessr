@@ -5,6 +5,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'admin_check_cell.dart';
 import 'app_button.dart';
 import 'pool_badge.dart';
 import 'skeleton_box.dart';
@@ -29,6 +30,7 @@ class AdminImageRow {
     required this.status,
     required this.statusLabel,
     required this.semanticLabel,
+    this.deletable = false,
   });
 
   /// Full image id (passed to [AdminImagesTable.onOpen]).
@@ -59,6 +61,35 @@ class AdminImageRow {
   final AdminRowStatus status;
   final String statusLabel;
   final String semanticLabel;
+
+  /// A8.5: a draft that may be selected for deletion (draft status, not
+  /// archived). The server decides again (publish history, rounds).
+  final bool deletable;
+}
+
+/// Row selection of the table (A8.5): a checkbox column in front of the
+/// image column. Rows that are not [AdminImageRow.deletable] get an empty cell
+/// of the same width.
+class AdminImagesTableSelection {
+  const AdminImagesTableSelection({
+    required this.selected,
+    required this.onToggle,
+    required this.onToggleAll,
+    required this.selectAllLabel,
+    required this.rowLabel,
+  });
+
+  /// Ids of the selected rows.
+  final Set<String> selected;
+  final ValueChanged<String> onToggle;
+
+  /// Selects every deletable row of the page, or clears them when all are
+  /// selected already.
+  final VoidCallback onToggleAll;
+  final String selectAllLabel;
+
+  /// Screen reader label of a row checkbox (gets the row title).
+  final String Function(String title) rowLabel;
 }
 
 class AdminImagesTableLabels {
@@ -94,6 +125,7 @@ class AdminImagesTable extends StatelessWidget {
     required this.labels,
     required this.rows,
     required this.onOpen,
+    this.selection,
   });
 
   static const double _edge = AppSpacing.s16;
@@ -112,6 +144,9 @@ class AdminImagesTable extends StatelessWidget {
   /// Opens one image (row click and the edit button).
   final ValueChanged<String> onOpen;
 
+  /// Null = no checkbox column.
+  final AdminImagesTableSelection? selection;
+
   Widget _cells({
     required Widget image,
     required Widget kind,
@@ -121,6 +156,7 @@ class AdminImagesTable extends StatelessWidget {
     required Widget license,
     required Widget status,
     required Widget edit,
+    Widget? select,
     bool dataExcluded = false,
   }) {
     Widget x(Widget w) => dataExcluded ? ExcludeSemantics(child: w) : w;
@@ -128,6 +164,7 @@ class AdminImagesTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const SizedBox(width: _edge),
+        ?select,
         Expanded(child: x(image)),
         const SizedBox(width: _gap),
         SizedBox(
@@ -199,6 +236,15 @@ class AdminImagesTable extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: AppTextStyles.adminTableHead,
     );
+    final sel = selection;
+    final deletable = [
+      for (final r in rows)
+        if (r.deletable) r.id,
+    ];
+    final allSelected =
+        sel != null &&
+        deletable.isNotEmpty &&
+        deletable.every(sel.selected.contains);
     final table = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,6 +260,13 @@ class AdminImagesTable extends StatelessWidget {
             license: head(labels.license),
             status: head(labels.status),
             edit: const SizedBox.shrink(),
+            select: sel == null
+                ? null
+                : AdminCheckCell(
+                    value: allSelected,
+                    onTap: sel.onToggleAll,
+                    label: sel.selectAllLabel,
+                  ),
           ),
         ),
         for (final r in rows)
@@ -235,6 +288,13 @@ class AdminImagesTable extends StatelessWidget {
                 onTap: () => onOpen(r.id),
                 child: _cells(
                   dataExcluded: true,
+                  select: sel == null
+                      ? null
+                      : AdminCheckCell(
+                          value: sel.selected.contains(r.id),
+                          onTap: r.deletable ? () => sel.onToggle(r.id) : null,
+                          label: sel.rowLabel(r.title),
+                        ),
                   image: Row(
                     children: [
                       _Thumb(provider: r.thumb),
@@ -309,12 +369,13 @@ class AdminImagesTable extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (constraints.maxWidth >= AppSizes.adminTableMinWidth) {
-            return table;
-          }
+          final minWidth =
+              AppSizes.adminTableMinWidth +
+              (sel == null ? 0 : AdminCheckCell.width);
+          if (constraints.maxWidth >= minWidth) return table;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: SizedBox(width: AppSizes.adminTableMinWidth, child: table),
+            child: SizedBox(width: minWidth, child: table),
           );
         },
       ),

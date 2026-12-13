@@ -1290,11 +1290,11 @@ begin
                        'public.admin_set_image_status(uuid, integer, text)'::regprocedure)
          and p.prosecdef and not p.proisstrict and 'search_path=""' = any (p.proconfig)
          and pg_get_userbyid(p.proowner) = 'postgres' and p.prorettype = 'jsonb'::regtype) = 6);
-    v_checks := v_checks || pg_temp.mk('T9.02', 'authenticated can execute exactly 25 public functions (A11.1: + resume_game; A11.0a: + set_profile, check_nickname)',
+    v_checks := v_checks || pg_temp.mk('T9.02', 'authenticated can execute exactly 28 public functions (A11.1: + resume_game; A11.0a: + set_profile, check_nickname; A8.5: + 3 draft delete / cleanup RPCs)',
       (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
          and not exists (select 1 from pg_depend d
-                         where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 25,
+                         where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 28,
       (select string_agg(p.oid::regprocedure::text, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')));
     v_checks := v_checks || pg_temp.mk('T9.03', 'no new client table access: still 9 policies in public, none in private',

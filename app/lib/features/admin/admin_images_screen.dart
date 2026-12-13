@@ -16,6 +16,8 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/admin_images_table.dart';
+import '../../core/widgets/admin_notice.dart';
+import '../../core/widgets/admin_unsaved_dialog.dart';
 import '../../core/widgets/admin_scaffold.dart';
 import '../../core/widgets/admin_sidebar.dart';
 import '../../core/widgets/app_button.dart';
@@ -31,6 +33,7 @@ import '../../l10n/play_setup_l10n.dart';
 import '../guess/guess_providers.dart';
 import 'admin_providers.dart';
 import 'admin_shell.dart';
+import 'draft_delete.dart';
 
 /// `/admin` (A8.1b, A8.2b): the admin frame with the "Image pool" page:
 /// counters, search + status / kind filters and the image table. Shown only
@@ -56,6 +59,15 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
 
+  /// A8.5: ids ticked for deletion (drafts only; cleared with every new page,
+  /// filter or search so a click never deletes something out of sight).
+  final Set<String> _selected = {};
+  bool _deleting = false;
+
+  /// Result of the last delete (or its error), shown above the table.
+  String? _deleteNotice;
+  bool _deleteNoticeIsError = false;
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -71,6 +83,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
       setState(() {
         _query = next;
         _offset = 0;
+        _selected.clear();
       });
     });
   }
@@ -80,6 +93,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     setState(() {
       _status = value;
       _offset = 0;
+      _selected.clear();
     });
   }
 
@@ -88,6 +102,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     setState(() {
       _kind = value;
       _offset = 0;
+      _selected.clear();
     });
   }
 
@@ -110,6 +125,63 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
       default:
         break;
     }
+  }
+
+  void _toggle(String id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+  });
+
+  /// Selects every deletable row of the page, or clears them all.
+  void _toggleAll(List<AdminImageRow> rows) => setState(() {
+    final ids = [
+      for (final r in rows)
+        if (r.deletable) r.id,
+    ];
+    if (ids.every(_selected.contains)) {
+      _selected.removeAll(ids);
+    } else {
+      _selected.addAll(ids);
+    }
+  });
+
+  Future<void> _deleteSelected(AppLocalizations l) async {
+    if (_deleting || _selected.isEmpty) return;
+    final ids = _selected.toList();
+    final ok = await showAdminConfirmDialog(
+      context,
+      title: l.adminDeleteConfirmTitle,
+      body: l.adminDeleteConfirmBody(ids.length),
+      confirmLabel: l.adminDeleteConfirmAction,
+      cancelLabel: l.adminFormCancel,
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _deleting = true;
+      _deleteNotice = null;
+    });
+    String? notice;
+    var isError = false;
+    var clear = false;
+    try {
+      final result = await deleteDraftImages(ref, ids);
+      notice = deleteResultMessage(l, result);
+      isError = result.deleted.isEmpty;
+      clear = true;
+    } on Object catch (e) {
+      isError = true;
+      final error = GameError.fromException(e);
+      notice = error is AdminImageError
+          ? l.adminImageErrorMessage(error.code)
+          : l.messageFor(error);
+      _onError(e);
+    }
+    if (!mounted) return;
+    setState(() {
+      _deleting = false;
+      _deleteNotice = notice;
+      _deleteNoticeIsError = isError;
+      if (clear) _selected.clear();
+    });
   }
 
   ImageProvider? _thumb(AdminImage image) {
@@ -159,6 +231,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
             semanticLabel:
                 '${i.internalTitle}, ID $shortId, $kindLabel, $years, '
                 '${i.countryCode}, $era, $license, $status',
+            deletable: i.status == 'draft' && !i.isArchived,
           );
         }(),
     ];
@@ -200,19 +273,55 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
           retryLabel: l.adminRetry,
           onRetry: () => ref.invalidate(adminImagesProvider(key)),
         ),
-        data: (p) => _PageBody(
-          page: p,
-          rows: _rows(l, p.items),
-          onOpen: (id) => context.go(AppRoutes.adminImage(id)),
-          onPrevious: p.hasPrevious
-              ? () => setState(
-                  () => _offset = (p.offset - adminPageSize).clamp(0, p.total),
-                )
-              : null,
-          onNext: p.hasNext
-              ? () => setState(() => _offset = p.offset + adminPageSize)
-              : null,
-        ),
+        data: (p) {
+          final rows = _rows(l, p.items);
+          final deletable = {
+            for (final r in rows)
+              if (r.deletable) r.id,
+          };
+          // What is ticked must be on this page and deletable.
+          _selected.removeWhere((id) => !deletable.contains(id));
+          return _PageBody(
+            page: p,
+            rows: rows,
+            onOpen: (id) => context.go(AppRoutes.adminImage(id)),
+            selection: deletable.isEmpty
+                ? null
+                : AdminImagesTableSelection(
+                    selected: _selected,
+                    onToggle: _toggle,
+                    onToggleAll: () => _toggleAll(rows),
+                    selectAllLabel: l.adminDeleteSelectAll,
+                    rowLabel: l.adminDeleteSelectRow,
+                  ),
+            selectionBar: _selected.isEmpty
+                ? null
+                : _SelectionBar(
+                    count: _selected.length,
+                    busy: _deleting,
+                    onDelete: () => _deleteSelected(l),
+                    onClear: () => setState(_selected.clear),
+                  ),
+            notice: _deleteNotice == null
+                ? null
+                : AdminNotice(
+                    message: _deleteNotice!,
+                    isError: _deleteNoticeIsError,
+                  ),
+            onPrevious: p.hasPrevious
+                ? () => setState(() {
+                    _offset = (p.offset - adminPageSize).clamp(0, p.total);
+                    _selected.clear();
+                  })
+                : null,
+            onNext: p.hasNext
+                ? () => setState(() {
+                    _offset = p.offset + adminPageSize;
+                    _selected.clear();
+                  })
+                : null,
+          );
+        },
       );
     }
 
@@ -419,11 +528,17 @@ class _PageBody extends StatelessWidget {
     required this.onOpen,
     required this.onPrevious,
     required this.onNext,
+    this.selection,
+    this.selectionBar,
+    this.notice,
   });
 
   final AdminImagePage page;
   final List<AdminImageRow> rows;
   final ValueChanged<String> onOpen;
+  final AdminImagesTableSelection? selection;
+  final Widget? selectionBar;
+  final Widget? notice;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
@@ -448,6 +563,14 @@ class _PageBody extends StatelessWidget {
           style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s16),
+        if (notice != null) ...[
+          notice!,
+          const SizedBox(height: AppSpacing.s12),
+        ],
+        if (selectionBar != null) ...[
+          selectionBar!,
+          const SizedBox(height: AppSpacing.s12),
+        ],
         if (rows.isEmpty)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.s24),
@@ -458,7 +581,12 @@ class _PageBody extends StatelessWidget {
             ),
           )
         else
-          AdminImagesTable(labels: labels, rows: rows, onOpen: onOpen),
+          AdminImagesTable(
+            labels: labels,
+            rows: rows,
+            onOpen: onOpen,
+            selection: selection,
+          ),
         if (page.total > page.limit) ...[
           const SizedBox(height: AppSpacing.s20),
           Wrap(
@@ -500,6 +628,53 @@ class _PageBody extends StatelessWidget {
             ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// "N selected | Delete selected | Clear" above the table (A8.5).
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.count,
+    required this.busy,
+    required this.onDelete,
+    required this.onClear,
+  });
+
+  final int count;
+  final bool busy;
+  final VoidCallback onDelete;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSpacing.s12,
+      runSpacing: AppSpacing.s8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            l.adminDeleteSelectedCount(count),
+            style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+          ),
+        ),
+        AppButton(
+          label: busy ? l.adminDeleteBusy : l.adminDeleteSelected,
+          variant: AppButtonVariant.dangerText,
+          size: AppButtonSize.medium,
+          leadingIcon: LucideIcons.trash2,
+          onPressed: busy ? null : onDelete,
+        ),
+        AppButton(
+          label: l.adminDeleteClearSelection,
+          variant: AppButtonVariant.text,
+          size: AppButtonSize.medium,
+          onPressed: busy ? null : onClear,
+        ),
       ],
     );
   }

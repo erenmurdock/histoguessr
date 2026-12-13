@@ -212,6 +212,44 @@ class AdminImage {
   bool get isAi => kind == 'ai';
 }
 
+/// One image `admin_delete_draft_images` did not delete (A8.5): [code] is
+/// `image_not_found`, `image_not_deletable` or `image_in_use`.
+class AdminDeleteSkip {
+  const AdminDeleteSkip({required this.id, required this.code});
+
+  factory AdminDeleteSkip.fromJson(JsonReader r) =>
+      AdminDeleteSkip(id: r.string('id'), code: r.string('code'));
+
+  final String id;
+  final String code;
+}
+
+/// `admin_delete_draft_images` (A8.5): every image is judged on its own, so a
+/// call can delete some and skip others (no error for a refused image).
+class AdminDeleteResult {
+  const AdminDeleteResult({
+    required this.deleted,
+    required this.skipped,
+    required this.cleanupPending,
+  });
+
+  factory AdminDeleteResult.fromJson(Object? json) {
+    final r = JsonReader.root(json);
+    return AdminDeleteResult(
+      deleted: r.strings('deleted'),
+      skipped: r.objects('skipped').map(AdminDeleteSkip.fromJson).toList(),
+      cleanupPending: r.integer('cleanup_pending'),
+    );
+  }
+
+  /// Ids that are gone for good.
+  final List<String> deleted;
+  final List<AdminDeleteSkip> skipped;
+
+  /// R2 keys still queued for removal (the cleanup function takes them).
+  final int cleanupPending;
+}
+
 /// `admin_pool_stats` (A8.2): numbers only, no image data.
 class AdminPoolStats {
   const AdminPoolStats({

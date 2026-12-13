@@ -2802,4 +2802,97 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourStep4Body =>
       'The closer you are in year and place, the more points you get.';
+
+  @override
+  String get adminImageErrorInvalidIds =>
+      'The selection to delete is not valid.';
+
+  @override
+  String get adminImageErrorImageNotDeletable =>
+      'Only drafts that were never published and are not archived can be deleted.';
+
+  @override
+  String get adminImageErrorImageInUse =>
+      'This image was used in a game or a daily set; it cannot be deleted.';
+
+  @override
+  String get adminDeleteSelectAll => 'Select all deletable drafts';
+
+  @override
+  String adminDeleteSelectRow(String title) {
+    return 'Select image $title';
+  }
+
+  @override
+  String adminDeleteSelectedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString selected';
+  }
+
+  @override
+  String get adminDeleteSelected => 'Delete selected';
+
+  @override
+  String get adminDeleteClearSelection => 'Clear selection';
+
+  @override
+  String get adminDeleteConfirmTitle => 'Delete drafts?';
+
+  @override
+  String adminDeleteConfirmBody(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString drafts will be deleted permanently. This cannot be undone.',
+      one: '1 draft will be deleted permanently. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminDeleteConfirmAction => 'Delete permanently';
+
+  @override
+  String adminDeleteDone(int deleted) {
+    final intl.NumberFormat deletedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String deletedString = deletedNumberFormat.format(deleted);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      deleted,
+      locale: localeName,
+      other: '$deletedString drafts deleted.',
+      one: '1 draft deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminDeletePartial(int deleted, int skipped) {
+    final intl.NumberFormat deletedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String deletedString = deletedNumberFormat.format(deleted);
+    final intl.NumberFormat skippedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String skippedString = skippedNumberFormat.format(skipped);
+
+    return '$deletedString deleted, $skippedString could not be deleted.';
+  }
+
+  @override
+  String get adminDeleteNone => 'No draft could be deleted.';
+
+  @override
+  String get adminDeleteBusy => 'Deleting…';
+
+  @override
+  String get adminFormDelete => 'Delete permanently';
 }

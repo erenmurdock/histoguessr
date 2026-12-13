@@ -16,6 +16,7 @@ import 'captcha/captcha_provider.dart';
 import 'config/supabase_config.dart';
 import 'storage/image_url_builder.dart';
 import 'upload/file_pick.dart';
+import 'upload/image_cleanup_api.dart';
 import 'upload/image_processor.dart';
 import 'upload/image_upload_api.dart';
 import 'upload/image_upload_service.dart';
@@ -155,6 +156,12 @@ final imageProcessorProvider = Provider<ImageProcessor>(
 /// The `admin-upload` Edge Function (A8.3b); tests use a fake.
 final imageUploadApiProvider = Provider<ImageUploadApi>(
   (ref) => SupabaseImageUploadApi.fromClient(ref.watch(supabaseClientProvider)),
+);
+
+/// The `admin-file-cleanup` Edge Function (A8.5); tests use a fake.
+final imageCleanupApiProvider = Provider<ImageCleanupApi>(
+  (ref) =>
+      SupabaseImageCleanupApi.fromClient(ref.watch(supabaseClientProvider)),
 );
 
 final imageUploadServiceProvider = Provider<ImageUploadService>(

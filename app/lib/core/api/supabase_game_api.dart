@@ -306,6 +306,12 @@ class SupabaseGameApi implements GameApi {
   });
 
   @override
+  Future<AdminDeleteResult> adminDeleteDraftImages(List<String> imageIds) =>
+      _call('admin_delete_draft_images', {
+        'p_image_ids': imageIds,
+      }, AdminDeleteResult.fromJson);
+
+  @override
   Future<ProfileOverview> getProfileOverview() =>
       _call('get_profile_overview', const {}, ProfileOverview.fromJson);
 

@@ -393,6 +393,38 @@ class FakeGameApi implements GameApi {
     );
   }
 
+  // ---- A8.5 draft delete ----
+
+  /// Scripted `adminDeleteDraftImages` failure; null = success.
+  Object? adminDeleteError;
+
+  /// Builds the answer from the ids; default: every id is deleted.
+  AdminDeleteResult Function(List<String> ids)? adminDeleteResult;
+  final List<List<String>> adminDeleteCalls = [];
+
+  /// When set, `adminDeleteDraftImages` waits for it.
+  Completer<void>? adminDeleteGate;
+
+  @override
+  Future<AdminDeleteResult> adminDeleteDraftImages(
+    List<String> imageIds,
+  ) async {
+    calls.add('adminDeleteDraftImages');
+    adminDeleteCalls.add(List.of(imageIds));
+    final gate = adminDeleteGate;
+    if (gate != null) await gate.future;
+    final e = adminDeleteError;
+    if (e != null) throw e;
+    final build = adminDeleteResult;
+    return build != null
+        ? build(imageIds)
+        : AdminDeleteResult(
+            deleted: List.of(imageIds),
+            skipped: const [],
+            cleanupPending: imageIds.length,
+          );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -1067,6 +1099,7 @@ AdminImage makeAdminImage({
   int yearMax = 1907,
   int hints = 3,
   bool withAnswer = true,
+  DateTime? archivedAt,
 }) => AdminImage(
   id: id,
   kind: kind,
@@ -1086,6 +1119,7 @@ AdminImage makeAdminImage({
   createdAt: DateTime.utc(2026, 11, 1),
   updatedAt: DateTime.utc(2026, 11, 2),
   hintCount: hints,
+  archivedAt: archivedAt,
   answer: withAnswer
       ? AdminAnswer(
           yearMin: yearMin,

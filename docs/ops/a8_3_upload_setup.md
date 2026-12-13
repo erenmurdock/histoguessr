@@ -86,6 +86,18 @@ Panelden kontrol: **Edge Functions** → **Functions** listesinde `admin-upload`
 
 Bağımlılıklar `supabase/functions/admin-upload/deno.json` içinde tam sürüme sabitlidir: `aws4fetch@1.0.20` (MIT), `@supabase/supabase-js@2.119.0` (MIT); `@std/assert@1.0.13` (MIT) yalnız testler içindir.
 
+### 4b. Silme için ikinci fonksiyon (A8.5): `admin-file-cleanup`
+
+Taslak görseller panelden kalıcı silinince veritabanı satırı hemen gider; R2'deki iki dosya (`full/<anahtar>`, `thumb/<anahtar>`) ise bu fonksiyonla kaldırılır. Anahtarlar silme işlemiyle aynı işlemde veritabanındaki bir kuyruğa yazılır, fonksiyon kuyruğu (çağıranın admin + aal2 oturumuyla) okuyup R2'den siler ve silinenleri kuyruktan düşer. İstemci hiçbir anahtar göndermez.
+
+```powershell
+supabase functions deploy admin-file-cleanup --project-ref <PROJE_REF> --use-api
+```
+- **Yeni sır gerekmez:** `admin-upload` ile aynı sırları kullanır (`R2_*`, `UPLOAD_ALLOWED_ORIGINS`).
+- **R2 jetonu silme izni:** 1. adımdaki jeton "Object Read & Write"dır; Cloudflare bu izne nesne silmeyi de dahil eder (belgelerinden doğrulanmalı, burada denenemedi). İlk silmeden sonra panelde (R2 → bucket → Objects) o görselin `full/` ve `thumb/` dosyalarının gittiğini kontrol et. Gitmediyse: **Edge Functions → admin-file-cleanup → Logs** (yalnız `cleanup_done` sayıları ve hata kodu yazar) ve jetonun yetkisi.
+- Fonksiyon dağıtılmamışsa ya da R2 hatası verirse veritabanı silmesi yine geçerlidir; anahtarlar kuyrukta bekler ve bir sonraki silmede (ya da fonksiyonun herhangi bir çağrısında) yeniden denenir. Kuyruğun boyutu silme yanıtındaki `cleanup_pending` değeridir; elle bakmak için SQL Editor: `select count(*) from private.file_cleanup_queue;`.
+- En kötü durumda kalan dosyalar için eski öksüz temizleme betiği (aşağıdaki "Öksüz dosya temizliği") hâlâ geçerlidir.
+
 ## 5. Uçtan uca dene (geliştirici sayfası)
 
 Bu deneme gerçek dev bucket'ına bir dosya yazar ve dev veritabanına bir yükleme kaydı ekler (görsel kaydı oluşturmaz).

@@ -8,7 +8,7 @@
 --
 -- Scope: the A10.6 guest clean-up (six private functions, the shared deletion
 -- step used by delete_my_account, the system audit writer) plus the surface it
--- must not change (23 public RPCs, client grants, policies, RLS, deletion
+-- must not change (28 public RPCs after A8.5, client grants, policies, RLS, deletion
 -- chain). pg_cron is reported for information only (row 09 is ok either way;
 -- scheduling is a separate step, docs/ops/a10_6_guest_cleanup.md).
 
@@ -126,11 +126,11 @@ checks(section, item, ok, info) as (
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p')
   union all
-  select '08 public', 'exactly 25 public functions executable by authenticated (A11.0a: + set_profile, check_nickname)',
+  select '08 public', 'exactly 28 public functions executable by authenticated (A11.0a: + set_profile, check_nickname; A8.5: + 3)',
          (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d
-                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 25,
+                            where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')) = 28,
          (select count(*)::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
           where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE')
             and not exists (select 1 from pg_depend d
