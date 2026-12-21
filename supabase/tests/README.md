@@ -250,7 +250,7 @@ Kuru deneme (push öncesi, SQL Editor):
 3. Beklenen: hata olarak `A10.6 guest cleanup tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A10.6 security assertion passed.` görünür. Başka bir hata (ör. `A10.6 needs SELECT and DELETE on auth.users…`, `A10.6 needs SELECT on auth.identities…`, `A10.6 security assertion failed: …`) ya da `FAIL` satırı görülürse push yapılmaz, çıktı bana iletilir.
 4. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('private.cleanup_guest_accounts(boolean, integer)') as a, to_regprocedure('private.delete_account_cascade(uuid, boolean)') as b;` → ikisi de boş (null).
 
-Push sonrası: kullanıcı `supabase db push --remote` → `a10_6_schema_check.sql` (`00 SUMMARY … 0 problem(s)`; `09 info` satırı yalnızca pg_cron durumunu gösterir) → `a10_6_guest_cleanup_tests.sql` → regresyon: `a7_3_profile_tests.sql` (`delete_my_account` artık ortak silme adımını kullanıyor). Sonra işletim adımları: `docs/ops/a10_6_guest_cleanup.md` (dry run → onay → cron).
+Push sonrası: kullanıcı `supabase db push --remote` → `a10_6_schema_check.sql` (`00 SUMMARY … 0 problem(s)`; `09 info` satırı yalnızca pg_cron durumunu gösterir) → `a10_6_guest_cleanup_tests.sql` → regresyon: `a7_3_profile_tests.sql` (`delete_my_account` artık ortak silme adımını kullanıyor). Sonra işletim adımları: `docs/ops/a10_6_guest_cleanup.md` (dry run → onay). Zamanlama artık A10.6b migration'ında (aşağıdaki bölüm).
 
 Notlar:
 - Test GERÇEK HESAPLARA DOKUNMAZ: her temizlik çağrısı `private.cleanup_guest_accounts_run(..., p_scope => <test kimlikleri>)` ile yalnızca 16 sahte hesabı görür. Kapsamsız giriş noktası yalnızca bir kez, dry run olarak çağrılır (gerçek misafirleri sayar, silmez). Her şey geri alınır.
@@ -302,6 +302,26 @@ Notlar:
 - Testler sahte kullanıcı + admin satırları, `a85_*` dönem/bölge ve gerçek RPC'lerle (rezerve → tamamla → oluştur) görseller yaratır; bir "betikle eklenmiş" (audit'siz) taslak ve bir tur doğrudan eklenir. Hepsi geri alınır. R2'ye hiçbir şey gitmez.
 - **Eşzamanlılık (silme ↔ yayınlama), elle iki oturum (yalnız dev):** admin bir taslak oluştur. 1. oturum: `begin; select * from public.images where id = '<ID>' for update;` (açık bırak; yayınlama/düzenleme de aynı satırı kilitler). 2. oturum: admin claim'leriyle `select public.admin_delete_draft_images(array['<ID>']::uuid[]);` → bekler. 1. oturumda audit'e `image.status` + `status_to: published` yazıp `commit;` → 2. oturum `image_not_deletable` döner, görsel durur. Tersi (önce silme): yayınlama `image_not_found` alır. Yerelde iki oturumla denendi (silme ~3 sn bekledi, sonra `image_not_deletable`).
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `89 passed, 0 failed`, şema kontrolü `0 problem(s) in 42 checks`; regresyonlar: `a8_3` 346, `a10_6` 86 (+ şema 77), `a11_1` 114 (+ şema 102), `a11_0a` 149 (+ şema 69), `a7_3` 96, `a5_5` 45, `a7_2` 54, `a3_2` 210, `a3_3` 99, `a2_2` 91. Testlerin gerçekten yakaladığı sekiz bozuk varyantla doğrulandı (yayın geçmişi yok, arşiv kontrolü yok, durum kontrolü yok, eski anahtarlar kuyruğa girmiyor, audit kontrolü yok, yükleme kaydı kontrolü yok, tur kontrolü yok, kilit yok).
+
+## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
+
+Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`, `a10_6b_cron_tests.sql` (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK). Tek seferde çalıştır.
+2. Beklenen: hata olarak `A10.6b cron tests: N passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A10.6b security assertion passed.`. Başka bir hata (ör. `A10.6b needs the pg_cron extension…`, `A10.6b needs cron.timezone = GMT/UTC…`, `A10.6b security assertion failed: …`) ya da `FAIL` satırı görülürse push yapılmaz, çıktı bana iletilir.
+3. Rollback kontrolü (ayrı çalıştırma): test dosyası `cron.schedule`/`cron.alter_job`/`cron.unschedule`'ı işlem içinde çağırır ve rollback ile geri alır. Kuru denemeden sonra (push öncesi) şu sorgu **0** dönmeli:
+   ```sql
+   select count(*) from cron.job where jobname like 'histoguessr-%';
+   ```
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a10_6b_schema_check.sql` (`00 SUMMARY … 0 problem(s)`; `09 info` son çalışmaları gösterir, ilk gün "no run yet") → `a10_6b_cron_tests.sql` (test gerçek işi değiştirmez; T6.01 bunu denetler). Ertesi gün: `docs/ops/a10_6_guest_cleanup.md` adım 6 (`cron.job_run_details` + `guest_cleanup.run` audit satırı).
+
+Notlar:
+- Test gerçek hesaplara DOKUNMAZ: işin komutu çalıştırılmaz, yalnızca dry run biçimi (`cleanup_guest_accounts(true, 500)`) işin rolüyle (postgres) çalıştırılır.
+- "pg_cron yok" yolu Supabase'te test edilemez, çünkü uzantı test içinde kaldırılamaz (postgres sahibi değil, kaldırmak işleri de siler). Bu yol yerelde gösterildi (aşağıda).
+- `cron.job` satırı RLS ile yalnızca kendi kullanıcısına görünür. Migration'daki "aynı ad başka rolde" denetimi bu yüzden yalnızca BYPASSRLS'li rolde etkilidir. Asıl güvence, assert'in "tam 1 iş, postgres" denetimidir.
+- Yerelde (PostgreSQL 18, taklit `auth`): gerçek pg_cron YOK. Önce uzantısız denendi: migration beklenen hatayla durdu, `cron` şeması oluşmadı. Sonra yalnızca SQL'den oluşan taklit bir `pg_cron` ile denendi (`cron.job` + `(jobname, username)` unique + upsert'li `schedule`, `unschedule`, `alter_job`, boş `job_run_details`; pg_cron kaynak koduyla aynı ON CONFLICT davranışı): assert geçti, `27 passed, 0 failed`, şema kontrolü `0 problem(s) in 49 checks`. Migration ikinci kez uygulandı, yine tek iş (aynı jobid) kaldı. Kuru deneme sonrasında iş sayısı 0 oldu. Saat dilimi kuralı: `Europe/Istanbul` durdurur, boş değer ve `UTC` geçer. Aynı ad başka rolde olunca migration durdu. Assert'in yakaladığı on bozuk varyant: zamanlama, dry run komutu, parti 1000, kapalı iş, başka kullanıcı, fazladan `histoguessr-x` işi, private fonksiyona grant, private şema yetkisi, 29. RPC, saat dilimi. Test de bozuk komutu yakaladı (T1.04). Regresyonlar: `a10_6` 86 (+ şema 77), `a8_5` 89 (+ şema 42). Gerçek pg_cron'un zamanında tetiklenmesi ve `job_run_details` kaydı yerelde denenmedi; dev'de ilk gece kontrol edilmeli.
 
 ## A8.3b yükleme fonksiyonu (Edge Function)
 
