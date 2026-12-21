@@ -353,6 +353,7 @@ class LegalPages(unittest.TestCase):
                 "histoguessr.play_setup.v1",
                 "histoguessr.login_intent.v1",
                 "histoguessr.merge_ticket.v1",
+                "histoguessr.onboarding_tour.v1",
             },
             "a new localStorage key: update gizlilik.html and this test",
         )
