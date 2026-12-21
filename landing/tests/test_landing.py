@@ -18,6 +18,7 @@ ROOT = LANDING.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import check_site  # noqa: E402
+import render_headers  # noqa: E402
 
 try:
     from fontTools.ttLib import TTFont  # type: ignore
@@ -167,11 +168,56 @@ class DeploymentFiles(unittest.TestCase):
             "X-Content-Type-Options: nosniff",
             "Referrer-Policy: strict-origin-when-cross-origin",
             "X-Frame-Options: DENY",
+            "Strict-Transport-Security: max-age=31536000; includeSubDomains",
+            "Cross-Origin-Opener-Policy: same-origin",
         ):
             self.assertIn(line, text)
-        # CSP is A10's job (it needs the final source list).
-        header_lines = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
-        self.assertNotIn("Content-Security-Policy", "\n".join(header_lines))
+        # A10.7: the source is a template; the policies live in
+        # tools/render_headers.py and no address is written here.
+        active = render_headers.active_text(text)
+        self.assertIn("__STATIC_CSP__", active)
+        self.assertIn("__APP_CSP__", active)
+        self.assertNotIn("supabase.co", active)
+        self.assertNotIn("r2.dev", active)
+        self.assertNotIn("Cross-Origin-Embedder-Policy", active)
+
+    def test_rules_per_page_kind(self):
+        rules = render_headers.parse_headers(
+            render_headers.render(
+                (LANDING / "_headers").read_text(encoding="utf-8"), {}
+            )
+        )
+
+        def get(path: str, name: str) -> list[str]:
+            return render_headers.headers_for(rules, path).get(name.lower(), [])
+
+        csp = "Content-Security-Policy"
+        for page in ("/", "/404.html", *(f"/{n}" for n in LEGAL)):
+            self.assertEqual(get(page, csp), [render_headers.STATIC_CSP], page)
+            self.assertEqual(get(page, "Cache-Control"), ["no-cache"], page)
+        for route in ("/app.html", "/oyna", "/gunluk", "/giris", "/giris/donus",
+                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc"):
+            [policy] = get(route, csp)
+            self.assertIn("'wasm-unsafe-eval'", policy, route)
+            self.assertEqual(get(route, "Cache-Control"), ["no-cache"], route)
+        for path in ("/main.dart.js", "/flutter_bootstrap.js", "/version.json",
+                     "/flutter_service_worker.js", "/canvaskit/canvaskit.wasm",
+                     "/assets/AssetManifest.bin"):
+            self.assertEqual(get(path, "Cache-Control"), ["no-cache"], path)
+        for path in ("/vendor/maplibre-gl/6.16.0/maplibre-gl.mjs",
+                     "/flutter-fonts/roboto/v32/x.woff2", "/fonts/inter-400.woff2"):
+            self.assertEqual(
+                get(path, "Cache-Control"),
+                ["public, max-age=31536000, immutable"],
+                path,
+            )
+        self.assertEqual(
+            get("/vendor/maplibre-gl/6.16.0/maplibre-gl.mjs", "Content-Type"),
+            ["text/javascript; charset=utf-8"],
+        )
+        # A worker gets the CSP of its own script response: none here.
+        worker = "/vendor/maplibre-gl/6.16.0/maplibre-gl-worker.mjs"
+        self.assertEqual(get(worker, csp), [])
 
     def test_redirects_rewrite_every_app_route_to_the_app_page(self):
         rules = [
@@ -369,14 +415,15 @@ class LegalPages(unittest.TestCase):
             "Cloudflare",
             "challenges.cloudflare.com",
             "OpenFreeMap",
-            "www.gstatic.com",
-            "fonts.gstatic.com",
-            "unpkg.com",
             "Google",
             "Sentry",
             "cloudflareinsights.com",
+            "kendi alan adımızdan sunulur",
         ):
             self.assertIn(needle, text)
+        # A10.7: CanvasKit, MapLibre and the engine's fonts are self-hosted.
+        for gone in ("gstatic", "unpkg", "taşınacaktır"):
+            self.assertNotIn(gone, text)
         kvkk = visible_text(read_page("kvkk"))
         for needle in (
             "Supabase",
@@ -459,6 +506,67 @@ class LegalPages(unittest.TestCase):
         block = CSS[CSS.index("legal pages (A9.3") :]
         self.assertNotRegex(block, r"(?<![-\w])width:\s*[4-9]\d\dpx")
         self.assertIn("table-layout: fixed", block)
+
+
+class NotFoundPage(unittest.TestCase):
+    """A10.7: Cloudflare Pages serves 404.html (status 404) for unknown paths;
+    without it Pages would fall back to the home page with no CSP."""
+
+    HTML = (LANDING / "404.html").read_text(encoding="utf-8")
+
+    def test_bilingual_and_links_home_and_play(self):
+        text = visible_text(self.HTML)
+        self.assertIn("Sayfa bulunamadı", text)
+        self.assertIn("Page not found", text)
+        self.assertIn('href="/"', self.HTML)
+        self.assertIn('href="/oyna"', self.HTML)
+        self.assertIn('lang="en"', self.HTML)
+
+    def test_noindex_and_not_in_the_sitemap(self):
+        self.assertIn('<meta name="robots" content="noindex">', self.HTML)
+        self.assertNotIn("canonical", self.HTML)
+        sitemap = (LANDING / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertNotIn("404", sitemap)
+
+    def test_uses_the_static_page_design_with_absolute_urls(self):
+        self.assertIn('href="/styles.css"', self.HTML)
+        self.assertIn('class="site-header"', self.HTML)
+        self.assertIn('class="site-footer"', self.HTML)
+        for url in re.findall(r'(?:src|href)="([^"]+)"', self.HTML):
+            self.assertTrue(url.startswith(("/", "#")), url)
+
+    def test_meta_policy_is_the_static_policy(self):
+        page = check_site._parse(LANDING / "404.html")
+        self.assertEqual(
+            page.meta_csp, [render_headers.meta_policy(render_headers.STATIC_CSP)]
+        )
+
+    def test_no_catch_all_rewrite(self):
+        redirects = (LANDING / "_redirects").read_text(encoding="utf-8")
+        sources = [
+            ln.split()[0]
+            for ln in redirects.splitlines()
+            if ln.strip() and not ln.startswith("#")
+        ]
+        self.assertNotIn("/*", sources)
+        self.assertFalse(any(s.startswith("/404") for s in sources))
+
+
+class StrictStaticPages(unittest.TestCase):
+    """The static policy (style-src 'self', no 'unsafe-inline'): no inline
+    style, script or event handler on any static page."""
+
+    def test_no_inline_code(self):
+        for path in sorted(LANDING.glob("*.html")):
+            page = check_site._parse(path)
+            self.assertEqual(page.inline_styles, 0, path.name)
+            self.assertEqual(page.inline_scripts, 0, path.name)
+            self.assertEqual(page.event_handlers, 0, path.name)
+
+    def test_hero_figure_margin_moved_to_css(self):
+        self.assertNotIn('style="margin:0"', INDEX)
+        block = CSS[CSS.index(".hero-photo {") :]
+        self.assertIn("margin: 0;", block[: block.index("}")])
 
 
 if __name__ == "__main__":

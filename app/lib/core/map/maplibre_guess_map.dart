@@ -23,6 +23,19 @@ import 'pin_image.dart';
 import 'pmtiles_protocol_stub.dart'
     if (dart.library.js_interop) 'pmtiles_protocol_web.dart';
 
+/// The self-hosted MapLibre GL JS build (A10.7) instead of the plugin's
+/// default CDN (unpkg). Must run before the first [MapLibreMap] is built
+/// (later assignments have no effect once the library is on the page); called
+/// from every [MapLibreGuessMap], so it is idempotent. Ignored off the web.
+const MapLibreJsSource mapLibreWebSource = MapLibreJsSource.urls(
+  scriptUrl: mapLibreVendorScriptUrl,
+  styleUrl: mapLibreVendorStyleUrl,
+);
+
+void configureMapLibreWebSource() {
+  MapLibreMap.webLibrarySource = mapLibreWebSource;
+}
+
 /// The real map behind [GuessMapBuilder]: MapLibre GL (maplibre_gl 0.28.0).
 ///
 /// Source: OpenFreeMap "Liberty" by default (`MAP_STYLE_URL`), own PMTiles as
@@ -108,6 +121,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   @override
   void initState() {
     super.initState();
+    configureMapLibreWebSource();
     _lineProgress = widget.controller.resultLineProgress;
     _reveal = widget.controller.resultReveal;
     widget.controller.attach(this);

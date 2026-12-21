@@ -19,9 +19,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import check_site  # noqa: E402
+import render_headers  # noqa: E402
 from PIL import Image  # noqa: E402
 
 SITE_URL = "https://histoguessr.example"
+# The public fields of a --dart-define-from-file JSON (A10.7 CSP sources).
+DEFINES = {
+    "SUPABASE_URL": "https://abcdefgh.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_never_read",
+    "R2_PUBLIC_BASE_URL": "https://img.histoguessr.example/",
+    "MAP_STYLE_URL": "https://tiles.openfreemap.org/styles/liberty",
+    "SENTRY_DSN": "https://0123456789abcdef@o42.ingest.de.sentry.io/7",
+}
 LEGAL = ("kaynaklar", "kvkk", "gizlilik", "kosullar", "iletisim")
 
 
@@ -94,7 +103,19 @@ def make_clean_site(dest: Path) -> Path:
     index.write_text(html, encoding="utf-8")
     for name in LEGAL:
         finish_legal_page(site / f"{name}.html")
+    render_site_headers(site)
     return site
+
+
+def render_site_headers(site: Path, defines: dict | None = None) -> None:
+    """What build_site.ps1 does with -DefineFile."""
+    path = site / "_headers"
+    values = DEFINES if defines is None else defines
+    origins = render_headers.origins_from_defines(values)
+    path.write_text(
+        render_headers.render(path.read_text(encoding="utf-8"), origins),
+        encoding="utf-8",
+    )
 
 
 def edit(path: Path, old: str, new: str) -> None:
@@ -347,6 +368,237 @@ class SiteRules(Base):
         self.assertIn("exactly one <h1>", errors)
         self.assertIn("without alt", errors)
         self.assertIn("missing id #yok", errors)
+
+
+def add_flutter_build(site: Path, *, local_canvaskit: bool = True) -> None:
+    """The parts of a real `flutter build web` the A10.7 checks look at, plus
+    the self-hosted files app/web ships (vendor/, flutter-fonts/)."""
+    config = '{"engineRevision":"abc"' + (
+        ',"useLocalCanvasKit":true}' if local_canvaskit else "}"
+    )
+    (site / "flutter_bootstrap.js").write_text(
+        f"_flutter.buildConfig = {config};\n"
+        "_flutter.loader.load({\n  config: {\n"
+        '    fontFallbackBaseUrl: "/flutter-fonts/",\n  },\n});\n',
+        encoding="utf-8",
+    )
+    (site / "canvaskit").mkdir()
+    (site / "canvaskit" / "canvaskit.wasm").write_bytes(b"\0asm")
+    (site / "main.dart.js").write_text("main()", encoding="utf-8")
+    (site / "assets").mkdir()
+    (site / "assets" / "FontManifest.json").write_text("[]", encoding="utf-8")
+    web = ROOT / "app" / "web"
+    shutil.copytree(web / "vendor", site / "vendor")
+    shutil.copytree(web / "flutter-fonts", site / "flutter-fonts")
+
+
+class Headers(Base):
+    """A10.7: `_headers` evaluated the way Cloudflare Pages applies it."""
+
+    def site(self) -> Path:
+        return make_clean_site(self.tmp)
+
+    def headers(self, site: Path) -> Path:
+        return site / "_headers"
+
+    def test_clean_build_with_flutter_files_passes(self):
+        site = self.site()
+        add_flutter_build(site)
+        report = self.prod(site)
+        self.assertEqual(report.errors, [], self.joined(report.errors))
+
+    def test_unrendered_template_fails_production_only(self):
+        site = make_site(self.tmp)
+        dev = check_site.check_site(site)
+        self.assertIn("not rendered", self.joined(dev.warnings))
+        self.assertNotIn("not rendered", self.joined(dev.errors))
+        clean = self.fresh()
+        shutil.copy(ROOT / "landing" / "_headers", clean / "_headers")
+        self.assertIn("not rendered", self.joined(self.prod(clean).errors))
+
+    def test_missing_source_fails_production(self):
+        site = self.site()
+        shutil.copy(ROOT / "landing" / "_headers", site / "_headers")
+        defines = dict(DEFINES)
+        del defines["R2_PUBLIC_BASE_URL"]
+        render_site_headers(site, defines)
+        self.assertIn("__R2_ORIGIN__", self.joined(self.prod(site).errors))
+
+    def test_report_only_warns_in_production(self):
+        site = self.site()
+        text = self.headers(site).read_text(encoding="utf-8")
+        self.headers(site).write_text(
+            text.replace(
+                "Content-Security-Policy:", "Content-Security-Policy-Report-Only:"
+            ),
+            encoding="utf-8",
+        )
+        report = self.prod(site)
+        self.assertEqual(report.errors, [], self.joined(report.errors))
+        self.assertIn("Report-Only", self.joined(report.warnings))
+
+    def test_a_csp_on_every_path_would_merge(self):
+        site = self.site()
+        edit(
+            self.headers(site),
+            "  Cross-Origin-Opener-Policy: same-origin\n",
+            "  Cross-Origin-Opener-Policy: same-origin\n"
+            "  Content-Security-Policy: default-src 'self'\n",
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("expected one static CSP, found 2", errors)
+        self.assertIn("expected one app CSP, found 2", errors)
+        self.assertIn("a worker would inherit it", errors)
+
+    def test_overlapping_cache_rules_are_reported(self):
+        site = self.site()
+        add_flutter_build(site)
+        self.headers(site).write_text(
+            self.headers(site).read_text(encoding="utf-8")
+            + "\n/*.png\n  Cache-Control: public, max-age=86400\n",
+            encoding="utf-8",
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("2 cache-control values would be merged", errors)
+
+    def test_long_cache_only_on_versioned_files(self):
+        site = self.site()
+        add_flutter_build(site)
+        edit(
+            self.headers(site),
+            "/main.dart.js\n  Cache-Control: no-cache",
+            "/main.dart.js\n  Cache-Control: public, max-age=31536000, immutable",
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("/main.dart.js: cached for a year", errors)
+        self.assertIn("/main.dart.js: Flutter file without a hash", errors)
+
+    def test_an_app_route_without_the_app_policy(self):
+        site = self.site()
+        edit(self.headers(site), "/oyun/*\n", "/oyunlar/*\n")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("/oyun/x: expected one app CSP, found 0", errors)
+
+    def test_policy_hygiene(self):
+        for bad, needle in (
+            ("'self' 'unsafe-eval'", "allows 'unsafe-eval'"),
+            ("'self' https://www.gstatic.com", "self-hosted since A10.7"),
+            ("'self' https://*.example.com", "wildcard source"),
+            ("'self' http://tiles.example", "plain http"),
+        ):
+            with self.subTest(bad):
+                site = self.fresh()
+                text = self.headers(site).read_text(encoding="utf-8")
+                text = text.replace(
+                    "script-src 'self' 'wasm-unsafe-eval'",
+                    f"script-src {bad} 'wasm-unsafe-eval'",
+                )
+                self.headers(site).write_text(text, encoding="utf-8")
+                self.assertIn(needle, self.joined(self.prod(site).errors))
+
+    def test_shared_security_headers(self):
+        site = self.site()
+        hsts = "  Strict-Transport-Security: max-age=31536000; includeSubDomains\n"
+        edit(self.headers(site), hsts, "")
+        edit(self.headers(site), "camera=(), ", "")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("strict-transport-security", errors)
+        self.assertIn("must deny camera", errors)
+
+    def test_mjs_needs_a_javascript_type(self):
+        site = self.site()
+        add_flutter_build(site)
+        mjs = "/vendor/*.mjs\n  Content-Type: text/javascript; charset=utf-8\n"
+        edit(self.headers(site), mjs, "")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn(".mjs must be served as text/javascript", errors)
+
+    def test_redirects_must_not_swallow_unknown_paths(self):
+        site = self.site()
+        (site / "_redirects").write_text(
+            (site / "_redirects").read_text(encoding="utf-8")
+            + "/*  /app.html  200\n",
+            encoding="utf-8",
+        )
+        self.assertIn("would hide 404.html", self.joined(self.prod(site).errors))
+
+
+class NotFoundPage(Base):
+    def test_present_noindex_and_out_of_the_sitemap(self):
+        site = make_clean_site(self.tmp)
+        report = self.prod(site)
+        self.assertEqual(report.errors, [], self.joined(report.errors))
+        self.assertNotIn("404", (site / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_missing_page_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        (site / "404.html").unlink()
+        self.assertIn("404.html is missing", self.joined(self.prod(site).errors))
+
+    def test_relative_urls_and_policy_drift(self):
+        site = make_clean_site(self.tmp)
+        edit(site / "404.html", 'href="/styles.css"', 'href="styles.css"')
+        edit(site / "404.html", "object-src 'none'\">", "object-src 'self'\">")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("relative URL styles.css", errors)
+        self.assertIn("<meta> Content-Security-Policy must be exactly", errors)
+
+    def test_must_stay_noindex(self):
+        site = make_clean_site(self.tmp)
+        edit(site / "404.html", '<meta name="robots" content="noindex">\n', "")
+        self.assertIn("404.html must be noindex", self.joined(self.prod(site).errors))
+
+
+class StrictStaticPages(Base):
+    def test_inline_style_script_and_handlers_are_errors(self):
+        site = make_clean_site(self.tmp)
+        edit(
+            site / "kvkk.html",
+            "</main>",
+            '<p style="color:red" onclick="x()">x</p><script>alert(1)</script></main>',
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("kvkk.html: 1 inline style", errors)
+        self.assertIn("kvkk.html: 1 inline script", errors)
+        self.assertIn("kvkk.html: 1 on* event handler", errors)
+
+    def test_json_ld_is_data_not_a_script(self):
+        page = check_site._parse(ROOT / "landing" / "index.html")
+        self.assertTrue(page.jsonld)
+        self.assertEqual(page.inline_scripts, 0)
+
+
+class FlutterBuild(Base):
+    def test_canvaskit_from_the_cdn_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        add_flutter_build(site, local_canvaskit=False)
+        self.assertIn("--no-web-resources-cdn", self.joined(self.prod(site).errors))
+
+    def test_font_fallback_must_be_ours(self):
+        site = make_clean_site(self.tmp)
+        add_flutter_build(site)
+        edit(
+            site / "flutter_bootstrap.js",
+            '"/flutter-fonts/"',
+            '"https://fonts.gstatic.com/s/"',
+        )
+        self.assertIn("fontFallbackBaseUrl", self.joined(self.prod(site).errors))
+
+    def test_vendored_files_match_their_checksums(self):
+        site = make_clean_site(self.tmp)
+        add_flutter_build(site)
+        css = next(site.glob("vendor/maplibre-gl/*/maplibre-gl.css"))
+        css.write_text(
+            css.read_text(encoding="utf-8") + "/* changed */", encoding="utf-8"
+        )
+        self.assertIn("does not match SHA256SUMS", self.joined(self.prod(site).errors))
+        (site / check_site.ROBOTO_PATH).unlink()
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn(
+            "SHA256SUMS: roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2 is missing",
+            errors,
+        )
+        self.assertIn("the engine loads it at start-up", errors)
 
 
 class CommandLine(Base):

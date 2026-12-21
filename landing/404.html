@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <!-- A10.7: Cloudflare Pages serves this page (status 404) for every unknown
+       path. Those paths cannot be listed in _headers, so the page carries the
+       static-page policy itself; frame-ancestors is not allowed in a meta tag
+       (X-Frame-Options: DENY from /* covers framing). Must equal the static
+       policy in _headers (tools/check_site.py checks it). Every URL here is
+       ABSOLUTE: the page is served under arbitrary paths. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sayfa bulunamadı – HistoGuessr</title>
+  <meta name="description" content="Aradığın sayfa bulunamadı.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#15120E">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe atla</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="/" aria-label="HistoGuessr, ana sayfa">Histo<span>Guessr</span></a>
+      <nav class="nav" aria-label="Ana menü">
+        <a href="/oyna">Oyna</a>
+        <a class="login" href="/giris">Giriş yap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <div class="wrap">
+      <article class="legal">
+        <h1>Sayfa bulunamadı</h1>
+        <p>Aradığın sayfa yok ya da taşınmış. Adresi kontrol edebilir, ana sayfaya dönebilir ya da hemen oynamaya başlayabilirsin.</p>
+        <p lang="en">Page not found. The page you are looking for does not exist or has moved.</p>
+      </article>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/">Ana sayfa</a>
+        <a class="btn btn-secondary" href="/oyna">Oyna</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 HistoGuessr</span>
+      <nav aria-label="Alt bilgi">
+        <ul>
+          <li><a href="/kaynaklar">Görsel kaynakları</a></li>
+          <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
+          <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
+          <li><a href="/kosullar">Kullanım koşulları</a></li>
+          <li><a href="/iletisim">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
