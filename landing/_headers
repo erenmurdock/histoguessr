@@ -1,16 +1,147 @@
-# Cloudflare Pages response headers (A9.2).
-# No Content-Security-Policy yet: it needs the final list of sources (Supabase,
-# Turnstile, map tiles, image bucket) and lands with the A10 deployment work.
+# Cloudflare Pages response headers (A9.2, A10.7). TEMPLATE: tools/build_site.ps1
+# runs tools/render_headers.py, which replaces __STATIC_CSP__ / __APP_CSP__
+# by the policies written there (app sources from the -DefineFile values).
+#
+# Pages applies EVERY matching rule and joins a header set twice with ", "
+# (two CSPs or two Cache-Controls would merge), so:
+# * /* carries only the headers every response shares;
+# * CSP and Cache-Control are set by rules that never overlap
+#   (tools/check_site.py computes each path's headers and checks it).
+# Rules match the REQUESTED path (also on a _redirects rewrite, never its
+# target). Pages 308-redirects every *.html address to its clean form, so a
+# rule must name the clean path (/app, /404), never a .html file.
+# Unknown paths get 404.html, which carries the static CSP in a <meta> tag.
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
 
+# Static pages (landing/*.html, clean addresses).
+/
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/kvkk
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/gizlilik
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/kosullar
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/kaynaklar
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/iletisim
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+/404
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
+# The Flutter app: its page (app.html, served at /app) and every route
+# _redirects rewrites to it.
+/app
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/oyna
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/gunluk
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/giris
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/giris/*
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/profil
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/admin
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/admin/*
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/oyun/*
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+# Flutter output: no file name carries a hash, so revalidate every time
+# (ETag: an unchanged file costs a 304, not the body).
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+
+/flutter.js
+  Cache-Control: no-cache
+
+/flutter_service_worker.js
+  Cache-Control: no-cache
+
+/main.dart.js
+  Cache-Control: no-cache
+
+/version.json
+  Cache-Control: no-cache
+
+/manifest.json
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: no-cache
+
+/canvaskit/*
+  Cache-Control: no-cache
+
+# Versioned paths only: a new version gets a new folder.
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/*.mjs
+  Content-Type: text/javascript; charset=utf-8
+
+/flutter-fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static page fonts (A9.2): a regenerated subset must get a NEW file name.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-/*.png
-  Cache-Control: public, max-age=86400
-
+# Static page assets (names not versioned: short lifetimes).
 /styles.css
   Cache-Control: public, max-age=3600
+
+/og-image.png
+  Cache-Control: public, max-age=86400
+
+/favicon.png
+  Cache-Control: public, max-age=86400
+
+/favicon.svg
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
+/icons/*
+  Cache-Control: public, max-age=86400

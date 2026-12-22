@@ -39,7 +39,10 @@ class Inject(unittest.TestCase):
 
     def test_adds_one_beacon_to_every_static_page_but_not_the_app(self):
         n = inject_analytics.inject(self.site, TOKEN)
-        statics = {p.name for p in check_site.static_pages(self.site)}
+        # The 404 page is a static page too (its broken-link visits count).
+        statics = {p.name for p in check_site.static_pages(self.site)} | {
+            check_site.NOT_FOUND
+        }
         self.assertEqual(self.beacon_pages(), statics)
         self.assertEqual(n, len(statics))
         self.assertNotIn("app.html", self.beacon_pages())

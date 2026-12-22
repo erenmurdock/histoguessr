@@ -1,0 +1,4 @@
+# A10.7: vendored third-party files are checked against SHA256SUMS; keep their
+# bytes exactly as published (no CRLF conversion on Windows checkouts).
+app/web/vendor/** -text
+app/web/flutter-fonts/** -text

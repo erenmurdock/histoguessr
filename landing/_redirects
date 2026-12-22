@@ -1,10 +1,14 @@
 # Cloudflare Pages: the Flutter app's routes all serve the app's own page
 # (app.html); the static home page lives at "/". Rewrites (200), not redirects.
-/oyna      /app.html  200
-/gunluk    /app.html  200
-/giris     /app.html  200
-/giris/*   /app.html  200
-/profil    /app.html  200
-/admin     /app.html  200
-/admin/*   /app.html  200
-/oyun/*    /app.html  200
+# The target is the EXTENSION-LESS /app: Pages answers any *.html address with
+# a 308 to its clean form, and a rewrite to /app.html would hand that 308 to
+# the browser (the route would end up at /app). _headers rules match the
+# REQUESTED path, so each route below has its own rule there.
+/oyna      /app       200
+/gunluk    /app       200
+/giris     /app       200
+/giris/*   /app       200
+/profil    /app       200
+/admin     /app       200
+/admin/*   /app       200
+/oyun/*    /app       200

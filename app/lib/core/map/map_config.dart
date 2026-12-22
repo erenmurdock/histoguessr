@@ -26,3 +26,21 @@ MapSource resolveMapSource([String name = _mapSourceName]) {
     '"pmtiles".',
   );
 }
+
+/// MapLibre GL JS build served from our own origin (A10.7): no CDN, so the
+/// app's Content-Security-Policy needs no third-party script host. The
+/// version must equal the build maplibre_gl_web pins (`kMapLibreJsVersion`,
+/// 6.16.0 for maplibre_gl 0.28.0): its JS interop is written against it.
+/// Files: `web/vendor/maplibre-gl/<version>/` (see the README there); the
+/// versioned folder is what makes the long cache lifetime in `_headers` safe.
+const String mapLibreVendorVersion = '6.16.0';
+
+/// Absolute paths (the app also runs under `/oyun/<id>`, where a relative
+/// path would resolve below that route).
+const String mapLibreVendorDir = '/vendor/maplibre-gl/$mapLibreVendorVersion';
+
+/// ES module build: the only one MapLibre GL JS 6 ships. Its worker
+/// (`maplibre-gl-worker.mjs`) is resolved next to it, same origin.
+const String mapLibreVendorScriptUrl = '$mapLibreVendorDir/maplibre-gl.mjs';
+
+const String mapLibreVendorStyleUrl = '$mapLibreVendorDir/maplibre-gl.css';

@@ -10,8 +10,27 @@
   `Disallow`: that would advertise app paths), sitemap <-> noindex consistency
   (the sitemap lists only static pages, never a noindex one), the app page
   (`app.html`) is noindex and the home page is not.
+* Headers (A10.7): each request is answered the way Cloudflare Pages does
+  (`render_headers.pages_response`, measured with `wrangler pages dev`: rules
+  match the requested path, every matching rule applies and same-name values
+  join, *.html addresses and rewrites to them are 308-redirected to the clean
+  address): every page and app route must be a 200 with the right file (a
+  rewrite target `/app.html` would be a 308 to `/app`), no `_headers` rule may
+  name a .html address, one Content-Security-Policy per document (static
+  policy on the static pages and /404, app policy on /app and every
+  `_redirects` route), no
+  merged Cache-Control, long caching only on versioned folders, no-cache on the
+  Flutter shell, the shared security headers, policy hygiene (no
+  'unsafe-eval', no wildcard / http: / gstatic / unpkg source). Static pages
+  carry no inline style or script (their policy forbids it).
+* 404.html: present, noindex, not in the sitemap, absolute URLs only, its
+  <meta> policy equals the static one.
+* Flutter build (when `flutter_bootstrap.js` is there): CanvasKit from our own
+  origin (`useLocalCanvasKit`), fallback fonts from `/flutter-fonts/`, the
+  vendored MapLibre and Roboto files match their SHA256SUMS.
 * Leftovers that must not reach production (WARNING normally, ERROR with
-  `--production`): `[ALAN ADI]`-style placeholders, `PLACEHOLDER:` markers
+  `--production`): an unrendered `_headers` template or a missing app CSP
+  source (`__X_ORIGIN__`), `[ALAN ADI]`-style placeholders, `PLACEHOLDER:` markers
   (hero, share image, app icons, footer links), a TASLAK (draft) banner, and a
   missing `--site-url`.
 
@@ -22,12 +41,15 @@ library only. Exit code 1 when there is an error.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
+
+import render_headers as rh
 
 SITE_PLACEHOLDER = "https://[ALAN ADI]"
 
@@ -48,8 +70,55 @@ DRAFT = re.compile(r"data-draft|draft-banner")
 TEXT_SUFFIXES = {".html", ".xml", ".txt", ".svg", ".json"}
 PNG_DIRS = ("", "icons")
 
-# Pages the Flutter app serves (rewritten to app.html); links to them are fine.
+# Pages the Flutter app serves (rewritten to /app = app.html); links to them
+# are fine.
 APP_ROUTES = ("oyna", "gunluk", "giris", "profil", "admin", "oyun")
+
+# Cloudflare Pages serves this for every unknown path (status 404).
+NOT_FOUND = "404.html"
+# The Flutter page and the clean address Pages serves it at (app.html itself
+# is a 308 to it); every _redirects line rewrites here.
+APP_PAGE = "app.html"
+APP_ADDRESS = "/app"
+# A path no file or rule matches (the 404 response's headers).
+UNKNOWN_PATH = "/olmayan-yol"
+
+LONG_CACHE = "public, max-age=31536000, immutable"
+# Folders whose files may be cached for a year: their path carries a version
+# (vendor/<library>/<version>/, flutter-fonts/<family>/v<n>/) or, for the
+# static page fonts, a regenerated file gets a new name (A9.2).
+LONG_CACHE_DIRS = ("vendor/", "flutter-fonts/", "fonts/")
+# Flutter output without a hash in the name: always revalidated.
+FLUTTER_SHELL = (
+    "flutter_bootstrap.js",
+    "flutter.js",
+    "flutter_service_worker.js",
+    "main.dart.js",
+    "version.json",
+    "manifest.json",
+)
+FLUTTER_SHELL_DIRS = ("assets/", "canvaskit/")
+SHARED_HEADERS = {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "DENY",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "cross-origin-opener-policy": "same-origin",
+}
+# Powerful features no page uses; clipboard and fullscreen stay allowed (the
+# app copies share text and score cards).
+DENIED_FEATURES = ("camera", "microphone", "geolocation", "payment", "usb")
+# Hosts that must never be a policy source again (A10.7 moved them in-house).
+BANNED_SOURCES = ("gstatic.com", "unpkg.com", "googleapis.com", "sentry-cdn.com")
+# A10.7: the Sentry JS SDK the plugin injects, rewritten to our copy by the
+# shim app.html loads first (app/web/vendor/sentry/README.md).
+SENTRY_CDN = "https://browser.sentry-cdn.com/{v}/bundle.tracing.min.js"
+SENTRY_LOCAL = "/vendor/sentry/{v}/bundle.tracing.min.js"
+SENTRY_SHIM = re.compile(r"^/vendor/sentry/(\d+\.\d+\.\d+)/sentry-self-host\.js$")
+SCRIPT_TAG = re.compile(r"<script\b([^>]*)>", re.I)
+ATTR = re.compile(r'([\w-]+)(?:\s*=\s*"([^"]*)")?')
+FONT_FALLBACK_BASE = "/flutter-fonts/"
+ROBOTO_PATH = "flutter-fonts/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
 
 
 @dataclass
@@ -86,9 +155,29 @@ class _Page(HTMLParser):
         self.jsonld: list[str] = []
         self._in_jsonld = False
         self.beacons: list[str] = []  # data-cf-beacon values of beacon scripts
+        # A10.7: what a strict CSP (no 'unsafe-inline') would block.
+        self.inline_styles = 0  # style="..." attributes and <style> elements
+        self.inline_scripts = 0  # executable <script> without src
+        self.event_handlers = 0  # on*="..." attributes
+        self.meta_csp: list[str] = []
+        self.urls: list[str] = []  # every href / src (for 404.html)
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
+        if "style" in a:
+            self.inline_styles += 1
+        if tag == "style":
+            self.inline_styles += 1
+        self.event_handlers += sum(1 for k in a if k.startswith("on"))
+        for k in ("href", "src"):
+            if a.get(k):
+                self.urls.append(a[k])
+        if tag == "script" and not a.get("src"):
+            if a.get("type", "") != "application/ld+json":
+                self.inline_scripts += 1
+        equiv = a.get("http-equiv", "").lower()
+        if tag == "meta" and equiv == "content-security-policy":
+            self.meta_csp.append(a.get("content", ""))
         if "id" in a:
             self.ids.add(a["id"])
         if tag == "html":
@@ -146,7 +235,15 @@ def _parse(path: Path) -> _Page:
 def static_pages(site: Path) -> list[Path]:
     """The indexable static pages: every .html in the site root except the
     Flutter app page."""
-    return sorted(p for p in site.glob("*.html") if p.name != "app.html")
+    return sorted(
+        p for p in site.glob("*.html") if p.name not in (APP_PAGE, NOT_FOUND)
+    )
+
+
+def page_path(page: Path) -> str:
+    """The address Pages serves a static page at (clean URL; 404.html at /404,
+    /404.html is a 308 to it)."""
+    return rh.clean_address(page.name)
 
 
 def apply_site_url(site: Path, url: str) -> int:
@@ -209,6 +306,7 @@ def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
         r.error(f"{rel}: a static page in the sitemap set must not be noindex")
     if page.img_without_alt:
         r.error(f"{rel}: {page.img_without_alt} <img> without alt")
+    _check_inline(rel, page, r)
     for block in page.jsonld:
         import json
 
@@ -304,6 +402,364 @@ def _check_app_page(site: Path, r: Report) -> None:
         r.error("app.html must not load the analytics beacon (game urls carry ids)")
 
 
+def _check_inline(rel: str, page: _Page, r: Report) -> None:
+    """The static policy has no 'unsafe-inline': inline code would not run."""
+    if page.inline_styles:
+        r.error(f"{rel}: {page.inline_styles} inline style(s) (style-src 'self')")
+    if page.inline_scripts:
+        r.error(f"{rel}: {page.inline_scripts} inline script(s) (script-src)")
+    if page.event_handlers:
+        r.error(f"{rel}: {page.event_handlers} on* event handler attribute(s)")
+
+
+def _check_not_found(site: Path, r: Report) -> None:
+    path = site / NOT_FOUND
+    if not path.exists():
+        r.error(f"{NOT_FOUND} is missing (unknown paths would get no CSP)")
+        return
+    page = _parse(path)
+    if page.lang != "tr":
+        r.error(f'{NOT_FOUND}: <html lang="tr"> is missing')
+    if page.h1 != 1:
+        r.error(f"{NOT_FOUND}: expected exactly one <h1>, found {page.h1}")
+    if "noindex" not in page.meta.get("robots", ""):
+        r.error(f"{NOT_FOUND} must be noindex")
+    if page.canonical:
+        r.error(f"{NOT_FOUND} must not have a canonical link")
+    _check_inline(NOT_FOUND, page, r)
+    # Served under any path: a relative URL would resolve below it.
+    for url in page.urls:
+        if not (url.startswith("/") or url.startswith("#") or urlparse(url).scheme):
+            r.error(f"{NOT_FOUND}: relative URL {url} (use an absolute path)")
+        if url.startswith("//") or (urlparse(url).netloc and url != BEACON_URL):
+            r.error(f"{NOT_FOUND}: third-party URL {url}")
+    expected = rh.meta_policy(rh.STATIC_CSP)
+    if page.meta_csp != [expected]:
+        r.error(
+            f"{NOT_FOUND}: <meta> Content-Security-Policy must be exactly the "
+            f"static policy without frame-ancestors: {expected}"
+        )
+
+
+def _sources(policy: str) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for part in policy.split(";"):
+        words = part.split()
+        if words:
+            out[words[0]] = words[1:]
+    return out
+
+
+def _check_policy(kind: str, policy: str, r: Report) -> None:
+    """Hygiene of one Content-Security-Policy value."""
+    d = _sources(policy)
+    for name in ("default-src", "object-src", "base-uri", "frame-ancestors"):
+        if name not in d:
+            r.error(f"{kind} CSP: {name} is missing")
+    if d.get("object-src") != ["'none'"]:
+        r.error(f"{kind} CSP: object-src must be 'none'")
+    if d.get("frame-ancestors") != ["'none'"]:
+        r.error(f"{kind} CSP: frame-ancestors must be 'none'")
+    for name, values in d.items():
+        for v in values:
+            low = v.lower()
+            if low in ("'unsafe-eval'", "*", "http:", "https:"):
+                r.error(f"{kind} CSP: {name} allows {v}")
+            if low in ("data:", "blob:") and name != "img-src":
+                r.error(f"{kind} CSP: {name} allows {v} (only img-src may)")
+            if low.startswith("http://"):
+                r.error(f"{kind} CSP: {name} allows plain http ({v})")
+            if "*" in low and low != "*":
+                r.error(f"{kind} CSP: {name} has a wildcard source ({v})")
+            if any(b in low for b in BANNED_SOURCES):
+                r.error(f"{kind} CSP: {name} allows {v} (self-hosted since A10.7)")
+    if "'unsafe-inline'" in d.get("script-src", []):
+        r.error(f"{kind} CSP: script-src allows 'unsafe-inline'")
+
+
+def _redirect_sources(site: Path) -> list[str]:
+    path = site / "_redirects"
+    if not path.exists():
+        return []
+    out = []
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        parts = ln.split()
+        if parts and not parts[0].startswith("#"):
+            out.append(parts[0])
+    return out
+
+
+def _check_redirects(site: Path, r: Report) -> None:
+    for ln in (site / "_redirects").read_text(encoding="utf-8").splitlines():
+        parts = ln.split()
+        if not parts or parts[0].startswith("#"):
+            continue
+        src = parts[0]
+        if parts[1:] != [APP_ADDRESS, "200"]:
+            r.error(
+                f"_redirects: {src} must rewrite to {APP_ADDRESS} 200 (Pages "
+                f"answers a rewrite to /{APP_PAGE} with a 308 to {APP_ADDRESS})"
+            )
+        if src in ("/", "/*") or src.startswith("/404"):
+            r.error(f"_redirects: {src} would hide 404.html or the home page")
+        first = src.strip("/").split("/")[0]
+        if first not in APP_ROUTES:
+            r.error(f"_redirects: {src} is not an app route")
+
+
+def _site_files(site: Path, *, all_files: bool = False) -> list[str]:
+    return sorted(
+        p.relative_to(site).as_posix()
+        for p in site.rglob("*")
+        if p.is_file() and (all_files or not p.name.startswith("_"))
+    )
+
+
+def _check_headers(site: Path, production: bool, r: Report) -> None:
+    path = site / "_headers"
+    if not path.exists():
+        r.error("_headers is missing")
+        return
+    text = path.read_text(encoding="utf-8")
+    for n, line in enumerate(text.splitlines(), 1):
+        if len(line) > 2000:
+            r.error(f"_headers:{n}: longer than 2000 characters (Pages limit)")
+    if rh.POLICY_MARKER.search(rh.active_text(text)):
+        r.leftover("_headers: CSP template not rendered (build_site.ps1)", production)
+        text = rh.render(text, {})
+    for m in sorted(set(rh.ORIGIN_MARKER.findall(rh.active_text(text)))):
+        r.leftover(f"_headers: app CSP source {m} not set (-DefineFile)", production)
+    try:
+        rules = rh.parse_headers(text)
+    except ValueError as e:
+        r.error(str(e))
+        return
+    if len(rules) > 100:
+        r.error(f"_headers: {len(rules)} rules (Pages allows 100)")
+    for rule in rules:
+        if rule.pattern.endswith(".html"):
+            r.error(
+                f"_headers: rule {rule.pattern} only reaches a 308 (Pages "
+                f"redirects *.html to the clean address, e.g. "
+                f"{rh.clean_address(rule.pattern.lstrip('/').replace('*', 'x'))}"
+                f"); name that path instead"
+            )
+    redirects_path = site / "_redirects"
+    redirects = rh.parse_redirects(
+        redirects_path.read_text(encoding="utf-8") if redirects_path.exists() else ""
+    )
+    # The landing/ source has no app.html yet (build_site.ps1 adds it): model
+    # the built site.
+    files = set(_site_files(site, all_files=True)) | {APP_PAGE}
+    if rh.CSP_REPORT_ONLY in rh.active_text(text) and production:
+        r.warnings.append(
+            "_headers: CSP is Report-Only (nothing is blocked; drop -CspReportOnly "
+            "for the public launch)"
+        )
+
+    def csp_of(h: dict[str, list[str]]) -> list[str]:
+        return h.get(rh.CSP.lower(), []) + h.get(rh.CSP_REPORT_ONLY.lower(), [])
+
+    def one(where: str, h: dict[str, list[str]], name: str) -> str | None:
+        values = h.get(name, [])
+        if len(values) > 1:
+            r.error(f"{where}: {len(values)} {name} values would be merged")
+        return values[0] if len(values) == 1 else None
+
+    def shared(where: str, h: dict[str, list[str]]) -> None:
+        for name, value in SHARED_HEADERS.items():
+            if h.get(name) != [value]:
+                r.error(f"{where}: {name} must be '{value}'")
+        pp = h.get("permissions-policy", [])
+        if len(pp) != 1:
+            r.error(f"{where}: one Permissions-Policy expected")
+        else:
+            for feature in DENIED_FEATURES:
+                if f"{feature}=()" not in pp[0]:
+                    r.error(f"{where}: Permissions-Policy must deny {feature}")
+            for feature in ("clipboard-write", "fullscreen"):
+                if feature in pp[0]:
+                    r.error(f"{where}: Permissions-Policy must not touch {feature}")
+
+    # Documents: (address, the file Pages must answer it with).
+    static_docs = [(page_path(p), p.name) for p in static_pages(site)]
+    if (site / NOT_FOUND).exists():
+        static_docs.append((page_path(site / NOT_FOUND), NOT_FOUND))
+    app_docs = [(APP_ADDRESS, APP_PAGE)] + [
+        (src.replace("*", "x"), APP_PAGE) for src in _redirect_sources(site)
+    ]
+    policies: dict[str, set[str]] = {"static": set(), "app": set()}
+    for kind, docs in (("static", static_docs), ("app", app_docs)):
+        for doc, expected in docs:
+            resp = rh.pages_response(files, rules, redirects, doc)
+            if resp.status != 200 or resp.file != expected:
+                answer = (
+                    f"{resp.status} -> {resp.location}"
+                    if resp.location
+                    else f"{resp.status} {resp.file}"
+                )
+                r.error(
+                    f"{doc}: Pages answers {answer}, not 200 {expected} (the "
+                    f"browser would land on a path without this rule)"
+                )
+                continue
+            h = resp.headers
+            shared(doc, h)
+            csp = csp_of(h)
+            if len(csp) != 1:
+                r.error(f"{doc}: expected one {kind} CSP, found {len(csp)}")
+            else:
+                policies[kind].add(csp[0])
+            if one(doc, h, "cache-control") != "no-cache":
+                r.error(f"{doc}: Cache-Control must be no-cache")
+    for kind, found in policies.items():
+        if len(found) > 1:
+            r.error(f"{kind} documents do not share one CSP")
+        for policy in found:
+            _check_policy(kind, policy, r)
+    if policies["static"] and policies["static"] != {rh.STATIC_CSP}:
+        r.error("static CSP differs from render_headers.STATIC_CSP")
+    for policy in policies["static"]:
+        d = _sources(policy)
+        if "'unsafe-inline'" in policy:
+            r.error("static CSP: 'unsafe-inline' is not allowed")
+        external = {
+            v for vs in d.values() for v in vs if v.startswith("https://")
+        }
+        if external - {
+            "https://static.cloudflareinsights.com",
+            "https://cloudflareinsights.com",
+        }:
+            r.error(f"static CSP: unexpected third party {sorted(external)}")
+    if policies["static"] & policies["app"]:
+        r.error("app routes carry the static CSP")
+    # Unknown paths: 404.html with the shared headers only (its policy is in
+    # its <meta> tag); a header CSP there would merge with nothing but must be
+    # the static one if a rule ever adds it.
+    resp = rh.pages_response(files, rules, redirects, UNKNOWN_PATH)
+    if (site / NOT_FOUND).exists() and (resp.status, resp.file) != (404, NOT_FOUND):
+        r.error(f"{UNKNOWN_PATH}: expected 404 {NOT_FOUND}, got {resp.status}")
+    shared(UNKNOWN_PATH, resp.headers)
+    if any(p != rh.STATIC_CSP for p in csp_of(resp.headers)):
+        r.error(f"{UNKNOWN_PATH}: a 404 response carries a non-static CSP")
+
+    # Files.
+    for rel in _site_files(site):
+        where = "/" + rel
+        h = rh.headers_for(rules, where)
+        if csp_of(h) and not rel.endswith(".html"):
+            r.error(f"{where}: a CSP on a non-document (a worker would inherit it)")
+        cache = one(where, h, "cache-control")
+        if cache == LONG_CACHE and not rel.startswith(LONG_CACHE_DIRS):
+            r.error(f"{where}: cached for a year but its name has no version")
+        if rel.startswith(("vendor/", "flutter-fonts/")) and cache != LONG_CACHE:
+            r.error(f"{where}: versioned file should be cached long ({LONG_CACHE})")
+        if (rel in FLUTTER_SHELL or rel.startswith(FLUTTER_SHELL_DIRS)) and (
+            cache != "no-cache"
+        ):
+            r.error(f"{where}: Flutter file without a hash must be no-cache")
+        if rel.endswith(".mjs") and not (
+            h.get("content-type", [""])[0].startswith("text/javascript")
+        ):
+            r.error(f"{where}: .mjs must be served as text/javascript")
+
+
+def _check_checksums(site: Path, r: Report) -> None:
+    for sums in sorted(site.rglob("SHA256SUMS")):
+        folder = sums.parent
+        rel = folder.relative_to(site).as_posix()
+        for line in sums.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            digest, _, name = line.partition("  ")
+            target = folder / name.strip()
+            if not target.exists():
+                r.error(f"{rel}/SHA256SUMS: {name} is missing")
+            elif hashlib.sha256(target.read_bytes()).hexdigest() != digest.strip():
+                r.error(f"{rel}/{name}: does not match SHA256SUMS")
+
+
+def _check_flutter_build(site: Path, r: Report) -> None:
+    """Only for a real build (flutter_bootstrap.js present)."""
+    boot = site / "flutter_bootstrap.js"
+    if not (site / "app.html").exists() or not boot.exists():
+        return
+    text = boot.read_text(encoding="utf-8")
+    if '"useLocalCanvasKit":true' not in text.replace(" ", ""):
+        r.error(
+            "flutter_bootstrap.js: CanvasKit would load from www.gstatic.com "
+            "(build with --no-web-resources-cdn)"
+        )
+    if not (site / "canvaskit" / "canvaskit.wasm").exists():
+        r.error("canvaskit/canvaskit.wasm is missing")
+    if f'fontFallbackBaseUrl: "{FONT_FALLBACK_BASE}"' not in text:
+        r.error(
+            "flutter_bootstrap.js: fontFallbackBaseUrl is not "
+            f"{FONT_FALLBACK_BASE} (fonts would load from fonts.gstatic.com)"
+        )
+    if not (site / ROBOTO_PATH).exists():
+        r.error(f"{ROBOTO_PATH} is missing (the engine loads it at start-up)")
+    if not list(site.glob("vendor/maplibre-gl/*/maplibre-gl.mjs")):
+        r.error("vendor/maplibre-gl/<version>/maplibre-gl.mjs is missing")
+    page = _parse(site / "app.html")
+    if page.inline_scripts:
+        r.error("app.html: inline script (script-src has no 'unsafe-inline')")
+    _check_sentry_self_host(site, r)
+
+
+def _check_sentry_self_host(site: Path, r: Report) -> None:
+    """The Sentry JS SDK comes from our own origin: app.html loads the shim
+    (a plain, blocking script) before flutter_bootstrap.js, the shim maps
+    exactly the plugin's CDN address of that version to our copy, and the
+    copy is listed in the version folder's SHA256SUMS."""
+    html = (site / "app.html").read_text(encoding="utf-8")
+    tags = [
+        {k.lower(): (v or "") for k, v in ATTR.findall(m.group(1))}
+        for m in SCRIPT_TAG.finditer(html)
+    ]
+    srcs = [tag.get("src", "") for tag in tags]
+    shims = [i for i, s in enumerate(srcs) if SENTRY_SHIM.match(s)]
+    if len(shims) != 1:
+        r.error(
+            "app.html: expected one <script src=\"/vendor/sentry/<version>/"
+            "sentry-self-host.js\"> (the Sentry JS SDK would load from "
+            "browser.sentry-cdn.com, which the CSP blocks)"
+        )
+        return
+    i = shims[0]
+    tag = tags[i]
+    if "async" in tag or "defer" in tag or tag.get("type") == "module":
+        r.error("app.html: the Sentry shim must be a plain blocking script")
+    boot = [j for j, s in enumerate(srcs) if s.endswith("flutter_bootstrap.js")]
+    if not boot or boot[0] < i:
+        r.error("app.html: the Sentry shim must come before flutter_bootstrap.js")
+    version = SENTRY_SHIM.match(srcs[i]).group(1)
+    folder = site / "vendor" / "sentry" / version
+    shim = folder / "sentry-self-host.js"
+    if not shim.exists():
+        r.error(f"{srcs[i]} is missing")
+        return
+    pairs = re.findall(r'"(https://[^"]+)"\s*:\s*"([^"]+)"', shim.read_text("utf-8"))
+    expected = (SENTRY_CDN.format(v=version), SENTRY_LOCAL.format(v=version))
+    if pairs != [expected]:
+        r.error(
+            f"{srcs[i]}: must map exactly {expected[0]} -> {expected[1]} "
+            f"(found {pairs})"
+        )
+    bundle = site / expected[1].lstrip("/")
+    if not bundle.exists():
+        r.error(f"{expected[1]} is missing (Sentry would not load)")
+    sums = folder / "SHA256SUMS"
+    listed = (
+        {ln.partition("  ")[2].strip() for ln in sums.read_text("utf-8").splitlines()}
+        if sums.exists()
+        else set()
+    )
+    for name in ("bundle.tracing.min.js", "sentry-self-host.js"):
+        if name not in listed:
+            r.error(f"vendor/sentry/{version}/SHA256SUMS does not list {name}")
+
+
 def check_site(
     site: Path, *, production: bool = False, site_url: str | None = None
 ) -> Report:
@@ -322,6 +778,12 @@ def check_site(
         _check_page(page, site, pages, report)
     _check_robots_and_sitemap(site, pages, report)
     _check_app_page(site, report)
+    _check_not_found(site, report)
+    if (site / "_redirects").exists():
+        _check_redirects(site, report)
+    _check_headers(site, production, report)
+    _check_checksums(site, report)
+    _check_flutter_build(site, report)
     if production and not any(_parse(p).beacons for p in pages):
         # Optional: only a reminder.
         report.warnings.append(

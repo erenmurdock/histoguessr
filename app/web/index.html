@@ -43,6 +43,10 @@
        does not need it. The fallback path (MAP_SOURCE=pmtiles) injects the
        script itself, on demand (lib/core/map/pmtiles_protocol_web.dart). -->
   <link rel="manifest" href="manifest.json">
+  <!-- A10.7: before Flutter, so the Sentry JS SDK the plugin injects comes
+       from our own origin (CSP script-src 'self'); see
+       web/vendor/sentry/README.md. Absolute path: app routes are nested. -->
+  <script src="/vendor/sentry/11.14.0/sentry-self-host.js"></script>
 </head>
 <body>
   <!--
