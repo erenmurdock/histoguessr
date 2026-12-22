@@ -57,7 +57,8 @@ STATIC_CSP = (
     "object-src 'none'"
 )
 
-# The Flutter app (app.html and every route _redirects rewrites to it).
+# The Flutter app (app.html, served at /app, and every route _redirects
+# rewrites to /app).
 # Why each source is there (see CLAUDE.md, A10.7):
 #   'wasm-unsafe-eval'   CanvasKit compiles WebAssembly (nothing else: the
 #                        dart2js output has no eval / new Function).
@@ -242,6 +243,106 @@ def headers_for(rules: list[Rule], path: str) -> dict[str, list[str]]:
         for name, value in rule.set:
             out.setdefault(name.lower(), []).append(value)
     return out
+
+
+# --- How Cloudflare Pages answers a request (A10.7 fix) ----------------------
+# Measured with `wrangler pages dev` (4.176), the docs being silent on it:
+# * _headers rules match the REQUESTED path, on a _redirects rewrite too
+#   (never the rewrite target);
+# * every *.html address is answered with a 308 to its clean form
+#   (/app.html -> /app, /x/index.html -> /x/, /404.html -> /404), and so is a
+#   200 rewrite whose target is such an address: the browser gets the 308 and
+#   lands on the clean path, which only matches its own rules;
+# * /app serves app.html, /app/ -> 308 /app; /x -> 308 /x/ when only
+#   x/index.html exists;
+# * only the first matching _redirects line applies;
+# * an unknown path gets 404.html with status 404 (no 404.html: the root
+#   index.html with 200).
+
+
+@dataclass
+class Redirect:
+    source: str
+    target: str
+    status: int
+    regex: re.Pattern
+
+
+@dataclass
+class Response:
+    status: int
+    headers: dict[str, list[str]]
+    file: str | None = None  # site-relative path of the body
+    location: str | None = None
+
+
+def parse_redirects(text: str) -> list[Redirect]:
+    out: list[Redirect] = []
+    for raw in text.splitlines():
+        parts = raw.split()
+        if not parts or parts[0].startswith("#"):
+            continue
+        status = int(parts[2]) if len(parts) > 2 else 302
+        out.append(Redirect(parts[0], parts[1], status, _pattern_regex(parts[0])))
+    return out
+
+
+def clean_address(rel: str) -> str:
+    """The address Pages serves the HTML file [rel] (site-relative) at."""
+    clean = "/" + rel[: -len(".html")]
+    if clean == "/index":
+        return "/"
+    if clean.endswith("/index"):
+        return clean[: -len("index")]
+    return clean
+
+
+def _asset(files: set[str], path: str) -> tuple[int, str | None]:
+    """(200, file) | (308, location) | (404, None) for a static asset path."""
+    rel = path.lstrip("/")
+    if rel.endswith(".html") and rel in files:
+        return 308, clean_address(rel)
+    if path.endswith("/"):
+        base = rel.rstrip("/")
+        index = f"{base}/index.html" if base else "index.html"
+        if index in files:
+            return 200, index
+        if base and f"{base}.html" in files:
+            return 308, "/" + base
+        return 404, None
+    if rel in files:
+        return 200, rel
+    if f"{rel}.html" in files:
+        return 200, f"{rel}.html"
+    if f"{rel}/index.html" in files:
+        return 308, path + "/"
+    return 404, None
+
+
+def pages_response(
+    files: set[str], rules: list[Rule], redirects: list[Redirect], path: str
+) -> Response:
+    """What Pages answers for [path], given the site's files (site-relative,
+    '/'-separated), its _headers rules and its _redirects lines."""
+    headers = headers_for(rules, path)
+    target = path
+    for rd in redirects:
+        m = rd.regex.match(path)
+        if not m:
+            continue
+        dst = rd.target.replace(":splat", m.group(1) if m.groups() else "")
+        if rd.status != 200:
+            return Response(rd.status, headers, location=dst)
+        target = dst
+        break
+    status, where = _asset(files, target)
+    if status == 200:
+        return Response(200, headers, file=where)
+    if status == 308:
+        return Response(308, headers, location=where)
+    if "404.html" in files:
+        return Response(404, headers, file="404.html")
+    return Response(200, headers, file="index.html")
 
 
 def main(argv: list[str] | None = None) -> int:

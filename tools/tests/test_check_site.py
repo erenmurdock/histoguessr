@@ -388,6 +388,19 @@ def add_flutter_build(site: Path, *, local_canvaskit: bool = True) -> None:
     (site / "assets").mkdir()
     (site / "assets" / "FontManifest.json").write_text("[]", encoding="utf-8")
     web = ROOT / "app" / "web"
+    # The real page's script tags (the Sentry shim before the bootstrap).
+    scripts = "".join(
+        m.group(0) for m in re.finditer(
+            r"<script\b[^>]*></script>", (web / "index.html").read_text("utf-8")
+        )
+    )
+    app = site / "app.html"
+    app.write_text(
+        app.read_text(encoding="utf-8").replace(
+            "</head>", f"{scripts}</head>"
+        ),
+        encoding="utf-8",
+    )
     shutil.copytree(web / "vendor", site / "vendor")
     shutil.copytree(web / "flutter-fonts", site / "flutter-fonts")
 
@@ -513,11 +526,48 @@ class Headers(Base):
         errors = self.joined(self.prod(site).errors)
         self.assertIn(".mjs must be served as text/javascript", errors)
 
+    def test_rewrite_to_the_html_file_is_a_redirect(self):
+        """The wrangler finding: /oyna -> /app.html 200 is answered with a 308
+        to /app, where the /oyna rule (the app CSP) is gone."""
+        site = self.site()
+        redirects = site / "_redirects"
+        redirects.write_text(
+            redirects.read_text(encoding="utf-8").replace(
+                "/app       200", "/app.html  200"
+            ),
+            encoding="utf-8",
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("/oyna: Pages answers 308 -> /app, not 200 app.html", errors)
+        self.assertIn("/oyun/x: Pages answers 308 -> /app", errors)
+        self.assertIn("_redirects: /oyna must rewrite to /app 200", errors)
+
+    def test_a_rule_on_a_html_address_only_reaches_the_redirect(self):
+        site = self.site()
+        edit(self.headers(site), "\n/app\n", "\n/app.html\n")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("rule /app.html only reaches a 308", errors)
+        self.assertIn("/app: expected one app CSP, found 0", errors)
+
+    def test_the_app_address_needs_its_own_rule(self):
+        site = self.site()
+        edit(self.headers(site), "\n/app\n", "\n/application\n")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("/app: expected one app CSP, found 0", errors)
+        self.assertNotIn("/oyna: expected", errors)  # rules match the request
+
+    def test_not_found_rule_names_the_clean_address(self):
+        site = self.site()
+        edit(self.headers(site), "\n/404\n", "\n/404.html\n")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("rule /404.html only reaches a 308", errors)
+        self.assertIn("/404: expected one static CSP, found 0", errors)
+
     def test_redirects_must_not_swallow_unknown_paths(self):
         site = self.site()
         (site / "_redirects").write_text(
             (site / "_redirects").read_text(encoding="utf-8")
-            + "/*  /app.html  200\n",
+            + "/*  /app  200\n",
             encoding="utf-8",
         )
         self.assertIn("would hide 404.html", self.joined(self.prod(site).errors))
@@ -599,6 +649,72 @@ class FlutterBuild(Base):
             errors,
         )
         self.assertIn("the engine loads it at start-up", errors)
+
+
+class SentrySelfHost(Base):
+    """A10.7: the Sentry JS SDK comes from our own origin."""
+
+    def build(self) -> Path:
+        site = make_clean_site(self.tmp)
+        add_flutter_build(site)
+        return site
+
+    def shim(self, site: Path) -> Path:
+        return next(site.glob("vendor/sentry/*/sentry-self-host.js"))
+
+    def test_real_files_pass(self):
+        report = self.prod(self.build())
+        self.assertEqual(report.errors, [], self.joined(report.errors))
+
+    def test_missing_shim_tag(self):
+        site = self.build()
+        text = (site / "app.html").read_text(encoding="utf-8")
+        (site / "app.html").write_text(
+            re.sub(r'<script src="/vendor/sentry/[^"]+"></script>', "", text),
+            encoding="utf-8",
+        )
+        self.assertIn("browser.sentry-cdn.com", self.joined(self.prod(site).errors))
+
+    def test_shim_must_block_and_come_first(self):
+        site = self.build()
+        text = (site / "app.html").read_text(encoding="utf-8")
+        m = re.search(r'<script src="(/vendor/sentry/[^"]+)"></script>', text)
+        text = text.replace(m.group(0), "").replace(
+            "</body>", f'<script src="{m.group(1)}" async></script></body>'
+        )
+        (site / "app.html").write_text(text, encoding="utf-8")
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("plain blocking script", errors)
+        self.assertIn("before flutter_bootstrap.js", errors)
+
+    def test_shim_must_map_the_plugin_address_of_its_version(self):
+        site = self.build()
+        shim = self.shim(site)
+        version = shim.parent.name
+        shim.write_text(
+            shim.read_text(encoding="utf-8").replace(
+                f"sentry-cdn.com/{version}/", "sentry-cdn.com/0.0.1/"
+            ),
+            encoding="utf-8",
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("must map exactly", errors)
+        self.assertIn("sentry-self-host.js: does not match SHA256SUMS", errors)
+
+    def test_bundle_must_be_shipped(self):
+        site = self.build()
+        (self.shim(site).parent / "bundle.tracing.min.js").unlink()
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("bundle.tracing.min.js is missing", errors)
+
+    def test_the_cdn_is_never_a_policy_source(self):
+        site = self.build()
+        edit(
+            site / "_headers",
+            "script-src 'self' 'wasm-unsafe-eval'",
+            "script-src 'self' 'wasm-unsafe-eval' https://browser.sentry-cdn.com",
+        )
+        self.assertIn("self-hosted since A10.7", self.joined(self.prod(site).errors))
 
 
 class CommandLine(Base):

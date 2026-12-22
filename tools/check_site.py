@@ -10,10 +10,15 @@
   `Disallow`: that would advertise app paths), sitemap <-> noindex consistency
   (the sitemap lists only static pages, never a noindex one), the app page
   (`app.html`) is noindex and the home page is not.
-* Headers (A10.7): `_headers` is evaluated the way Cloudflare Pages does
-  (every matching rule, same-name values joined) for each page, app route and
-  file: one Content-Security-Policy per document (static policy on the static
-  pages and 404.html, app policy on app.html and every `_redirects` route), no
+* Headers (A10.7): each request is answered the way Cloudflare Pages does
+  (`render_headers.pages_response`, measured with `wrangler pages dev`: rules
+  match the requested path, every matching rule applies and same-name values
+  join, *.html addresses and rewrites to them are 308-redirected to the clean
+  address): every page and app route must be a 200 with the right file (a
+  rewrite target `/app.html` would be a 308 to `/app`), no `_headers` rule may
+  name a .html address, one Content-Security-Policy per document (static
+  policy on the static pages and /404, app policy on /app and every
+  `_redirects` route), no
   merged Cache-Control, long caching only on versioned folders, no-cache on the
   Flutter shell, the shared security headers, policy hygiene (no
   'unsafe-eval', no wildcard / http: / gstatic / unpkg source). Static pages
@@ -65,11 +70,18 @@ DRAFT = re.compile(r"data-draft|draft-banner")
 TEXT_SUFFIXES = {".html", ".xml", ".txt", ".svg", ".json"}
 PNG_DIRS = ("", "icons")
 
-# Pages the Flutter app serves (rewritten to app.html); links to them are fine.
+# Pages the Flutter app serves (rewritten to /app = app.html); links to them
+# are fine.
 APP_ROUTES = ("oyna", "gunluk", "giris", "profil", "admin", "oyun")
 
 # Cloudflare Pages serves this for every unknown path (status 404).
 NOT_FOUND = "404.html"
+# The Flutter page and the clean address Pages serves it at (app.html itself
+# is a 308 to it); every _redirects line rewrites here.
+APP_PAGE = "app.html"
+APP_ADDRESS = "/app"
+# A path no file or rule matches (the 404 response's headers).
+UNKNOWN_PATH = "/olmayan-yol"
 
 LONG_CACHE = "public, max-age=31536000, immutable"
 # Folders whose files may be cached for a year: their path carries a version
@@ -97,7 +109,14 @@ SHARED_HEADERS = {
 # app copies share text and score cards).
 DENIED_FEATURES = ("camera", "microphone", "geolocation", "payment", "usb")
 # Hosts that must never be a policy source again (A10.7 moved them in-house).
-BANNED_SOURCES = ("gstatic.com", "unpkg.com", "googleapis.com")
+BANNED_SOURCES = ("gstatic.com", "unpkg.com", "googleapis.com", "sentry-cdn.com")
+# A10.7: the Sentry JS SDK the plugin injects, rewritten to our copy by the
+# shim app.html loads first (app/web/vendor/sentry/README.md).
+SENTRY_CDN = "https://browser.sentry-cdn.com/{v}/bundle.tracing.min.js"
+SENTRY_LOCAL = "/vendor/sentry/{v}/bundle.tracing.min.js"
+SENTRY_SHIM = re.compile(r"^/vendor/sentry/(\d+\.\d+\.\d+)/sentry-self-host\.js$")
+SCRIPT_TAG = re.compile(r"<script\b([^>]*)>", re.I)
+ATTR = re.compile(r'([\w-]+)(?:\s*=\s*"([^"]*)")?')
 FONT_FALLBACK_BASE = "/flutter-fonts/"
 ROBOTO_PATH = "flutter-fonts/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
 
@@ -217,17 +236,14 @@ def static_pages(site: Path) -> list[Path]:
     """The indexable static pages: every .html in the site root except the
     Flutter app page."""
     return sorted(
-        p for p in site.glob("*.html") if p.name not in ("app.html", NOT_FOUND)
+        p for p in site.glob("*.html") if p.name not in (APP_PAGE, NOT_FOUND)
     )
 
 
 def page_path(page: Path) -> str:
-    """The address Pages serves a static page at (clean URL)."""
-    if page.name == "index.html":
-        return "/"
-    if page.name == NOT_FOUND:
-        return "/" + NOT_FOUND
-    return "/" + page.stem
+    """The address Pages serves a static page at (clean URL; 404.html at /404,
+    /404.html is a 308 to it)."""
+    return rh.clean_address(page.name)
 
 
 def apply_site_url(site: Path, url: str) -> int:
@@ -479,8 +495,11 @@ def _check_redirects(site: Path, r: Report) -> None:
         if not parts or parts[0].startswith("#"):
             continue
         src = parts[0]
-        if parts[1:] != ["/app.html", "200"]:
-            r.error(f"_redirects: {src} must rewrite to /app.html 200")
+        if parts[1:] != [APP_ADDRESS, "200"]:
+            r.error(
+                f"_redirects: {src} must rewrite to {APP_ADDRESS} 200 (Pages "
+                f"answers a rewrite to /{APP_PAGE} with a 308 to {APP_ADDRESS})"
+            )
         if src in ("/", "/*") or src.startswith("/404"):
             r.error(f"_redirects: {src} would hide 404.html or the home page")
         first = src.strip("/").split("/")[0]
@@ -488,11 +507,11 @@ def _check_redirects(site: Path, r: Report) -> None:
             r.error(f"_redirects: {src} is not an app route")
 
 
-def _site_files(site: Path) -> list[str]:
+def _site_files(site: Path, *, all_files: bool = False) -> list[str]:
     return sorted(
         p.relative_to(site).as_posix()
         for p in site.rglob("*")
-        if p.is_file() and not p.name.startswith("_")
+        if p.is_file() and (all_files or not p.name.startswith("_"))
     )
 
 
@@ -517,6 +536,21 @@ def _check_headers(site: Path, production: bool, r: Report) -> None:
         return
     if len(rules) > 100:
         r.error(f"_headers: {len(rules)} rules (Pages allows 100)")
+    for rule in rules:
+        if rule.pattern.endswith(".html"):
+            r.error(
+                f"_headers: rule {rule.pattern} only reaches a 308 (Pages "
+                f"redirects *.html to the clean address, e.g. "
+                f"{rh.clean_address(rule.pattern.lstrip('/').replace('*', 'x'))}"
+                f"); name that path instead"
+            )
+    redirects_path = site / "_redirects"
+    redirects = rh.parse_redirects(
+        redirects_path.read_text(encoding="utf-8") if redirects_path.exists() else ""
+    )
+    # The landing/ source has no app.html yet (build_site.ps1 adds it): model
+    # the built site.
+    files = set(_site_files(site, all_files=True)) | {APP_PAGE}
     if rh.CSP_REPORT_ONLY in rh.active_text(text) and production:
         r.warnings.append(
             "_headers: CSP is Report-Only (nothing is blocked; drop -CspReportOnly "
@@ -547,17 +581,29 @@ def _check_headers(site: Path, production: bool, r: Report) -> None:
                 if feature in pp[0]:
                     r.error(f"{where}: Permissions-Policy must not touch {feature}")
 
-    # Documents.
-    static_docs = [page_path(p) for p in static_pages(site)]
+    # Documents: (address, the file Pages must answer it with).
+    static_docs = [(page_path(p), p.name) for p in static_pages(site)]
     if (site / NOT_FOUND).exists():
-        static_docs.append("/" + NOT_FOUND)
-    app_docs = ["/app.html"] + [
-        src.replace("*", "x") for src in _redirect_sources(site)
+        static_docs.append((page_path(site / NOT_FOUND), NOT_FOUND))
+    app_docs = [(APP_ADDRESS, APP_PAGE)] + [
+        (src.replace("*", "x"), APP_PAGE) for src in _redirect_sources(site)
     ]
     policies: dict[str, set[str]] = {"static": set(), "app": set()}
     for kind, docs in (("static", static_docs), ("app", app_docs)):
-        for doc in docs:
-            h = rh.headers_for(rules, doc)
+        for doc, expected in docs:
+            resp = rh.pages_response(files, rules, redirects, doc)
+            if resp.status != 200 or resp.file != expected:
+                answer = (
+                    f"{resp.status} -> {resp.location}"
+                    if resp.location
+                    else f"{resp.status} {resp.file}"
+                )
+                r.error(
+                    f"{doc}: Pages answers {answer}, not 200 {expected} (the "
+                    f"browser would land on a path without this rule)"
+                )
+                continue
+            h = resp.headers
             shared(doc, h)
             csp = csp_of(h)
             if len(csp) != 1:
@@ -587,6 +633,15 @@ def _check_headers(site: Path, production: bool, r: Report) -> None:
             r.error(f"static CSP: unexpected third party {sorted(external)}")
     if policies["static"] & policies["app"]:
         r.error("app routes carry the static CSP")
+    # Unknown paths: 404.html with the shared headers only (its policy is in
+    # its <meta> tag); a header CSP there would merge with nothing but must be
+    # the static one if a rule ever adds it.
+    resp = rh.pages_response(files, rules, redirects, UNKNOWN_PATH)
+    if (site / NOT_FOUND).exists() and (resp.status, resp.file) != (404, NOT_FOUND):
+        r.error(f"{UNKNOWN_PATH}: expected 404 {NOT_FOUND}, got {resp.status}")
+    shared(UNKNOWN_PATH, resp.headers)
+    if any(p != rh.STATIC_CSP for p in csp_of(resp.headers)):
+        r.error(f"{UNKNOWN_PATH}: a 404 response carries a non-static CSP")
 
     # Files.
     for rel in _site_files(site):
@@ -649,6 +704,60 @@ def _check_flutter_build(site: Path, r: Report) -> None:
     page = _parse(site / "app.html")
     if page.inline_scripts:
         r.error("app.html: inline script (script-src has no 'unsafe-inline')")
+    _check_sentry_self_host(site, r)
+
+
+def _check_sentry_self_host(site: Path, r: Report) -> None:
+    """The Sentry JS SDK comes from our own origin: app.html loads the shim
+    (a plain, blocking script) before flutter_bootstrap.js, the shim maps
+    exactly the plugin's CDN address of that version to our copy, and the
+    copy is listed in the version folder's SHA256SUMS."""
+    html = (site / "app.html").read_text(encoding="utf-8")
+    tags = [
+        {k.lower(): (v or "") for k, v in ATTR.findall(m.group(1))}
+        for m in SCRIPT_TAG.finditer(html)
+    ]
+    srcs = [tag.get("src", "") for tag in tags]
+    shims = [i for i, s in enumerate(srcs) if SENTRY_SHIM.match(s)]
+    if len(shims) != 1:
+        r.error(
+            "app.html: expected one <script src=\"/vendor/sentry/<version>/"
+            "sentry-self-host.js\"> (the Sentry JS SDK would load from "
+            "browser.sentry-cdn.com, which the CSP blocks)"
+        )
+        return
+    i = shims[0]
+    tag = tags[i]
+    if "async" in tag or "defer" in tag or tag.get("type") == "module":
+        r.error("app.html: the Sentry shim must be a plain blocking script")
+    boot = [j for j, s in enumerate(srcs) if s.endswith("flutter_bootstrap.js")]
+    if not boot or boot[0] < i:
+        r.error("app.html: the Sentry shim must come before flutter_bootstrap.js")
+    version = SENTRY_SHIM.match(srcs[i]).group(1)
+    folder = site / "vendor" / "sentry" / version
+    shim = folder / "sentry-self-host.js"
+    if not shim.exists():
+        r.error(f"{srcs[i]} is missing")
+        return
+    pairs = re.findall(r'"(https://[^"]+)"\s*:\s*"([^"]+)"', shim.read_text("utf-8"))
+    expected = (SENTRY_CDN.format(v=version), SENTRY_LOCAL.format(v=version))
+    if pairs != [expected]:
+        r.error(
+            f"{srcs[i]}: must map exactly {expected[0]} -> {expected[1]} "
+            f"(found {pairs})"
+        )
+    bundle = site / expected[1].lstrip("/")
+    if not bundle.exists():
+        r.error(f"{expected[1]} is missing (Sentry would not load)")
+    sums = folder / "SHA256SUMS"
+    listed = (
+        {ln.partition("  ")[2].strip() for ln in sums.read_text("utf-8").splitlines()}
+        if sums.exists()
+        else set()
+    )
+    for name in ("bundle.tracing.min.js", "sentry-self-host.js"):
+        if name not in listed:
+            r.error(f"vendor/sentry/{version}/SHA256SUMS does not list {name}")
 
 
 def check_site(

@@ -192,10 +192,10 @@ class DeploymentFiles(unittest.TestCase):
             return render_headers.headers_for(rules, path).get(name.lower(), [])
 
         csp = "Content-Security-Policy"
-        for page in ("/", "/404.html", *(f"/{n}" for n in LEGAL)):
+        for page in ("/", "/404", *(f"/{n}" for n in LEGAL)):
             self.assertEqual(get(page, csp), [render_headers.STATIC_CSP], page)
             self.assertEqual(get(page, "Cache-Control"), ["no-cache"], page)
-        for route in ("/app.html", "/oyna", "/gunluk", "/giris", "/giris/donus",
+        for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
                       "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc"):
             [policy] = get(route, csp)
             self.assertIn("'wasm-unsafe-eval'", policy, route)
@@ -219,6 +219,49 @@ class DeploymentFiles(unittest.TestCase):
         worker = "/vendor/maplibre-gl/6.16.0/maplibre-gl-worker.mjs"
         self.assertEqual(get(worker, csp), [])
 
+    def test_every_route_is_answered_like_pages_does(self):
+        """The Pages model (measured with wrangler pages dev): rules match the
+        requested path, *.html addresses are 308s to their clean form."""
+        rules = render_headers.parse_headers(
+            render_headers.render(
+                (LANDING / "_headers").read_text(encoding="utf-8"), {}
+            )
+        )
+        redirects = render_headers.parse_redirects(
+            (LANDING / "_redirects").read_text(encoding="utf-8")
+        )
+        files = {
+            p.relative_to(LANDING).as_posix()
+            for p in LANDING.rglob("*")
+            if p.is_file() and "tests" not in p.parts
+        } | {"app.html"}  # added by build_site.ps1
+
+        def get(path):
+            return render_headers.pages_response(files, rules, redirects, path)
+
+        csp = "content-security-policy"
+        for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
+                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc"):
+            resp = get(route)
+            self.assertEqual((resp.status, resp.file), (200, "app.html"), route)
+            [policy] = resp.headers[csp]
+            self.assertIn("'wasm-unsafe-eval'", policy, route)
+        for page, file in (("/", "index.html"), ("/kvkk", "kvkk.html"),
+                           ("/404", "404.html")):
+            resp = get(page)
+            self.assertEqual((resp.status, resp.file), (200, file), page)
+            self.assertEqual(resp.headers[csp], [render_headers.STATIC_CSP])
+        for old, clean in (("/app.html", "/app"), ("/kvkk.html", "/kvkk"),
+                           ("/404.html", "/404"), ("/index.html", "/"),
+                           ("/app/", "/app")):
+            resp = get(old)
+            self.assertEqual((resp.status, resp.location), (308, clean), old)
+        missing = get("/olmayan-yol")
+        self.assertEqual((missing.status, missing.file), (404, "404.html"))
+        self.assertNotIn(csp, missing.headers)  # 404.html: <meta> policy
+        for rule in rules:
+            self.assertFalse(rule.pattern.endswith(".html"), rule.pattern)
+
     def test_redirects_rewrite_every_app_route_to_the_app_page(self):
         rules = [
             ln.split()
@@ -226,7 +269,8 @@ class DeploymentFiles(unittest.TestCase):
             if ln.strip() and not ln.startswith("#")
         ]
         for src, dst, status in rules:
-            self.assertEqual((dst, status), ("/app.html", "200"), src)
+            # Not /app.html: Pages would answer the rewrite with a 308 to /app.
+            self.assertEqual((dst, status), ("/app", "200"), src)
         sources = {r[0] for r in rules}
         for route in ("/oyna", "/gunluk", "/giris", "/giris/*", "/profil",
                       "/admin", "/admin/*", "/oyun/*"):

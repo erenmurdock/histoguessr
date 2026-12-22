@@ -7,6 +7,9 @@
 # * /* carries only the headers every response shares;
 # * CSP and Cache-Control are set by rules that never overlap
 #   (tools/check_site.py computes each path's headers and checks it).
+# Rules match the REQUESTED path (also on a _redirects rewrite, never its
+# target). Pages 308-redirects every *.html address to its clean form, so a
+# rule must name the clean path (/app, /404), never a .html file.
 # Unknown paths get 404.html, which carries the static CSP in a <meta> tag.
 
 /*
@@ -42,12 +45,13 @@
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
 
-/404.html
+/404
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
 
-# The Flutter app: its page and every route _redirects rewrites to it.
-/app.html
+# The Flutter app: its page (app.html, served at /app) and every route
+# _redirects rewrites to it.
+/app
   Content-Security-Policy: __APP_CSP__
   Cache-Control: no-cache
 

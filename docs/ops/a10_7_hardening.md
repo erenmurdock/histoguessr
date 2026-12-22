@@ -47,6 +47,11 @@ curl.exe -sI http://localhost:8788/oyna
 curl.exe -sI http://localhost:8788/oyun/00000000-0000-0000-0000-000000000000
 curl.exe -sI http://localhost:8788/giris/donus
 curl.exe -sI http://localhost:8788/admin/gorsel/yeni
+curl.exe -sI http://localhost:8788/app
+
+# .html adresleri: 308 ile uzantısız adrese (Location: /app, /404)
+curl.exe -sI http://localhost:8788/app.html
+curl.exe -sI http://localhost:8788/404.html
 
 # Bilinmeyen yol: 404 durum kodu + 404.html (başlıkta CSP olmayabilir; sayfa <meta> CSP taşır)
 curl.exe -si http://localhost:8788/olmayan-yol | Select-String -Pattern "HTTP/|Content-Security|Sayfa bulunamad"
@@ -65,18 +70,26 @@ Kontrol listesi:
 | Yol | Beklenen |
 |---|---|
 | `/`, `/kvkk`, `/gizlilik`, `/kosullar`, `/kaynaklar`, `/iletisim` | 200, `Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; …`, `Cache-Control: no-cache` |
-| `/oyna`, `/gunluk`, `/giris`, `/giris/donus`, `/profil`, `/admin`, `/admin/…`, `/oyun/…` | 200, gövde `app.html` (`<meta name="robots" content="noindex">`), uygulama CSP'si TEK kez (virgülle birleşmiş iki politika OLMAMALI), `Cache-Control: no-cache` |
+| `/app`, `/oyna`, `/gunluk`, `/giris`, `/giris/donus`, `/profil`, `/admin`, `/admin/…`, `/oyun/…` | 200 (308 DEĞİL), gövde `app.html` (`<meta name="robots" content="noindex">`), uygulama CSP'si TEK kez (virgülle birleşmiş iki politika OLMAMALI), `Cache-Control: no-cache` |
+| `/app.html`, `/app/` | 308, `Location: /app` |
+| `/404` | 200, statik CSP; `/404.html` → 308 `/404` |
 | `/olmayan-yol` | **404**, gövde "Sayfa bulunamadı", sayfada `<meta http-equiv="Content-Security-Policy">` |
 | `/main.dart.js`, `/flutter_bootstrap.js`, `/canvaskit/…`, `/assets/…` | `Cache-Control: no-cache` |
 | `/vendor/…`, `/flutter-fonts/…`, `/fonts/…` | `Cache-Control: public, max-age=31536000, immutable` |
 | `/vendor/…/*.mjs` | `Content-Type: text/javascript; charset=utf-8` |
 | her yanıt | `Strict-Transport-Security`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` |
 
-**Önemli, mutlaka bak:** Cloudflare belgesi, `_redirects` ile yeniden yazılan (200) bir yolda `_headers` kuralının İSTENEN adrese mi (ör. `/oyna`) yoksa hedefe mi (`/app.html`) uygulandığını söylemiyor. İkimizi de kapsadık (her iki yolda aynı uygulama CSP'si), ama `/oyna` yanıtında CSP'nin **bir kez** göründüğünü doğrula. İki kez (virgülle) görünürse ya da hiç görünmezse bana yaz; kurallar ona göre düzeltilir.
+**Pages davranışı (wrangler 4.176 ile ölçüldü, 22 Ara 2026; Cloudflare belgesi bunu açıkça yazmıyor):**
+- `_headers` kuralları İSTENEN yola göre eşleşir; `_redirects` rewrite'ında (200) hedefin kuralı uygulanmaz. Bu yüzden her uygulama yolunun `_headers`'ta kendi kuralı var.
+- Her `*.html` adresi 308 ile uzantısız adrese yönlenir (`/app.html` → `/app`, `/404.html` → `/404`, `/x/index.html` → `/x/`). Hedefi `.html` olan bir rewrite de bu 308'i tarayıcıya verir: eski `/oyna → /app.html 200` satırı tarayıcıyı `/app`'e götürüyordu ve orada kural olmadığı için CSP gelmiyordu. Bu yüzden rewrite hedefi `/app`, kurallar `/app` ve `/404` adlarıyla yazılır; `.html` adlı kural yalnız 308'e ulaşır (`check_site.py` hata verir).
+- Bizim `Cache-Control` değeri Pages varsayılanının (`public, max-age=0, must-revalidate`) yerine geçer, birleşmez.
+- `check_site.py` bu modeli `render_headers.pages_response` ile taklit eder. Canlı Cloudflare'de de aynı tabloyu bir kez kontrol et.
 
 Not: `wrangler pages dev` HTTP üzerinden sunar; tarayıcı `Strict-Transport-Security` başlığını HTTP'de yok sayar (yalnız HTTPS'te geçerli). Bu beklenen bir durumdur.
 
 ## 4. Tarayıcıda CSP ihlali var mı?
+
+Sentry (DSN tanımlıysa): konsolda `window.Sentry.SDK_VERSION` → `"11.14.0"` olmalı; Network sekmesinde `browser.sentry-cdn.com` isteği OLMAMALI, `/vendor/sentry/11.14.0/bundle.tracing.min.js` 200 dönmeli (bkz. `app/web/vendor/sentry/README.md`). `undefined` ise `app.html`'de `sentry-self-host.js` etiketi var mı ve sentry_flutter sürümü klasörle aynı mı bak (`tools/tests/test_sentry_vendor.py`).
 
 Uygulama `http://localhost:8788` üzerinde çalışırken Supabase dev projesinde "Redirect URLs" listesinde bu adres yoksa Google/e-posta girişi dönüşü çalışmaz; CSP denemesi için misafir oturumu yeterlidir. Turnstile test anahtarı localhost'ta çalışır.
 

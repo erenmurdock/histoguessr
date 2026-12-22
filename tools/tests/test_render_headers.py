@@ -210,5 +210,84 @@ class PagesModel(unittest.TestCase):
         self.assertEqual(rh.headers_for(rules, "/giris/donus"), {"a": ["1"]})
 
 
+
+class PagesResponses(unittest.TestCase):
+    """rh.pages_response against what `wrangler pages dev` 4.176 answered for
+    the same files and rules (scratch experiment, A10.7 fix)."""
+
+    FILES = {"index.html", "app.html", "404.html", "shell/index.html", "a.js"}
+    RULES = rh.parse_headers(
+        "/*\n  All: 1\n/app.html\n  AppHtml: 1\n/app\n  App: 1\n"
+        "/oyna\n  Oyna: 1\n/r2\n  R2: 1\n/r4/*\n  R4: 1\n"
+    )
+    REDIRECTS = rh.parse_redirects(
+        "# comment\n/oyna /app.html 200\n/r2 /app 200\n/r3 /shell/ 200\n"
+        "/r4/* /app 200\n/old /new 301\n/r2 /index.html 200\n"
+    )
+
+    def get(self, path: str, files: set[str] | None = None) -> rh.Response:
+        return rh.pages_response(
+            self.FILES if files is None else files, self.RULES, self.REDIRECTS, path
+        )
+
+    def test_html_addresses_are_308s_to_the_clean_form(self):
+        for path, location in (
+            ("/app.html", "/app"),
+            ("/app/", "/app"),
+            ("/index.html", "/"),
+            ("/404.html", "/404"),
+            ("/shell", "/shell/"),
+            ("/shell/index.html", "/shell/"),
+        ):
+            resp = self.get(path)
+            self.assertEqual((resp.status, resp.location), (308, location), path)
+
+    def test_clean_addresses_serve_the_file(self):
+        for path, file in (
+            ("/", "index.html"),
+            ("/app", "app.html"),
+            ("/404", "404.html"),
+            ("/shell/", "shell/index.html"),
+            ("/a.js", "a.js"),
+        ):
+            resp = self.get(path)
+            self.assertEqual((resp.status, resp.file), (200, file), path)
+
+    def test_rewrite_to_a_html_target_is_a_308(self):
+        resp = self.get("/oyna")
+        self.assertEqual((resp.status, resp.location), (308, "/app"))
+        # The 308 itself carries the requested path's rules, the page does not.
+        self.assertIn("oyna", resp.headers)
+        self.assertNotIn("app", self.get("/app.html").headers)
+
+    def test_rewrite_headers_come_from_the_requested_path(self):
+        for path in ("/r2", "/r4/x/y"):
+            resp = self.get(path)
+            self.assertEqual((resp.status, resp.file), (200, "app.html"), path)
+            self.assertNotIn("app", resp.headers, path)  # the target's rule
+            self.assertIn("all", resp.headers, path)
+        self.assertIn("r2", self.get("/r2").headers)
+        self.assertIn("r4", self.get("/r4/x/y").headers)
+        self.assertEqual(self.get("/r3").file, "shell/index.html")
+
+    def test_only_the_first_matching_line_applies(self):
+        self.assertEqual(self.get("/r2").file, "app.html")  # not index.html
+
+    def test_redirects_and_unknown_paths(self):
+        resp = self.get("/old")
+        self.assertEqual((resp.status, resp.location), (301, "/new"))
+        resp = self.get("/nope/deep")
+        self.assertEqual((resp.status, resp.file), (404, "404.html"))
+        self.assertEqual(resp.headers, {"all": ["1"]})
+        # Without a 404.html Pages falls back to the root index.html.
+        resp = self.get("/nope", {"index.html"})
+        self.assertEqual((resp.status, resp.file), (200, "index.html"))
+
+    def test_clean_address(self):
+        self.assertEqual(rh.clean_address("index.html"), "/")
+        self.assertEqual(rh.clean_address("kvkk.html"), "/kvkk")
+        self.assertEqual(rh.clean_address("a/index.html"), "/a/")
+
+
 if __name__ == "__main__":
     unittest.main()
