@@ -22,6 +22,15 @@
   of them, and a missing -SiteUrl or -DefineFile, is an ERROR and the build
   fails (exit code 1).
 
+  -Beta (A10.3a, closed beta at pastpin.app) is checked like -Production, except
+  that the draft legal pages (their [..] placeholders other than [ALAN ADI], their
+  TASLAK banner) and the PLACEHOLDER:HERO/OG/ICONS images only WARN. The domain,
+  the CSP sources and the footer link markers are still errors. -Beta and
+  -Production are exclusive; both need -SiteUrl and -DefineFile, and both first
+  run tools/check_prod_config.py on the define file (live project, live keys,
+  https, no secret; it prints key names only). A failing check stops the build
+  before Flutter runs. See docs/ops/a10_3_canli_kurulum.md.
+
   -AnalyticsToken adds the Cloudflare Web Analytics beacon to the STATIC pages
   only (never app.html); without it no script is added (and -Production only
   warns). The token is passed to tools/inject_analytics.py through the
@@ -34,11 +43,13 @@
 .EXAMPLE
   tools\build_site.ps1 -DefineFile app\config\dev.local.json      # dev preview build
   tools\build_site.ps1 -DefineFile app\config\dev.local.json -CspReportOnly
-  tools\build_site.ps1 -Production -SiteUrl https://histoguessr.example -DefineFile app\config\prod.local.json
+  tools\build_site.ps1 -Beta -SiteUrl https://pastpin.app -DefineFile app\config\prod.local.json
+  tools\build_site.ps1 -Production -SiteUrl https://pastpin.app -DefineFile app\config\prod.local.json
 #>
 [CmdletBinding()]
 param(
   [switch]$Production,
+  [switch]$Beta,
   [string]$SiteUrl,
   [string]$DefineFile,
   [string]$AnalyticsToken,
@@ -52,12 +63,18 @@ $app = Join-Path $root 'app'
 $landing = Join-Path $root 'landing'
 $site = Join-Path $root 'site'
 
-if ($Production -and -not $SiteUrl) {
-  Write-Error 'build_site: -Production needs -SiteUrl (the public address).'
+if ($Production -and $Beta) {
+  Write-Error 'build_site: -Production and -Beta are exclusive.'
   exit 1
 }
-if ($Production -and -not $DefineFile) {
-  Write-Error 'build_site: -Production needs -DefineFile (the app CSP sources).'
+$live = $Production -or $Beta
+$liveName = if ($Production) { '-Production' } else { '-Beta' }
+if ($live -and -not $SiteUrl) {
+  Write-Error "build_site: $liveName needs -SiteUrl (the public address)."
+  exit 1
+}
+if ($live -and -not $DefineFile) {
+  Write-Error "build_site: $liveName needs -DefineFile (the live config; the app CSP sources)."
   exit 1
 }
 if ($DefineFile) {
@@ -75,6 +92,17 @@ if ($DefineFile) {
 
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $python)) { $python = 'python' }
+
+if ($live) {
+  # A10.3a: the live build must use the live project and keys. The check
+  # prints key names and rules only, never a value.
+  $domain = ([System.Uri]$SiteUrl).Host
+  & $python (Join-Path $PSScriptRoot 'check_prod_config.py') $defineFull --domain $domain
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error 'build_site: the live config check failed (see ERROR lines above).'
+    exit 1
+  }
+}
 
 if (-not $SkipFlutterBuild) {
   Push-Location $app
@@ -135,6 +163,7 @@ if ($AnalyticsToken) {
 $checkArgs = @((Join-Path $PSScriptRoot 'check_site.py'), $site)
 if ($SiteUrl) { $checkArgs += @('--site-url', $SiteUrl) }
 if ($Production) { $checkArgs += '--production' }
+if ($Beta) { $checkArgs += '--beta' }
 & $python @checkArgs
 if ($LASTEXITCODE -ne 0) {
   Write-Error 'build_site: the site check failed (see ERROR lines above).'
