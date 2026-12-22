@@ -16,6 +16,7 @@ __pycache__/
 
 # Local run config (A5.3a): real values stay out of git
 app/config/dev.local.json
+app/config/prod.local.json
 app/test/goldens/failures/
 
 # Assembled deployable site (tools/build_site.ps1, A9.2)

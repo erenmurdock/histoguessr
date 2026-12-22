@@ -717,6 +717,94 @@ class SentrySelfHost(Base):
         self.assertIn("self-hosted since A10.7", self.joined(self.prod(site).errors))
 
 
+class Beta(Base):
+    """A10.3a: a closed beta may carry the draft legal pages and the
+    placeholder images (warnings); everything else is checked like
+    production."""
+
+    def beta(self, site: Path, url: str | None = SITE_URL) -> check_site.Report:
+        return check_site.check_site(site, beta=True, site_url=url)
+
+    def beta_site(self) -> Path:
+        """landing/ as it is today (draft legal pages, placeholder images),
+        with the _headers template rendered (build_site.ps1 -DefineFile)."""
+        site = make_site(self.tmp)
+        render_site_headers(site)
+        return site
+
+    def test_draft_legal_pages_and_placeholder_images_only_warn(self):
+        report = self.beta(self.beta_site())
+        self.assertEqual(report.errors, [], self.joined(report.errors))
+        text = self.joined(report.warnings)
+        for needle in (
+            "kvkk.html: placeholder [VERİ SORUMLUSU ADI]",
+            "kosullar.html: placeholder [YAŞ SINIRI]",
+            "kaynaklar.html: placeholder [KURUM LİSTESİ]",
+            "kvkk.html: TASLAK (draft) banner",
+            "index.html: marker PLACEHOLDER:HERO",
+            "og-image.png: marker PLACEHOLDER:OG",
+            "favicon.svg: marker PLACEHOLDER:ICONS",
+        ):
+            self.assertIn(needle, text)
+
+    def test_the_same_site_fails_a_production_build(self):
+        report = self.prod(self.beta_site())
+        text = self.joined(report.errors)
+        for needle in ("[VERİ SORUMLUSU ADI]", "TASLAK", "PLACEHOLDER:HERO"):
+            self.assertIn(needle, text)
+
+    def test_site_url_is_required(self):
+        report = self.beta(self.beta_site(), url=None)
+        self.assertIn("--site-url", self.joined(report.errors))
+
+    def test_domain_placeholder_on_a_legal_page_is_an_error(self):
+        site = self.beta_site()
+        edit(site / "kvkk.html", "<h1>", "<h1>[ALAN ADI] ")
+        self.assertIn(
+            "kvkk.html: placeholder [ALAN ADI]", self.joined(self.beta(site).errors)
+        )
+
+    def test_placeholder_outside_the_legal_pages_is_an_error(self):
+        site = self.beta_site()
+        edit(site / "index.html", "<h1", "<p>[E-POSTA]</p><h1")
+        self.assertIn(
+            "index.html: placeholder [E-POSTA]", self.joined(self.beta(site).errors)
+        )
+
+    def test_draft_banner_outside_the_legal_pages_is_an_error(self):
+        site = self.beta_site()
+        edit(site / "index.html", "<main", '<p class="draft-banner">TASLAK</p>\n<main')
+        self.assertIn(
+            "index.html: TASLAK (draft) banner", self.joined(self.beta(site).errors)
+        )
+
+    def test_footer_placeholder_link_is_an_error(self):
+        site = self.beta_site()
+        edit(site / "index.html", 'href="/kvkk"', 'href="#PLACEHOLDER:LEGAL-kvkk"')
+        self.assertIn("PLACEHOLDER:LEGAL-kvkk", self.joined(self.beta(site).errors))
+
+    def test_missing_csp_source_is_an_error(self):
+        site = make_site(self.tmp)
+        render_site_headers(site, {**DEFINES, "SUPABASE_URL": ""})
+        self.assertIn("not set (-DefineFile)", self.joined(self.beta(site).errors))
+
+    def test_unrendered_headers_template_is_an_error(self):
+        report = self.beta(make_site(self.tmp))
+        self.assertIn("CSP template not rendered", self.joined(report.errors))
+
+    def test_beta_and_production_are_exclusive(self):
+        site = self.beta_site()
+        with self.assertRaises(ValueError):
+            check_site.check_site(site, production=True, beta=True)
+        with self.assertRaises(SystemExit):
+            check_site.main([str(site), "--beta", "--production"])
+
+    def test_command_line(self):
+        site = self.beta_site()
+        self.assertEqual(check_site.main([str(site), "--beta", "--site-url", SITE_URL]), 0)
+        self.assertEqual(check_site.main([str(site), "--beta"]), 1)
+
+
 class CommandLine(Base):
     def test_exit_codes(self):
         clean = make_clean_site(self.tmp)

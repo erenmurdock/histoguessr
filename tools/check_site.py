@@ -2,7 +2,7 @@
 `tools/build_site.ps1` assembles.
 
     python tools/check_site.py <site-dir> [--site-url https://example.com]
-                               [--production]
+                               [--production | --beta]
 
 * Always (ERROR): page structure (lang, one h1, title, description, canonical,
   Open Graph / Twitter tags, img alt), internal links, no third-party request
@@ -33,6 +33,10 @@
   source (`__X_ORIGIN__`), `[ALAN ADI]`-style placeholders, `PLACEHOLDER:` markers
   (hero, share image, app icons, footer links), a TASLAK (draft) banner, and a
   missing `--site-url`.
+* `--beta` (A10.3a, closed beta): like `--production`, except that the
+  bracket placeholders of the legal pages (not `[ALAN ADI]`), the TASLAK banner
+  on them and the `PLACEHOLDER:HERO|OG|ICONS` markers stay WARNINGS. The domain,
+  the CSP sources, `PLACEHOLDER:LEGAL-*` and every other leftover are ERRORS.
 
 `--site-url` first replaces `https://[ALAN ADI]` in the text files. Standard
 library only. Exit code 1 when there is an error.
@@ -66,6 +70,14 @@ MARKER = re.compile(r"PLACEHOLDER:[A-Za-z0-9_-]+")
 # known names count there.
 PNG_MARKER = re.compile(r"PLACEHOLDER:(?:HERO|OG|ICONS)")
 DRAFT = re.compile(r"data-draft|draft-banner")
+# A10.3a: what a closed beta may still carry (warnings with --beta): the draft
+# legal pages (their placeholders except the domain, their TASLAK banner) and
+# the placeholder images. Everything else stays an error.
+LEGAL_PAGES = frozenset(
+    {"kvkk.html", "gizlilik.html", "kosullar.html", "kaynaklar.html", "iletisim.html"}
+)
+DOMAIN_PLACEHOLDER = "[ALAN ADI]"
+BETA_MARKERS = frozenset({"PLACEHOLDER:HERO", "PLACEHOLDER:OG", "PLACEHOLDER:ICONS"})
 
 TEXT_SUFFIXES = {".html", ".xml", ".txt", ".svg", ".json"}
 PNG_DIRS = ("", "icons")
@@ -761,8 +773,17 @@ def _check_sentry_self_host(site: Path, r: Report) -> None:
 
 
 def check_site(
-    site: Path, *, production: bool = False, site_url: str | None = None
+    site: Path,
+    *,
+    production: bool = False,
+    beta: bool = False,
+    site_url: str | None = None,
 ) -> Report:
+    if production and beta:
+        raise ValueError("production and beta are exclusive")
+    # Beta is checked like production; only the leftovers it tolerates (see
+    # the module docstring) are downgraded to warnings below.
+    strict = production or beta
     report = Report()
     if not (site / "index.html").exists():
         report.error("index.html is missing")
@@ -770,8 +791,8 @@ def check_site(
 
     if site_url:
         apply_site_url(site, site_url)
-    elif production:
-        report.error("--site-url is required for a production build")
+    elif strict:
+        report.error("--site-url is required for a production or beta build")
 
     pages = static_pages(site)
     for page in pages:
@@ -781,10 +802,10 @@ def check_site(
     _check_not_found(site, report)
     if (site / "_redirects").exists():
         _check_redirects(site, report)
-    _check_headers(site, production, report)
+    _check_headers(site, strict, report)
     _check_checksums(site, report)
     _check_flutter_build(site, report)
-    if production and not any(_parse(p).beacons for p in pages):
+    if strict and not any(_parse(p).beacons for p in pages):
         # Optional: only a reminder.
         report.warnings.append(
             "no analytics beacon on the static pages (build_site -AnalyticsToken)"
@@ -793,16 +814,25 @@ def check_site(
     # Leftovers.
     for path in _text_files(site):
         text = path.read_text(encoding="utf-8")
+        legal = path.name in LEGAL_PAGES
         for m in sorted(set(BRACKET_PLACEHOLDER.findall(text))):
-            report.leftover(f"{path.name}: placeholder {m}", production)
+            ok_in_beta = legal and m != DOMAIN_PLACEHOLDER
+            report.leftover(
+                f"{path.name}: placeholder {m}", strict and not (beta and ok_in_beta)
+            )
         for m in sorted(set(MARKER.findall(text))):
-            report.leftover(f"{path.name}: marker {m}", production)
+            report.leftover(
+                f"{path.name}: marker {m}", strict and not (beta and m in BETA_MARKERS)
+            )
         if path.suffix == ".html" and DRAFT.search(text):
-            report.leftover(f"{path.name}: TASLAK (draft) banner", production)
+            report.leftover(
+                f"{path.name}: TASLAK (draft) banner", strict and not (beta and legal)
+            )
     for path in _png_files(site):
         data = path.read_bytes()
         for m in sorted(set(PNG_MARKER.findall(data.decode("latin-1")))):
             rel = path.relative_to(site).as_posix()
+            # PNG_MARKER only knows the beta-tolerated image markers.
             report.leftover(f"{rel}: marker {m}", production)
     return report
 
@@ -810,17 +840,24 @@ def check_site(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("site", type=Path)
-    ap.add_argument("--production", action="store_true")
+    mode_group = ap.add_mutually_exclusive_group()
+    mode_group.add_argument("--production", action="store_true")
+    mode_group.add_argument("--beta", action="store_true")
     ap.add_argument("--site-url")
     args = ap.parse_args(argv)
     report = check_site(
-        args.site, production=args.production, site_url=args.site_url
+        args.site,
+        production=args.production,
+        beta=args.beta,
+        site_url=args.site_url,
     )
     for w in report.warnings:
         print(f"WARNING  {w}")
     for e in report.errors:
         print(f"ERROR    {e}")
-    mode = "production" if args.production else "development"
+    mode = (
+        "production" if args.production else "beta" if args.beta else "development"
+    )
     print(
         f"{len(report.errors)} error(s), {len(report.warnings)} warning(s) ({mode})"
     )
