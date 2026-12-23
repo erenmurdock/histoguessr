@@ -79,29 +79,67 @@ def _no_constant(name):
     raise BuildError("Dışa aktarmada NaN/Infinity var: dosya bozuk.")
 
 
+# The export is ONE CSV cell (~2 KB per image, ~220 KB for 101 images); the
+# csv module's default per-field limit is 131072 characters.
+CSV_FIELD_LIMIT = 64 * 1024 * 1024
+TOP_KEYS = frozenset({"format", "count", "images"})
+
+
+def _read_csv_rows(text):
+    old_limit = csv.field_size_limit()
+    csv.field_size_limit(CSV_FIELD_LIMIT)
+    try:
+        rows = list(csv.reader(io.StringIO(text)))
+    except csv.Error:
+        # csv.Error text is fixed (no file content), but keep the message ours.
+        raise BuildError(
+            "CSV ayrıştırılamadı (tırnak/satır yapısı bozuk ya da alan 64 MiB'tan büyük): "
+            "dosyayı SQL Editor'den 'Download CSV' ile yeniden indir."
+        ) from None
+    finally:
+        csv.field_size_limit(old_limit)
+    return [r for r in rows if any(c.strip() for c in r)]
+
+
 def parse_export_text(text):
-    """The export object from the file text: plain JSON or the SQL Editor CSV."""
-    text = text.lstrip("﻿")
+    """The export object from the file text: plain JSON or the SQL Editor CSV.
+
+    SQL Editor "Download CSV": header line `export`, one data line, the JSON
+    cell quoted with doubled inner quotes, CRLF line ends, no BOM (a BOM is
+    accepted too)."""
+    text = text.lstrip("\ufeff")
     stripped = text.strip()
     if not stripped:
         raise BuildError("Dışa aktarma dosyası boş.")
     if stripped.startswith("{"):
         raw = stripped
     else:
-        rows = list(csv.reader(io.StringIO(text)))
-        rows = [r for r in rows if any(c.strip() for c in r)]
-        if len(rows) != 2 or len(rows[0]) != 1 or rows[0][0].strip() != "export" or len(rows[1]) != 1:
+        rows = _read_csv_rows(text)
+        header = [c.strip() for c in rows[0]] if rows else []
+        if "export" not in header:
             raise BuildError(
-                "CSV beklenen biçimde değil: tek sütun 'export', başlık + tek satır olmalı "
-                "(sorgu dışa aktarma sorgusu mu, sonuç kesildi mi?)."
+                f"'export' sütunu yok (başlıkta {len(header)} sütun): "
+                "dev'de a10_3d_dev_export.sql mi çalıştırıldı?"
             )
+        if len(header) != 1:
+            raise BuildError(f"Başlıkta {len(header)} sütun var, yalnız 'export' olmalı.")
+        if len(rows) != 2:
+            raise BuildError(f"CSV'de başlık + 1 veri satırı olmalı, {len(rows) - 1} veri satırı var.")
+        if len(rows[1]) != 1:
+            raise BuildError(f"Veri satırında {len(rows[1])} alan var, 1 olmalı (tırnaklama bozuk olabilir).")
         raw = rows[1][0]
     try:
         data = json.loads(raw, parse_float=Decimal, parse_constant=_no_constant)
-    except json.JSONDecodeError:
-        raise BuildError("Dışa aktarmadaki JSON okunamadı (kopyalarken kesilmiş olabilir).") from None
+    except json.JSONDecodeError as e:
+        raise BuildError(
+            f"JSON ayrıştırılamadı (karakter {e.pos} / {len(raw)}; kopyalarken ya da indirirken kesilmiş olabilir)."
+        ) from None
     if not isinstance(data, dict):
         raise BuildError("Dışa aktarma bir JSON nesnesi değil.")
+    unknown = sorted(k for k in data if k not in TOP_KEYS)
+    if unknown:
+        names = [k if re.match(r"^[a-z_]{1,40}$", k) else "<?>" for k in unknown]
+        raise BuildError("Dışa aktarmada bilinmeyen anahtar: " + ", ".join(names))
     return data
 
 
@@ -239,7 +277,7 @@ def validate_export(data, expect=None):
     if not isinstance(images, list) or not _is_int(count):
         raise BuildError("Dışa aktarmada 'images' listesi ya da 'count' yok.")
     if len(images) != count:
-        raise BuildError(f"Dışa aktarma eksik: sayı {count}, gelen görsel {len(images)}.")
+        raise BuildError(f"count uyuşmuyor: count {count}, gelen görsel {len(images)} (dışa aktarma eksik).")
     if expect is not None and count != expect:
         raise BuildError(f"Beklenen {expect} görsel, dışa aktarmada {count} var.")
     if count == 0:
@@ -616,8 +654,12 @@ def main(argv=None):
     except BuildError as e:
         print(f"HATA: {e}", file=sys.stderr)
         return 2
-    except Exception as e:  # noqa: BLE001 - never echo file content
-        print(f"HATA: {type(e).__name__}", file=sys.stderr)
+    except UnicodeDecodeError:
+        print("HATA: dosya UTF-8 değil (SQL Editor CSV'si UTF-8'dir; Excel'de açıp kaydetme).", file=sys.stderr)
+        return 2
+    except Exception as e:  # noqa: BLE001 - never echo file content (only the class)
+        print(f"HATA: beklenmeyen hata ({type(e).__module__}.{type(e).__name__}); "
+              "dosya içeriği gösterilmez. Hata sürerse bu sınıf adını bildir.", file=sys.stderr)
         return 1
 
 

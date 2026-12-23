@@ -97,6 +97,102 @@ class Reading(unittest.TestCase):
         self.assertIn("lat", str(cm.exception))
 
 
+class SupabaseCsv(unittest.TestCase):
+    """The SQL Editor "Download CSV" shape: header `export`, one quoted cell
+    with doubled inner quotes, CRLF, no BOM; the real cell is ~220 KB."""
+
+    def big_export(self, n=101):
+        entries = []
+        for i in range(1, n + 1):
+            e = make_entry(i, "ai" if i % 2 else "real")
+            e["answer"]["story_tr"] = ("Uzun \"hikâye\", virgül; " * 40)[:1990]
+            entries.append(e)
+        return make_export(entries)
+
+    def supabase_csv(self, data):
+        cell = to_json_exact(data)
+        return "export\r\n" + '"' + cell.replace('"', '""') + '"' + "\r\n"
+
+    def test_cell_larger_than_csv_default_limit(self):
+        data = self.big_export()
+        text = self.supabase_csv(data)
+        self.assertGreater(len(text), 131072 * 2)
+        self.assertGreater(len(to_json_exact(data)), csv.field_size_limit())
+        parsed = bi.parse_export_text(text)
+        self.assertEqual(len(bi.validate_export(parsed, expect=101)), 101)
+        # the global csv limit is restored
+        self.assertEqual(csv.field_size_limit(), 131072)
+
+    def test_run_end_to_end_with_large_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "content" / "_local"
+            out_dir = root / "out"
+            out_dir.mkdir(parents=True)
+            export = out_dir / "a10_3d_export.csv"
+            export.write_bytes(self.supabase_csv(self.big_export()).encode("utf-8"))
+            args = argparse.Namespace(export=str(export), expect=101, out_dir=str(out_dir), force=False)
+            lines = []
+            self.assertEqual(bi.run(args, out=lines.append, local_root=root), 0)
+            self.assertIn("101 görsel", "\n".join(lines))
+
+    def assert_message(self, text, *parts):
+        with self.assertRaises(bi.BuildError) as cm:
+            bi.parse_export_text(text)
+        for part in parts:
+            self.assertIn(part, str(cm.exception))
+        self.assertNotIn(SECRET, str(cm.exception))
+
+    def test_specific_messages(self):
+        cell = to_json_exact(make_export([make_entry(1)]))
+        quoted = '"' + cell.replace('"', '""') + '"'
+        self.assert_message("storage_key\r\n" + K_CSV, "'export' sütunu yok")
+        self.assert_message("export,x\r\n" + quoted + ",1\r\n", "Başlıkta 2 sütun")
+        self.assert_message("export\r\n" + quoted + "\r\n" + quoted + "\r\n", "2 veri satırı")
+        self.assert_message("export\r\n" + quoted + ",extra\r\n", "2 alan")
+        self.assert_message("export\r\n" + '"' + cell[:500].replace('"', '""') + '"\r\n',
+                            "JSON ayrıştırılamadı", "/ 500")
+        data = make_export([make_entry(1)])
+        data["internal_title"] = SECRET
+        self.assert_message(to_json_exact(data), "bilinmeyen anahtar: internal_title")
+        data = make_export([make_entry(1)])
+        data[SECRET] = 1
+        self.assert_message(to_json_exact(data), "bilinmeyen anahtar: <?>")
+
+    def test_count_mismatch_message(self):
+        data = make_export([make_entry(1)])
+        data["count"] = 2
+        with self.assertRaises(bi.BuildError) as cm:
+            bi.validate_export(data)
+        self.assertIn("count uyuşmuyor", str(cm.exception))
+
+    def test_main_messages(self):
+        import contextlib
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "x.csv"
+            bad.write_bytes(b"export\r\n\xff\xfe" + SECRET.encode())
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(bi.main(["--export", str(bad)]), 2)
+            self.assertIn("UTF-8 değil", err.getvalue())
+            self.assertNotIn(SECRET, err.getvalue())
+
+            good = Path(tmp) / "y.csv"
+            good.write_text(as_csv(make_export([make_entry(1)])), encoding="utf-8")
+            err = io.StringIO()
+            original = bi.validate_export
+            bi.validate_export = lambda *a, **k: (_ for _ in ()).throw(RuntimeError(SECRET))
+            try:
+                with contextlib.redirect_stderr(err):
+                    self.assertEqual(bi.main(["--export", str(good), "--out-dir", tmp]), 1)
+            finally:
+                bi.validate_export = original
+            self.assertIn("beklenmeyen hata (builtins.RuntimeError)", err.getvalue())
+            self.assertNotIn(SECRET, err.getvalue())
+
+
+K_CSV = "a" * 32 + ".webp\r\n"
+
+
 class Validation(unittest.TestCase):
     def assert_rejects(self, mutate, expect=None):
         entries = [make_entry(1), make_entry(2, "ai")]
