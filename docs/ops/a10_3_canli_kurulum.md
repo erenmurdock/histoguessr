@@ -298,7 +298,7 @@ Tek satır: `admin | f | 1`. `/admin` "Görsel havuzu"nu açar.
    ]
    ```
    (Dev'deki "tüm origin'ler" canlıda yok; PUT yok: yükleme Edge Function'dan sunucu tarafında yapılır.)
-5. **R2 → Manage API tokens → Create Account API token**: ad `histoguessr-prod-admin-upload`, izin **Object Read & Write**, **yalnız** `histoguessr-prod-images`, IP filtresi boş. Access Key ID ve Secret'ı doğrudan `.env.prod`'a yapıştır (8. adım); sayfayı kapatınca secret bir daha gösterilmez.
+5. **R2 → Manage API tokens → Create Account API token**: ad `histoguessr-prod-upload-2` (ilk jeton `histoguessr-prod-admin-upload` eski EU bucket'ına bağlıydı, silindi), izin **Object Read & Write**, **yalnız** `histoguessr-prod-images`, IP filtresi boş. Access Key ID ve Secret'ı doğrudan `.env.prod`'a yapıştır (8. adım); sayfayı kapatınca secret bir daha gösterilmez.
 
 **Nasıl doğrularım:** ilk görsel yüklendikten sonra (12. adım):
 ```powershell
@@ -462,12 +462,14 @@ Tarayıcıda (Chrome, gizli pencere, DevTools açık):
 
 ## A10.3d – İçerik taşıma (yalnız tasarım; kod sonraki parçada)
 
+**Uygulandı:** araçlar `content/tools/migrate/`, adım adım işletim `docs/ops/a10_3d_icerik_tasima.md`. Aşağıdaki tasarım notları kayıt için duruyor; farklar o belgede (araç yolu `content/tools/migrate/`, canlı jeton `histoguessr-prod-upload-2`, dışa aktarma JSON + yerel Python üreteci, audit satırı `image.import` yalnız sayı).
+
 Dev'deki yayındaki görseller (dosyalar R2 dev bucket'ında, kayıtlar dev veritabanında) canlıya nasıl taşınır. Değişmez kural: gizli cevaplar (yıl, koordinat, yarıçap, ipucu, hikâye, AI prompt) hiçbir log'a, terminal çıktısına, CI'ya, sohbete düşmez; yalnız git dışı dosyada ve SQL Editor'de durur.
 
 ### Seçenek A (önerilen): aynı anahtarla dosya kopyası + tek işlemlik SQL betiği
 
 1. **Hangi görseller:** dev'de `status = 'published'`, arşivli değil, dev seed DEĞİL (`id` `a3400000-0000-4000-8000-0000000000NN` deseni; A3.4 seed). Taslaklar ve incelemedekiler taşınmaz (canlıda formdan yeniden).
-2. **Dosyalar:** `full/<storage_key>` ve `thumb/<storage_key>` AYNI anahtarla `histoguessr-prod-images`'a. Yol: yerel bir betik (sonraki parça, `content/tools/upload/` altında, `.venv`'deki boto3) dev'den **salt-okur** (Object Read only, dev bucket) jetonla indirir, canlıya **yalnız-yazar** (Object Read & Write, yalnız canlı bucket) jetonla yükler; `Content-Type: image/webp` ve `Cache-Control: public, max-age=31536000, immutable` korunur; `If-None-Match: *` (varsa üzerine yazmaz). Her nesne için kaynak ve hedef SHA-256 karşılaştırılır; betik yalnız anahtar sayısı ve hata kodu yazar. İki jeton iş bitince iptal edilir. (Tek jetonla sunucu içi `CopyObject` daha hızlıdır ama iki bucket'a birden yazma izni gerekir; en az yetki için indir-yükle tercih edildi.)
+2. **Dosyalar:** `full/<storage_key>` ve `thumb/<storage_key>` AYNI anahtarla `histoguessr-prod-images`'a. Yol: yerel bir betik (`content/tools/migrate/r2_copy.py`, `.venv`'deki boto3) dev'den **salt-okur** (Object Read only, dev bucket) jetonla indirir, canlıya **yalnız-yazar** (Object Read & Write, yalnız canlı bucket) jetonla yükler; `Content-Type: image/webp` ve `Cache-Control: public, max-age=31536000, immutable` korunur; `If-None-Match: *` (varsa üzerine yazmaz). Her nesne için kaynak ve hedef SHA-256 karşılaştırılır; betik yalnız anahtar sayısı ve hata kodu yazar. Dev salt-okur jetonu iş bitince silinir; canlı jeton Edge Function'larda kullanılmaya devam eder. (Tek jetonla sunucu içi `CopyObject` daha hızlıdır ama iki bucket'a birden yazma izni gerekir; en az yetki için indir-yükle tercih edildi.)
 3. **Kayıtlar:** dev SQL Editor'de salt-okur bir sorgu (sonraki parça, `supabase/dev_seed/` DEĞİL, ayrı bir araç klasörü) seçilen görseller için `images`, `image_answers`, `image_hints` satırlarının `INSERT`'lerini TEK `begin … commit` betiği olarak metin üretir. Kullanıcı çıktıyı `content/_local/out/a10_3d_<tarih>.sql`'e kaydeder (git dışı), canlı SQL Editor'de çalıştırır, sonra dosyayı siler. `storage_key`, boyutlar, `revision` aynen; `created_at` korunur; durum `published`.
 4. **Doğrulama (değer yazdırmadan):** canlıda `select status, count(*) from images group by 1`, her görselde cevap satırı ve 3 ipucu (`count`), `admin_get_image` ile bir örnek; dev'deki seçim sayısıyla eşit. Sitede birkaç serbest oyun.
 

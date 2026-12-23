@@ -28,6 +28,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `content/` – görsel listesi, lisans kayıtları, yükleme betiği
   - `content/tools/` – yardımcı betikler (ör. `make_test_images.py`); `content/_local/` git'e girmez
   - `content/tools/upload/` – görsel yükleme betiği (A4.1): `histo_upload.py`, testler, `requirements.txt`, `images.template.csv`, README. Python bağımlılıkları proje kökündeki `.venv` içinde (git dışı)
+  - `content/tools/migrate/` – dev → canlı içerik taşıma (A10.3d): `build_import.py`, `r2_copy.py`, `sql/` (salt-okur dev/canlı sorguları), testler, README
 - `supabase/dev_seed/` – YALNIZCA dev projesi için geliştirme verisi (migration değildir, canlıda çalıştırılmaz): `a3_4_dev_seed.sql` (12 sentetik görsel) ve `a3_4_dev_seed_cleanup.sql`
 - `supabase/tests/api/` – gerçek HTTP API üzerinden hile denemesi (`a3_4_api_cheat_check.py`, yalnızca Python stdlib; publishable anahtar ortam değişkeniyle, service_role asla)
 - `docs/security/` – hile kontrol listesi (`anti-cheat-checklist.md`)
@@ -650,6 +651,50 @@ Yalnız belge, şablon ve kontrol betikleri; deploy/push/panel işlemini kullan�
 - `tools/build_site.ps1 -Beta` (`-Production` ile birlikte kullanılamaz; ikisi de `-SiteUrl` + `-DefineFile` ister ve önce `check_prod_config.py` çalıştırır, hata → Flutter çalışmaz) → `check_site.py --beta`: production gibi, YALNIZ yasal sayfalardaki (`kvkk`, `gizlilik`, `kosullar`, `kaynaklar`, `iletisim`) köşeli yer tutucular (`[ALAN ADI]` hariç), onlardaki TASLAK bandı ve `PLACEHOLDER:HERO|OG|ICONS` uyarı. `[ALAN ADI]`, yasal sayfa dışındaki yer tutucu/bant, `PLACEHOLDER:LEGAL-*`, CSP kaynağı, eksik `--site-url` hata. Testler `test_check_site.py` `Beta` sınıfı.
 - Yedek: Free planda otomatik yedek/PITR yok, 1 hafta hareketsizlikte proje duraklatılır, 2 etkin ücretsiz proje sınırı. `supabase db dump` Docker ister (yok) → yerel `pg_dump` 18 (Session pooler, şifre istemde) ile `content/_local/backups/<tarih>/` (şema, uygulama verisi [gizli cevaplar], auth verisi [e-posta, TOTP sırrı]). Geri yükleme yolu belgede, denenmedi.
 
+## İçerik taşıma (A10.3d)
+
+Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşletim: `docs/ops/a10_3d_icerik_tasima.md`. Araçlar: `content/tools/migrate/`. Yeni migration yok.
+- Seçim: `status = 'published'`, `archived_at is null`, A3.4 seed değil (`a3400000-0000-4000-8000-0000000000NN`).
+- Akış (sıra: önce R2, sonra SQL):
+  1. Dev SQL Editor'de `sql/a10_3d_dev_export.sql`. TEK satır, TEK sütun `export` döner: `{format:'a10_3d.v1', count, images:[{image: to_jsonb(images), answer: to_jsonb(image_answers), hints:[position sıralı]}]}`. Kullanıcı "Download CSV" ile `content/_local/out/a10_3d_export.csv`'ye kaydeder (kullanıcı kararı: saf SQL üreteci değil, çünkü panoya kopyalarken kesilebilir).
+  2. `build_import.py --export … --expect N` (yalnız stdlib) dosyayı doğrular ve `content/_local/out/`'a üç dosya yazar: `a10_3d_import.sql` (GİZLİ), `a10_3d_keys.txt`, `a10_3d_rollback.sql` (yalnız id). Çıktı klasörü `content/_local/` dışındaysa çalışmaz.
+  3. `r2_copy.py`. Kuru çalışma varsayılandır; `--copy` ve `--verify` ayrı modlar.
+  4. Canlı SQL Editor ya da psql yedek yolu (`-v ON_ERROR_STOP=1 -v VERBOSITY=terse`; `terse` ZORUNLU, yoksa kısıt hatasında "Failing row contains" gizli değerleri basar; yerelde gösterildi).
+  5. `sql/a10_3d_prod_verify.sql` + `sql/a10_3d_prod_keys.sql` → `r2_copy.py --verify`.
+- Doğrulama (`build_import.py`):
+  - `image`/`answer` anahtar kümeleri şemanın birebir kopyasıdır (`IMAGE_KEYS`, `ANSWER_KEYS`). Bir test bu kümeleri migration'lardaki `create table` / `add column` satırlarıyla karşılaştırır; şema değişirse betik çalışmaz ve test kırılır.
+  - Yayında, arşivsiz, seed değil, anahtar biçimi, tam 3 ipucu (konum 1–3), cevap–görsel/tür eşleşmesi, tekrarsız id/anahtar, `count`, `--expect`.
+  - Sayılar `Decimal` ile ayrıştırılır ve SQL'e metin olarak geçer, double kaybı olmaz. NaN reddedilir.
+  - Hata mesajında yalnız sıra numarası ve alan ADI geçer.
+- İçe aktarma SQL'i:
+  - Tek `begin … commit`. Veri `on commit drop` geçici tablolara konur; mantık sabit metinli `DO $a10_3d$` bloğundadır, veri dollar quote içine girmez.
+  - Sayı denetimi; dönem/bölge kimliği yoksa `raise`.
+  - Çakışma (aynı anahtar başka id'de ya da aynı id başka anahtarla) → `raise`, hiçbir şey eklenmez. Aynı id + aynı anahtar → atlanır (yeniden çalıştırma güvenli).
+  - Yalnız yeni eklenen görsellerin cevap ve ipucu satırları yazılır. `created_at`, `revision`, boyutlar korunur.
+  - Eklenen > 0 ise `private.write_system_audit('image.import', {images, skipped_existing, source:'dev', tool:'a10_3d'})` yazılır. Migration değildir.
+  - Ertelenmiş kurallar commit'te denetlenir; hata olursa hiçbir satır kalmaz.
+- Geri alma SQL'i:
+  - `rounds` ya da `daily_challenge_images` başvurusu varsa `raise in_use`, hiçbir şey silinmez (kullanıcı kararı: yalnız oynanmamışsa sil).
+  - `image.create` audit'li (panelden eklenmiş) görsele dokunmaz.
+  - Audit `image.import_rollback` yazar.
+  - R2 dosyaları sonradan `r2_orphans.py --min-age-hours 25` ile silinir. Oynanmış görsel panelden arşivlenir.
+- `r2_copy.py`:
+  - Ortam değişkenleri: `R2_ACCOUNT_ID`, `SRC_R2_ACCESS_KEY_ID/SECRET_ACCESS_KEY/BUCKET` (dev salt-okur jetonu, iş bitince silinir), `DST_R2_*` (canlı jeton `histoguessr-prod-upload-2`, Object Read & Write, yalnız `histoguessr-prod-images`; eski `histoguessr-prod-admin-upload` silindi). Aynı bucket ya da aynı jeton reddedilir.
+  - botocore Config: `request/response checksum when_required`.
+  - `--copy`: GET → SHA-256 → `put_object(IfNoneMatch='*')` (kaynağın Content-Type ve Cache-Control'ü ile) → geri GET ile hash ve başlık karşılaştırması. 412 = var. Var olan nesne hash ile karşılaştırılır; "FARKLI" hatadır, üzerine yazılmaz.
+  - `--verify`: yalnız `DST_*` ile HEAD; `image/webp` + immutable Cache-Control.
+  - Çıkış kodu 0 / 1 (nesne hatası) / 2 (kullanım).
+- Bilinen sınırlar:
+  - Taşınan görsellerin `image_uploads` (sha256) kaydı yok: panelden aynı dosya tekrar yüklenirse `duplicate_image` yakalamaz.
+  - `image.create` audit'i yok: A8.5 silme çalışmaz, arşiv kullanılır.
+  - Dev'de sonradan değişen görsel yeniden çalıştırmada güncellenmez.
+- Testler (ağsız): `content/tools/migrate/test_build_import.py`, `test_r2_copy.py` (sahte S3); `cd content/tools/migrate; ..\..\..\.venv\Scripts\python -m unittest -v`. Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç tüm migration'lar) şunlar denendi:
+  - gerçek dışa aktarma sorgusu → üreteç → içe aktarma; dev ile birebir veri (md5);
+  - ikinci çalıştırma atlar ve audit yazmaz;
+  - çakışma, bilinmeyen dönem, eksik ipucu, kısıt hatası → 0 satır;
+  - geri alma: oynanmamışlar silindi, panelden eklenen kaldı; oynanmış varken `in_use`;
+  - `count_free_game_images` taşınanları görüyor.
+
 ## Tasarım
 
 - Ekranların tasarımı hazırdır; uygulama tasarıma birebir benzemelidir. Tasarım değerleri promptlarda verilir.
@@ -744,7 +789,8 @@ Yalnız belge, şablon ve kontrol betikleri; deploy/push/panel işlemini kullan�
 - A10.6b – Temizlik zamanlaması (pg_cron) yazıldı: bkz. "Temizlik zamanlaması (A10.6b)". Migration + assert + şema kontrolü + test YAZILDI, dev'e gönderilmedi. Yerelde gerçek pg_cron yok: uzantısız hata yolu ve yalnız SQL'den oluşan taklit pg_cron ile denendi (27/27, şema 0 problem/49, iki kez uygulama = tek iş, 10 bozuk varyant yakalandı; regresyon `a10_6` 86, `a8_5` 89). Gerçek tetiklenme denenmedi.
 - A10.7 – Yayın öncesi sertleştirme yapıldı: bkz. "Yayın öncesi sertleştirme (A10.7)". CanvasKit/MapLibre/yedek font kendi alanımızda, `_headers` şablonu + iki CSP + önbellek + güvenlik başlıkları, 404 sayfası, `check_site` denetimleri, işletim belgesi. Python ve Flutter testleri, analyze, format temiz; golden'lar değişmedi; gerçek `flutter build web` ile site derlendi (0 hata). Tarayıcıda ve `wrangler pages dev` ile denenmedi.
 - A10.3a – Canlı ortam hazırlığı (belge + şablon + denetim) yapıldı: bkz. "Canlı ortam hazırlığı (A10.3a)". Python testleri temiz; sahte canlı dosyayla gerçek `-Beta` derlemesi 0 hata / 36 uyarı, aynı site `--production` ile 35 hata; bozuk canlı dosya derlemeyi Flutter'dan önce durdurdu. Dart'a dokunulmadı. Hiçbir panel/push/deploy yapılmadı.
-- Sıradaki parça: A10.3b (kullanıcı runbook'u uygular), A10.3d (içerik taşıma)
+- A10.3d – Dev'den canlıya içerik taşıma araçları yazıldı: bkz. "İçerik taşıma (A10.3d)". Python testleri temiz; yerelde PostgreSQL 18 ile uçtan uca denendi. Gerçek R2/Supabase'de çalıştırılmadı (kullanıcı `docs/ops/a10_3d_icerik_tasima.md`'yi uygular). Dart'a dokunulmadı.
+- Sıradaki parça: A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği)
 
 ## Bilinen eksikler ve açık sorular
 
