@@ -44,6 +44,12 @@ class FakeAuthGateway implements AuthGateway {
   /// When set, `signInAnonymously` waits for it (a slow sign-in).
   Completer<void>? anonymousGate;
 
+  /// When set, `exchangeFromUrl` waits for it (a slow callback).
+  Completer<void>? exchangeGate;
+
+  /// When set, `updateEmail` and `sendEmailOtp` wait for it (a slow mail).
+  Completer<void>? emailGate;
+
   void _maybeFail(String name) {
     final f = failures[name];
     if (f != null) throw f;
@@ -92,6 +98,7 @@ class FakeAuthGateway implements AuthGateway {
   @override
   Future<void> updateEmail(String email, String redirectTo) async {
     calls.add('updateEmail:$email');
+    await emailGate?.future;
     _maybeFail('updateEmail');
     if (registered.contains(email)) {
       throw sb.AuthException(
@@ -111,12 +118,14 @@ class FakeAuthGateway implements AuthGateway {
   }) async {
     calls.add('otp:$email:${createUser ? 'create' : 'existing'}');
     otpTokens.add(captchaToken);
+    await emailGate?.future;
     _maybeFail('sendEmailOtp');
   }
 
   @override
   Future<void> exchangeFromUrl(Uri uri) async {
     calls.add('exchange');
+    await exchangeGate?.future;
     _maybeFail('exchange');
     final next = afterExchange;
     if (next != null) set(next);

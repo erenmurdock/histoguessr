@@ -339,4 +339,44 @@ void main() {
       expect(appButton(tester, 'Kalıcı olarak sil').onPressed, isNotNull);
     });
   });
+
+  group('leaving while the delete runs (no unmounted ref)', () {
+    testWidgets('pool: the cleanup is still asked for, no error', (
+      tester,
+    ) async {
+      final env = await openMixed(tester);
+      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapLabel(tester, env, 'Seçilenleri sil');
+      env.api.adminDeleteGate = Completer<void>();
+      await tester.tap(inDialog('Kalıcı olarak sil'));
+      await env.settleMore(tester);
+      env.router.go('/oyna');
+      await env.settleMore(tester);
+      env.api.adminDeleteGate!.complete();
+      await env.settleMore(tester);
+      expect(tester.takeException(), isNull);
+      expect(env.cleanup.runs, 1);
+      expect(env.path, '/oyna');
+    });
+
+    testWidgets('form: no error and no late jump back to the pool', (
+      tester,
+    ) async {
+      final env = FormEnv(initialLocation: existing);
+      env.api.adminDetail = makeAdminDetail();
+      await env.open(tester, size: tall);
+      await env.settleMore(tester);
+      await tapButton(tester, 'Kalıcı olarak sil');
+      env.api.adminDeleteGate = Completer<void>();
+      await tester.tap(inDialog('Kalıcı olarak sil'));
+      await env.settleMore(tester);
+      env.router.go('/oyna');
+      await env.settleMore(tester);
+      env.api.adminDeleteGate!.complete();
+      await env.settleMore(tester);
+      expect(tester.takeException(), isNull);
+      expect(env.cleanup.runs, 1);
+      expect(env.path, '/oyna');
+    });
+  });
 }

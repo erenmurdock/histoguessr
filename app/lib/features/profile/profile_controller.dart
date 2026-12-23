@@ -77,8 +77,10 @@ class ProfileController extends Notifier<ProfileState> {
     state = state.copyWith(phase: ProfilePhase.loading, clearLoadError: true);
     try {
       final overview = await ref.read(gameApiProvider).getProfileOverview();
+      if (!ref.mounted) return;
       state = state.copyWith(phase: ProfilePhase.ready, overview: overview);
     } on Object catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         phase: ProfilePhase.failed,
         loadError: GameError.fromException(e),
@@ -109,6 +111,7 @@ class ProfileController extends Notifier<ProfileState> {
     state = state.copyWith(exporting: true, clearExport: true);
     try {
       final data = await ref.read(gameApiProvider).exportMyData();
+      if (!ref.mounted) return;
       final text = const JsonEncoder.withIndent('  ').convert(data);
       final now = ref.read(clockProvider)();
       final day =
@@ -122,12 +125,14 @@ class ProfileController extends Notifier<ProfileState> {
             'histoguessr-verilerim-$day.json',
             'application/json',
           );
+      if (!ref.mounted) return;
       state = state.copyWith(
         exporting: false,
         exportDone: ok,
         exportFailed: !ok,
       );
     } on Object catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(
         exporting: false,
         exportError: GameError.fromException(e),
@@ -137,27 +142,35 @@ class ProfileController extends Notifier<ProfileState> {
 
   /// Deletes the account. True when it is gone (the caller leaves the page);
   /// the error stays in [ProfileState.deleteError] otherwise.
+  ///
+  /// Once the server call is sent, the local sign-out, the new guest session
+  /// and the notice must happen even if the page (and with it this
+  /// auto-disposed controller) is gone meanwhile: they go through the
+  /// container taken before the first await, never through [ref].
   Future<bool> deleteAccount() async {
     if (state.deleting) return false;
+    final container = ref.container;
     state = state.copyWith(deleting: true, clearDeleteError: true);
     try {
-      await ref.read(gameApiProvider).deleteMyAccount();
+      await container.read(gameApiProvider).deleteMyAccount();
     } on Object catch (e) {
-      state = state.copyWith(
-        deleting: false,
-        deleteError: GameError.fromException(e),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          deleting: false,
+          deleteError: GameError.fromException(e),
+        );
+      }
       return false;
     }
     // The server session is gone with the account: sign out locally and start
     // a fresh guest session; failures here do not matter.
     try {
-      await ref.read(authServiceProvider).signOutToGuest();
+      await container.read(authServiceProvider).signOutToGuest();
     } on Object {
       // The guest session is created lazily by the next page.
     }
-    ref.invalidate(sessionProvider);
-    ref.read(accountNoticeProvider.notifier).set(AccountNotice.deleted);
+    container.invalidate(sessionProvider);
+    container.read(accountNoticeProvider.notifier).set(AccountNotice.deleted);
     return true;
   }
 }

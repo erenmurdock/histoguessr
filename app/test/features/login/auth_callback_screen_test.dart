@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/game_error.dart';
@@ -244,5 +246,26 @@ void main() {
       debugPrint = original;
     }
     expect(lines.where((l) => (l ?? '').contains('SECRET')), isEmpty);
+  });
+
+  testWidgets('leaving the return page while the exchange runs: no '
+      'unmounted-ref error, the sign-in still finishes, no late navigation', (
+    tester,
+  ) async {
+    final gw = FakeAuthGateway()
+      ..afterExchange = _converted
+      ..exchangeGate = Completer<void>();
+    final env = callbackEnv(gateway: gw);
+    await seed(LoginIntent.link, '/oyun/abc-1');
+    await env.open(tester);
+    expect(gw.calls, ['exchange']);
+    env.router.go('/oyna');
+    await env.settle(tester);
+    gw.exchangeGate!.complete();
+    await env.settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(gw.calls, ['exchange', 'refresh', 'signOut:others']);
+    expect(gw.currentUserId, 'guest-user-0001');
+    expect(env.path, '/oyna');
   });
 }

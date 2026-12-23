@@ -348,7 +348,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             label: l.authSignOut,
             variant: AppButtonVariant.text,
             fullWidth: true,
-            onPressed: () => signOutToGuest(context, ref),
+            onPressed: () => signOutToGuest(context),
           ),
           const SizedBox(height: AppSpacing.s8),
           LegalLinks(

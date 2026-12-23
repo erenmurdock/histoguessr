@@ -81,9 +81,11 @@ class LoginController extends Notifier<LoginState> {
         .save(
           LoginIntentRecord(intent: service.googleIntent(), returnTo: returnTo),
         );
+    if (!ref.mounted) return;
     try {
       await service.continueWithGoogle(ref.read(authRedirectUrlProvider));
     } on AuthError catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(googleBusy: false, error: e);
     }
   }
@@ -97,11 +99,13 @@ class LoginController extends Notifier<LoginState> {
         .save(
           LoginIntentRecord(intent: LoginIntent.signIn, returnTo: returnTo),
         );
+    if (!ref.mounted) return;
     try {
       await ref
           .read(authServiceProvider)
           .reauthWithGoogle(ref.read(authRedirectUrlProvider));
     } on AuthError catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(googleBusy: false, error: e);
     }
   }
@@ -112,20 +116,22 @@ class LoginController extends Notifier<LoginState> {
     if (state.phase == LoginPhase.sending || state.cooldownSeconds > 0) return;
     state = state.copyWith(phase: LoginPhase.sending, clearError: true);
     try {
+      final intents = ref.read(loginIntentStorageProvider);
       await ref
           .read(authServiceProvider)
           .reauthEmailLink(ref.read(authRedirectUrlProvider));
-      await ref
-          .read(loginIntentStorageProvider)
-          .save(
-            LoginIntentRecord(intent: LoginIntent.signIn, returnTo: returnTo),
-          );
+      // The mail is gone: remember where to return even if the page is not.
+      await intents.save(
+        LoginIntentRecord(intent: LoginIntent.signIn, returnTo: returnTo),
+      );
+      if (!ref.mounted) return;
       state = state.copyWith(
         phase: LoginPhase.sent,
         sentTo: ref.read(authGatewayProvider).snapshot?.email,
       );
       _startCooldown();
     } on AuthError catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(phase: LoginPhase.form, error: e);
       if (e.kind == AuthErrorKind.rateLimited) _startCooldown();
     }
@@ -145,6 +151,7 @@ class LoginController extends Notifier<LoginState> {
       clearError: true,
     );
     try {
+      final intents = ref.read(loginIntentStorageProvider);
       final intent = await ref
           .read(authServiceProvider)
           .sendEmailLink(
@@ -152,12 +159,13 @@ class LoginController extends Notifier<LoginState> {
             ref.read(authRedirectUrlProvider),
             beforeSignInFallback: ref.read(mergeServiceProvider).prepareTicket,
           );
-      await ref
-          .read(loginIntentStorageProvider)
-          .save(LoginIntentRecord(intent: intent, returnTo: returnTo));
+      // The mail is gone: remember where to return even if the page is not.
+      await intents.save(LoginIntentRecord(intent: intent, returnTo: returnTo));
+      if (!ref.mounted) return;
       state = state.copyWith(phase: LoginPhase.sent, sentTo: email);
       _startCooldown();
     } on AuthError catch (e) {
+      if (!ref.mounted) return;
       state = state.copyWith(phase: LoginPhase.form, error: e);
       if (e.kind == AuthErrorKind.rateLimited) _startCooldown();
     }

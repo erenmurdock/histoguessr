@@ -722,6 +722,7 @@ Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşlet
 - Kullanıcıyla Türkçe konuş. Kod, değişken ve dosya adları İngilizce olsun.
 - Yalnızca promptta istenen kapsamda çalış. Kapsam dışı bir şeyi gerekli görürsen yapma, öner ve sor.
 - Büyük işlerde koda başlamadan önce plan çıkar ve belirsiz noktaları sor.
+- `await` sonrası `ref`/`context` (canlı Sentry hatası, Ara 2026): widget'ta `if (!mounted) return;`, autoDispose Notifier'da `if (!ref.mounted) return;`. Sayfa kapansa da bitmesi gereken yan etkiler (çıkış, hesap silme, giriş dönüşü, admin silme sonrası yenileme) kapsayıcıyı await'ten ÖNCE yakalar: widget'ta `ProviderScope.containerOf(context, listen: false)` + `GoRouter.of(context)`, Notifier'da `ref.container` (örnek: `signOutToGuest(context)`, `deleteDraftImages(container, ids)`). Testi: işlem `Completer` kapısında beklerken sayfadan ayrıl, hata olmamalı.
 - Her parçada test yaz ve çalıştır. İş bitmeden önce şunlar temiz olmalı: `flutter analyze` (uyarı yok), `dart format .`, `flutter test`.
 - Kullanıcı Windows ve PowerShell kullanıyor; komutları buna göre ver.
 - supabase db push'tan sonra migration dosyaları asla değiştirilmez; her değişiklik yeni bir migration'la yapılır.
