@@ -42,25 +42,31 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
   Future<void> _run() async {
     if (_started || !mounted) return;
     _started = true;
-    final uri = ref.read(callbackUriProvider);
-    final record = await ref.read(loginIntentStorageProvider).take();
+    // The sign-in, the transfer and the new session must finish even if this
+    // page is gone meanwhile: everything after the first await goes through
+    // the container, only the navigation / message needs the page.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final uri = container.read(callbackUriProvider);
+    final record = await container.read(loginIntentStorageProvider).take();
     _returnTo = record.returnTo;
     if (!hasAuthParams(uri)) {
       if (mounted) context.replace(loginLocation(_returnTo));
       return;
     }
     try {
-      await ref.read(authServiceProvider).completeCallback(uri, record.intent);
+      await container
+          .read(authServiceProvider)
+          .completeCallback(uri, record.intent);
       // A7.2: hand over the guest's games (a ticket exists only when the user
       // left a guest session for an existing account). Never blocks sign-in.
-      final outcome = await ref
+      final outcome = await container
           .read(mergeServiceProvider)
           .claimStored(record.intent);
       if (outcome is! MergeNone) {
-        ref.read(mergeOutcomeProvider.notifier).set(outcome);
+        container.read(mergeOutcomeProvider.notifier).set(outcome);
       }
-      ref.invalidate(sessionProvider);
-      final target = await _afterSignIn();
+      container.invalidate(sessionProvider);
+      final target = await _afterSignIn(container);
       if (mounted) context.replace(target);
     } on AuthError catch (e) {
       if (mounted) {
@@ -74,11 +80,11 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
   /// (new account, guest just linked, or an account from before A11.0a)
   /// goes to the one-time setup step first. A failed read never blocks the
   /// sign-in (the page guards ask again later).
-  Future<String> _afterSignIn() async {
-    final snap = ref.read(authGatewayProvider).snapshot;
+  Future<String> _afterSignIn(ProviderContainer container) async {
+    final snap = container.read(authGatewayProvider).snapshot;
     if (snap == null || snap.isAnonymous) return _returnTo;
     try {
-      final row = await ref.read(gameApiProvider).getMyProfile();
+      final row = await container.read(gameApiProvider).getMyProfile();
       if (row != null && row.needsSetup) {
         return profileSetupLocation(_returnTo);
       }
@@ -101,11 +107,13 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
     setState(() => _busy = true);
     // A7.2: the guest session is still the active one right now.
     await ref.read(mergeServiceProvider).prepareTicket();
+    if (!mounted) return;
     await ref
         .read(loginIntentStorageProvider)
         .save(
           LoginIntentRecord(intent: LoginIntent.signIn, returnTo: _returnTo),
         );
+    if (!mounted) return;
     try {
       await ref
           .read(authServiceProvider)

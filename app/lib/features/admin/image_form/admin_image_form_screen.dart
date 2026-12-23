@@ -585,7 +585,10 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
     String? message;
     var gone = false;
     try {
-      final result = await deleteDraftImages(ref, [id]);
+      final result = await deleteDraftImages(
+        ProviderScope.containerOf(context, listen: false),
+        [id],
+      );
       gone = result.deleted.contains(id);
       if (!gone) message = deleteResultMessage(l, result);
     } on Object catch (e) {

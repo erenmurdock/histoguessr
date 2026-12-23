@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
@@ -241,5 +243,33 @@ void main() {
       expect(find.text('Yönetici paneli'), findsNothing);
       expect(find.text('Çıkış yap'), findsOneWidget);
     });
+  });
+
+  // Sentry (canlı) root cause: signing out ends the session, the account
+  // menu (and its widget ref) disappears before the new guest session is
+  // ready; finishing the sign-out used that ref afterwards and threw.
+  testWidgets('menu "Çıkış yap" with a slow guest session: the menu is gone '
+      'meanwhile, no unmounted-ref error, still lands on /oyna', (
+    tester,
+  ) async {
+    final gw = FakeAuthGateway(
+      anonymous: false,
+      email: 'eren@example.com',
+      name: 'Eren Makraç',
+    )..anonymousGate = Completer<void>();
+    final env = PlayEnv(authGateway: gw);
+    await env.open(tester);
+    await tester.tap(find.byType(AvatarButton));
+    await tester.pump();
+    await tester.tap(find.text('Çıkış yap'));
+    await env.settle(tester);
+    expect(find.byType(AvatarButton), findsNothing, reason: 'menu unmounted');
+    gw.anonymousGate!.complete();
+    await env.settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(gw.calls, ['signOut', 'signInAnonymously']);
+    expect(gw.isAnonymous, isTrue);
+    expect(env.path, '/oyna');
+    expect(find.text('Giriş yap'), findsOneWidget);
   });
 }

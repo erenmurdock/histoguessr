@@ -16,17 +16,21 @@ import 'admin_providers.dart';
 /// cleanup Edge Function is asked, without waiting, to remove the files of
 /// the deleted images (its failure only delays the cleanup: the keys stay
 /// queued in the database).
+///
+/// Takes the [ProviderContainer] (not a widget ref): the admin may leave the
+/// page while the call runs, and the reload and the cleanup must still
+/// happen. Callers pass `ProviderScope.containerOf(context, listen: false)`.
 Future<AdminDeleteResult> deleteDraftImages(
-  WidgetRef ref,
+  ProviderContainer container,
   List<String> imageIds,
 ) async {
-  final result = await ref
+  final result = await container
       .read(gameApiProvider)
       .adminDeleteDraftImages(imageIds);
-  ref.invalidate(adminImagesProvider);
-  ref.invalidate(adminPoolStatsProvider);
+  container.invalidate(adminImagesProvider);
+  container.invalidate(adminPoolStatsProvider);
   if (result.cleanupPending > 0) {
-    unawaited(ref.read(imageCleanupApiProvider).run());
+    unawaited(container.read(imageCleanupApiProvider).run());
   }
   return result;
 }

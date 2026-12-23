@@ -161,7 +161,7 @@ class _AccountMenu extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
             textStyle: AppTextStyles.label,
           ),
-          onPressed: () => signOutToGuest(context, ref),
+          onPressed: () => signOutToGuest(context),
           child: Text(l.authSignOut),
         ),
       ],
@@ -177,16 +177,22 @@ class _AccountMenu extends ConsumerWidget {
 }
 
 /// Signs out, starts a new guest session and goes to the play page.
-Future<void> signOutToGuest(BuildContext context, WidgetRef ref) async {
+///
+/// The calling widget is usually gone before this finishes (the account menu
+/// disappears as soon as the session ends), so the container and the router
+/// are taken BEFORE the first await and used instead of the widget
+/// afterwards: the sign-out always completes.
+Future<void> signOutToGuest(BuildContext context) async {
   final router = GoRouter.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
-    await ref.read(authServiceProvider).signOutToGuest();
+    await container.read(authServiceProvider).signOutToGuest();
   } on Object {
     // The local session is gone either way; the guest session is created
     // lazily by the next screen.
   }
   // Admin data needs no explicit reset here (A8.1b): it is keyed by user id
   // and auto-disposed, so the next account can never see it (session tests).
-  ref.invalidate(sessionProvider);
+  container.invalidate(sessionProvider);
   router.go(AppRoutes.play);
 }

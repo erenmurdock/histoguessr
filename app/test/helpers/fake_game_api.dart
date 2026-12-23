@@ -435,6 +435,9 @@ class FakeGameApi implements GameApi {
   Object overview = makeOverview();
   int overviewCalls = 0;
 
+  /// When set, `exportMyData` waits for it (a slow download).
+  Completer<void>? exportGate;
+
   /// When set, `getProfileOverview` waits for it (keeps the skeleton).
   Completer<void>? overviewGate;
 
@@ -474,6 +477,7 @@ class FakeGameApi implements GameApi {
   @override
   Future<Map<String, dynamic>> exportMyData() async {
     calls.add('exportMyData');
+    await exportGate?.future;
     final e = exportError;
     if (e is GameError) throw e;
     return exportData;

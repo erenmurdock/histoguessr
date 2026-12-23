@@ -12,6 +12,7 @@ import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/core/widgets/profile_card.dart';
 import 'package:histoguessr/features/profile/delete_account_dialog.dart';
+import 'package:histoguessr/features/profile/profile_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
@@ -605,6 +606,112 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'Çıkış yap'));
       await env.settle(tester);
       expect(gw.calls, ['signOut', 'signInAnonymously']);
+      expect(env.path, '/oyna');
+    });
+  });
+
+  // Sentry (canlı): "Using ref when a widget … has been unmounted" on
+  // /profil. Every action below waits on a gate while the page is left;
+  // finishing afterwards must not throw.
+  group('leaving while an action waits (no unmounted ref)', () {
+    const tall = Size(1440, 1700);
+
+    testWidgets('profile load: leave before the overview arrives', (
+      tester,
+    ) async {
+      final env = profileEnv();
+      env.api.overviewGate = Completer<void>();
+      await env.open(tester);
+      env.router.go(AppRoutes.play);
+      await env.settle(tester);
+      env.api.overviewGate!.complete();
+      await env.settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(env.path, '/oyna');
+    });
+
+    testWidgets('"Verilerimi indir": leave while the export runs', (
+      tester,
+    ) async {
+      final env = profileEnv();
+      await env.open(tester, size: tall);
+      env.api.exportGate = Completer<void>();
+      await tester.ensureVisible(find.text('Verilerimi indir'));
+      await tester.tap(find.text('Verilerimi indir'));
+      await env.settle(tester);
+      expect(env.api.calls, contains('exportMyData'));
+      env.router.go(AppRoutes.play);
+      await env.settle(tester);
+      env.api.exportGate!.complete();
+      await env.settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(env.path, '/oyna');
+    });
+
+    testWidgets('"Çıkış yap" on the page: leave while the new guest session '
+        'is slow; sign-out still finishes on /oyna', (tester) async {
+      final gw = permanentGateway()..anonymousGate = Completer<void>();
+      final env = profileEnv(gateway: gw);
+      await env.open(tester, size: tall);
+      final button = find.widgetWithText(AppButton, 'Çıkış yap');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await env.settle(tester);
+      env.router.go(AppRoutes.play);
+      await env.settle(tester);
+      gw.anonymousGate!.complete();
+      await env.settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(gw.calls, ['signOut', 'signInAnonymously']);
+      expect(gw.isAnonymous, isTrue);
+      expect(env.path, '/oyna');
+    });
+
+    testWidgets('account deletion: the controller is disposed while the '
+        'server call runs; sign-out, new session and notice still happen', (
+      tester,
+    ) async {
+      final gw = permanentGateway();
+      final env = PlayEnv(authGateway: gw);
+      await env.open(tester);
+      final c = containerOf(tester);
+      final sub = c.listen(profileControllerProvider, (_, _) {});
+      env.api.deleteGate = Completer<void>();
+      bool? done;
+      c
+          .read(profileControllerProvider.notifier)
+          .deleteAccount()
+          .then((v) => done = v);
+      await tester.pump();
+      sub.close();
+      await env.settle(tester);
+      env.api.deleteGate!.complete();
+      await env.settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(done, isTrue);
+      expect(gw.calls, ['signOut', 'signInAnonymously']);
+      expect(find.text('Hesabın silindi.'), findsOneWidget);
+    });
+
+    testWidgets('nickname "Kaydet": leave while the save runs', (tester) async {
+      final env = profileEnv();
+      await env.open(tester, size: tall);
+      final field = find.descendant(
+        of: find.byKey(const ValueKey('nickname-field')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, 'Grace Hopper');
+      await tester.pump(const Duration(milliseconds: 450));
+      await env.settle(tester);
+      env.api.setProfileGate = Completer<void>();
+      await tester.tap(find.byKey(const ValueKey('identity-save')));
+      await env.settle(tester);
+      env.router.go(AppRoutes.play);
+      await env.settle(tester);
+      env.api.setProfileGate!.complete();
+      await env.settle(tester);
+      expect(tester.takeException(), isNull);
+      expect(env.api.setProfileCalls, hasLength(1));
       expect(env.path, '/oyna');
     });
   });

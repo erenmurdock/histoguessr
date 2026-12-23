@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -337,5 +339,22 @@ void main() {
     expect(isPlausibleEmail('a b@c.de'), isFalse);
     expect(isPlausibleEmail(''), isFalse);
     expect(isPlausibleEmail('${'a' * 250}@b.co'), isFalse);
+  });
+
+  testWidgets('leaving the page while the mail is sent: no unmounted-ref '
+      'error, the return path is still remembered', (tester) async {
+    final gw = FakeAuthGateway()..emailGate = Completer<void>();
+    final env = LoginEnv(gateway: gw);
+    await env.open(tester);
+    await typeEmail(tester, 'ada@example.com');
+    await tapSend(tester, env);
+    expect(gw.calls, ['updateEmail:ada@example.com']);
+    env.router.go('/oyna');
+    await env.settle(tester);
+    gw.emailGate!.complete();
+    await env.settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(env.path, '/oyna');
+    expect((await takeIntent()).returnTo, '/gunluk');
   });
 }

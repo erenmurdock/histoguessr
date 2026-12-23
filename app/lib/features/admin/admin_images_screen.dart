@@ -163,7 +163,10 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     var isError = false;
     var clear = false;
     try {
-      final result = await deleteDraftImages(ref, ids);
+      final result = await deleteDraftImages(
+        ProviderScope.containerOf(context, listen: false),
+        ids,
+      );
       notice = deleteResultMessage(l, result);
       isError = result.deleted.isEmpty;
       clear = true;
@@ -173,7 +176,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
       notice = error is AdminImageError
           ? l.adminImageErrorMessage(error.code)
           : l.messageFor(error);
-      _onError(e);
+      if (mounted) _onError(e);
     }
     if (!mounted) return;
     setState(() {

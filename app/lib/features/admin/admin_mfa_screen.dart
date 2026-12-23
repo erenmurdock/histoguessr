@@ -299,7 +299,7 @@ class _AdminMfaScreenState extends ConsumerState<AdminMfaScreen> {
                 size: AppButtonSize.small,
                 onPressed: () {
                   _leaving = true;
-                  signOutToGuest(context, ref);
+                  signOutToGuest(context);
                 },
               ),
               AppButton(
