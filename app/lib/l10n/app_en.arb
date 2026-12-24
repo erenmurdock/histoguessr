@@ -221,6 +221,14 @@
       }
     }
   },
+  "guessDistanceAwayShort": "{km} km away",
+  "@guessDistanceAwayShort": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "guessDistancePill": "≈ {km} km",
   "@guessDistancePill": {
     "placeholders": {
@@ -1036,6 +1044,14 @@
   "guessHintsSheetClose": "Close hints",
   "guessMobileTimeLabel": "Time",
   "guessMobilePlaceLabel": "Place",
+  "guessMobilePlaceLabelKm": "Place · {km} km",
+  "@guessMobilePlaceLabelKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "guessMobileYearsOff": "{count, plural, =1{1 year off} other{{count} years off}}",
   "@guessMobileYearsOff": {
     "placeholders": {

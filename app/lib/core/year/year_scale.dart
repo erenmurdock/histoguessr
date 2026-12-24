@@ -31,14 +31,58 @@ DisplayYear displayYear(int year) => year <= 0
     ? DisplayYear(YearEra.bc, 1 - year)
     : DisplayYear(YearEra.ad, year);
 
-/// "BC 3000" style text. No thousands separator, ever.
-String formatYear(
+/// No-break space: an era label never leaves its number.
+const String yearNbsp = '\u00A0';
+
+/// Year picker text ("MÖ 3000", "MS 1909"): the era label is always shown.
+/// No thousands separator, ever. Only the year slider/picker uses this; every
+/// other place uses [formatYear].
+String formatYearWithEra(
   int year, {
   required String bcLabel,
   required String adLabel,
 }) {
   final d = displayYear(year);
   return '${d.era == YearEra.bc ? bcLabel : adLabel} ${d.number}';
+}
+
+/// Year text outside the picker (A12.3): 1000 and later without an era
+/// ("1907"), 1–999 "MS 79", BC "MÖ 438". The era label and the number are
+/// joined by a no-break space. No thousands separator, ever.
+String formatYear(
+  int year, {
+  required String bcLabel,
+  required String adLabel,
+}) {
+  if (year >= 1000) return '$year';
+  final d = displayYear(year);
+  return '${d.era == YearEra.bc ? bcLabel : adLabel}$yearNbsp${d.number}';
+}
+
+/// A year range (A12.3): one year when [min] == [max]; one era label for a
+/// range inside one era ("1870–1879", "MS 79–90", "MS 900–1100",
+/// "MÖ 438–433"); both labels when the era changes ("MÖ 20 – MS 15").
+/// Spaces are no-break spaces; a break after the dash is prevented by the
+/// layout (the range is laid out as one unbreakable piece, see
+/// `PlaceYearText`).
+String formatYearRange(
+  int min,
+  int max, {
+  required String bcLabel,
+  required String adLabel,
+}) {
+  if (min == max) return formatYear(min, bcLabel: bcLabel, adLabel: adLabel);
+  final a = displayYear(min);
+  final b = displayYear(max);
+  if (a.era != b.era) {
+    final from = formatYear(min, bcLabel: bcLabel, adLabel: adLabel);
+    final to = formatYear(max, bcLabel: bcLabel, adLabel: adLabel);
+    return '$from$yearNbsp–$yearNbsp$to';
+  }
+  final numbers = '${a.number}–${b.number}';
+  if (a.era == YearEra.ad && min >= 1000) return numbers;
+  final label = a.era == YearEra.bc ? bcLabel : adLabel;
+  return '$label$yearNbsp$numbers';
 }
 
 /// Non-uniform mapping between slider positions (0..1000) and years.

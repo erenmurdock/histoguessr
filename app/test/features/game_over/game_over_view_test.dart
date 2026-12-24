@@ -6,6 +6,7 @@ import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/widgets/place_year_text.dart';
 import 'package:histoguessr/core/widgets/rounds_table.dart';
 import 'package:histoguessr/core/widgets/score_card.dart';
 import 'package:histoguessr/core/widgets/score_square.dart';
@@ -16,6 +17,12 @@ import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../guess/guess_test_app.dart';
 import 'game_over_test_env.dart';
+
+/// A table cell's "place · years" (A12.3: the years are one unbreakable
+/// piece of the line).
+Finder _placeYear(String place, String years) => find.byWidgetPredicate(
+  (w) => w is PlaceYearText && w.place == place && w.years == years,
+);
 
 void main() {
   late GameOverEnv env;
@@ -53,9 +60,9 @@ void main() {
         expect(find.text(h), findsOneWidget);
       }
       expect(find.text('Turlar'), findsOneWidget);
-      expect(find.text('Birinci · MS 1905'), findsOneWidget);
+      expect(_placeYear('Birinci', '1905'), findsOneWidget);
       expect(find.text('Gerçek fotoğraf'), findsNWidgets(5));
-      expect(find.text('MS 1900'), findsNWidgets(5)); // every guess is 1900
+      expect(find.text('1900'), findsNWidgets(5)); // every guess is 1900
       expect(find.text('5 yıl · 303 km'), findsNWidgets(5));
       expect(find.text('4.000'), findsWidgets); // thousands separator
     });
@@ -90,12 +97,12 @@ void main() {
       env.gameIsOver(total: 12000);
       await env.open(tester);
 
-      expect(find.text('Birinci · MS 1873 – MS 1877'), findsOneWidget);
-      expect(find.text('Parthenon · MÖ 500'), findsOneWidget);
-      expect(find.text('MÖ 451'), findsOneWidget); // guess -450 -> 451 BC
+      expect(_placeYear('Birinci', '1873–1877'), findsOneWidget);
+      expect(_placeYear('Parthenon', 'MÖ\u00A0500'), findsOneWidget);
+      expect(find.text('MÖ\u00A0451'), findsOneWidget); // guess -450 -> 451 BC
       expect(find.text('49 yıl · 12 km'), findsOneWidget);
       expect(find.text('AI canlandırma'), findsOneWidget);
-      expect(find.text('Süresiz · MS 1905'), findsOneWidget);
+      expect(_placeYear('Süresiz', '1905'), findsOneWidget);
       expect(find.text('Tahmin yok'), findsOneWidget);
       expect(find.text('1 yıl · 303 km'), findsOneWidget);
       expect(find.text('−1.500'), findsOneWidget);
@@ -269,7 +276,7 @@ void main() {
       );
       // one summary sentence per table row
       expect(
-        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, MS 1905\.')),
+        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, 1905\.')),
         findsOneWidget,
       );
       handle.dispose();

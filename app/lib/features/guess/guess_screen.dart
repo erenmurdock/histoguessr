@@ -641,17 +641,25 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       formatYear(year, bcLabel: l.eraBc, adLabel: l.eraAd);
 
   String _answerYears(AppLocalizations l, RoundAnswer a) =>
-      a.yearMin == a.yearMax
-      ? _yearText(l, a.yearMin)
-      : '${_yearText(l, a.yearMin)} – ${_yearText(l, a.yearMax)}';
+      formatYearRange(a.yearMin, a.yearMax, bcLabel: l.eraBc, adLabel: l.eraAd);
 
   // ---- round result (A5.4) ------------------------------------------------
 
-  WhereResult _whereResult(AppLocalizations l, String lang, GuessResult r) {
+  /// Result map captions (A12.3). The small map (side card, phone) shows
+  /// only "Tahminin" / "Gerçek": the distance is written next to the
+  /// "Konum" title (phone: in the "Yer" bar label). The enlarged map adds the
+  /// place names and the distance pill.
+  WhereResult _whereResult(
+    AppLocalizations l,
+    String lang,
+    GuessResult r, {
+    required bool large,
+  }) {
     final guess = r.guess;
-    String caption(String base, String? place) =>
-        place == null ? base : l.guessMapCaptionWithPlace(base, place);
-    final km = guess == null
+    String caption(String base, String? place) => !large || place == null
+        ? base
+        : l.guessMapCaptionWithPlace(base, place);
+    final km = guess == null || !large
         ? null
         : (r.score.distanceKm ?? haversineKm(guess.point, r.answer.point));
     return WhereResult(
@@ -671,9 +679,10 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     AppLocalizations l,
     String lang,
     GuessState s,
-    GuessResult r,
-  ) {
-    final result = _whereResult(l, lang, r);
+    GuessResult r, {
+    bool large = false,
+  }) {
+    final result = _whereResult(l, lang, r, large: large);
     return buildWhereMapConfig(
       selected: r.guess?.point,
       result: result,

@@ -450,7 +450,11 @@ void main() {
       );
       expect(find.text('puan bu tur'), findsOneWidget);
       expect(find.text('Zaman'), findsOneWidget);
-      expect(find.text('Yer'), findsOneWidget);
+      // A12.3: the distance is in the "Yer" bar label.
+      expect(
+        find.textContaining(RegExp(r'^Yer · [0-9.]+ km$')),
+        findsOneWidget,
+      );
       expect(find.text('2.954'), findsOneWidget);
       expect(find.text('4.015'), findsOneWidget);
       expect(find.byKey(const ValueKey('round-hint-penalty')), findsOneWidget);

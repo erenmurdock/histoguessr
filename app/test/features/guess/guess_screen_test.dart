@@ -265,8 +265,10 @@ void main() {
       expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
       expect(find.byKey(const ValueKey('time-chip')), findsNothing);
       expect(find.text('00:00'), findsNothing);
-      // the distance pill on the result map
-      expect(env.probe.lastConfig!.overlay.distanceLabel, contains('321 km'));
+      // A12.3: no distance pill on the small result map; the distance is
+      // next to the "Konum" title.
+      expect(env.probe.lastConfig!.overlay.distanceLabel, isNull);
+      expect(find.text('321 km uzakta'), findsOneWidget);
 
       await tester.tap(buttonLabeled('Sonuçları gör'));
       for (var i = 0; i < 4; i++) {

@@ -26,6 +26,26 @@ String _scoreText(WidgetTester tester) =>
 String _keyText(WidgetTester tester, String key) =>
     tester.widget<Text>(find.byKey(ValueKey(key))).data!;
 
+/// The answer card's "place · years" line (A12.3: the years are one
+/// unbreakable piece inside the rich text).
+String _answerTitle(WidgetTester tester) {
+  final years = _keyText(tester, 'answer-years');
+  final rich = tester.widget<Text>(
+    find.descendant(
+      of: find.byKey(const ValueKey('answer-title')),
+      matching: find.byWidgetPredicate((w) => w is Text && w.data == null),
+    ),
+  );
+  final place = rich.textSpan!.toPlainText().replaceAll('\uFFFC', '');
+  return '$place$years';
+}
+
+/// Opens the enlarged map (place names and the distance pill, A12.3).
+Future<void> _enlargeMap(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('map-enlarge')));
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   late GuessTestEnv env;
 
@@ -71,7 +91,7 @@ void main() {
       await finishAnimation(tester);
 
       expect(find.text('Doğru cevap'), findsOneWidget);
-      expect(_keyText(tester, 'answer-title'), 'Galata Köprüsü · MS 1905');
+      expect(_answerTitle(tester), 'Galata Köprüsü · 1905');
       expect(_scoreText(tester), '7.000');
       expect(find.text('/ 10.000 puan'), findsOneWidget);
       expect(find.text('4.000 / 5.000'), findsOneWidget);
@@ -128,10 +148,7 @@ void main() {
       );
       await finishAnimation(tester);
       expect(find.byKey(const ValueKey('timeline-band')), findsOneWidget);
-      expect(
-        _keyText(tester, 'answer-title'),
-        'Galata Köprüsü · MS 1900 – MS 1910',
-      );
+      expect(_answerTitle(tester), 'Galata Köprüsü · 1900–1910');
       expect(_keyText(tester, 'year-verdict'), 'Aralıkta');
     });
 
@@ -141,10 +158,10 @@ void main() {
         makeResult(guessYear: -300, yearMin: -330, yearMax: -330),
       );
       await finishAnimation(tester);
-      expect(_keyText(tester, 'answer-title'), 'Galata Köprüsü · MÖ 331');
+      expect(_answerTitle(tester), 'Galata Köprüsü · MÖ\u00A0331');
       expect(_keyText(tester, 'year-verdict'), '30 yıl fark');
       expect(
-        find.text('MÖ 301'),
+        find.text('MÖ\u00A0301'),
         findsOneWidget,
       ); // guess year under the marker
     });
@@ -236,7 +253,7 @@ void main() {
       expect(buttonLabeled('Next round'), findsOneWidget);
       expect(find.text('4,000 / 5,000'), findsOneWidget);
       expect(_keyText(tester, 'year-verdict'), startsWith('1 year off'));
-      expect(_keyText(tester, 'answer-title'), 'Galata Bridge · AD 1905');
+      expect(_answerTitle(tester), 'Galata Bridge · 1905');
     });
   });
 
@@ -359,10 +376,20 @@ void main() {
       expect(o.isResult, isTrue);
       expect(o.guess, const GeoPoint(39, 35));
       expect(o.linePath, hasLength(2)); // a straight screen line
-      expect(o.distanceLabel, '≈ 321 km');
-      expect(o.correctLabel, 'Gerçek · İstanbul'); // server's place label
-      expect(o.guessLabel, 'Tahminin'); // no place found on the map
+      // Small map (A12.3): only the two words, no distance pill; the
+      // distance is next to the "Konum" title.
+      expect(o.distanceLabel, isNull);
+      expect(o.correctLabel, 'Gerçek');
+      expect(o.guessLabel, 'Tahminin');
+      expect(_keyText(tester, 'distance-note'), '321 km uzakta');
       expect(env.probe.lastConfig!.tapEnabled, isFalse);
+
+      // Enlarged map: place names and the distance pill.
+      await _enlargeMap(tester);
+      final big = env.probe.lastConfig!.overlay;
+      expect(big.distanceLabel, '≈ 321 km');
+      expect(big.correctLabel, 'Gerçek · İstanbul'); // server's place label
+      expect(big.guessLabel, 'Tahminin'); // no place found on the map
     });
 
     testWidgets('a place farther away reads "En yakın: …"', (tester) async {
@@ -375,6 +402,7 @@ void main() {
       ];
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
+      await _enlargeMap(tester);
       expect(
         env.probe.lastConfig!.overlay.guessLabel,
         'Tahminin · En yakın: Konya',
@@ -387,6 +415,7 @@ void main() {
       env = GuessTestEnv(placeRetries: 2);
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
+      await _enlargeMap(tester);
       expect(env.probe.lastConfig!.overlay.guessLabel, 'Tahminin');
       expect(env.probe.placeQueries, isNotEmpty);
 
@@ -421,6 +450,8 @@ void main() {
       ];
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
+      expect(env.probe.lastConfig!.overlay.guessLabel, 'Tahminin');
+      await _enlargeMap(tester);
       expect(
         env.probe.lastConfig!.overlay.guessLabel,
         'Tahminin · Yozgat civarı',

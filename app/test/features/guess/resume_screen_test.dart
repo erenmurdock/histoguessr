@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
+import 'package:histoguessr/core/widgets/place_year_text.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/resume_models.dart';
 
@@ -60,8 +61,12 @@ double _pageScroll(WidgetTester tester) {
   return most;
 }
 
-String _title(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const ValueKey('answer-title'))).data!;
+String _title(WidgetTester tester) {
+  final w = tester.widget<PlaceYearText>(
+    find.byKey(const ValueKey('answer-title')),
+  );
+  return PlaceYearText.plain(w.place, w.years);
+}
 
 String _roundScore(WidgetTester tester) => tester
     .widget<FlapNumber>(find.byKey(const ValueKey('round-score-flaps')))

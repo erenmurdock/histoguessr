@@ -235,6 +235,14 @@
       }
     }
   },
+  "guessDistanceAwayShort": "{km} km uzakta",
+  "@guessDistanceAwayShort": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "guessDistancePill": "≈ {km} km",
   "@guessDistancePill": {
     "placeholders": {
@@ -1050,6 +1058,14 @@
   "guessHintsSheetClose": "İpuçlarını kapat",
   "guessMobileTimeLabel": "Zaman",
   "guessMobilePlaceLabel": "Yer",
+  "guessMobilePlaceLabelKm": "Yer · {km} km",
+  "@guessMobilePlaceLabelKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
   "@guessMobileYearsOff": {
     "placeholders": {

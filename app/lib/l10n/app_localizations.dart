@@ -752,6 +752,12 @@ abstract class AppLocalizations {
   /// **'Tahminin doğru konumdan yaklaşık {km} km uzakta.'**
   String guessDistanceAway(String km);
 
+  /// No description provided for @guessDistanceAwayShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{km} km uzakta'**
+  String guessDistanceAwayShort(String km);
+
   /// No description provided for @guessDistancePill.
   ///
   /// In tr, this message translates to:
@@ -3195,6 +3201,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yer'**
   String get guessMobilePlaceLabel;
+
+  /// No description provided for @guessMobilePlaceLabelKm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer · {km} km'**
+  String guessMobilePlaceLabelKm(String km);
 
   /// No description provided for @guessMobileYearsOff.
   ///

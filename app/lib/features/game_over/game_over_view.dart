@@ -263,9 +263,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
       formatYear(year, bcLabel: l.eraBc, adLabel: l.eraAd);
 
   String _answerYears(AppLocalizations l, FinishedRound r) =>
-      r.yearMin == r.yearMax
-      ? _year(l, r.yearMin)
-      : '${_year(l, r.yearMin)} – ${_year(l, r.yearMax)}';
+      formatYearRange(r.yearMin, r.yearMax, bcLabel: l.eraBc, adLabel: l.eraAd);
 
   ImageProvider? _thumb(FinishedRound r) {
     try {
@@ -302,7 +300,8 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
           final total = formatScore(r.roundScore, lang);
           return RoundsTableRow(
             thumb: _thumb(r),
-            answerTitle: '$title · $answerYears',
+            answerTitle: title,
+            answerYears: answerYears,
             kindLabel: r.isAi ? l.gameOverKindAi : l.gameOverKindReal,
             guessMain: guessMain,
             guessDetail: detail,

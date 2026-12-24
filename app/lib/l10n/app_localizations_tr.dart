@@ -393,6 +393,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String guessDistanceAwayShort(String km) {
+    return '$km km uzakta';
+  }
+
+  @override
   String guessDistancePill(String km) {
     return '≈ $km km';
   }
@@ -1861,6 +1866,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessMobilePlaceLabel => 'Yer';
+
+  @override
+  String guessMobilePlaceLabelKm(String km) {
+    return 'Yer · $km km';
+  }
 
   @override
   String guessMobileYearsOff(int count) {

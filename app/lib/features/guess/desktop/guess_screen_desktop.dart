@@ -230,9 +230,8 @@ extension _DesktopGuess on _GuessScreenState {
     final story = result.story;
     return AnswerCard(
       eyebrow: l.guessCorrectAnswer,
-      title: title.isEmpty
-          ? _answerYears(l, a)
-          : '$title · ${_answerYears(l, a)}',
+      place: title,
+      years: _answerYears(l, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       story: story?.textFor(lang),
       storyLabels: l.storyLabels,
@@ -463,7 +462,7 @@ extension _DesktopGuess on _GuessScreenState {
     return WhereMapBox(
       key: _mapKey,
       config: result != null
-          ? _resultMapConfig(l, lang, s, result)
+          ? _resultMapConfig(l, lang, s, result, large: enlarged)
           : buildWhereMapConfig(
               selected: pin,
               result: null,
@@ -722,6 +721,10 @@ extension _DesktopGuess on _GuessScreenState {
                     score: sc.locationScore,
                     barSemanticLabel: l.guessResultPlaceBarSemantic,
                     small: small,
+                    note: kmText == null
+                        ? l.guessNoGuessShort
+                        : l.guessDistanceAwayShort(kmText),
+                    noteKey: const ValueKey('distance-note'),
                   ),
                   const SizedBox(height: AppSpacing.s10),
                   Expanded(

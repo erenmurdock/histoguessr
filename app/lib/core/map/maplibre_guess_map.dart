@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -154,6 +154,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         camera.zoom,
       );
     }
+    _captionFallback?.cancel();
     widget.controller.detach(this);
     super.dispose();
   }
@@ -315,6 +316,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   }
 
   void _onMapIdle() {
+    _idleCount++;
     final w = _idleWaiter;
     if (w != null && !w.isCompleted) w.complete();
     if (widget.config.captionReserve != null &&
@@ -323,13 +325,26 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     }
   }
 
+  // TEMPORARY (A12.3 diagnosis of the result captions in a real browser):
+  // debug builds only, result map only. Remove once the cause is known.
+  int _idleCount = 0;
+  void _diag(String message) {
+    if (!kDebugMode) return;
+    debugPrint('[captions] idle=$_idleCount $message');
+  }
+
   // ---- result captions (A12.2) ----------------------------------------------
 
   /// Logical size of each caption image, by symbol id.
   final Map<String, Size> _captionSizes = {};
 
-  /// Offset last given to each caption symbol, by symbol id.
+  /// Offset last given to each caption symbol, by symbol id. A caption is
+  /// added invisible and shown only once it has a place here (A12.3: never
+  /// at its default spot over a pin or cut at the map's edge).
   final Map<String, Offset> _captionOffsets = {};
+
+  /// A layout is scheduled even if no idle event comes (fallback).
+  Timer? _captionFallback;
 
   /// Moves the result captions so that none covers another, a pin, a map
   /// button or the attribution ([placeResultCaptions]). Runs whenever the
@@ -339,10 +354,16 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     final c = _map;
     final reserve = widget.config.captionReserve;
     final o = widget.config.overlay;
-    if (!mounted || c == null || !_styleReady) return;
+    if (!mounted || c == null || !_styleReady) {
+      _diag('skip: not ready');
+      return;
+    }
     if (reserve == null || !o.isResult) return;
     final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize || box.size.isEmpty) return;
+    if (box == null || !box.hasSize || box.size.isEmpty) {
+      _diag('skip: no size');
+      return;
+    }
     final size = box.size;
     Future<Offset?> screen(GeoPoint? p) async {
       if (p == null) return null;
@@ -369,9 +390,45 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       distanceCaption: _captionSizes[distance?.id],
       reserved: reserve.rectsIn(size),
     );
+    _diag(
+      'box=${size.width.toStringAsFixed(1)}x${size.height.toStringAsFixed(1)} '
+      'dpr=${MediaQuery.maybeDevicePixelRatioOf(context)} '
+      'guess=$guess correct=$correct mid=$mid '
+      'sizes=${_captionSizes[guessLabel?.id]},'
+      '${_captionSizes[correctLabel?.id]},${_captionSizes[distance?.id]} '
+      'place=${layout.guess?.offsetFrom(guess ?? Offset.zero)},'
+      '${layout.correct?.offsetFrom(correct ?? Offset.zero)},'
+      '${layout.distance?.offsetFrom(mid ?? Offset.zero)}',
+    );
     await _placeCaption(guessLabel, layout.guess, guess);
     await _placeCaption(correctLabel, layout.correct, correct);
     await _placeCaption(distance, layout.distance, mid);
+  }
+
+  /// Lays the captions out once the map had time to settle, in case no idle
+  /// event arrives (tiles still loading, a browser that skips it).
+  /// [now] = lay out at once too (no camera move pending: the camera fit's
+  /// own idle event does it otherwise, so captions never show mid-flight).
+  void _scheduleCaptionLayout({required bool now}) {
+    _captionFallback?.cancel();
+    if (widget.config.captionReserve == null ||
+        !widget.config.overlay.isResult) {
+      return;
+    }
+    if (now) _enqueue(_layoutCaptions);
+    _captionFallback = Timer(_captionFallbackDelay, () {
+      if (mounted) _enqueue(_layoutCaptions);
+    });
+  }
+
+  static const Duration _captionFallbackDelay = Duration(milliseconds: 1500);
+
+  /// Opacity of a caption: hidden until laid out, then [reveal] (the answer
+  /// caption and the distance pill fade in with the answer pin; the guess
+  /// caption is there from the start).
+  double _captionOpacity(Symbol? symbol, {required bool reveals}) {
+    if (symbol == null || !_captionOffsets.containsKey(symbol.id)) return 0;
+    return reveals ? _reveal.clamp(0.0, 1.0) : 1;
   }
 
   Future<void> _placeCaption(
@@ -389,7 +446,14 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     _captionOffsets[symbol.id] = offset;
     await c.updateSymbol(
       symbol,
-      SymbolOptions(iconAnchor: 'center', iconOffset: offset),
+      SymbolOptions(
+        iconAnchor: 'center',
+        iconOffset: offset,
+        iconOpacity: _captionOpacity(
+          symbol,
+          reveals: !identical(symbol, _guessLabelSymbol),
+        ),
+      ),
     );
   }
 
@@ -557,6 +621,12 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         borderColor: AppColors.onAccent,
       );
     }
+    final captionsChanged =
+        previous == null ||
+        previous.guessLabel != o.guessLabel ||
+        previous.correctLabel != o.correctLabel ||
+        previous.distanceLabel != o.distanceLabel ||
+        previous.isResult != o.isResult;
     await _applyReveal();
 
     if (previous == null || previous.acceptanceRing != o.acceptanceRing) {
@@ -566,9 +636,11 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     _shown = o;
 
     // Result view: fit everything once per result.
+    var fitStarted = false;
     if (o.isResult) {
       if (!_cameraDoneForOverlay) {
         _cameraDoneForOverlay = true;
+        fitStarted = o.fitBounds != null || o.focusPoint != null;
         if (o.fitBounds != null) {
           await _fit(o.fitBounds!, animate: true);
         } else if (o.focusPoint != null) {
@@ -580,6 +652,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
     } else {
       _cameraDoneForOverlay = false;
+    }
+    if (captionsChanged && o.isResult) {
+      _scheduleCaptionLayout(now: !fitStarted);
     }
   }
 
@@ -617,7 +692,12 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     await c.addImage(name, pill.bytes, false, 2);
     final symbol = await c.addSymbol(
       _pinSymbol(_latLng(at), name, zIndex: zIndex).copyWith(
-        SymbolOptions(iconAnchor: anchor, iconOffset: Offset(0, -offsetUp)),
+        SymbolOptions(
+          iconAnchor: anchor,
+          iconOffset: Offset(0, -offsetUp),
+          // Hidden until _layoutCaptions has placed it.
+          iconOpacity: widget.config.captionReserve == null ? 1 : 0,
+        ),
       ),
     );
     _captionSizes[symbol.id] = pill.size;
@@ -669,8 +749,15 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         ),
       );
     }
+    final laidOut = widget.config.captionReserve != null;
     for (final s in [_correctLabelSymbol, _distanceSymbol]) {
-      if (s != null) await c.updateSymbol(s, SymbolOptions(iconOpacity: t));
+      if (s == null) continue;
+      await c.updateSymbol(
+        s,
+        SymbolOptions(
+          iconOpacity: laidOut ? _captionOpacity(s, reveals: true) : t,
+        ),
+      );
     }
   }
 

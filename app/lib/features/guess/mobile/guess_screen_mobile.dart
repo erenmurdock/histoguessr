@@ -202,9 +202,8 @@ extension _MobileGuess on _GuessScreenState {
     ].join(' · ');
     return AnswerCard(
       eyebrow: l.guessCorrectAnswer,
-      title: title.isEmpty
-          ? _answerYears(l, a)
-          : '$title · ${_answerYears(l, a)}',
+      place: title,
+      years: _answerYears(l, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       compact: true,
     );
@@ -355,7 +354,9 @@ extension _MobileGuess on _GuessScreenState {
               semanticLabel: l.guessResultTimeBarSemantic,
             ),
             place: DockScoreBar(
-              label: l.guessMobilePlaceLabel,
+              label: kmText == null
+                  ? l.guessMobilePlaceLabel
+                  : l.guessMobilePlaceLabelKm(kmText),
               valueText: formatScore(part(sc.locationScore), lang),
               value: part(sc.locationScore),
               semanticLabel: l.guessResultPlaceBarSemantic,
