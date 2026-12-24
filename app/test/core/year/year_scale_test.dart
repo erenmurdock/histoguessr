@@ -1,30 +1,72 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/year/year_scale.dart';
 
+const String _nb = '\u00A0';
+
 String _fmt(int y) => formatYear(y, bcLabel: 'MÖ', adLabel: 'MS');
+String _range(int a, int b) =>
+    formatYearRange(a, b, bcLabel: 'MÖ', adLabel: 'MS');
 
 void main() {
-  group('formatYear', () {
-    test('astronomical years, no AD 0, no thousands separator', () {
-      expect(_fmt(-2999), 'MÖ 3000');
-      expect(_fmt(0), 'MÖ 1');
-      expect(_fmt(1), 'MS 1');
-      expect(_fmt(-1), 'MÖ 2');
-      expect(_fmt(1909), 'MS 1909');
-      expect(_fmt(2026), 'MS 2026');
-      expect(_fmt(-499), 'MÖ 500');
+  group('formatYear (A12.3)', () {
+    test('1000 and later without an era, earlier with one', () {
+      expect(_fmt(1907), '1907');
+      expect(_fmt(1000), '1000');
+      expect(_fmt(2026), '2026');
+      expect(_fmt(999), 'MS${_nb}999');
+      expect(_fmt(1), 'MS${_nb}1');
+      expect(_fmt(79), 'MS${_nb}79');
+      expect(_fmt(0), 'MÖ${_nb}1');
+      expect(_fmt(-1), 'MÖ${_nb}2');
+      expect(_fmt(-437), 'MÖ${_nb}438');
+      expect(_fmt(-2999), 'MÖ${_nb}3000');
     });
 
-    test('never produces year 0', () {
+    test('never produces year 0, never an ordinary space', () {
       for (var y = -3000; y <= 2100; y++) {
         expect(displayYear(y).number, greaterThanOrEqualTo(1));
-        expect(_fmt(y), isNot(contains(' 0')));
+        expect(_fmt(y), isNot(contains('${_nb}0')));
+        expect(_fmt(y), isNot(contains(' ')));
+        expect(_fmt(y), isNot(contains('\u2060')));
       }
     });
 
     test('English labels', () {
-      expect(formatYear(0, bcLabel: 'BC', adLabel: 'AD'), 'BC 1');
-      expect(formatYear(1909, bcLabel: 'BC', adLabel: 'AD'), 'AD 1909');
+      expect(formatYear(0, bcLabel: 'BC', adLabel: 'AD'), 'BC${_nb}1');
+      expect(formatYear(1909, bcLabel: 'BC', adLabel: 'AD'), '1909');
+      expect(formatYear(79, bcLabel: 'BC', adLabel: 'AD'), 'AD${_nb}79');
+    });
+  });
+
+  group('formatYearRange (A12.3)', () {
+    test('one year', () {
+      expect(_range(1907, 1907), '1907');
+      expect(_range(-437, -437), 'MÖ${_nb}438');
+    });
+
+    test('same era: one label', () {
+      expect(_range(1870, 1879), '1870–1879');
+      expect(_range(79, 90), 'MS${_nb}79–90');
+      expect(_range(900, 1100), 'MS${_nb}900–1100');
+      expect(_range(-437, -432), 'MÖ${_nb}438–433');
+    });
+
+    test('era changes: both labels, no-break spaces', () {
+      expect(_range(-19, 15), 'MÖ${_nb}20$_nb–${_nb}MS${_nb}15');
+      expect(_range(-19, 1200), 'MÖ${_nb}20$_nb–${_nb}1200');
+      for (final r in [_range(-19, 15), _range(79, 90), _range(1870, 1879)]) {
+        expect(r, isNot(contains(' ')));
+        expect(r, isNot(contains('\u2060')));
+      }
+    });
+  });
+
+  group('formatYearWithEra (year picker)', () {
+    test('always with the era label', () {
+      String f(int y) => formatYearWithEra(y, bcLabel: 'MÖ', adLabel: 'MS');
+      expect(f(1909), 'MS 1909');
+      expect(f(0), 'MÖ 1');
+      expect(f(-2999), 'MÖ 3000');
     });
   });
 

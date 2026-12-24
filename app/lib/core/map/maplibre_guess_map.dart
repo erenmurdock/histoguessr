@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
@@ -20,7 +23,9 @@ import 'map_overlay.dart';
 import 'map_style.dart';
 import 'mercator_line.dart';
 import 'nearest_place.dart';
+import 'pin_drop.dart';
 import 'pin_image.dart';
+import 'result_camera.dart';
 import 'pmtiles_protocol_stub.dart'
     if (dart.library.js_interop) 'pmtiles_protocol_web.dart';
 
@@ -65,6 +70,7 @@ class MapLibreGuessMap extends StatefulWidget {
 }
 
 class _MapLibreGuessMapState extends State<MapLibreGuessMap>
+    with SingleTickerProviderStateMixin
     implements GuessMapDelegate {
   /// Liberty POI layers to hide (shops, bus stops, ...). Place, road and
   /// water names stay.
@@ -134,6 +140,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     if (!identical(old.controller, widget.controller)) {
       old.controller.detach(this);
       widget.controller.attach(this);
+      if (_styleReady) widget.controller.reportReady(this);
     }
     if (!_styleReady) return;
     if (old.config.languageCode != widget.config.languageCode) {
@@ -147,6 +154,8 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   @override
   void dispose() {
+    _map?.removeListener(_onCameraChanged);
+    _drop.dispose();
     final camera = _map?.cameraPosition;
     if (_styleReady && camera != null) {
       widget.controller.savedCamera = GuessCameraSnapshot(
@@ -154,6 +163,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         camera.zoom,
       );
     }
+    _captionFallback?.cancel();
     widget.controller.detach(this);
     super.dispose();
   }
@@ -200,19 +210,17 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
       if (_source == MapSource.openfreemap) await _applyLanguage();
 
-      await c.addImage('pin-guess', await buildPinPng(), false, 2);
+      for (final kind in PinKind.values) {
+        _pinPngs[kind] = await buildPinPng(kind: kind);
+      }
+      await c.addImage('pin-guess', _pinPngs[PinKind.guess]!, false, 2);
       await c.addImage(
         'pin-guess-result',
-        await buildPinPng(kind: PinKind.guessResult),
+        _pinPngs[PinKind.guessResult]!,
         false,
         2,
       );
-      await c.addImage(
-        'pin-correct',
-        await buildPinPng(kind: PinKind.correct),
-        false,
-        2,
-      );
+      await c.addImage('pin-correct', _pinPngs[PinKind.correct]!, false, 2);
 
       // Pins and captions must overlap freely (a caption sits right above its
       // pin, the distance pill on the line).
@@ -285,7 +293,27 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         await _moveToInitial(animate: false);
       }
       await _syncOverlay();
+      // Style, language and overlay are in place: the card's loading cover
+      // goes and taps start to count (A12.3).
+      if (mounted) widget.controller.reportReady(this);
     });
+  }
+
+  @override
+  Future<void> settled() async {
+    // Everything asked so far has run once the queue is empty; then two
+    // frames so the map has drawn that state (A12.3: the new-round cover).
+    var seen = _queue;
+    while (true) {
+      await seen;
+      if (identical(seen, _queue)) break;
+      seen = _queue;
+    }
+    if (!mounted) return;
+    await SchedulerBinding.instance.endOfFrame;
+    if (!mounted) return;
+    SchedulerBinding.instance.scheduleFrame();
+    await SchedulerBinding.instance.endOfFrame;
   }
 
   Future<void> _applyLanguage() async {
@@ -328,8 +356,13 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   /// Logical size of each caption image, by symbol id.
   final Map<String, Size> _captionSizes = {};
 
-  /// Offset last given to each caption symbol, by symbol id.
+  /// Offset last given to each caption symbol, by symbol id. A caption is
+  /// added invisible and shown only once it has a place here (A12.3: never
+  /// at its default spot over a pin or cut at the map's edge).
   final Map<String, Offset> _captionOffsets = {};
+
+  /// A layout is scheduled even if no idle event comes (fallback).
+  Timer? _captionFallback;
 
   /// Moves the result captions so that none covers another, a pin, a map
   /// button or the attribution ([placeResultCaptions]). Runs whenever the
@@ -374,6 +407,32 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     await _placeCaption(distance, layout.distance, mid);
   }
 
+  /// Lays the captions out once the map had time to settle, in case no idle
+  /// event arrives (tiles still loading, a browser that skips it).
+  /// [now] = lay out at once too (no camera move pending: the camera fit's
+  /// own idle event does it otherwise, so captions never show mid-flight).
+  void _scheduleCaptionLayout({required bool now}) {
+    _captionFallback?.cancel();
+    if (widget.config.captionReserve == null ||
+        !widget.config.overlay.isResult) {
+      return;
+    }
+    if (now) _enqueue(_layoutCaptions);
+    _captionFallback = Timer(_captionFallbackDelay, () {
+      if (mounted) _enqueue(_layoutCaptions);
+    });
+  }
+
+  static const Duration _captionFallbackDelay = Duration(milliseconds: 1500);
+
+  /// Opacity of a caption: hidden until laid out; the answer caption and
+  /// the distance pill then wait for the answer pin to land (reveal 1), the
+  /// guess caption is there from the start.
+  double _captionOpacity(Symbol? symbol, {required bool reveals}) {
+    if (symbol == null || !_captionOffsets.containsKey(symbol.id)) return 0;
+    return reveals ? (_reveal >= 1 ? 1 : 0) : 1;
+  }
+
   Future<void> _placeCaption(
     Symbol? symbol,
     CaptionPlacement? place,
@@ -389,7 +448,14 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     _captionOffsets[symbol.id] = offset;
     await c.updateSymbol(
       symbol,
-      SymbolOptions(iconAnchor: 'center', iconOffset: offset),
+      SymbolOptions(
+        iconAnchor: 'center',
+        iconOffset: offset,
+        iconOpacity: _captionOpacity(
+          symbol,
+          reveals: !identical(symbol, _guessLabelSymbol),
+        ),
+      ),
     );
   }
 
@@ -414,6 +480,34 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       await _map?.moveCamera(update);
     }
   }
+
+  /// Result camera (A12.3): like [_fit], but the zoom may go below 0 and the
+  /// top keeps the pin head when the map is short (`fitResultCamera`).
+  Future<void> _fitResult(MapBounds b, List<GeoPoint> pins) async {
+    final size = (context.findRenderObject() as RenderBox?)?.size;
+    if (size == null || size.isEmpty) {
+      await _fit(b, animate: true);
+      return;
+    }
+    _cameraStarted();
+    final camera = fitResultCamera(
+      map: size,
+      bounds: b,
+      padding: widget.config.fitPadding ?? const EdgeInsets.all(_fitPadding),
+      // Pins stay clear of the enlarge and +/− buttons.
+      pins: pins,
+      reserved: widget.config.captionReserve,
+      maxZoom: _source == MapSource.pmtiles ? 7 : resultMaxZoom,
+    );
+    // A fixed length: the camera stops before the answer pin falls
+    // (AppMotion.resultRevealAt).
+    await _map?.animateCamera(
+      CameraUpdate.newLatLngZoom(_latLng(camera.center), camera.zoom),
+      duration: _resultFitDuration,
+    );
+  }
+
+  static const Duration _resultFitDuration = Duration(milliseconds: 1000);
 
   @override
   void resetCamera() {
@@ -452,10 +546,12 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     LatLng at,
     String image, {
     int zIndex = MapLayering.pinZ,
+    double opacity = 1,
   }) => SymbolOptions(
     geometry: at,
     iconImage: image,
     iconAnchor: 'bottom',
+    iconOpacity: opacity,
     iconSize: 1,
     iconRotate: 0,
     iconOffset: const Offset(0, 0),
@@ -491,13 +587,25 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         await c.removeSymbol(_guessSymbol!);
         _guessSymbol = null;
       }
+      // A pin the player just dropped falls in (A12.3); a pin that was
+      // already there (map rebuilt, result view) does not.
+      final falls =
+          o.guess != null &&
+          !o.isResult &&
+          previous != null &&
+          !previous.isResult &&
+          mounted &&
+          !AppMotion.reduce(context);
+      _cancelDrop(show: false);
       if (o.guess != null) {
         _guessSymbol = await c.addSymbol(
           _pinSymbol(
             _latLng(o.guess!),
             o.isResult ? 'pin-guess-result' : 'pin-guess',
+            opacity: falls ? 0 : 1,
           ),
         );
+        if (falls) await _startDrop(_guessSymbol!, o.guess!, PinKind.guess);
       }
     }
 
@@ -507,9 +615,15 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         _correctSymbol = null;
       }
       if (o.correct != null) {
+        _correctDropped = false;
         _correctSymbol = await c.addSymbol(
-          _pinSymbol(_latLng(o.correct!), 'pin-correct'),
+          _pinSymbol(
+            _latLng(o.correct!),
+            'pin-correct',
+            opacity: _reveal >= 1 ? 1 : 0,
+          ),
         );
+        if (_reveal >= 1) _correctDropped = true;
       }
     }
 
@@ -557,6 +671,13 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         borderColor: AppColors.onAccent,
       );
     }
+    final captionsChanged =
+        previous == null ||
+        previous.guessLabel != o.guessLabel ||
+        previous.correctLabel != o.correctLabel ||
+        previous.distanceLabel != o.distanceLabel ||
+        previous.isResult != o.isResult;
+    if (captionsChanged) _captionsRevealed = null;
     await _applyReveal();
 
     if (previous == null || previous.acceptanceRing != o.acceptanceRing) {
@@ -566,11 +687,22 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     _shown = o;
 
     // Result view: fit everything once per result.
+    var fitStarted = false;
     if (o.isResult) {
       if (!_cameraDoneForOverlay) {
         _cameraDoneForOverlay = true;
+        fitStarted = o.fitBounds != null || o.focusPoint != null;
         if (o.fitBounds != null) {
-          await _fit(o.fitBounds!, animate: true);
+          final path = o.linePath;
+          await _fitResult(o.fitBounds!, [
+            if (path != null && path.isNotEmpty) ...[
+              path.first,
+              path.last,
+            ] else ...[
+              ?o.guess,
+              ?o.correct,
+            ],
+          ]);
         } else if (o.focusPoint != null) {
           _cameraStarted();
           await c.animateCamera(
@@ -580,6 +712,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
     } else {
       _cameraDoneForOverlay = false;
+    }
+    if (captionsChanged && o.isResult) {
+      _scheduleCaptionLayout(now: !fitStarted);
     }
   }
 
@@ -617,7 +752,12 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     await c.addImage(name, pill.bytes, false, 2);
     final symbol = await c.addSymbol(
       _pinSymbol(_latLng(at), name, zIndex: zIndex).copyWith(
-        SymbolOptions(iconAnchor: anchor, iconOffset: Offset(0, -offsetUp)),
+        SymbolOptions(
+          iconAnchor: anchor,
+          iconOffset: Offset(0, -offsetUp),
+          // Hidden until _layoutCaptions has placed it.
+          iconOpacity: widget.config.captionReserve == null ? 1 : 0,
+        ),
       ),
     );
     _captionSizes[symbol.id] = pill.size;
@@ -652,29 +792,126 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     });
   }
 
-  /// Answer pin: drops in and scales up; its caption and the distance pill
-  /// fade in, all by [_reveal].
+  /// Answer pin (A12.3): hidden while [_reveal] is 0, falls in (drawn by
+  /// Flutter, [FallingPin]) when the reveal starts, shown for good at 1. Its
+  /// caption and the distance pill appear at the end. A few symbol updates
+  /// per result, none per frame.
   Future<void> _applyReveal() async {
     final c = _map;
     if (c == null || !_styleReady) return;
-    final t = _reveal.clamp(0.0, 1.0);
     final correct = _correctSymbol;
+    final t = _reveal.clamp(0.0, 1.0);
     if (correct != null) {
+      if (t <= 0) {
+        if (_correctDropped || _dropping?.symbol == correct) {
+          _cancelDrop(show: false);
+          _correctDropped = false;
+          await c.updateSymbol(correct, const SymbolOptions(iconOpacity: 0));
+        }
+      } else if (!_correctDropped && _dropping?.symbol != correct) {
+        _correctDropped = true;
+        if (t >= 1 || !mounted || AppMotion.reduce(context)) {
+          await c.updateSymbol(correct, const SymbolOptions(iconOpacity: 1));
+        } else {
+          await _startDrop(
+            correct,
+            widget.config.overlay.correct!,
+            PinKind.correct,
+          );
+        }
+      } else if (t >= 1 && _dropping?.symbol == correct) {
+        // Skipped to the end: the pin lands at once.
+        _cancelDrop(show: true);
+      }
+    }
+    final shown = t >= 1 ? 1.0 : 0.0;
+    if (shown == _captionsRevealed) return;
+    _captionsRevealed = shown;
+    final laidOut = widget.config.captionReserve != null;
+    for (final s in [_correctLabelSymbol, _distanceSymbol]) {
+      if (s == null) continue;
       await c.updateSymbol(
-        correct,
+        s,
         SymbolOptions(
-          iconOpacity: t,
-          iconSize: 0.6 + 0.4 * t,
-          iconOffset: Offset(0, -_dropHeight * (1 - t)),
+          iconOpacity: laidOut ? _captionOpacity(s, reveals: true) : shown,
         ),
       );
     }
-    for (final s in [_correctLabelSymbol, _distanceSymbol]) {
-      if (s != null) await c.updateSymbol(s, SymbolOptions(iconOpacity: t));
+  }
+
+  /// Last opacity given to the answer caption / distance pill by
+  /// [_applyReveal] (null = not yet).
+  double? _captionsRevealed;
+
+  // ---- falling pin (A12.3) -------------------------------------------------
+
+  final Map<PinKind, Uint8List> _pinPngs = {};
+  late final AnimationController _drop = AnimationController(
+    vsync: this,
+    duration: AppMotion.pinDrop,
+  );
+  ({Symbol symbol, Offset point, PinKind kind})? _dropping;
+
+  /// The answer pin has fallen (or is falling) for the current result.
+  bool _correctDropped = false;
+
+  /// [symbol] is hidden; a Flutter pin falls onto its screen point, then the
+  /// symbol shows. A camera move during the fall ends it at once.
+  Future<void> _startDrop(Symbol symbol, GeoPoint at, PinKind kind) async {
+    final c = _map;
+    final png = _pinPngs[kind];
+    if (c == null || png == null || !mounted || c.isCameraMoving) {
+      await c?.updateSymbol(symbol, const SymbolOptions(iconOpacity: 1));
+      return;
+    }
+    final s = await c.toScreenLocation(_latLng(at));
+    if (!mounted) return;
+    setState(() {
+      _dropping = (
+        symbol: symbol,
+        point: Offset(s.x.toDouble(), s.y.toDouble()),
+        kind: kind,
+      );
+    });
+    _drop.forward(from: 0).whenCompleteOrCancel(() {
+      if (_dropping?.symbol == symbol && _drop.isCompleted) {
+        _cancelDrop(show: true);
+      }
+    });
+  }
+
+  /// Ends a fall; [show] = the real symbol appears (else it stays hidden).
+  void _cancelDrop({required bool show}) {
+    final d = _dropping;
+    if (d == null) return;
+    _drop.stop();
+    final c = _map;
+    if (show && c != null) {
+      // The Flutter pin goes once the symbol is drawn (no blink).
+      _enqueue(() async {
+        try {
+          await c.updateSymbol(d.symbol, const SymbolOptions(iconOpacity: 1));
+        } on Object {
+          // The symbol went meanwhile (a new pin): nothing to show.
+        }
+        if (mounted && identical(_dropping, d)) {
+          setState(() => _dropping = null);
+        }
+      });
+    } else if (mounted) {
+      setState(() => _dropping = null);
     }
   }
 
-  static const double _dropHeight = 24;
+  void _onCameraChanged() {
+    final c = _map;
+    if (c != null &&
+        c.isCameraMoving &&
+        _dropping != null &&
+        _drop.isAnimating) {
+      _cancelDrop(show: true);
+    }
+  }
 
   Map<String, dynamic> _ringGeoJson(List<GeoPoint>? ring) {
     if (ring == null) return _emptyCollection;
@@ -782,7 +1019,8 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   // ---- build ---------------------------------------------------------------
 
   void _onMapClick(math.Point<double> point, LatLng latLng) {
-    if (!widget.config.tapEnabled) return;
+    // No pin on a map that is not drawn yet (A12.3).
+    if (!widget.config.tapEnabled || !_styleReady) return;
     widget.config.onTap(GeoPoint(latLng.latitude, latLng.longitude));
   }
 
@@ -794,6 +1032,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   void _onMapCreated(MapLibreMapController c) {
     _map = c;
+    c.addListener(_onCameraChanged);
   }
 
   @override
@@ -818,9 +1057,11 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
                 target: LatLng(20, 0),
                 zoom: 1.5,
               ),
-              minMaxZoomPreference: _source == MapSource.pmtiles
-                  ? const MinMaxZoomPreference(0, 7)
-                  : const MinMaxZoomPreference(0, 19),
+              // A result map may zoom out below 0 (A12.3, result_camera).
+              minMaxZoomPreference: MinMaxZoomPreference(
+                widget.config.overlay.isResult ? resultMinZoom : 0,
+                _source == MapSource.pmtiles ? 7 : 19,
+              ),
               compassEnabled: false,
               // The built-in attribution control is off: our own always-visible
               // label below is the only one (maplibre_gl: attributionEnabled).
@@ -831,6 +1072,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
               onStyleLoadedCallback: _onStyleLoaded,
               onMapClick: _onMapClick,
             ),
+            if (_dropping case final d?)
+              if (_pinPngs[d.kind] case final png?)
+                FallingPin(point: d.point, image: png, progress: _drop),
             // Always-visible attribution (required by OpenFreeMap / ODbL), in
             // the only attribution shown (the map's own control is off).
             Positioned(

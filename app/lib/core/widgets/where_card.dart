@@ -32,6 +32,9 @@ class WhereLabels {
     required this.nearPlace,
     required this.nearestPlace,
     required this.coordinates,
+    required this.mapLoading,
+    required this.mapFailed,
+    required this.mapRetry,
     this.expand,
     this.expandedPlaceholder,
   });
@@ -57,6 +60,18 @@ class WhereLabels {
   /// "En yakın: NAME" / "Nearest: NAME".
   final String Function(String name) nearestPlace;
   final CoordinateLabels coordinates;
+
+  /// Map loading cover (A12.3): "Harita yükleniyor", "Harita yüklenemedi",
+  /// "Tekrar dene".
+  final String mapLoading;
+  final String mapFailed;
+  final String mapRetry;
+
+  WhereMapLoadLabels get mapLoad => WhereMapLoadLabels(
+    loading: mapLoading,
+    failed: mapFailed,
+    retry: mapRetry,
+  );
 
   /// "Enlarge map" (null = the card has no such button).
   final String? expand;
@@ -327,6 +342,7 @@ class _WhereCardState extends State<WhereCard> {
       semanticHint: l.mapSemanticHint,
       zoomInLabel: l.zoomIn,
       zoomOutLabel: l.zoomOut,
+      loadLabels: l.mapLoad,
       interactive: !_isResult,
       onDropAtCenter: widget.onChanged,
       expandButton: widget.onExpand == null || expandLabel == null

@@ -87,6 +87,12 @@ abstract class GuessMapDelegate {
   /// Result animation (A5.4): how much of the guess -> answer line is drawn
   /// (0..1) and how far the answer pin / captions have appeared (0..1).
   void setResultProgress({required double line, required double reveal});
+
+  /// Completes once everything asked of the map so far (the latest overlay:
+  /// pins, captions and line removed or drawn; a camera reset) is applied
+  /// AND the map has drawn that state at least once (A12.3: the cover over
+  /// a new round's map waits for this).
+  Future<void> settled();
 }
 
 /// Camera of the map (centre + zoom), kept across a rebuild of the platform
@@ -114,11 +120,32 @@ class GuessMapController {
 
   bool get isAttached => _delegate != null;
 
-  void attach(GuessMapDelegate delegate) => _delegate = delegate;
+  /// The attached map has its style and its place-name language and takes
+  /// clicks (A12.3). False while a map is loading, after it went away and
+  /// for a new map instance until it reports itself ready. Changes come
+  /// from the map, also in the middle of a build: listeners must not
+  /// rebuild synchronously.
+  final ValueNotifier<bool> ready = ValueNotifier<bool>(false);
+
+  void attach(GuessMapDelegate delegate) {
+    if (!identical(_delegate, delegate)) ready.value = false;
+    _delegate = delegate;
+  }
 
   void detach(GuessMapDelegate delegate) {
-    if (identical(_delegate, delegate)) _delegate = null;
+    if (identical(_delegate, delegate)) {
+      _delegate = null;
+      ready.value = false;
+    }
   }
+
+  /// The map [delegate] is ready (style loaded, language set).
+  void reportReady(GuessMapDelegate delegate) {
+    if (identical(_delegate, delegate)) ready.value = true;
+  }
+
+  /// See [GuessMapDelegate.settled]; at once when no map is attached.
+  Future<void> settled() => _delegate?.settled() ?? Future<void>.value();
 
   void zoomIn() => _delegate?.zoomIn();
   void zoomOut() => _delegate?.zoomOut();

@@ -1711,6 +1711,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
             mapSemanticHint: l.whereMapSemanticHint,
             zoomInLabel: l.whereZoomIn,
             zoomOutLabel: l.whereZoomOut,
+            mapLoadLabels: l.whereLabels.mapLoad,
             mapInteractive: fieldsOn,
             onDropAtCenter: _dropPin,
             latitudeField: decimal(_lat, l.adminFormFieldLat, latIssue),

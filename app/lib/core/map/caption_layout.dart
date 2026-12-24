@@ -36,6 +36,14 @@ class MapReservedAreas {
     ),
     bottom: AppSizes.mapAttributionReserve,
   );
+
+  /// The small desktop result map (A12.3): no +/- column, only the enlarge
+  /// button and the attribution.
+  static const resultNoZoom = MapReservedAreas(
+    topLeft: Size(_corner, _corner),
+    bottom: AppSizes.mapAttributionReserve,
+  );
+
   static const double _corner =
       AppSpacing.s8 + AppSizes.minTouchTarget + AppSpacing.s4;
 

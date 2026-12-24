@@ -193,7 +193,7 @@ void main() {
       expect(find.text('Görsel 2'), findsOneWidget);
       expect(find.text('Görsel 3'), findsOneWidget);
       expect(find.widgetWithText(PoolBadge, 'Yayında'), findsNWidgets(3));
-      expect(find.textContaining('MS 1903'), findsWidgets);
+      expect(find.textContaining('1903'), findsWidgets);
       // The AI image's prompt and the place names are secret answer data.
       expect(find.textContaining('SECRET PROMPT'), findsNothing);
       expect(find.textContaining('Galata'), findsNothing);

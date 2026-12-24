@@ -5,7 +5,7 @@ import '../../core/api/models/round_models.dart';
 import '../../core/map/geo_point.dart';
 
 enum GuessPhase {
-  /// Waiting for `start_round` (also while moving to the next round).
+  /// Waiting for `resume_game` / the first `start_round`.
   loading,
 
   /// A round is open and the player can act.
@@ -41,6 +41,8 @@ class GuessState {
     this.error,
     this.actionError,
     this.revealingHint = false,
+    this.advancing = false,
+    this.resultRestored = false,
   });
 
   static const int defaultYear = 1900;
@@ -67,6 +69,15 @@ class GuessState {
   /// Non-fatal error of the last action (hint, submit), shown inline.
   final GameError? actionError;
   final bool revealingHint;
+
+  /// "Next round" was pressed and `start_round` is in flight (A12.3): the
+  /// phase stays [GuessPhase.result] while the film slides.
+  final bool advancing;
+
+  /// The result came back with `resume_game` (page reload, A11.1), not from
+  /// this page's own submission: it is shown at its end state at once, no
+  /// result sequence (A12.3).
+  final bool resultRestored;
 
   bool get isTimed => round?.deadlineAt != null;
 
@@ -107,6 +118,8 @@ class GuessState {
     Object? error = _unset,
     Object? actionError = _unset,
     bool? revealingHint,
+    bool? advancing,
+    bool? resultRestored,
   }) {
     return GuessState(
       phase: phase ?? this.phase,
@@ -125,6 +138,8 @@ class GuessState {
           ? this.actionError
           : actionError as GameError?,
       revealingHint: revealingHint ?? this.revealingHint,
+      advancing: advancing ?? this.advancing,
+      resultRestored: resultRestored ?? this.resultRestored,
     );
   }
 }

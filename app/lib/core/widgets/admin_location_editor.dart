@@ -28,6 +28,7 @@ class AdminLocationEditor extends StatelessWidget {
     required this.mapSemanticHint,
     required this.zoomInLabel,
     required this.zoomOutLabel,
+    required this.mapLoadLabels,
     required this.mapInteractive,
     required this.onDropAtCenter,
     required this.latitudeField,
@@ -51,6 +52,7 @@ class AdminLocationEditor extends StatelessWidget {
   final String zoomOutLabel;
 
   /// false = read only (core fields locked): no drop-at-centre either.
+  final WhereMapLoadLabels mapLoadLabels;
   final bool mapInteractive;
   final ValueChanged<GeoPoint> onDropAtCenter;
 
@@ -85,6 +87,7 @@ class AdminLocationEditor extends StatelessWidget {
         semanticHint: mapSemanticHint,
         zoomInLabel: zoomInLabel,
         zoomOutLabel: zoomOutLabel,
+        loadLabels: mapLoadLabels,
         interactive: mapInteractive,
         onDropAtCenter: onDropAtCenter,
       ),

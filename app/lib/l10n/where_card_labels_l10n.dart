@@ -16,6 +16,9 @@ extension WhereLabelsL10n on AppLocalizations {
     noPin: whereNoPin,
     nearPlace: whereNearPlace,
     nearestPlace: whereNearestPlace,
+    mapLoading: whereMapLoading,
+    mapFailed: whereMapFailed,
+    mapRetry: whereMapRetry,
     coordinates: CoordinateLabels(
       north: coordNorth,
       south: coordSouth,

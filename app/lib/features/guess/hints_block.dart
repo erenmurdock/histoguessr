@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/fade_slide_in.dart';
 import '../../core/widgets/hint_card_tile.dart';
 import '../../core/widgets/input_modality.dart';
 
@@ -37,9 +39,15 @@ class GuessHintsList extends StatefulWidget {
     required this.hints,
     required this.semanticTitle,
     this.onOverflow,
+    this.enterAfter,
   });
 
   final List<HintLine> hints;
+
+  /// Cards numbered above this slide in when they first show (opened during
+  /// this visit, A12.3); null = only cards added after the list was first
+  /// shown.
+  final int? enterAfter;
 
   /// Spoken name of the list.
   final String semanticTitle;
@@ -65,9 +73,19 @@ class _GuessHintsListState extends State<GuessHintsList> {
   bool _overflowing = false;
   final Map<int, GlobalKey> _tileKeys = {};
 
+  /// Cards that show without sliding in: those already open when the round
+  /// came (or, without [GuessHintsList.enterAfter], when the list was first
+  /// shown).
+  late final Set<int> _initial;
+
   @override
   void initState() {
     super.initState();
+    final after = widget.enterAfter;
+    _initial = {
+      for (final h in widget.hints)
+        if (after == null || h.number <= after) h.number,
+    };
     InputModality.attach();
     WidgetsBinding.instance.addPostFrameCallback((_) => _afterLayout(null));
   }
@@ -155,13 +173,19 @@ class _GuessHintsListState extends State<GuessHintsList> {
       children.add(
         KeyedSubtree(
           key: _tileKeys.putIfAbsent(h.number, GlobalKey.new),
-          child: HintCardTile(
-            key: ValueKey('hint-${h.number}'),
-            number: h.number,
-            title: h.title,
-            body: h.body,
-            semanticLabel: h.semanticLabel,
-            compact: true,
+          // A newly opened card slides in (A12.3).
+          child: FadeSlideIn(
+            enabled: !_initial.contains(h.number),
+            from: const Offset(-AppMotion.hintInShift, 0),
+            duration: AppMotion.hintIn,
+            child: HintCardTile(
+              key: ValueKey('hint-${h.number}'),
+              number: h.number,
+              title: h.title,
+              body: h.body,
+              semanticLabel: h.semanticLabel,
+              compact: true,
+            ),
           ),
         ),
       );

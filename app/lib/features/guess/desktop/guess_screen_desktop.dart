@@ -43,47 +43,107 @@ extension _DesktopGuess on _GuessScreenState {
           }
           return KeyEventResult.ignored;
         },
-        child: Stack(
-          key: _pageKey,
-          fit: StackFit.expand,
-          children: [
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: m.filmWidth,
-              child: FilmFrame(
-                key: const ValueKey('film-frame'),
-                perforations: m.perforations,
-                childPadding: EdgeInsets.only(
-                  left: DesktopGuessMetrics.margin,
-                  top: m.perforations ? 0 : DesktopGuessMetrics.margin,
-                  bottom: m.perforations ? 0 : DesktopGuessMetrics.margin,
-                ),
-                child: _desktopPhoto(l, lang, s, m),
-              ),
-            ),
-            Positioned(
-              right: DesktopGuessMetrics.margin,
-              top: DesktopGuessMetrics.margin,
-              bottom: DesktopGuessMetrics.margin,
-              width: m.sideWidth,
-              child: side,
-            ),
-            if (_mapOpen)
-              Positioned.fill(
-                child: EnlargedMapFrame(
-                  from: _mapFromRect ?? m.enlargedMapRect,
-                  to: m.enlargedMapRect,
-                  closing: _mapClosing,
-                  onClosed: _finishCloseMap,
-                  onEscape: _closeMap,
-                  semanticLabel: l.whereExpandedPanelSemantic,
-                  child: _desktopMapBox(l, lang, s),
+        // A tap anywhere skips a running result sequence (A12.3); the tap
+        // itself still reaches its target.
+        child: Listener(
+          onPointerDown: (_) => _skipResult(),
+          child: Stack(
+            key: _pageKey,
+            fit: StackFit.expand,
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: m.filmWidth,
+                // Clipped only while frames slide (a clip layer at rest would
+                // change the edge pixels of the holes).
+                child: ClipRect(
+                  clipBehavior: _slideFrom == null ? Clip.none : Clip.hardEdge,
+                  child: _desktopFilm(l, lang, s, m),
                 ),
               ),
-          ],
+              Positioned(
+                right: DesktopGuessMetrics.margin,
+                top: DesktopGuessMetrics.margin,
+                bottom: DesktopGuessMetrics.margin,
+                width: m.sideWidth,
+                child: side,
+              ),
+              if (_mapOpen)
+                Positioned.fill(
+                  child: EnlargedMapFrame(
+                    from: _mapFromRect ?? m.enlargedMapRect,
+                    to: m.enlargedMapRect,
+                    closing: _mapClosing,
+                    onClosed: _finishCloseMap,
+                    onEscape: _closeMap,
+                    semanticLabel: l.whereExpandedPanelSemantic,
+                    child: _desktopMapBox(l, lang, s),
+                  ),
+                ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  /// The film column (A12.3): the frames of the strip slide together with
+  /// the holes when the next round starts; the new frame stays dark until
+  /// its round (and photo) is there.
+  Widget _desktopFilm(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    DesktopGuessMetrics m,
+  ) {
+    final from = _slideFrom;
+    final round = s.round!;
+    final List<FilmSlideFrame> frames;
+    if (from == null) {
+      frames = [
+        FilmSlideFrame(
+          key: ValueKey('frame-${round.roundId}'),
+          role: FilmSlideRole.resting,
+          child: _desktopPhoto(l, lang, s, m),
+        ),
+      ];
+    } else {
+      final arrived = from.round?.roundId != round.roundId;
+      frames = [
+        FilmSlideFrame(
+          key: ValueKey('frame-${from.round!.roundId}'),
+          role: FilmSlideRole.outgoing,
+          child: arrived
+              ? _desktopPhoto(l, lang, from, m, tour: false)
+              : _desktopPhoto(l, lang, s, m),
+        ),
+        FilmSlideFrame(
+          key: ValueKey(arrived ? 'frame-${round.roundId}' : 'frame-dark'),
+          role: FilmSlideRole.incoming,
+          child: arrived ? _desktopPhoto(l, lang, s, m) : const _DarkFrame(),
+        ),
+      ];
+    }
+    final strip = FilmSlide(
+      progress: _slideCurve,
+      gap: DesktopGuessMetrics.margin,
+      frames: frames,
+    );
+    return AnimatedBuilder(
+      animation: _slideCurve,
+      child: strip,
+      builder: (context, child) => FilmFrame(
+        key: const ValueKey('film-frame'),
+        perforations: m.perforations,
+        phase: from == null ? 0 : -_slideCurve.value * m.filmWidth,
+        childPadding: EdgeInsets.only(
+          left: DesktopGuessMetrics.margin,
+          top: m.perforations ? 0 : DesktopGuessMetrics.margin,
+          bottom: m.perforations ? 0 : DesktopGuessMetrics.margin,
+        ),
+        child: child!,
       ),
     );
   }
@@ -94,8 +154,9 @@ extension _DesktopGuess on _GuessScreenState {
     AppLocalizations l,
     String lang,
     GuessState s,
-    DesktopGuessMetrics m,
-  ) {
+    DesktopGuessMetrics m, {
+    bool tour = true,
+  }) {
     final round = s.round!;
     final urls = ref.watch(imageUrlBuilderProvider);
     final real = round.image.kind != 'ai';
@@ -108,7 +169,14 @@ extension _DesktopGuess on _GuessScreenState {
         : (_mapOpen && !_mapClosing && m.photoControlsColumnWhenEnlarged
               ? PhotoControlsPlacement.bottomLeftColumn
               : PhotoControlsPlacement.bottomLeft);
-    final help = _helpButton(l, s, overPhoto: true);
+    final help = tour ? _helpButton(l, s, overPhoto: true) : null;
+    final imageFor = ref.watch(guessImageProviderProvider);
+    final image = imageFor(round.image.urlFor(urls));
+    // The light thumb of the same round is asked for together with the
+    // full image and shows until the full one is decoded (A12.3).
+    final preview = imageFor(
+      round.image.urlFor(urls, variant: ImageVariant.thumb),
+    );
 
     // Left overlay column: logo, kind, hints panel (guessing) or the hints
     // panel + answer card (result).
@@ -149,6 +217,11 @@ extension _DesktopGuess on _GuessScreenState {
                   : _toggleHintsPanel,
               collapseLabel: l.guessHintsCollapse,
               expandLabel: l.guessHintsExpand,
+              // While guessing, cards opened in this round slide in (the
+              // first one too); the result's list shows at once.
+              enterAfter: inResult
+                  ? GuessState.maxHints
+                  : s.round!.hints.length,
             ),
           ),
         ] else
@@ -177,27 +250,30 @@ extension _DesktopGuess on _GuessScreenState {
           fit: StackFit.expand,
           children: [
             KeyedSubtree(
-              key: _tourPhotoKey,
-              child: PhotoStage(
-                key: ValueKey('photo-${round.roundId}'),
-                image: ref.watch(guessImageProviderProvider)(
-                  round.image.urlFor(urls),
+              key: tour ? _tourPhotoKey : null,
+              // The photo develops when it arrives late (A12.3).
+              child: DevelopingPhoto(
+                image: image,
+                preview: preview,
+                builder: (context, shown) => PhotoStage(
+                  key: ValueKey('photo-${round.roundId}'),
+                  image: shown,
+                  imageSize: round.image.width > 0 && round.image.height > 0
+                      ? Size(
+                          round.image.width.toDouble(),
+                          round.image.height.toDouble(),
+                        )
+                      : null,
+                  labels: PhotoStageLabels(
+                    photo: l.zoomablePhotoLabels,
+                    fitAll: l.guessFitAll,
+                    fill: l.guessFitFill,
+                  ),
+                  semanticLabel: inResult
+                      ? l.guessPhotoSemantic
+                      : '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
+                  placement: placement,
                 ),
-                imageSize: round.image.width > 0 && round.image.height > 0
-                    ? Size(
-                        round.image.width.toDouble(),
-                        round.image.height.toDouble(),
-                      )
-                    : null,
-                labels: PhotoStageLabels(
-                  photo: l.zoomablePhotoLabels,
-                  fitAll: l.guessFitAll,
-                  fill: l.guessFitFill,
-                ),
-                semanticLabel: inResult
-                    ? l.guessPhotoSemantic
-                    : '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
-                placement: placement,
               ),
             ),
             Positioned(
@@ -222,7 +298,7 @@ extension _DesktopGuess on _GuessScreenState {
     required bool compact,
   }) {
     final a = result.answer;
-    final title = (lang == 'tr' ? a.resultTitleTr : a.resultTitleEn) ?? '';
+    final title = _answerTitle(lang, a);
     final credit = [
       if (a.author != null && a.author!.trim().isNotEmpty) a.author!.trim(),
       if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
@@ -230,9 +306,8 @@ extension _DesktopGuess on _GuessScreenState {
     final story = result.story;
     return AnswerCard(
       eyebrow: l.guessCorrectAnswer,
-      title: title.isEmpty
-          ? _answerYears(l, a)
-          : '$title · ${_answerYears(l, a)}',
+      place: title,
+      years: _answerYears(l, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       story: story?.textFor(lang),
       storyLabels: l.storyLabels,
@@ -274,9 +349,11 @@ extension _DesktopGuess on _GuessScreenState {
   }) {
     final round = s.round!;
     final total = s.game?.roundCount ?? 5;
-    final score = formatScore(s.game?.totalScore ?? 0, lang);
+    final score = formatScore(_shownTotal(s), lang);
     final remaining = inResult ? null : s.remaining;
     return GuessStatusCard(
+      timeUrgent: _urgent(remaining),
+      animateScore: !_resultAnim.instant,
       round: round.roundNumber,
       roundCount: total,
       scoreText: score,
@@ -311,30 +388,51 @@ extension _DesktopGuess on _GuessScreenState {
     final wl = l.whereLabels;
     final pin = s.pin;
     final gap = SizedBox(height: t.gap);
+    // The cards of a round that came in by a slide fade in (A12.3).
+    final entered = _enteredRound == s.round!.roundId;
+    Widget enter(String name, Widget child) => FadeSlideIn(
+      key: ValueKey('in-$name-${s.round!.roundId}'),
+      enabled: entered,
+      child: child,
+    );
     return Column(
       key: const ValueKey('guess-side'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _desktopStatus(l, lang, s, m, inResult: false),
+        enter('status', _desktopStatus(l, lang, s, m, inResult: false)),
         gap,
-        KeyedSubtree(
-          key: _tourYearKey,
-          child: GuessSideCard(
-            key: const ValueKey('year-card'),
-            dark: true,
-            padding: EdgeInsets.all(t.darkPadding),
-            child: YearPanel(
-              year: s.year,
-              maxYear: clock().year,
-              onChanged: _controller.setYear,
-              flapHeight: m.flapHeight,
-              gap: t.gap,
-              showTitle: t.titles,
-              showPoints: t.points,
-              labels: YearPanelLabels(
-                year: l.yearSliderLabels,
-                flapSemantic: l.guessYearFlapSemantic,
-                points: l.yearSliderMaxPoints,
+        enter(
+          'year',
+          KeyedSubtree(
+            key: _tourYearKey,
+            // Touching the year card ends the year spin at once.
+            child: Listener(
+              onPointerDown: (_) => _stopSpin(),
+              child: GuessSideCard(
+                key: const ValueKey('year-card'),
+                dark: true,
+                padding: EdgeInsets.all(t.darkPadding),
+                child: ValueListenableBuilder<int?>(
+                  valueListenable: _spinYear,
+                  builder: (context, spin, _) => YearPanel(
+                    year: spin ?? s.year,
+                    fastFlaps: spin != null,
+                    maxYear: clock().year,
+                    onChanged: (y) {
+                      _stopSpin();
+                      _controller.setYear(y);
+                    },
+                    flapHeight: m.flapHeight,
+                    gap: t.gap,
+                    showTitle: t.titles,
+                    showPoints: t.points,
+                    labels: YearPanelLabels(
+                      year: l.yearSliderLabels,
+                      flapSemantic: l.guessYearFlapSemantic,
+                      points: l.yearSliderMaxPoints,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -349,13 +447,16 @@ extension _DesktopGuess on _GuessScreenState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  WhereHeader(
-                    title: wl.title,
-                    showTitle: t.titles,
-                    points: t.points ? l.whereMaxPoints : null,
-                    place: pin == null
-                        ? l.guessMapHintClick
-                        : (_place ?? formatCoordinate(pin, wl.coordinates)),
+                  enter(
+                    'where',
+                    WhereHeader(
+                      title: wl.title,
+                      showTitle: t.titles,
+                      points: t.points ? l.whereMaxPoints : null,
+                      place: pin == null
+                          ? l.guessMapHintClick
+                          : (_place ?? formatCoordinate(pin, wl.coordinates)),
+                    ),
                   ),
                   SizedBox(height: m.innerGap),
                   Expanded(child: _mapSlot(l, lang, s)),
@@ -417,8 +518,32 @@ extension _DesktopGuess on _GuessScreenState {
   /// The map's place in the side column: the map itself, or a placeholder
   /// while it is enlarged over the photo (one map instance).
   Widget _mapSlot(AppLocalizations l, String lang, GuessState s) {
+    // A round that follows a result: a cover hides the map until the old
+    // pins, captions and line are gone and the camera is back at the
+    // opening view, drawn at least once (A12.3; at most
+    // AppMotion.mapCoverMaxWait; the platform view itself is never faded).
+    final cover =
+        s.phase != GuessPhase.result && _coverRound == s.round?.roundId;
     return KeyedSubtree(
       key: _mapSlotKey,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _mapSlotContent(l, lang, s),
+          if (cover)
+            FadingCover(
+              key: ValueKey('map-cover-${s.round!.roundId}'),
+              color: AppColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(AppRadius.input),
+              waitFor: _mapController.settled,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mapSlotContent(AppLocalizations l, String lang, GuessState s) {
+    return KeyedSubtree(
       child: _mapOpen
           ? Container(
               key: const ValueKey('map-slot-placeholder'),
@@ -463,7 +588,14 @@ extension _DesktopGuess on _GuessScreenState {
     return WhereMapBox(
       key: _mapKey,
       config: result != null
-          ? _resultMapConfig(l, lang, s, result)
+          ? _resultMapConfig(
+              l,
+              lang,
+              s,
+              result,
+              large: enlarged,
+              zoomButtons: enlarged,
+            )
           : buildWhereMapConfig(
               selected: pin,
               result: null,
@@ -480,6 +612,10 @@ extension _DesktopGuess on _GuessScreenState {
       semanticHint: wl.mapSemanticHint,
       zoomInLabel: wl.zoomIn,
       zoomOutLabel: wl.zoomOut,
+      loadLabels: wl.mapLoad,
+      // A12.3: no +/- on the small result map (room for both pins); the
+      // enlarged panel keeps them, wheel and keyboard always zoom.
+      showZoomButtons: result == null || enlarged,
       interactive: result == null && s.phase == GuessPhase.playing,
       onDropAtCenter: _controller.setPin,
       focusRingInside: true,
@@ -514,7 +650,7 @@ extension _DesktopGuess on _GuessScreenState {
       child: AppButton(
         key: const ValueKey('next-round'),
         label: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
-        onPressed: _controller.nextRound,
+        onPressed: s.advancing ? null : _onNextPressed,
         focusNode: _nextFocus,
         size: AppButtonSize.hero,
         height: t.actionHeight,
@@ -645,99 +781,155 @@ extension _DesktopGuess on _GuessScreenState {
       container: true,
       explicitChildNodes: true,
       label: semantic,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // "+945" is the column's top layer: it hangs under the total, over
+      // the gap and the edge of the next card (A12.3).
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          _desktopStatus(l, lang, s, m, inResult: true),
-          gap,
-          GuessSideCard(
-            key: const ValueKey('round-score-card'),
-            dark: true,
-            padding: EdgeInsets.all(t.darkPadding),
-            child: RoundScorePanel(
-              scoreText: formatScore(sc.roundScore, lang),
-              semanticLabel:
-                  '${l.guessResultThisRound} ${formatScore(sc.roundScore, lang)}',
-              outOf: l.guessResultOutOf,
-              flapHeight: m.flapHeight,
-              penaltyText: penalty > 0
-                  ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
-                  : null,
-            ),
-          ),
-          gap,
-          GuessSideCard(
-            key: const ValueKey('time-result-card'),
-            padding: EdgeInsets.all(t.lightPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ResultPartHeader(
-                  title: l.guessResultTimeTitle,
-                  valueText: l.guessResultPartOf(
-                    formatScore(sc.yearScore, lang),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _desktopStatus(l, lang, s, m, inResult: true),
+              gap,
+              _resultCardIn(
+                GuessSideCard(
+                  key: const ValueKey('round-score-card'),
+                  dark: true,
+                  padding: EdgeInsets.all(t.darkPadding),
+                  child: RoundScorePanel(
+                    blank: !_scoreTurned,
+                    animate: !_resultAnim.instant,
+                    scoreText: formatScore(sc.roundScore, lang),
+                    semanticLabel:
+                        '${l.guessResultThisRound} ${formatScore(sc.roundScore, lang)}',
+                    outOf: l.guessResultOutOf,
+                    flapHeight: m.flapHeight,
+                    penaltyText: penalty > 0
+                        ? l.guessResultHintPenaltyShort(
+                            formatScore(penalty, lang),
+                          )
+                        : null,
                   ),
-                  score: sc.yearScore,
-                  barSemanticLabel: l.guessResultTimeBarSemantic,
-                  small: small,
-                  note: verdictShort,
-                  noteKey: const ValueKey('year-verdict'),
                 ),
-                if (t.timeline) ...[
-                  const SizedBox(height: AppSpacing.s10),
-                  SizedBox(
-                    height: AppSizes.resultTimelineHeight,
-                    child: TimelineBar(
-                      key: const ValueKey('result-timeline'),
-                      layout: layout,
-                      texts: TimelineTexts(
-                        guessCaption: l.guessTimelineGuess,
-                        actualCaption: l.guessTimelineActual,
-                        guessYear: guess == null
-                            ? null
-                            : _yearText(l, guess.year),
-                        actualYear: _answerYears(l, a),
-                        axisStart: _yearText(l, layout.axisMin),
-                        axisEnd: _yearText(l, layout.axisMax),
+              ),
+              gap,
+              _resultCardIn(
+                GuessSideCard(
+                  key: const ValueKey('time-result-card'),
+                  padding: EdgeInsets.all(t.lightPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ResultPartHeader(
+                        title: l.guessResultTimeTitle,
+                        valueText: l.guessResultPartOf(
+                          formatScore(sc.yearScore, lang),
+                        ),
+                        score: sc.yearScore,
+                        barSemanticLabel: l.guessResultTimeBarSemantic,
+                        small: small,
+                        note: verdictShort,
+                        noteKey: const ValueKey('year-verdict'),
+                        fill: _resultAnim.bars,
                       ),
-                    ),
+                      if (t.timeline) ...[
+                        const SizedBox(height: AppSpacing.s10),
+                        SizedBox(
+                          height: AppSizes.resultTimelineHeight,
+                          child: TimelineBar(
+                            key: const ValueKey('result-timeline'),
+                            layout: layout,
+                            texts: TimelineTexts(
+                              guessCaption: l.guessTimelineGuess,
+                              actualCaption: l.guessTimelineActual,
+                              guessYear: guess == null
+                                  ? null
+                                  : _yearText(l, guess.year),
+                              actualYear: _answerYears(l, a),
+                              axisStart: _yearText(l, layout.axisMin),
+                              axisEnd: _yearText(l, layout.axisMax),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ],
-            ),
+                ),
+              ),
+              gap,
+              Expanded(
+                child: GuessSideCard(
+                  key: const ValueKey('place-result-card'),
+                  padding: EdgeInsets.all(t.lightPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _resultCardIn(
+                        ResultPartHeader(
+                          fill: _resultAnim.bars,
+                          title: l.guessResultPlaceTitle,
+                          valueText: l.guessResultPartOf(
+                            formatScore(sc.locationScore, lang),
+                          ),
+                          score: sc.locationScore,
+                          barSemanticLabel: l.guessResultPlaceBarSemantic,
+                          small: small,
+                          note: kmText == null
+                              ? l.guessNoGuessShort
+                              : l.guessDistanceAwayShort(kmText),
+                          noteKey: const ValueKey('distance-note'),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.s10),
+                      Expanded(
+                        child: Semantics(
+                          value: summaryText,
+                          child: _mapSlot(l, lang, s),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              ...?error,
+              gap,
+              next,
+            ],
           ),
-          gap,
-          Expanded(
-            child: GuessSideCard(
-              key: const ValueKey('place-result-card'),
-              padding: EdgeInsets.all(t.lightPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ResultPartHeader(
-                    title: l.guessResultPlaceTitle,
-                    valueText: l.guessResultPartOf(
-                      formatScore(sc.locationScore, lang),
-                    ),
-                    score: sc.locationScore,
-                    barSemanticLabel: l.guessResultPlaceBarSemantic,
-                    small: small,
-                  ),
-                  const SizedBox(height: AppSpacing.s10),
-                  Expanded(
-                    child: Semantics(
-                      value: summaryText,
-                      child: _mapSlot(l, lang, s),
-                    ),
-                  ),
-                ],
+          if (_gainShown)
+            Positioned(
+              right: m.tier.lightPadding,
+              top: m.tier.statusHeight - AppSpacing.s8,
+              child: ScoreGainBadge(
+                text: _gainText(lang, s),
+                onDone: _hideGain,
               ),
             ),
-          ),
-          ...?error,
-          gap,
-          next,
         ],
+      ),
+    );
+  }
+}
+
+/// The next round's frame before its round is there: the white border
+/// around an empty dark frame (A12.3).
+class _DarkFrame extends StatelessWidget {
+  const _DarkFrame();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('dark-frame'),
+      padding: const EdgeInsets.all(AppSizes.photoFrameBorder),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          AppRadius.card - AppSizes.photoFrameBorder,
+        ),
+        child: const ColoredBox(color: AppColors.film, child: FilmWaitSweep()),
       ),
     );
   }

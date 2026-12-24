@@ -199,16 +199,18 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
   }
 
   List<AdminImageRow> _rows(AppLocalizations l, List<AdminImage> items) {
-    String year(int y) => formatYear(y, bcLabel: l.eraBc, adLabel: l.eraAd);
     return [
       for (final i in items)
         () {
           final a = i.answer;
           final years = a == null
               ? l.adminNoAnswer
-              : (a.yearMin == a.yearMax
-                    ? year(a.yearMin)
-                    : '${year(a.yearMin)} – ${year(a.yearMax)}');
+              : formatYearRange(
+                  a.yearMin,
+                  a.yearMax,
+                  bcLabel: l.eraBc,
+                  adLabel: l.eraAd,
+                );
           final status = l.adminImageStatus(i.status);
           final kindLabel = l.adminKindFilterLabel(i.kind);
           final era = l.eraName(i.eraId);

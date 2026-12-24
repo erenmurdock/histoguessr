@@ -15,6 +15,12 @@
   "whereHint": "Haritaya tıkla, iğneni bırak. Yakınlaştırıp ince ayar yapabilirsin.",
   "whereMapSemanticLabel": "Tahmin haritası",
   "whereMapSemanticHint": "İğneyi harita merkezine bırak",
+  "whereMapLoading": "Harita yükleniyor",
+  "@whereMapLoading": {"description": "Opaque cover over the map until its style and place-name language are ready (A12.3)."},
+  "whereMapFailed": "Harita yüklenemedi",
+  "@whereMapFailed": {"description": "The map did not load after one automatic retry."},
+  "whereMapRetry": "Tekrar dene",
+  "@whereMapRetry": {"description": "Button: build the map again."},
   "whereZoomIn": "Yakınlaştır",
   "whereZoomOut": "Uzaklaştır",
   "whereExpand": "Haritayı büyüt",
@@ -229,6 +235,14 @@
   },
   "guessDistanceAway": "Tahminin doğru konumdan yaklaşık {km} km uzakta.",
   "@guessDistanceAway": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "guessDistanceAwayShort": "{km} km uzakta",
+  "@guessDistanceAwayShort": {
     "placeholders": {
       "km": {
         "type": "String"
@@ -1050,6 +1064,14 @@
   "guessHintsSheetClose": "İpuçlarını kapat",
   "guessMobileTimeLabel": "Zaman",
   "guessMobilePlaceLabel": "Yer",
+  "guessMobilePlaceLabelKm": "Yer · {km} km",
+  "@guessMobilePlaceLabelKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
   "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
   "@guessMobileYearsOff": {
     "placeholders": {

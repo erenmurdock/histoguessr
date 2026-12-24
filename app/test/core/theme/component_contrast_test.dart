@@ -601,7 +601,8 @@ void main() {
               color: AppColors.film,
               child: AnswerCard(
                 eyebrow: 'Doğru cevap',
-                title: 'Galata Köprüsü · MS 1905',
+                place: 'Galata Köprüsü',
+                years: '1905',
                 sourceLine: 'Kaynak: Ara Güler · CC BY-SA 4.0',
                 story: 'Köprü 1845 yılında ahşap olarak kuruldu.',
                 storyLabels: const StoryLabels(

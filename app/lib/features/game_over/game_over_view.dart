@@ -27,6 +27,7 @@ import '../../core/widgets/score_card.dart';
 import '../../core/widgets/share_buttons.dart';
 import '../../core/widgets/skeleton_box.dart';
 import '../../core/widgets/story_card.dart';
+import '../../core/year/answer_title.dart';
 import '../../core/year/year_scale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
@@ -238,8 +239,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
   String? _sentence(AppLocalizations l, String lang, List<FinishedRound> rs) {
     final picks = pickBestAndHardest([for (final r in rs) r.roundScore]);
     if (picks == null) return null;
-    String name(int i) =>
-        rs[i].titleFor(lang) ?? l.gameOverRoundN(rs[i].roundNumber);
+    String name(int i) => _title(l, lang, rs[i]);
     final best = name(picks.bestIndex);
     final hardest = picks.hardestIndex;
     return hardest == null
@@ -262,10 +262,16 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
   String _year(AppLocalizations l, int year) =>
       formatYear(year, bcLabel: l.eraBc, adLabel: l.eraAd);
 
+  /// The round's title without a trailing year the table shows anyway
+  /// (A12.3).
+  String _title(AppLocalizations l, String lang, FinishedRound r) {
+    final title = r.titleFor(lang);
+    if (title == null) return l.gameOverRoundN(r.roundNumber);
+    return stripAnswerYear(title, r.yearMin, r.yearMax);
+  }
+
   String _answerYears(AppLocalizations l, FinishedRound r) =>
-      r.yearMin == r.yearMax
-      ? _year(l, r.yearMin)
-      : '${_year(l, r.yearMin)} – ${_year(l, r.yearMax)}';
+      formatYearRange(r.yearMin, r.yearMax, bcLabel: l.eraBc, adLabel: l.eraAd);
 
   ImageProvider? _thumb(FinishedRound r) {
     try {
@@ -286,7 +292,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
     return [
       for (final r in rounds)
         () {
-          final title = r.titleFor(lang) ?? l.gameOverRoundN(r.roundNumber);
+          final title = _title(l, lang, r);
           final answerYears = _answerYears(l, r);
           final g = r.guess;
           final years = r.yearError?.round();
@@ -302,7 +308,8 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
           final total = formatScore(r.roundScore, lang);
           return RoundsTableRow(
             thumb: _thumb(r),
-            answerTitle: '$title · $answerYears',
+            answerTitle: title,
+            answerYears: answerYears,
             kindLabel: r.isAi ? l.gameOverKindAi : l.gameOverKindReal,
             guessMain: guessMain,
             guessDetail: detail,

@@ -71,6 +71,9 @@ class FakeGameApi implements GameApi {
   /// When set, `submitGuess` waits for it (keeps a submission in flight).
   Completer<void>? submitGate;
 
+  /// When set, `startRound` waits for it (a slow next round, A12.3).
+  Completer<void>? startRoundGate;
+
   Object _next(List<Object> queue, String name) {
     if (queue.isEmpty) throw StateError('No scripted response for $name');
     final item = queue.removeAt(0);
@@ -201,6 +204,8 @@ class FakeGameApi implements GameApi {
   @override
   Future<RoundStart> startRound(String gameId) async {
     calls.add('startRound');
+    final gate = startRoundGate;
+    if (gate != null) await gate.future;
     return _next(startRounds, 'startRound') as RoundStart;
   }
 

@@ -198,21 +198,18 @@ class AdminImagesTable extends StatelessWidget {
     color: AppColors.textSecondary,
   );
 
-  /// "MS 1903 – MS 1907" breaks only at the dash: each year stays whole.
-  Widget _yearRange(String text) {
-    final parts = text.split(' – ');
-    if (parts.length != 2) return _text(text, tabular: true);
-    final style = _cell.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-    return Wrap(
-      spacing: AppSpacing.s4,
-      children: [
-        Text('${parts[0]} –', maxLines: 1, style: style),
-        Text(parts[1], maxLines: 1, style: style),
-      ],
-    );
-  }
+  /// "1903–1907", "MÖ 20 – MS 15" (A12.3): never split; scaled down in a
+  /// very narrow column instead.
+  Widget _yearRange(String text) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      style: _cell.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
+  );
 
   Widget _text(String text, {bool tabular = false}) => Text(
     text,

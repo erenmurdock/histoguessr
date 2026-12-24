@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:histoguessr/core/theme/app_sizes.dart';
+import 'package:histoguessr/core/theme/app_motion.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
 
 import 'test_helpers.dart';
@@ -87,7 +87,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
     // 1909 -> 1910: the tens and units change, the 1 and 9 stay.
     expect(_turning(tester), 2);
-    await tester.pump(AppSizes.flapTurn);
+    await tester.pump(AppMotion.flapTurn);
     expect(_turning(tester), 0);
     expect(_shown(tester), ['1', '9', '1', '0']);
   });
@@ -103,7 +103,7 @@ void main() {
     expect(_shown(tester), ['1', '9', '0', '5']);
     // A leaf hit while turning stops on the newest value: nothing is left to
     // play once the last change's turn ends.
-    await tester.pump(AppSizes.flapTurn + const Duration(milliseconds: 1));
+    await tester.pump(AppMotion.flapTurn + const Duration(milliseconds: 1));
     expect(_turning(tester), 0);
     expect(tester.hasRunningAnimations, isFalse);
   });

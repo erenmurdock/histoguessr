@@ -28,7 +28,8 @@ extension _MobileGuess on _GuessScreenState {
       backgroundColor: guessing ? AppColors.dock : AppColors.background,
       // There is no text input on these screens: the page never resizes.
       resizeToAvoidBottomInset: false,
-      body: body,
+      // A tap anywhere skips a running result sequence (A12.3).
+      body: Listener(onPointerDown: (_) => _skipResult(), child: body),
     );
   }
 
@@ -43,8 +44,10 @@ extension _MobileGuess on _GuessScreenState {
     final game = s.game;
     final total = game?.roundCount ?? 5;
     final remaining = inResult ? null : s.remaining;
-    final score = formatScore(game?.totalScore ?? 0, lang);
-    return PhoneTopBar(
+    final score = formatScore(_shownTotal(s), lang);
+    final bar = PhoneTopBar(
+      timeUrgent: _urgent(remaining),
+      animateScore: !_resultAnim.instant,
       round: round.roundNumber,
       roundCount: total,
       roundsSemantic: l.guessRoundBoxesSemantic(round.roundNumber, total),
@@ -60,6 +63,72 @@ extension _MobileGuess on _GuessScreenState {
               _GuessScreenState._seconds(remaining) % 60,
             ),
     );
+    if (!inResult) return bar;
+    // "+945" under the total (A12.3).
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        bar,
+        if (_gainShown)
+          Positioned(
+            right: AppSizes.phoneSideInset,
+            bottom: -AppSpacing.s12,
+            child: ScoreGainBadge(text: _gainText(lang, s), onDone: _hideGain),
+          ),
+      ],
+    );
+  }
+
+  /// The photo slot of the phone (A12.3): on "Next round" the photo slides
+  /// out to the left and the next one (dark until its round is there) comes
+  /// in from the right; no holes on the phone.
+  Widget _phonePhotoSlot(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    Widget current,
+  ) {
+    final from = _slideFrom;
+    final round = s.round!;
+    final List<FilmSlideFrame> frames;
+    if (from == null) {
+      frames = [
+        FilmSlideFrame(
+          key: ValueKey('phone-frame-${round.roundId}'),
+          role: FilmSlideRole.resting,
+          child: current,
+        ),
+      ];
+    } else {
+      final arrived = from.round?.roundId != round.roundId;
+      frames = [
+        FilmSlideFrame(
+          key: ValueKey('phone-frame-${from.round!.roundId}'),
+          role: FilmSlideRole.outgoing,
+          child: arrived
+              ? _mobilePhoto(l, lang, from, result: from.result, tour: false)
+              : current,
+        ),
+        FilmSlideFrame(
+          key: ValueKey(
+            arrived ? 'phone-frame-${round.roundId}' : 'phone-frame-dark',
+          ),
+          role: FilmSlideRole.incoming,
+          child: arrived
+              ? current
+              : const ColoredBox(
+                  key: ValueKey('dark-frame'),
+                  color: AppColors.film,
+                  child: FilmWaitSweep(),
+                ),
+        ),
+      ];
+    }
+    return ClipRect(
+      // Clipped only while frames slide (no clip layer at rest).
+      clipBehavior: _slideFrom == null ? Clip.none : Clip.hardEdge,
+      child: FilmSlide(progress: _slideCurve, frames: frames),
+    );
   }
 
   Widget _mobilePhoto(
@@ -67,24 +136,36 @@ extension _MobileGuess on _GuessScreenState {
     String lang,
     GuessState s, {
     GuessResult? result,
+    bool tour = true,
   }) {
     final round = s.round!;
     final real = round.image.kind != 'ai';
+    final imageFor = ref.watch(guessImageProviderProvider);
+    final urls = ref.watch(imageUrlBuilderProvider);
+    final image = imageFor(round.image.urlFor(urls));
+    // Thumb and full of this round together; the thumb shows first.
+    final preview = imageFor(
+      round.image.urlFor(urls, variant: ImageVariant.thumb),
+    );
     return KeyedSubtree(
-      key: _tourPhotoKey,
-      child: ZoomablePhoto(
-        key: ValueKey('photo-${round.roundId}'),
-        mobile: true,
-        image: ref.watch(guessImageProviderProvider)(
-          round.image.urlFor(ref.watch(imageUrlBuilderProvider)),
+      key: tour ? _tourPhotoKey : null,
+      child: DevelopingPhoto(
+        image: image,
+        preview: preview,
+        builder: (context, shown) => ZoomablePhoto(
+          key: ValueKey('photo-${round.roundId}'),
+          mobile: true,
+          image: shown,
+          labels: l.zoomablePhotoLabels,
+          semanticLabel: '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
+          topLeft: ImageKindBadge(
+            kind: real ? ImageKind.real : ImageKind.ai,
+            label: real ? l.guessKindReal : l.guessKindAi,
+          ),
+          topRight: result == null && tour
+              ? _helpButton(l, s, overPhoto: true)
+              : null,
         ),
-        labels: l.zoomablePhotoLabels,
-        semanticLabel: '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
-        topLeft: ImageKindBadge(
-          kind: real ? ImageKind.real : ImageKind.ai,
-          label: real ? l.guessKindReal : l.guessKindAi,
-        ),
-        topRight: result == null ? _helpButton(l, s, overPhoto: true) : null,
       ),
     );
   }
@@ -119,7 +200,7 @@ extension _MobileGuess on _GuessScreenState {
       value = formatCoordinate(s.pin!, wl.coordinates);
     }
     return WhereMapBox(
-      key: _mapKey,
+      key: _phoneMapKey(s.round!.roundId),
       config: result != null
           ? _resultMapConfig(l, lang, s, result)
           : buildWhereMapConfig(
@@ -138,6 +219,7 @@ extension _MobileGuess on _GuessScreenState {
       semanticHint: wl.mapSemanticHint,
       zoomInLabel: wl.zoomIn,
       zoomOutLabel: wl.zoomOut,
+      loadLabels: wl.mapLoad,
       interactive: result == null,
       onDropAtCenter: _controller.setPin,
       focusRingInside: true,
@@ -157,54 +239,63 @@ extension _MobileGuess on _GuessScreenState {
     final submitting = s.phase == GuessPhase.submitting;
     final pin = s.pin;
     final wl = l.whereLabels;
-    return MobileGuessView(
-      key: ValueKey('mobile-guess-${round.roundId}'),
-      landscape: landscape,
-      topBar: _phoneTopBar(l, lang, s),
-      photo: _mobilePhoto(l, lang, s),
-      mapBox: _mobileMapBox(l, lang, s),
-      year: s.year,
-      maxYear: ref.read(clockProvider)().year,
-      onYearChanged: _controller.setYear,
-      yearLabels: l.yearSliderLabels,
-      yearFlapSemantic: l.guessYearFlapSemantic,
-      yearTabLabel: l.guessMobileTabWhen,
-      yearTabValue: _yearText(l, s.year),
-      placeTabLabel: l.guessMobileTabWhere,
-      placeTabValue: _mobilePinValue(l, s),
-      tabsSemantic: l.guessMobileTabsSemantic,
-      placeText: pin == null
-          ? l.guessMapHintTap
-          : (_place ?? formatCoordinate(pin, wl.coordinates)),
-      submitLabel: submitting ? l.guessSubmitting : l.guessSubmit,
-      onSubmit: s.canSubmit ? () => _controller.submit() : null,
-      hintsLabel: s.hints.isEmpty
-          ? l.guessMobileHintsButton
-          : l.guessMobileHintsButtonCount(s.hints.length),
-      onHints: s.showHintButton && !submitting
-          ? () => _openHintsSheet(context, readOnly: false)
-          : null,
-      hintCount: s.hints.length,
-      actionError: s.actionError == null ? null : l.messageFor(s.actionError!),
-      tourYearKey: _tourYearKey,
-      tourSubmitKey: _tourSubmitKey,
-      tourPlaceTabKey: _tourPlaceTabKey,
+    return ValueListenableBuilder<int?>(
+      valueListenable: _spinYear,
+      builder: (context, spin, _) => MobileGuessView(
+        key: ValueKey('mobile-guess-${round.roundId}'),
+        landscape: landscape,
+        entering: _enteredRound == round.roundId,
+        fastYearFlaps: spin != null,
+        topBar: _phoneTopBar(l, lang, s),
+        photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s)),
+        mapBox: _mobileMapBox(l, lang, s),
+        year: spin ?? s.year,
+        maxYear: ref.read(clockProvider)().year,
+        onYearChanged: (y) {
+          _stopSpin();
+          _controller.setYear(y);
+        },
+        yearLabels: l.yearSliderLabels,
+        yearFlapSemantic: l.guessYearFlapSemantic,
+        yearTabLabel: l.guessMobileTabWhen,
+        yearTabValue: _yearText(l, s.year),
+        placeTabLabel: l.guessMobileTabWhere,
+        placeTabValue: _mobilePinValue(l, s),
+        tabsSemantic: l.guessMobileTabsSemantic,
+        placeText: pin == null
+            ? l.guessMapHintTap
+            : (_place ?? formatCoordinate(pin, wl.coordinates)),
+        submitLabel: submitting ? l.guessSubmitting : l.guessSubmit,
+        onSubmit: s.canSubmit ? () => _controller.submit() : null,
+        hintsLabel: s.hints.isEmpty
+            ? l.guessMobileHintsButton
+            : l.guessMobileHintsButtonCount(s.hints.length),
+        onHints: s.showHintButton && !submitting
+            ? () => _openHintsSheet(context, readOnly: false)
+            : null,
+        hintCount: s.hints.length,
+        actionError: s.actionError == null
+            ? null
+            : l.messageFor(s.actionError!),
+        tourYearKey: _tourYearKey,
+        tourSubmitKey: _tourSubmitKey,
+        tourPlaceTabKey: _tourPlaceTabKey,
+      ),
     );
   }
 
   Widget _phoneAnswerCard(AppLocalizations l, String lang, GuessState s) {
     final r = s.result!;
     final a = r.answer;
-    final title = (lang == 'tr' ? a.resultTitleTr : a.resultTitleEn) ?? '';
+    final title = _answerTitle(lang, a);
     final credit = [
       if (a.author != null && a.author!.trim().isNotEmpty) a.author!.trim(),
       if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
     ].join(' · ');
     return AnswerCard(
       eyebrow: l.guessCorrectAnswer,
-      title: title.isEmpty
-          ? _answerYears(l, a)
-          : '$title · ${_answerYears(l, a)}',
+      place: title,
+      years: _answerYears(l, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       compact: true,
     );
@@ -255,7 +346,7 @@ extension _MobileGuess on _GuessScreenState {
     }
     return PhoneActionRow(
       primaryLabel: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
-      onPrimary: _controller.nextRound,
+      onPrimary: s.advancing ? null : _onNextPressed,
       primaryFocusNode: _nextFocus,
       asideLabel: asideLabel,
       asideText: asideText,
@@ -323,55 +414,47 @@ extension _MobileGuess on _GuessScreenState {
     final window = MediaQuery.sizeOf(context);
     final side = landscape ? AppSpacing.s12 : AppSizes.phoneSideInset;
     final penalty = sc.hintPenalty;
-    return AnimatedBuilder(
-      animation: _resultAnim.score,
-      builder: (context, _) {
-        final p = _resultAnim.score.value;
-        int part(int v) => (v * p).round();
-        return PhoneResultView(
-          key: ValueKey('phone-result-${s.round!.roundId}'),
-          landscape: landscape,
-          semanticSummary: semantic,
-          topBar: _phoneTopBar(l, lang, s, inResult: true),
-          photo: _mobilePhoto(l, lang, s, result: r),
-          answer: _phoneAnswerCard(l, lang, s),
-          score: PhoneScoreCard(
-            scoreText: formatScore(sc.roundScore, lang),
-            scoreSemantic:
-                '${l.guessResultThisRound}: ${formatScore(sc.roundScore, lang)}',
-            caption: l.guessPointsThisRound,
-            flapHeight: PhoneResultView.flapHeight(
-              window,
-              landscape: landscape,
-            ),
-            compact: landscape,
-            penaltyText: penalty > 0
-                ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
-                : null,
-            time: DockScoreBar(
-              label: l.guessMobileTimeLabel,
-              valueText: formatScore(part(sc.yearScore), lang),
-              value: part(sc.yearScore),
-              semanticLabel: l.guessResultTimeBarSemantic,
-            ),
-            place: DockScoreBar(
-              label: l.guessMobilePlaceLabel,
-              valueText: formatScore(part(sc.locationScore), lang),
-              value: part(sc.locationScore),
-              semanticLabel: l.guessResultPlaceBarSemantic,
-            ),
+    return PhoneResultView(
+      key: ValueKey('phone-result-${s.round!.roundId}'),
+      landscape: landscape,
+      semanticSummary: semantic,
+      topBar: _phoneTopBar(l, lang, s, inResult: true),
+      photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s, result: r)),
+      answer: _phoneAnswerCard(l, lang, s),
+      score: _resultCardIn(
+        PhoneScoreCard(
+          blank: !_scoreTurned,
+          animate: !_resultAnim.instant,
+          scoreText: formatScore(sc.roundScore, lang),
+          scoreSemantic:
+              '${l.guessResultThisRound}: ${formatScore(sc.roundScore, lang)}',
+          caption: l.guessPointsThisRound,
+          flapHeight: PhoneResultView.flapHeight(window, landscape: landscape),
+          compact: landscape,
+          penaltyText: penalty > 0
+              ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
+              : null,
+          time: DockScoreBar(
+            label: l.guessMobileTimeLabel,
+            valueText: formatScore(sc.yearScore, lang),
+            value: sc.yearScore,
+            semanticLabel: l.guessResultTimeBarSemantic,
+            fill: _resultAnim.bars,
           ),
-          map: _phoneMapCard(_mobileMapBox(l, lang, s, result: r)),
-          error: _phoneError(l, s, side),
-          actions: _phoneResultActions(
-            context,
-            l,
-            lang,
-            s,
-            landscape: landscape,
+          place: DockScoreBar(
+            label: kmText == null
+                ? l.guessMobilePlaceLabel
+                : l.guessMobilePlaceLabelKm(kmText),
+            valueText: formatScore(sc.locationScore, lang),
+            value: sc.locationScore,
+            semanticLabel: l.guessResultPlaceBarSemantic,
+            fill: _resultAnim.bars,
           ),
-        );
-      },
+        ),
+      ),
+      map: _phoneMapCard(_mobileMapBox(l, lang, s, result: r)),
+      error: _phoneError(l, s, side),
+      actions: _phoneResultActions(context, l, lang, s, landscape: landscape),
     );
   }
 
@@ -390,7 +473,7 @@ extension _MobileGuess on _GuessScreenState {
     return PhoneResultView(
       landscape: landscape,
       topBar: _phoneTopBar(l, lang, s, inResult: true),
-      photo: _mobilePhoto(l, lang, s),
+      photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s)),
       score: PhoneScoreCard(
         key: const ValueKey('timed-out-card'),
         scoreText: '0',
@@ -422,7 +505,7 @@ extension _MobileGuess on _GuessScreenState {
       error: _phoneError(l, s, side),
       actions: PhoneActionRow(
         primaryLabel: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
-        onPrimary: _controller.nextRound,
+        onPrimary: s.advancing ? null : _onNextPressed,
         primaryFocusNode: _nextFocus,
         bottomPadding: m.actionBottom,
         topPadding: landscape ? AppSpacing.s8 : AppSizes.phoneActionTop,

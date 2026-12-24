@@ -17,4 +17,8 @@ abstract final class AppOpacity {
 
   /// Darkening over the blurred photo copy beside a contained photo (A12.2).
   static const double photoBackdropScrim = 0.55;
+
+  /// Light band that slowly crosses a dark frame while its photo is still
+  /// on the way (A12.3): faint, so the frame does not stand plain black.
+  static const double filmWaitSweep = 0.07;
 }

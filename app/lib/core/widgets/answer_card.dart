@@ -7,6 +7,7 @@ import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_button.dart';
+import 'place_year_text.dart';
 import 'story_card.dart';
 
 /// White answer card on the result photo (A12.2): "Doğru cevap", place ·
@@ -17,7 +18,8 @@ class AnswerCard extends StatelessWidget {
   const AnswerCard({
     super.key,
     required this.eyebrow,
-    required this.title,
+    required this.place,
+    required this.years,
     this.sourceLine,
     this.story,
     this.storyLabels,
@@ -32,8 +34,12 @@ class AnswerCard extends StatelessWidget {
   /// "Doğru cevap"
   final String eyebrow;
 
-  /// "Boğaz kıyısı, İstanbul · 1907"
-  final String title;
+  /// "Boğaz kıyısı, İstanbul"; null/empty = only the years.
+  final String? place;
+
+  /// "1907", "1870–1879", "MÖ 20 – MS 15": kept whole, moves down to the
+  /// next line when it does not fit after the place ([PlaceYearText]).
+  final String years;
   final String? sourceLine;
   final String? story;
   final StoryLabels? storyLabels;
@@ -88,9 +94,11 @@ class AnswerCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.s4),
             Semantics(
               header: true,
-              child: Text(
-                title,
+              child: PlaceYearText(
                 key: const ValueKey('answer-title'),
+                yearsKey: const ValueKey('answer-years'),
+                place: place,
+                years: years,
                 style: compact
                     ? AppTextStyles.answerTitleSmall
                     : AppTextStyles.answerTitle,

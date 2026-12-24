@@ -56,6 +56,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereMapSemanticHint => 'Drop the pin at the map centre';
 
   @override
+  String get whereMapLoading => 'Loading the map';
+
+  @override
+  String get whereMapFailed => 'The map could not be loaded';
+
+  @override
+  String get whereMapRetry => 'Try again';
+
+  @override
   String get whereZoomIn => 'Zoom in';
 
   @override
@@ -391,6 +400,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String guessDistanceAway(String km) {
     return 'Your guess is about $km km from the correct location.';
+  }
+
+  @override
+  String guessDistanceAwayShort(String km) {
+    return '$km km away';
   }
 
   @override
@@ -1872,6 +1886,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessMobilePlaceLabel => 'Place';
+
+  @override
+  String guessMobilePlaceLabelKm(String km) {
+    return 'Place · $km km';
+  }
 
   @override
   String guessMobileYearsOff(int count) {

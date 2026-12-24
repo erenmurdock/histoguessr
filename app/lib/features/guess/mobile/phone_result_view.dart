@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -273,10 +274,16 @@ class PhoneScoreCard extends StatelessWidget {
     this.penaltyText,
     this.minSlots = 4,
     this.compact = false,
+    this.blank = false,
+    this.animate = true,
   });
 
   final String scoreText;
   final String scoreSemantic;
+
+  /// Result sequence (A12.3): empty leaves until the score turns in.
+  final bool blank;
+  final bool animate;
 
   /// Landscape phone: one row, the leaves (penalty under them) beside the
   /// "Zaman" / "Yer" bars stacked; no "puan bu tur" caption (the leaves
@@ -313,6 +320,9 @@ class PhoneScoreCard extends StatelessWidget {
       minSlots: minSlots,
       leafHeight: flapHeight,
       semanticLabel: scoreSemantic,
+      blank: blank,
+      animate: animate,
+      stagger: AppMotion.flapStagger,
     ),
   );
 

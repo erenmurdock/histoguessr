@@ -56,6 +56,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get whereMapSemanticHint => 'İğneyi harita merkezine bırak';
 
   @override
+  String get whereMapLoading => 'Harita yükleniyor';
+
+  @override
+  String get whereMapFailed => 'Harita yüklenemedi';
+
+  @override
+  String get whereMapRetry => 'Tekrar dene';
+
+  @override
   String get whereZoomIn => 'Yakınlaştır';
 
   @override
@@ -390,6 +399,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String guessDistanceAway(String km) {
     return 'Tahminin doğru konumdan yaklaşık $km km uzakta.';
+  }
+
+  @override
+  String guessDistanceAwayShort(String km) {
+    return '$km km uzakta';
   }
 
   @override
@@ -1861,6 +1875,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessMobilePlaceLabel => 'Yer';
+
+  @override
+  String guessMobilePlaceLabelKm(String km) {
+    return 'Yer · $km km';
+  }
 
   @override
   String guessMobileYearsOff(int count) {

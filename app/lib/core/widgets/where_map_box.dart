@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
@@ -9,9 +12,29 @@ import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
+import 'app_button.dart';
 import 'app_icon_button.dart';
 import 'input_modality.dart';
 import 'interactive_surface.dart';
+
+/// Texts of the map's loading cover (A12.3).
+class WhereMapLoadLabels {
+  const WhereMapLoadLabels({
+    required this.loading,
+    required this.failed,
+    required this.retry,
+  });
+
+  /// "Harita yükleniyor".
+  final String loading;
+
+  /// "Harita yüklenemedi".
+  final String failed;
+
+  /// "Tekrar dene".
+  final String retry;
+}
 
 /// The map of the "Where?" card (map, +/- buttons, keyboard handling, focus
 /// ring, Semantics). Fills the space it is given, so the parent decides the
@@ -31,6 +54,8 @@ class WhereMapBox extends StatefulWidget {
     required this.zoomOutLabel,
     required this.interactive,
     required this.onDropAtCenter,
+    required this.loadLabels,
+    this.showZoomButtons = true,
     this.expandButton,
     this.focusRingInside = false,
     this.borderRadius = AppRadius.card,
@@ -52,6 +77,18 @@ class WhereMapBox extends StatefulWidget {
   /// Enter / Space / Semantics tap: drop the pin at the map centre.
   final ValueChanged<GeoPoint> onDropAtCenter;
 
+  /// Loading cover texts (A12.3).
+  final WhereMapLoadLabels loadLabels;
+
+  /// false: no +/- column (A12.3: the small desktop result map; wheel and
+  /// keyboard still zoom).
+  final bool showZoomButtons;
+
+  /// How long a map may take to report itself ready before it is built
+  /// again once by itself; after a second wait the "could not be loaded"
+  /// view with "Try again" shows (A12.3).
+  static const Duration loadTimeout = Duration(seconds: 8);
+
   /// Separate button at the top left corner ("enlarge map"); null = none.
   final Widget? expandButton;
 
@@ -72,7 +109,17 @@ class _WhereMapBoxState extends State<WhereMapBox> {
   late final FocusNode _focus = FocusNode(onKeyEvent: _onKey);
   bool _showRing = false;
 
+  // Map loading (A12.3): the map instance is keyed by [_attempt]; a new key
+  // builds a new map (platform view). One automatic rebuild after
+  // [WhereMapBox.loadTimeout], then the failed view with "Try again".
+  int _attempt = 0;
+  bool _autoRetried = false;
+  bool _failed = false;
+  Timer? _loadTimer;
+
   GuessMapController get _controller => widget.controller;
+
+  bool get _ready => _controller.ready.value;
 
   @override
   void initState() {
@@ -80,15 +127,80 @@ class _WhereMapBoxState extends State<WhereMapBox> {
     InputModality.attach();
     _focus.addListener(_updateRing);
     InputModality.keyboardActive.addListener(_updateRing);
+    _controller.ready.addListener(_onReadyChanged);
+    _armLoadTimer();
+  }
+
+  @override
+  void didUpdateWidget(WhereMapBox old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.controller, widget.controller)) {
+      old.controller.ready.removeListener(_onReadyChanged);
+      widget.controller.ready.addListener(_onReadyChanged);
+      _onReadyChanged();
+    }
   }
 
   @override
   void dispose() {
+    _loadTimer?.cancel();
+    _controller.ready.removeListener(_onReadyChanged);
     _focus.removeListener(_updateRing);
     _focus.dispose();
     InputModality.keyboardActive.removeListener(_updateRing);
     InputModality.detach();
     super.dispose();
+  }
+
+  /// The map's readiness changed; it may say so in the middle of a build
+  /// (a new map instance attaching), then the rebuild waits for the frame.
+  void _onReadyChanged() {
+    void apply() {
+      if (!mounted) return;
+      setState(() {
+        if (_ready) {
+          _loadTimer?.cancel();
+          _failed = false;
+          _autoRetried = false;
+        }
+      });
+      if (!_ready && !_failed) _armLoadTimer();
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      apply();
+    }
+  }
+
+  void _armLoadTimer() {
+    _loadTimer?.cancel();
+    if (_ready) return;
+    _loadTimer = Timer(WhereMapBox.loadTimeout, _onLoadTimeout);
+  }
+
+  void _onLoadTimeout() {
+    if (!mounted || _ready) return;
+    setState(() {
+      if (!_autoRetried) {
+        // Build the map again once (a new platform view, a new request).
+        _autoRetried = true;
+        _attempt++;
+      } else {
+        _failed = true;
+      }
+    });
+    if (!_failed) _armLoadTimer();
+  }
+
+  void _retry() {
+    setState(() {
+      _failed = false;
+      _attempt++;
+    });
+    _armLoadTimer();
   }
 
   void _updateRing() {
@@ -97,7 +209,7 @@ class _WhereMapBoxState extends State<WhereMapBox> {
   }
 
   void _dropAtCenter() {
-    if (!widget.interactive) return;
+    if (!widget.interactive || !_ready) return;
     final c = _controller.center();
     if (c != null) widget.onDropAtCenter(c);
   }
@@ -158,12 +270,33 @@ class _WhereMapBoxState extends State<WhereMapBox> {
                     color: AppColors.borderStrong,
                   ),
                 ),
-                child: ExcludeSemantics(
-                  child: widget.mapBuilder(
-                    context,
-                    widget.config,
-                    widget.controller,
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ExcludeSemantics(
+                      child: KeyedSubtree(
+                        key: ValueKey('map-attempt-$_attempt'),
+                        child: widget.mapBuilder(
+                          context,
+                          widget.config,
+                          widget.controller,
+                        ),
+                      ),
+                    ),
+                    // Read after the map was built: a map that is ready at
+                    // once never shows the cover.
+                    Builder(
+                      builder: (context) => _ready
+                          ? const SizedBox.shrink()
+                          : PointerInterceptor(
+                              child: _MapLoadCover(
+                                failed: _failed,
+                                labels: widget.loadLabels,
+                                onRetry: _retry,
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -173,30 +306,31 @@ class _WhereMapBoxState extends State<WhereMapBox> {
                 left: AppSpacing.s8,
                 child: PointerInterceptor(child: widget.expandButton!),
               ),
-            Positioned(
-              top: AppSpacing.s8,
-              right: AppSpacing.s8,
-              child: PointerInterceptor(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    AppIconButton(
-                      icon: LucideIcons.plus,
-                      semanticLabel: widget.zoomInLabel,
-                      size: widget.zoomButtonSize,
-                      onPressed: _controller.zoomIn,
-                    ),
-                    const SizedBox(height: AppSpacing.s8),
-                    AppIconButton(
-                      icon: LucideIcons.minus,
-                      semanticLabel: widget.zoomOutLabel,
-                      size: widget.zoomButtonSize,
-                      onPressed: _controller.zoomOut,
-                    ),
-                  ],
+            if (widget.showZoomButtons)
+              Positioned(
+                top: AppSpacing.s8,
+                right: AppSpacing.s8,
+                child: PointerInterceptor(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppIconButton(
+                        icon: LucideIcons.plus,
+                        semanticLabel: widget.zoomInLabel,
+                        size: widget.zoomButtonSize,
+                        onPressed: _controller.zoomIn,
+                      ),
+                      const SizedBox(height: AppSpacing.s8),
+                      AppIconButton(
+                        icon: LucideIcons.minus,
+                        semanticLabel: widget.zoomOutLabel,
+                        size: widget.zoomButtonSize,
+                        onPressed: _controller.zoomOut,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             if (_showRing)
               Positioned(
                 key: const ValueKey('where-map-focus-ring'),
@@ -221,6 +355,72 @@ class _WhereMapBoxState extends State<WhereMapBox> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Opaque cover over a map that is not ready yet (A12.3): "Loading the
+/// map", or after the retries "The map could not be loaded" with a
+/// "Try again" button. It takes every click, so no pin can be placed on a
+/// map that is not there.
+class _MapLoadCover extends StatelessWidget {
+  const _MapLoadCover({
+    required this.failed,
+    required this.labels,
+    required this.onRetry,
+  });
+
+  final bool failed;
+  final WhereMapLoadLabels labels;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return AbsorbPointer(
+      absorbing: !failed,
+      child: ColoredBox(
+        key: ValueKey(failed ? 'map-load-failed' : 'map-loading'),
+        color: AppColors.surfaceRaised,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.s8),
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!failed)
+                    const SizedBox.square(
+                      dimension: AppSizes.mapLoadingSpinner,
+                      child: CircularProgressIndicator(
+                        strokeWidth: AppSizes.mapLoadingSpinnerStroke,
+                        color: AppColors.accentText,
+                      ),
+                    ),
+                  if (!failed) const SizedBox(height: AppSpacing.s8),
+                  Text(
+                    failed ? labels.failed : labels.loading,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (failed) ...[
+                    const SizedBox(height: AppSpacing.s8),
+                    AppButton(
+                      key: const ValueKey('map-retry'),
+                      label: labels.retry,
+                      variant: AppButtonVariant.secondary,
+                      size: AppButtonSize.small,
+                      onPressed: onRetry,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

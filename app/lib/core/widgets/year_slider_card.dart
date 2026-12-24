@@ -40,7 +40,7 @@ class YearSliderLabels {
   final String forward1;
   final String forward10;
 
-  String format(int year) => formatYear(year, bcLabel: bc, adLabel: ad);
+  String format(int year) => formatYearWithEra(year, bcLabel: bc, adLabel: ad);
 }
 
 /// "When?" card: big year readout, non-linear slider, scale labels and

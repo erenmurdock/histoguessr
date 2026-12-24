@@ -5,12 +5,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/format/score_format.dart';
 import '../../../core/game/game_rules.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon_button.dart';
+import '../../../core/widgets/fade_slide_in.dart';
 import '../../../core/widgets/hint_card_tile.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/game_error_l10n.dart';
@@ -47,7 +49,7 @@ Future<void> showMobileHintsSheet(
 /// Content of the hints sheet: the revealed hints (live, from the same
 /// controller as the screen) and, while guessing, a "reveal next hint" button
 /// that states its cost (from [GameRules.hintPenaltyPoints]).
-class MobileHintsSheet extends ConsumerWidget {
+class MobileHintsSheet extends ConsumerStatefulWidget {
   const MobileHintsSheet({
     super.key,
     required this.gameId,
@@ -58,7 +60,18 @@ class MobileHintsSheet extends ConsumerWidget {
   final bool readOnly;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MobileHintsSheet> createState() => _MobileHintsSheetState();
+}
+
+class _MobileHintsSheetState extends ConsumerState<MobileHintsSheet> {
+  /// Cards there when the sheet opened: only later ones slide in (A12.3).
+  int? _initialCount;
+
+  String get gameId => widget.gameId;
+  bool get readOnly => widget.readOnly;
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final s = ref.watch(guessControllerProvider(gameId));
@@ -67,6 +80,7 @@ class MobileHintsSheet extends ConsumerWidget {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.7;
     // The result (read-only) lists every card of the closed round (A11.1).
     final hints = readOnly ? s.resultHints : s.hints;
+    final initial = _initialCount ??= hints.length;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -126,14 +140,20 @@ class MobileHintsSheet extends ConsumerWidget {
                             ? hint.titleTr
                             : hint.titleEn;
                         final body = lang == 'tr' ? hint.bodyTr : hint.bodyEn;
-                        return HintCardTile(
-                          number: hint.position,
-                          title: title,
-                          body: body,
-                          semanticLabel: l.guessHintSemantic(
-                            hint.position,
-                            title,
-                            body,
+                        return FadeSlideIn(
+                          key: ValueKey('hint-in-${hint.position}'),
+                          enabled: i >= initial,
+                          from: const Offset(-AppMotion.hintInShift, 0),
+                          duration: AppMotion.hintIn,
+                          child: HintCardTile(
+                            number: hint.position,
+                            title: title,
+                            body: body,
+                            semanticLabel: l.guessHintSemantic(
+                              hint.position,
+                              title,
+                              body,
+                            ),
                           ),
                         );
                       },

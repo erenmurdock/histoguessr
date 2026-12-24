@@ -6,6 +6,7 @@ import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'interactive_surface.dart';
+import 'place_year_text.dart';
 import 'skeleton_box.dart';
 
 /// Column headings of the rounds table (ready-made, already upper case).
@@ -40,6 +41,7 @@ class RoundsTableRow {
   const RoundsTableRow({
     required this.thumb,
     required this.answerTitle,
+    required this.answerYears,
     required this.kindLabel,
     required this.guessMain,
     required this.guessDetail,
@@ -54,8 +56,11 @@ class RoundsTableRow {
   /// Small photo; null shows the skeleton only.
   final ImageProvider? thumb;
 
-  /// "Galata Koprusu · MS 1905".
+  /// "Galata Köprüsü".
   final String answerTitle;
+
+  /// "1905", "MS 79–90": kept whole after the title ([PlaceYearText]).
+  final String answerYears;
 
   /// "Gercek fotograf" / "AI canlandirma".
   final String kindLabel;
@@ -297,8 +302,9 @@ class _RoundsTableState extends State<RoundsTable> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              r.answerTitle,
+            PlaceYearText(
+              place: r.answerTitle,
+              years: r.answerYears,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),

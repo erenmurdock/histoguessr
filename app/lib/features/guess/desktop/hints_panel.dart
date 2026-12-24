@@ -23,6 +23,7 @@ class HintsPanel extends StatelessWidget {
     required this.onToggle,
     required this.collapseLabel,
     required this.expandLabel,
+    this.enterAfter,
   });
 
   final List<HintLine> hints;
@@ -32,6 +33,9 @@ class HintsPanel extends StatelessWidget {
   final VoidCallback onToggle;
   final String collapseLabel;
   final String expandLabel;
+
+  /// See [GuessHintsList.enterAfter].
+  final int? enterAfter;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,7 @@ class HintsPanel extends StatelessWidget {
                 child: GuessHintsList(
                   hints: hints,
                   semanticTitle: semanticTitle,
+                  enterAfter: enterAfter,
                 ),
               ),
             ),
