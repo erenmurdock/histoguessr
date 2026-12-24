@@ -72,6 +72,7 @@ class ZoomablePhoto extends StatefulWidget {
     this.controlsAtLeft = false,
     this.controlsAtTop = false,
     this.mobile = false,
+    this.topRight,
   });
 
   static const double _step = 1.5;
@@ -101,6 +102,11 @@ class ZoomablePhoto extends StatefulWidget {
   /// and in the full-screen view); [caption] keeps the mobile result's
   /// 36 / 16 / 12 padding.
   final bool mobile;
+
+  /// Mobile only (A12.2): a widget in the top right corner (the "How to
+  /// play?" button). The full-screen button is then a white 48 px button in
+  /// the bottom right.
+  final Widget? topRight;
 
   @override
   State<ZoomablePhoto> createState() => _ZoomablePhotoState();
@@ -180,6 +186,36 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
         ],
       ],
     );
+    if (widget.mobile && widget.topRight != null) {
+      return PhotoFrame(
+        bleed: true,
+        expand: true,
+        slotInset: AppSpacing.s14,
+        topLeft: widget.topLeft,
+        topRight: widget.topRight,
+        bottomRight: AppIconButton(
+          key: const ValueKey('photo-fullscreen'),
+          icon: LucideIcons.maximize,
+          semanticLabel: l.fullscreen,
+          onPressed: _openFullscreen,
+          variant: AppIconButtonVariant.surface,
+          size: AppIconButtonSize.large48,
+        ),
+        child: InteractiveViewer(
+          key: _viewerKey,
+          transformationController: _transform,
+          onInteractionEnd: (_) => _settle(),
+          minScale: ZoomablePhoto.minScale,
+          maxScale: ZoomablePhoto.maxScale,
+          child: PhotoImage(
+            image: widget.image,
+            labels: l,
+            semanticLabel: widget.semanticLabel,
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    }
     if (widget.mobile) {
       return PhotoFrame(
         bleed: true,
@@ -203,7 +239,7 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
           onInteractionEnd: (_) => _settle(),
           minScale: ZoomablePhoto.minScale,
           maxScale: ZoomablePhoto.maxScale,
-          child: _PhotoImage(
+          child: PhotoImage(
             image: widget.image,
             labels: l,
             semanticLabel: widget.semanticLabel,
@@ -228,7 +264,7 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
         onInteractionEnd: (_) => _settle(),
         minScale: ZoomablePhoto.minScale,
         maxScale: ZoomablePhoto.maxScale,
-        child: _PhotoImage(
+        child: PhotoImage(
           image: widget.image,
           labels: l,
           semanticLabel: widget.semanticLabel,
@@ -239,24 +275,30 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
   }
 }
 
-class _PhotoImage extends StatelessWidget {
-  const _PhotoImage({
+/// The photo with its loading skeleton and error text (shared by
+/// [ZoomablePhoto] and the guess screen's photo stage, A12.2).
+class PhotoImage extends StatelessWidget {
+  const PhotoImage({
+    super.key,
     required this.image,
     required this.labels,
     required this.fit,
     this.semanticLabel,
+    this.alignment = Alignment.center,
   });
 
   final ImageProvider image;
   final ZoomablePhotoLabels labels;
   final BoxFit fit;
   final String? semanticLabel;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
     return Image(
       image: image,
       fit: fit,
+      alignment: alignment,
       width: double.infinity,
       height: double.infinity,
       semanticLabel: semanticLabel,
@@ -337,7 +379,7 @@ class _FullscreenPhotoState extends State<_FullscreenPhoto> {
             onInteractionEnd: (_) => _settle(),
             minScale: ZoomablePhoto.minScale,
             maxScale: ZoomablePhoto.maxScale,
-            child: _PhotoImage(
+            child: PhotoImage(
               image: image,
               labels: labels,
               semanticLabel: semanticLabel,

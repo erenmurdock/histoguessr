@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'caption_layout.dart';
 import 'geo_point.dart';
 import 'map_overlay.dart';
 import 'nearest_place.dart';
@@ -24,7 +25,34 @@ class GuessMapConfig {
     required this.onTap,
     this.initialBounds,
     this.ringStyle,
+    this.fitPadding,
+    this.captionReserve,
   });
+
+  /// Result view (A12.2): parts of the map the pin captions and the distance
+  /// pill keep clear of (map buttons, attribution); once the camera stops the
+  /// map moves the captions with [placeResultCaptions]. Null = captions stay
+  /// above their pins.
+  final MapReservedAreas? captionReserve;
+
+  /// Room kept free around what the camera fits (result view: the pin
+  /// captions and the map buttons, A12.2); null = 48 px on every side. The
+  /// map never lets one side take more than [maxFitPaddingShare] of it.
+  final EdgeInsets? fitPadding;
+
+  static const double maxFitPaddingShare = 0.35;
+
+  /// [fitPadding] limited to what a map of [size] can give.
+  static EdgeInsets clampFitPadding(EdgeInsets padding, Size size) {
+    double side(double v, double extent) =>
+        v.clamp(0.0, extent * maxFitPaddingShare).toDouble();
+    return EdgeInsets.fromLTRB(
+      side(padding.left, size.width),
+      side(padding.top, size.height),
+      side(padding.right, size.width),
+      side(padding.bottom, size.height),
+    );
+  }
 
   /// Region box to open on; null = world view.
   final MapBounds? initialBounds;

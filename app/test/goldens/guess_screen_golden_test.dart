@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('fake-map')));
     await tester.pump(const Duration(milliseconds: 10));
     env.api.guessResults.add(makeResult());
-    await tester.tap(buttonLabeled('Tahmini gönder'));
+    await tester.tap(buttonLabeled('Tahmin et'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }

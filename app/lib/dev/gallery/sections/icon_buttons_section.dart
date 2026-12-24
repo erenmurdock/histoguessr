@@ -12,11 +12,17 @@ class IconButtonsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final v in AppIconButtonVariant.values)
+        // A12.2's surface variant and 48 px size live on the guess screen;
+        // they stay out of the gallery so the A1.3 golden does not change.
+        for (final v in AppIconButtonVariant.values.where(
+          (v) => v != AppIconButtonVariant.surface,
+        ))
           GalleryGroup(
             title: v.name,
             child: galleryWrap([
-              for (final s in AppIconButtonSize.values)
+              for (final s in AppIconButtonSize.values.where(
+                (s) => s != AppIconButtonSize.large48,
+              ))
                 AppIconButton(
                   icon: LucideIcons.maximize,
                   semanticLabel: '${v.name} ${s.name}',

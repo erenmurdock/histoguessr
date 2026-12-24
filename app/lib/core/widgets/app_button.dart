@@ -7,10 +7,37 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'interactive_surface.dart';
 
-enum AppButtonVariant { primary, secondary, ghost, tonal, text, dangerText }
+/// [dock]: raised navy button on the dock (A12.2). [surface]: white button
+/// over a photo or on the dock (A12.2).
+enum AppButtonVariant {
+  primary,
+  secondary,
+  ghost,
+  tonal,
+  text,
+  dangerText,
+  dock,
+  surface,
+}
 
 /// [cta]: the admin panel's page action (A8.1b): 48 px, radius 12, 15/700.
-enum AppButtonSize { small, medium, large, xlarge, cta }
+/// [hero]: the guess screen's main action on the dock (A12.2): 72 px, 32.
+/// [heroPhone]: the same on the phone: 62 px, 32.
+/// [heroAside]: the hint button next to it: 72 px, 18/700 Barlow.
+/// [step]: dock year steps (A12.2): 44 px, 17/700 Barlow.
+/// [stepPhone]: phone year steps: 48 px, 18/700 Barlow.
+enum AppButtonSize {
+  small,
+  medium,
+  large,
+  xlarge,
+  cta,
+  hero,
+  heroPhone,
+  heroAside,
+  step,
+  stepPhone,
+}
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -27,7 +54,12 @@ class AppButton extends StatelessWidget {
     this.leadingIconColor,
     this.focusNode,
     this.dense = false,
+    this.height,
   });
+
+  /// Overrides the size's height (the desktop guess panel's action row
+  /// follows the window height, A12.2).
+  final double? height;
 
   final String label;
 
@@ -52,20 +84,25 @@ class AppButton extends StatelessWidget {
   /// 40 px high instead of the size's height (short desktop windows, A5.4).
   final bool dense;
 
-  double get _height => dense
+  double get _height => height != null
+      ? height!
+      : dense
       ? AppSizes.buttonHeight40
       : switch (size) {
-          AppButtonSize.small => AppSizes.buttonHeight44,
-          AppButtonSize.medium || AppButtonSize.cta => AppSizes.buttonHeight48,
+          AppButtonSize.small || AppButtonSize.step => AppSizes.buttonHeight44,
+          AppButtonSize.medium ||
+          AppButtonSize.cta ||
+          AppButtonSize.stepPhone => AppSizes.buttonHeight48,
+          AppButtonSize.hero ||
+          AppButtonSize.heroAside => AppSizes.dockActionHeight,
+          AppButtonSize.heroPhone => AppSizes.phoneActionHeight,
           AppButtonSize.large => AppSizes.buttonHeight52,
           AppButtonSize.xlarge => AppSizes.buttonHeight56,
         };
 
   double get _radius => switch (size) {
-    AppButtonSize.small || AppButtonSize.medium => AppRadius.button,
-    AppButtonSize.large ||
-    AppButtonSize.xlarge ||
-    AppButtonSize.cta => AppRadius.button,
+    AppButtonSize.step || AppButtonSize.stepPhone => AppRadius.small,
+    _ => AppRadius.button,
   };
 
   double get _horizontalPadding => switch (size) {
@@ -73,6 +110,9 @@ class AppButton extends StatelessWidget {
     AppButtonSize.medium || AppButtonSize.cta => AppSpacing.s20,
     AppButtonSize.large => AppSpacing.s24,
     AppButtonSize.xlarge => 26,
+    AppButtonSize.hero || AppButtonSize.heroPhone => AppSpacing.s12,
+    AppButtonSize.heroAside => AppSpacing.s12,
+    AppButtonSize.step || AppButtonSize.stepPhone => AppSpacing.s8,
   };
 
   TextStyle get _textStyle => switch (size) {
@@ -81,7 +121,28 @@ class AppButton extends StatelessWidget {
     AppButtonSize.large => AppTextStyles.button,
     AppButtonSize.xlarge => AppTextStyles.button.copyWith(fontSize: 22),
     AppButtonSize.cta => AppTextStyles.button.copyWith(fontSize: 19),
+    AppButtonSize.hero || AppButtonSize.heroPhone => AppTextStyles.heroButton,
+    AppButtonSize.heroAside => AppTextStyles.dockHint,
+    AppButtonSize.step => AppTextStyles.dockStep,
+    AppButtonSize.stepPhone => AppTextStyles.dockStep.copyWith(fontSize: 18),
   };
+
+  double get _iconSize => switch (size) {
+    AppButtonSize.hero ||
+    AppButtonSize.heroPhone ||
+    AppButtonSize.heroAside => AppSizes.dockIcon,
+    _ => AppSizes.icon18,
+  };
+
+  /// The guess-screen action buttons (A12.2: yellow "Tahmin et", white hint
+  /// button): disabled they are navy raised with light-blue text instead of
+  /// a faded fill (on the navy / film ground a 40 % fill looked muddy).
+  bool get _ownDisabledLook =>
+      (variant == AppButtonVariant.primary ||
+          variant == AppButtonVariant.surface) &&
+      (size == AppButtonSize.hero ||
+          size == AppButtonSize.heroPhone ||
+          size == AppButtonSize.heroAside);
 
   @override
   Widget build(BuildContext context) {
@@ -90,8 +151,11 @@ class AppButton extends StatelessWidget {
       focusNode: focusNode,
       onTap: onPressed,
       radius: _radius,
+      dimWhenDisabled: !_ownDisabledLook,
       builder: (context, hovered) {
-        final (bg, fg, border) = _colors(hovered);
+        final (bg, fg, border) = _ownDisabledLook && onPressed == null
+            ? (AppColors.dockRaised, AppColors.roundDone, null)
+            : _colors(hovered);
         final iconColor = fg;
         return Container(
           height: _height,
@@ -111,19 +175,22 @@ class AppButton extends StatelessWidget {
               if (leadingIcon != null) ...[
                 Icon(
                   leadingIcon,
-                  size: AppSizes.icon18,
+                  size: _iconSize,
                   color: leadingIconColor ?? iconColor,
                 ),
-                const SizedBox(width: AppSpacing.s8),
+                // An empty label = an icon-only button (its name is the
+                // semantic label).
+                if (label.isNotEmpty) const SizedBox(width: AppSpacing.s8),
               ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _textStyle.copyWith(color: fg),
+              if (label.isNotEmpty)
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _textStyle.copyWith(color: fg),
+                  ),
                 ),
-              ),
               if (suffixLabel != null) ...[
                 const SizedBox(width: AppSpacing.s8),
                 Text(
@@ -175,6 +242,16 @@ class AppButton extends StatelessWidget {
         null,
       ),
       AppButtonVariant.dangerText => (null, AppColors.danger, null),
+      AppButtonVariant.dock => (
+        AppColors.dockRaised,
+        AppColors.onDock,
+        hovered ? AppColors.onDockMuted : null,
+      ),
+      AppButtonVariant.surface => (
+        hovered ? AppColors.surfaceRaised : AppColors.surface,
+        AppColors.textPrimary,
+        null,
+      ),
     };
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../map/caption_layout.dart';
 import '../map/coordinate_format.dart';
 import '../map/geo_point.dart';
 import '../map/guess_map.dart';
@@ -71,8 +72,12 @@ GuessMapConfig buildWhereMapConfig({
   required String? regionId,
   required String languageCode,
   required ValueChanged<GeoPoint> onChanged,
+  EdgeInsets? fitPadding,
+  MapReservedAreas? captionReserve,
 }) {
   return GuessMapConfig(
+    fitPadding: fitPadding,
+    captionReserve: captionReserve,
     initialBounds: boundsForRegion(regionId),
     overlay: buildMapOverlay(selected: selected, result: result),
     tapEnabled: result == null,

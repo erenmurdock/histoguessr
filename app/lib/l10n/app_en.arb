@@ -116,7 +116,7 @@
       }
     }
   },
-  "guessSubmit": "Submit guess",
+  "guessSubmit": "Guess",
   "guessSubmitting": "Submitting…",
   "guessResultTimedOut": "Time is up",
   "guessResultTimedOutBody": "No guess was recorded for this round; 0 points.",
@@ -124,7 +124,7 @@
   "guessLoading": "Loading round",
   "guessRetry": "Try again",
   "guessConfigErrorTitle": "The app is not configured",
-  "guessCorrectAnswer": "CORRECT ANSWER",
+  "guessCorrectAnswer": "Correct answer",
   "guessRoundCompleted": "Round {current} / {total} complete",
   "@guessRoundCompleted": {
     "placeholders": {
@@ -153,6 +153,7 @@
     }
   },
   "guessResultThisRound": "This round",
+  "guessPointsThisRound": "points this round",
   "guessResultOutOf": "/ 10,000 points",
   "guessResultHintPenaltyLine": "Hint penalty −{penalty}",
   "@guessResultHintPenaltyLine": {
@@ -184,6 +185,18 @@
       }
     }
   },
+  "guessYearsOffShort": "{count, plural, =1{1 year off} other{{count} years off}}",
+  "@guessYearsOffShort": {
+    "description": "Next to the 'Zaman' title on the desktop result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHitShort": "Spot on",
+  "guessInRangeShort": "In range",
+  "guessNoGuessShort": "No guess",
   "guessExactHit": "Spot on!",
   "guessInRange": "You are within the correct range.",
   "guessRecentTolerance": "For recent periods the tolerance is narrower.",
@@ -1022,7 +1035,7 @@
   },
   "guessHintsSheetClose": "Close hints",
   "guessMobileTimeLabel": "Time",
-  "guessMobilePlaceLabel": "Location",
+  "guessMobilePlaceLabel": "Place",
   "guessMobileYearsOff": "{count, plural, =1{1 year off} other{{count} years off}}",
   "@guessMobileYearsOff": {
     "placeholders": {
@@ -1485,17 +1498,29 @@
   "tourStepOf": "Step {current}/{total}",
   "@tourStepOf": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "tourStepSemantic": "Step {current}/{total}: {title}. {body}",
   "@tourStepSemantic": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"},
-      "body": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
     }
   },
   "tourNext": "Next",
@@ -1568,5 +1593,50 @@
   },
   "adminDeleteNone": "No draft could be deleted.",
   "adminDeleteBusy": "Deleting…",
-  "adminFormDelete": "Delete permanently"
+  "adminFormDelete": "Delete permanently",
+  "guessFitAll": "Show all",
+  "guessFitFill": "Fill screen",
+  "guessHintsPanelTitle": "Hints",
+  "guessHintsCollapse": "Collapse hints",
+  "guessHintsExpand": "Expand hints",
+  "guessMapShrink": "Shrink map",
+  "guessRoundBoxesSemantic": "Round {current} of {total}",
+  "@guessRoundBoxesSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreShort": "Score",
+  "guessScoreSemantic": "Total score {score}",
+  "@guessScoreSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessHintAction": "Reveal a hint, {points} points",
+  "@guessHintAction": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "guessYearFlapSemantic": "Chosen year {year}",
+  "@guessYearFlapSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMapHintClick": "Click the map to drop your pin",
+  "guessMapHintTap": "Tap the map to drop your pin",
+  "guessResultHintPenaltyShort": "Hint −{penalty}"
 }

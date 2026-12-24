@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get guessSubmit => 'Submit guess';
+  String get guessSubmit => 'Guess';
 
   @override
   String get guessSubmitting => 'Submitting…';
@@ -282,7 +282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessConfigErrorTitle => 'The app is not configured';
 
   @override
-  String get guessCorrectAnswer => 'CORRECT ANSWER';
+  String get guessCorrectAnswer => 'Correct answer';
 
   @override
   String guessRoundCompleted(int current, int total) {
@@ -301,6 +301,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessResultThisRound => 'This round';
+
+  @override
+  String get guessPointsThisRound => 'points this round';
 
   @override
   String get guessResultOutOf => '/ 10,000 points';
@@ -343,6 +346,26 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String guessYearsOffShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years off',
+      one: '1 year off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessExactHitShort => 'Spot on';
+
+  @override
+  String get guessInRangeShort => 'In range';
+
+  @override
+  String get guessNoGuessShort => 'No guess';
 
   @override
   String get guessExactHit => 'Spot on!';
@@ -1848,7 +1871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessMobileTimeLabel => 'Time';
 
   @override
-  String get guessMobilePlaceLabel => 'Location';
+  String get guessMobilePlaceLabel => 'Place';
 
   @override
   String guessMobileYearsOff(int count) {
@@ -2895,4 +2918,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFormDelete => 'Delete permanently';
+
+  @override
+  String get guessFitAll => 'Show all';
+
+  @override
+  String get guessFitFill => 'Fill screen';
+
+  @override
+  String get guessHintsPanelTitle => 'Hints';
+
+  @override
+  String get guessHintsCollapse => 'Collapse hints';
+
+  @override
+  String get guessHintsExpand => 'Expand hints';
+
+  @override
+  String get guessMapShrink => 'Shrink map';
+
+  @override
+  String guessRoundBoxesSemantic(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String get guessScoreShort => 'Score';
+
+  @override
+  String guessScoreSemantic(String score) {
+    return 'Total score $score';
+  }
+
+  @override
+  String guessHintAction(int points) {
+    return 'Reveal a hint, $points points';
+  }
+
+  @override
+  String guessYearFlapSemantic(String year) {
+    return 'Chosen year $year';
+  }
+
+  @override
+  String get guessMapHintClick => 'Click the map to drop your pin';
+
+  @override
+  String get guessMapHintTap => 'Tap the map to drop your pin';
+
+  @override
+  String guessResultHintPenaltyShort(String penalty) {
+    return 'Hint −$penalty';
+  }
 }

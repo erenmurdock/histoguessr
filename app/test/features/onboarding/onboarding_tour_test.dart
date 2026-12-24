@@ -342,7 +342,17 @@ void main() {
       await frames(tester);
       expect(card(), findsOneWidget);
       expect(env.ticker.running, isTrue);
-      expect(find.text('00:30'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const ValueKey('time-chip')),
+                matching: find.byType(Text),
+              ),
+            )
+            .data,
+        '0:30',
+      );
 
       // The server's clock runs on: time is up, the controller submits.
       env.api.guessResults.add(makeResult(timedOut: true));
@@ -365,8 +375,8 @@ void main() {
         warnIfMissed: false,
       );
       await frames(tester);
-      // No pin dropped: "Tahmini gönder" stays disabled.
-      expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
+      // No pin dropped: "Tahmin et" stays disabled.
+      expect(isEnabled(tester, 'Tahmin et'), isFalse);
     });
   });
 
@@ -386,21 +396,59 @@ void main() {
       }
     });
 
-    testWidgets('mobile: map step is in the middle (map tab is hidden)', (
-      tester,
-    ) async {
-      queueRound();
-      await env.pump(tester, size: const Size(390, 844));
-      await frames(tester);
-      await tester.tap(next()); // step 2: map
-      await frames(tester);
-      expect(find.text('Adım 2/4'), findsOneWidget);
-      final cardBox = tester.getRect(card());
-      final center = Offset(390 / 2, 844 / 2);
-      expect((cardBox.center - center).distance, lessThan(2));
-      // No tab switch behind the tour.
-      expect(tester.takeException(), isNull);
-    });
+    for (final size in const [
+      Size(1440, 900),
+      Size(1024, 768),
+      Size(900, 500),
+    ]) {
+      testWidgets('desktop ${size.width.toInt()}x${size.height.toInt()}: '
+          'the card never covers the step target', (tester) async {
+        queueRound();
+        await env.pump(tester, size: size);
+        await frames(tester);
+        const targets = [
+          ValueKey('where-card'),
+          ValueKey('year-card'),
+          ValueKey('dock-submit'),
+        ];
+        for (final key in targets) {
+          await tester.tap(next());
+          await frames(tester);
+          final cardBox = tester.getRect(card());
+          final target = tester.getRect(find.byKey(key));
+          expect(
+            cardBox.overlaps(target),
+            isFalse,
+            reason: '$key at $size: $cardBox vs $target',
+          );
+          expect(cardBox.left, greaterThanOrEqualTo(0));
+          expect(cardBox.bottom, lessThanOrEqualTo(size.height));
+        }
+      });
+    }
+
+    for (final size in const [Size(390, 844), Size(360, 640)]) {
+      testWidgets('phone ${size.width.toInt()}x${size.height.toInt()}: step 2 '
+          'spotlights the "Nerede?" tab', (tester) async {
+        queueRound();
+        await env.pump(tester, size: size);
+        await frames(tester);
+        await tester.tap(next()); // step 2: map
+        await frames(tester);
+        expect(find.text('Adım 2/4'), findsOneWidget);
+        final cardBox = tester.getRect(card());
+        final tab = tester.getRect(find.byKey(const ValueKey('phone-tab-1')));
+        expect(cardBox.overlaps(tab), isFalse);
+        expect(
+          (cardBox.center - size.center(Offset.zero)).distance,
+          greaterThan(2),
+          reason: 'not the centred (no target) card',
+        );
+        // No tab switch behind the tour.
+        expect(find.byKey(const ValueKey('phone-year-flaps')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('mobile: year step spotlights the year card (tab is open)', (
       tester,
@@ -449,7 +497,28 @@ void main() {
       expect(o.dy, 600 - 16 - 150);
     });
 
-    test('big target = centred, never outside the margins', () {
+    test('beside the target when neither below nor above fits (A12.2)', () {
+      const wide = Size(1440, 900);
+      const right = Rect.fromLTWH(100, 100, 400, 700);
+      final o = tourCardOffset(viewport: wide, card: card, target: right);
+      expect(o.dx, 500 + 16);
+      final c = Offset(o.dx, o.dy) & card;
+      expect(c.overlaps(right), isFalse);
+      const left = Rect.fromLTWH(1000, 100, 400, 700);
+      final p = tourCardOffset(viewport: wide, card: card, target: left);
+      expect((p & card).overlaps(left), isFalse);
+      expect(p.dx, 1000 - 16 - 300);
+    });
+
+    test('full-width photo: card centred just above its bottom edge', () {
+      const wide = Size(1440, 900);
+      const photo = Rect.fromLTWH(0, 0, 1440, 728);
+      final o = tourCardOffset(viewport: wide, card: card, target: photo);
+      expect(o.dx, (1440 - 300) / 2);
+      expect(o.dy + 150, 728 - 16);
+    });
+
+    test('big target = never outside the margins', () {
       final o = tourCardOffset(
         viewport: view,
         card: card,

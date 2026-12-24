@@ -11,4 +11,10 @@ abstract final class AppOpacity {
   /// Fill of the acceptance-radius ring in the admin location editor
   /// (A8.3c-2a).
   static const double adminRingFill = 0.2;
+
+  /// Split line across the small (dark) flip leaves (A12.2).
+  static const double flapSplitOnDark = 0.22;
+
+  /// Darkening over the blurred photo copy beside a contained photo (A12.2).
+  static const double photoBackdropScrim = 0.55;
 }

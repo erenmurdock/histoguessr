@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
-import 'package:histoguessr/core/widgets/round_result_cards.dart';
+import 'package:histoguessr/core/widgets/timeline_bar.dart';
 import 'package:histoguessr/core/year/timeline_layout.dart';
 
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;

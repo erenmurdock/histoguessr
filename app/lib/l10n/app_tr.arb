@@ -130,7 +130,7 @@
       }
     }
   },
-  "guessSubmit": "Tahmini gönder",
+  "guessSubmit": "Tahmin et",
   "guessSubmitting": "Gönderiliyor…",
   "guessResultTimedOut": "Süre doldu",
   "guessResultTimedOutBody": "Bu tur için tahmin kaydedilmedi; 0 puan.",
@@ -138,7 +138,7 @@
   "guessLoading": "Tur yükleniyor",
   "guessRetry": "Tekrar dene",
   "guessConfigErrorTitle": "Uygulama yapılandırması eksik",
-  "guessCorrectAnswer": "DOĞRU CEVAP",
+  "guessCorrectAnswer": "Doğru cevap",
   "guessRoundCompleted": "Tur {current} / {total} tamamlandı",
   "@guessRoundCompleted": {
     "placeholders": {
@@ -167,6 +167,7 @@
     }
   },
   "guessResultThisRound": "Bu tur",
+  "guessPointsThisRound": "puan bu tur",
   "guessResultOutOf": "/ 10.000 puan",
   "guessResultHintPenaltyLine": "İpucu cezası −{penalty}",
   "@guessResultHintPenaltyLine": {
@@ -198,6 +199,18 @@
       }
     }
   },
+  "guessYearsOffShort": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
+  "@guessYearsOffShort": {
+    "description": "Next to the 'Zaman' title on the desktop result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHitShort": "Tam isabet",
+  "guessInRangeShort": "Aralıkta",
+  "guessNoGuessShort": "Tahmin yok",
   "guessExactHit": "Tam isabet!",
   "guessInRange": "Doğru aralıktasın.",
   "guessRecentTolerance": "Yakın dönemlerde tolerans daha dar tutulur.",
@@ -1036,7 +1049,7 @@
   },
   "guessHintsSheetClose": "İpuçlarını kapat",
   "guessMobileTimeLabel": "Zaman",
-  "guessMobilePlaceLabel": "Konum",
+  "guessMobilePlaceLabel": "Yer",
   "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
   "@guessMobileYearsOff": {
     "placeholders": {
@@ -1499,17 +1512,29 @@
   "tourStepOf": "Adım {current}/{total}",
   "@tourStepOf": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "tourStepSemantic": "Adım {current}/{total}: {title}. {body}",
   "@tourStepSemantic": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"},
-      "body": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
     }
   },
   "tourNext": "İleri",
@@ -1582,5 +1607,57 @@
   },
   "adminDeleteNone": "Hiçbir taslak silinemedi.",
   "adminDeleteBusy": "Siliniyor…",
-  "adminFormDelete": "Kalıcı olarak sil"
+  "adminFormDelete": "Kalıcı olarak sil",
+  "guessFitAll": "Tamamını gör",
+  "guessFitFill": "Ekranı kapla",
+  "guessHintsPanelTitle": "İpuçları",
+  "guessHintsCollapse": "İpuçlarını daralt",
+  "guessHintsExpand": "İpuçlarını aç",
+  "guessMapShrink": "Haritayı küçült",
+  "guessRoundBoxesSemantic": "Tur {current} / {total}",
+  "@guessRoundBoxesSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreShort": "Puan",
+  "guessScoreSemantic": "Toplam puan {score}",
+  "@guessScoreSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessHintAction": "İpucu aç, {points} puan",
+  "@guessHintAction": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "guessYearFlapSemantic": "Seçilen yıl {year}",
+  "@guessYearFlapSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMapHintClick": "Haritaya tıkla, iğneni bırak",
+  "guessMapHintTap": "Haritaya dokun, iğneni bırak",
+  "guessResultHintPenaltyShort": "İpucu −{penalty}",
+  "@guessResultHintPenaltyShort": {
+    "placeholders": {
+      "penalty": {
+        "type": "String"
+      }
+    }
+  }
 }

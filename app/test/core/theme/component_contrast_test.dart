@@ -5,25 +5,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/widgets/answer_card.dart';
+import 'package:histoguessr/core/widgets/guess_side_panel.dart';
+import 'package:histoguessr/core/widgets/story_card.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:histoguessr/core/widgets/admin_check_cell.dart';
 import 'package:histoguessr/core/widgets/admin_form_field.dart';
 import 'package:histoguessr/core/widgets/admin_sidebar.dart';
 import 'package:histoguessr/core/widgets/admin_tag_chip.dart';
-import 'package:histoguessr/core/widgets/answer_caption.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/app_icon_button.dart';
 import 'package:histoguessr/core/widgets/auth_provider_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/core/widgets/avatar_picker.dart';
 import 'package:histoguessr/core/widgets/daily_slot_row.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/image_kind_badge.dart';
 import 'package:histoguessr/core/widgets/info_pill.dart';
-import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
-import 'package:histoguessr/core/widgets/mobile_tab_switch.dart';
 import 'package:histoguessr/core/widgets/nav_link.dart';
-import 'package:histoguessr/core/widgets/photo_frame.dart';
+import 'package:histoguessr/core/widgets/phone_action_row.dart';
+import 'package:histoguessr/core/widgets/phone_tabs.dart';
+import 'package:histoguessr/core/widgets/phone_top_bar.dart';
 import 'package:histoguessr/core/widgets/pool_badge.dart';
+import 'package:histoguessr/core/widgets/round_boxes.dart';
 import 'package:histoguessr/core/widgets/segmented_control.dart';
 import 'package:histoguessr/core/widgets/segmented_tabs.dart';
 import 'package:histoguessr/core/widgets/select_chip.dart';
@@ -238,20 +242,115 @@ void main() {
         );
       });
     }
+  });
 
-    testWidgets('MobileActionBar (primary + hint count badge)', (tester) async {
+  group('A12.2 guess screen pieces', () {
+    for (final size in FlapSize.values) {
+      final onDock = size != FlapSize.small && size != FlapSize.phoneSmall;
+      testWidgets('FlapNumber ${size.name}', (tester) async {
+        await _check(
+          tester,
+          'FlapNumber.${size.name}',
+          _subject(
+            ColoredBox(
+              color: onDock ? AppColors.dock : AppColors.surface,
+              child: SizedBox(
+                width: 380,
+                child: FlapNumber(
+                  text: onDock ? '1909' : '6.404',
+                  minSlots: onDock ? 4 : 5,
+                  size: size,
+                  separatorColor: onDock
+                      ? AppColors.onDock
+                      : AppColors.textPrimary,
+                  semanticLabel: 'x',
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final phone in [false, true]) {
+      testWidgets('RoundBoxes phone=$phone', (tester) async {
+        await _check(
+          tester,
+          'RoundBoxes',
+          _subject(
+            ColoredBox(
+              color: AppColors.surface,
+              child: RoundBoxes(
+                current: 3,
+                total: 5,
+                semanticLabel: 'Tur 3 / 5',
+                phone: phone,
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final selected in [0, 1]) {
+      testWidgets('PhoneTabs selected=$selected', (tester) async {
+        await _check(
+          tester,
+          'PhoneTabs',
+          _subject(
+            ColoredBox(
+              color: AppColors.dock,
+              child: SizedBox(
+                width: 358,
+                child: PhoneTabs(
+                  labels: const ['Ne zaman?', 'Nerede?'],
+                  selected: selected,
+                  onChanged: (_) {},
+                  semanticLabel: 'Sekmeler',
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    testWidgets('PhoneTopBar (rounds, score, time)', (tester) async {
       await _check(
         tester,
-        'MobileActionBar',
+        'PhoneTopBar',
         _subject(
-          SizedBox(
+          const SizedBox(
             width: 390,
-            child: MobileActionBar(
-              primaryLabel: 'Tahmini gönder',
-              onPrimary: () {},
-              hintsLabel: 'İpuçları',
-              onHints: () {},
-              hintCount: 2,
+            child: PhoneTopBar(
+              round: 2,
+              roundCount: 5,
+              roundsSemantic: 'Tur 2 / 5',
+              scoreText: '6.404',
+              scoreSemantic: 'Toplam puan 6.404',
+              timeText: '0:48',
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('PhoneActionRow (hint + badge, main button)', (tester) async {
+      await _check(
+        tester,
+        'PhoneActionRow',
+        _subject(
+          ColoredBox(
+            color: AppColors.dock,
+            child: SizedBox(
+              width: 390,
+              child: PhoneActionRow(
+                primaryLabel: 'Tahmin et',
+                onPrimary: () {},
+                asideLabel: 'İpuçları',
+                onAside: () {},
+                asideCount: 2,
+              ),
             ),
           ),
         ),
@@ -305,26 +404,6 @@ void main() {
             value: 1,
             onChanged: (_) {},
             semanticLabel: 'Mod',
-          ),
-        ),
-      );
-    });
-    testWidgets('MobileTabSwitch', (tester) async {
-      await _check(
-        tester,
-        'MobileTabSwitch',
-        _subject(
-          SizedBox(
-            width: 390,
-            child: MobileTabSwitch(
-              tabs: const [
-                MobileTabSpec(label: 'Ne zaman?', value: 'MS 1900'),
-                MobileTabSpec(label: 'Nerede?', value: 'İğne bırak'),
-              ],
-              selected: 0,
-              onChanged: (_) {},
-              semanticLabel: 'Sekmeler',
-            ),
           ),
         ),
       );
@@ -508,41 +587,193 @@ void main() {
     }
   });
 
-  group('on the dark photo (film) with its caption fade', () {
-    Widget caption(AppButtonVariant v) => _subject(
-      SizedBox(
-        width: 900,
-        child: ColoredBox(
-          color: AppColors.film,
-          child: PhotoFrame(
-            caption: AnswerCaption(
-              eyebrow: 'DOĞRU CEVAP',
-              title: 'Galata Köprüsü',
-              yearText: 'MS 1905',
-              sourceLine: 'Kaynak: Ara Güler · CC BY-SA 4.0',
-              trailing: AppButton(
+  group('A12.2 side cards and the answer card', () {
+    testWidgets('AnswerCard (eyebrow, title, source, story, hints)', (
+      tester,
+    ) async {
+      await _check(
+        tester,
+        'AnswerCard',
+        _subject(
+          SizedBox(
+            width: 460,
+            child: ColoredBox(
+              color: AppColors.film,
+              child: AnswerCard(
+                eyebrow: 'Doğru cevap',
+                title: 'Galata Köprüsü · MS 1905',
+                sourceLine: 'Kaynak: Ara Güler · CC BY-SA 4.0',
+                story: 'Köprü 1845 yılında ahşap olarak kuruldu.',
+                storyLabels: const StoryLabels(
+                  title: 'Hikâye',
+                  readMore: 'Devamını oku',
+                  source: 'Kaynak',
+                  close: 'Kapat',
+                  newTab: 'yeni sekmede açılır',
+                ),
+                hintsLabel: 'İpuçları',
+                onHints: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('GuessStatusCard (rounds, score, time)', (tester) async {
+      await _check(
+        tester,
+        'GuessStatusCard',
+        _subject(
+          SizedBox(
+            width: 400,
+            child: ColoredBox(
+              color: AppColors.film,
+              child: GuessStatusCard(
+                round: 2,
+                roundCount: 5,
+                scoreText: '14.559',
+                timeText: '0:48',
+                height: 64,
+                horizontalPadding: 16,
+                labels: const GuessStatusLabels(
+                  rounds: 'Tur 2 / 5',
+                  scoreCaption: 'Puan',
+                  scoreSemantic: 'Puan 14.559',
+                  timeSemantic: 'Kalan süre 0:48',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('DockScoreBar + RoundScorePanel on the navy card', (
+      tester,
+    ) async {
+      await _check(
+        tester,
+        'RoundScorePanel',
+        _subject(
+          SizedBox(
+            width: 400,
+            child: GuessSideCard(
+              dark: true,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  const RoundScorePanel(
+                    scoreText: '7.590',
+                    semanticLabel: 'Bu tur 7.590',
+                    outOf: '/ 10.000 puan',
+                    penaltyText: 'İpucu −500',
+                    flapHeight: 84,
+                  ),
+                  const SizedBox(height: 12),
+                  const DockScoreBar(
+                    label: 'Zaman',
+                    valueText: '3.573',
+                    value: 3573,
+                    semanticLabel: 'Zaman puanı',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('disabled "Tahmin et" (dockRaised + roundDone)', (
+      tester,
+    ) async {
+      await _check(
+        tester,
+        'disabled hero',
+        _subject(
+          const SizedBox(
+            width: 300,
+            child: ColoredBox(
+              color: AppColors.background,
+              child: AppButton(
+                label: 'Tahmin et',
+                size: AppButtonSize.hero,
+                onPressed: null,
+              ),
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('disabled hint buttons look like disabled "Tahmin et"', (
+      tester,
+    ) async {
+      for (final size in [AppButtonSize.heroAside, AppButtonSize.heroPhone]) {
+        await _check(
+          tester,
+          'disabled hint $size',
+          _subject(
+            SizedBox(
+              width: 300,
+              child: ColoredBox(
+                color: AppColors.background,
+                child: AppButton(
+                  label: 'İpucu −500',
+                  variant: AppButtonVariant.surface,
+                  size: size,
+                  onPressed: null,
+                ),
+              ),
+            ),
+          ),
+        );
+        final fill = tester
+            .widgetList<Container>(
+              find.descendant(
+                of: find.byType(AppButton),
+                matching: find.byType(Container),
+              ),
+            )
+            .map((c) => (c.decoration as BoxDecoration?)?.color)
+            .whereType<Color>();
+        expect(fill, contains(AppColors.dockRaised));
+        final text = tester.widget<Text>(find.text('İpucu −500'));
+        expect(text.style?.color, AppColors.roundDone);
+        // Not dimmed with opacity.
+        expect(
+          find.ancestor(
+            of: find.text('İpucu −500'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Opacity && w.opacity < 1,
+            ),
+          ),
+          findsNothing,
+        );
+      }
+    });
+
+    testWidgets('an unfilled (secondary) button on the film is caught', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        _subject(
+          SizedBox(
+            width: 300,
+            child: ColoredBox(
+              color: AppColors.film,
+              child: AppButton(
                 label: 'Hikâye',
                 size: AppButtonSize.small,
-                variant: v,
-                leadingIcon: LucideIcons.bookOpen,
+                variant: AppButtonVariant.secondary,
                 onPressed: () {},
               ),
             ),
           ),
         ),
-      ),
-    );
-
-    testWidgets('answer caption + tonal "Story" button (as in the app)', (
-      tester,
-    ) async {
-      await _check(tester, 'AnswerCaption', caption(AppButtonVariant.tonal));
-    });
-
-    testWidgets('an unfilled (secondary) button there is caught', (
-      tester,
-    ) async {
-      await pumpApp(tester, caption(AppButtonVariant.secondary));
+      );
       expect(
         () => _expectReadable(
           tester,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:histoguessr/core/map/geo_point.dart';
 import 'package:histoguessr/core/map/guess_map.dart';
+import 'package:histoguessr/core/map/map_overlay.dart';
 import 'package:histoguessr/core/map/nearest_place.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -45,6 +46,16 @@ class FakeMapProbe implements GuessMapDelegate {
 
   @override
   void resetCamera() => cameraResets++;
+
+  /// The controller of the live fake map (null when none is attached).
+  GuessMapController? controller;
+
+  /// How many map instances were created (one platform view per instance).
+  int instances = 0;
+
+  /// Every distinct size the map was laid out at (a real map resizes its
+  /// canvas each time).
+  final List<Size> sizes = [];
 
   @override
   void zoomIn() => zoomIns++;
@@ -95,11 +106,16 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
   void initState() {
     super.initState();
     widget.controller.attach(widget.probe);
+    widget.probe.controller = widget.controller;
+    widget.probe.instances++;
   }
 
   @override
   void dispose() {
     widget.controller.detach(widget.probe);
+    if (identical(widget.probe.controller, widget.controller)) {
+      widget.probe.controller = null;
+    }
     super.dispose();
   }
 
@@ -107,6 +123,17 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
   Widget build(BuildContext context) {
     widget.probe.lastConfig = widget.config;
     final o = widget.config.overlay;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        final sizes = widget.probe.sizes;
+        if (sizes.isEmpty || sizes.last != size) sizes.add(size);
+        return _body(o);
+      },
+    );
+  }
+
+  Widget _body(GuessMapOverlay o) {
     return GestureDetector(
       key: const ValueKey('fake-map'),
       behavior: HitTestBehavior.opaque,

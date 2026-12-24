@@ -1,0 +1,768 @@
+part of '../guess_screen.dart';
+
+/// Desktop guess and round result (A12.2, `ekranlar/06_masaustu_yeni_duzen`):
+/// the film column (photo in a white frame between two rows of holes) on the
+/// left and the column of cards on the right. Guessing: status, "Ne zaman?",
+/// "Nerede?" with the map, hint + "Tahmin et". Result: status, round score,
+/// "Zaman", "Konum" with the map, "Sonraki tur". The page never scrolls.
+extension _DesktopGuess on _GuessScreenState {
+  Widget _desktopScreen(
+    BuildContext context,
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+  ) {
+    final inResult = s.phase == GuessPhase.result;
+    final m = DesktopGuessMetrics.of(
+      MediaQuery.sizeOf(context),
+      phase: inResult ? DesktopPhase.result : DesktopPhase.guessing,
+    );
+    final round = s.round!;
+    if (_hintsCollapsedRound != round.roundId) {
+      _hintsCollapsedRound = round.roundId;
+      _hintsCollapsed = false;
+      _resultHintsOpen = false;
+    }
+    final side = inResult
+        ? _desktopResultSide(l, lang, s, m)
+        : _desktopGuessSide(l, lang, s, m);
+    return Scaffold(
+      backgroundColor: AppColors.film,
+      // Esc shrinks the enlarged map wherever the focus is on the page
+      // (usually still on the enlarge button).
+      body: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: (node, event) {
+          if (_mapOpen &&
+              !_mapClosing &&
+              event is KeyDownEvent &&
+              event.logicalKey == LogicalKeyboardKey.escape) {
+            _closeMap();
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: Stack(
+          key: _pageKey,
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: m.filmWidth,
+              child: FilmFrame(
+                key: const ValueKey('film-frame'),
+                perforations: m.perforations,
+                childPadding: EdgeInsets.only(
+                  left: DesktopGuessMetrics.margin,
+                  top: m.perforations ? 0 : DesktopGuessMetrics.margin,
+                  bottom: m.perforations ? 0 : DesktopGuessMetrics.margin,
+                ),
+                child: _desktopPhoto(l, lang, s, m),
+              ),
+            ),
+            Positioned(
+              right: DesktopGuessMetrics.margin,
+              top: DesktopGuessMetrics.margin,
+              bottom: DesktopGuessMetrics.margin,
+              width: m.sideWidth,
+              child: side,
+            ),
+            if (_mapOpen)
+              Positioned.fill(
+                child: EnlargedMapFrame(
+                  from: _mapFromRect ?? m.enlargedMapRect,
+                  to: m.enlargedMapRect,
+                  closing: _mapClosing,
+                  onClosed: _finishCloseMap,
+                  onEscape: _closeMap,
+                  semanticLabel: l.whereExpandedPanelSemantic,
+                  child: _desktopMapBox(l, lang, s),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---- photo ---------------------------------------------------------------
+
+  Widget _desktopPhoto(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    DesktopGuessMetrics m,
+  ) {
+    final round = s.round!;
+    final urls = ref.watch(imageUrlBuilderProvider);
+    final real = round.image.kind != 'ai';
+    final inResult = s.phase == GuessPhase.result;
+    final result = inResult ? s.result : null;
+    const inset = AppSizes.photoOverlayInset;
+    final photoWidth = m.photoRect.width;
+    final placement = inResult
+        ? PhotoControlsPlacement.topRight
+        : (_mapOpen && !_mapClosing && m.photoControlsColumnWhenEnlarged
+              ? PhotoControlsPlacement.bottomLeftColumn
+              : PhotoControlsPlacement.bottomLeft);
+    final help = _helpButton(l, s, overPhoto: true);
+
+    // Left overlay column: logo, kind, hints panel (guessing) or the hints
+    // panel + answer card (result).
+    final overlayWidth = math.max(
+      0.0,
+      math.min(
+        inResult ? AppSizes.answerCardMaxWidth : AppSizes.hintsPanelMaxWidth,
+        photoWidth - 2 * inset,
+      ),
+    );
+    final hintLines = inResult
+        ? _resultHintLines(l, lang, s)
+        : _hintLines(l, lang, s);
+    final showHints = inResult
+        ? _resultHintsOpen && hintLines.isNotEmpty
+        : hintLines.isNotEmpty;
+    final overlay = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const PhotoOverlayBox(child: BrandLogo(size: 31)),
+        const SizedBox(height: AppSpacing.s8),
+        ImageKindBadge(
+          kind: real ? ImageKind.real : ImageKind.ai,
+          label: real ? l.guessKindReal : l.guessKindAi,
+        ),
+        if (showHints) ...[
+          const SizedBox(height: AppSpacing.s10),
+          Flexible(
+            child: HintsPanel(
+              hints: hintLines,
+              title: inResult
+                  ? l.guessMobileHintsButton
+                  : l.guessHintsPanelTitle,
+              semanticTitle: l.guessHintsTitle,
+              collapsed: inResult ? false : _hintsCollapsed,
+              onToggle: inResult
+                  ? () => _setResultHintsOpen(false)
+                  : _toggleHintsPanel,
+              collapseLabel: l.guessHintsCollapse,
+              expandLabel: l.guessHintsExpand,
+            ),
+          ),
+        ] else
+          const Spacer(),
+        if (inResult && result != null) ...[
+          const SizedBox(height: AppSpacing.s10),
+          _desktopAnswerCard(l, lang, s, result, compact: !m.perforations),
+        ] else if (!inResult)
+          // Room for the photo buttons under the panel.
+          const SizedBox(height: PhotoStage.controlsHeight + AppSpacing.s12),
+      ],
+    );
+
+    return Container(
+      key: const ValueKey('photo-frame'),
+      padding: const EdgeInsets.all(AppSizes.photoFrameBorder),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          AppRadius.card - AppSizes.photoFrameBorder,
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            KeyedSubtree(
+              key: _tourPhotoKey,
+              child: PhotoStage(
+                key: ValueKey('photo-${round.roundId}'),
+                image: ref.watch(guessImageProviderProvider)(
+                  round.image.urlFor(urls),
+                ),
+                imageSize: round.image.width > 0 && round.image.height > 0
+                    ? Size(
+                        round.image.width.toDouble(),
+                        round.image.height.toDouble(),
+                      )
+                    : null,
+                labels: PhotoStageLabels(
+                  photo: l.zoomablePhotoLabels,
+                  fitAll: l.guessFitAll,
+                  fill: l.guessFitFill,
+                ),
+                semanticLabel: inResult
+                    ? l.guessPhotoSemantic
+                    : '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
+                placement: placement,
+              ),
+            ),
+            Positioned(
+              left: inset,
+              top: inset,
+              bottom: inset,
+              width: overlayWidth,
+              child: overlay,
+            ),
+            if (help != null) Positioned(right: inset, top: inset, child: help),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _desktopAnswerCard(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    GuessResult result, {
+    required bool compact,
+  }) {
+    final a = result.answer;
+    final title = (lang == 'tr' ? a.resultTitleTr : a.resultTitleEn) ?? '';
+    final credit = [
+      if (a.author != null && a.author!.trim().isNotEmpty) a.author!.trim(),
+      if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
+    ].join(' · ');
+    final story = result.story;
+    return AnswerCard(
+      eyebrow: l.guessCorrectAnswer,
+      title: title.isEmpty
+          ? _answerYears(l, a)
+          : '$title · ${_answerYears(l, a)}',
+      sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
+      story: story?.textFor(lang),
+      storyLabels: l.storyLabels,
+      onOpenStorySource: storySourceOpener(ref, story),
+      storyLines: compact ? 1 : 2,
+      compact: compact,
+      hintsLabel: s.resultHints.isEmpty ? null : l.guessMobileHintsButton,
+      hintsOpen: _resultHintsOpen,
+      onHints: () => _setResultHintsOpen(!_resultHintsOpen),
+    );
+  }
+
+  List<HintLine> _resultHintLines(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+  ) => [
+    for (final hint in s.resultHints)
+      HintLine(
+        number: hint.position,
+        title: lang == 'tr' ? hint.titleTr : hint.titleEn,
+        body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
+        semanticLabel: l.guessHintSemantic(
+          hint.position,
+          lang == 'tr' ? hint.titleTr : hint.titleEn,
+          lang == 'tr' ? hint.bodyTr : hint.bodyEn,
+        ),
+      ),
+  ];
+
+  // ---- side column, guessing -----------------------------------------------
+
+  GuessStatusCard _desktopStatus(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    DesktopGuessMetrics m, {
+    required bool inResult,
+  }) {
+    final round = s.round!;
+    final total = s.game?.roundCount ?? 5;
+    final score = formatScore(s.game?.totalScore ?? 0, lang);
+    final remaining = inResult ? null : s.remaining;
+    return GuessStatusCard(
+      round: round.roundNumber,
+      roundCount: total,
+      scoreText: score,
+      timeText: remaining == null
+          ? null
+          : _GuessScreenState._minuteText(remaining),
+      height: m.tier.statusHeight,
+      horizontalPadding: m.tier.lightPadding,
+      labels: GuessStatusLabels(
+        rounds: l.guessRoundBoxesSemantic(round.roundNumber, total),
+        scoreCaption: l.guessScoreShort,
+        scoreSemantic: l.guessScoreSemantic(score),
+        timeSemantic: remaining == null
+            ? null
+            : l.guessTimeSemantic(
+                _GuessScreenState._seconds(remaining) ~/ 60,
+                _GuessScreenState._seconds(remaining) % 60,
+              ),
+      ),
+    );
+  }
+
+  Widget _desktopGuessSide(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    DesktopGuessMetrics m,
+  ) {
+    final t = m.tier;
+    final submitting = s.phase == GuessPhase.submitting;
+    final clock = ref.read(clockProvider);
+    final wl = l.whereLabels;
+    final pin = s.pin;
+    final gap = SizedBox(height: t.gap);
+    return Column(
+      key: const ValueKey('guess-side'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _desktopStatus(l, lang, s, m, inResult: false),
+        gap,
+        KeyedSubtree(
+          key: _tourYearKey,
+          child: GuessSideCard(
+            key: const ValueKey('year-card'),
+            dark: true,
+            padding: EdgeInsets.all(t.darkPadding),
+            child: YearPanel(
+              year: s.year,
+              maxYear: clock().year,
+              onChanged: _controller.setYear,
+              flapHeight: m.flapHeight,
+              gap: t.gap,
+              showTitle: t.titles,
+              showPoints: t.points,
+              labels: YearPanelLabels(
+                year: l.yearSliderLabels,
+                flapSemantic: l.guessYearFlapSemantic,
+                points: l.yearSliderMaxPoints,
+              ),
+            ),
+          ),
+        ),
+        gap,
+        Expanded(
+          child: KeyedSubtree(
+            key: _tourMapKey,
+            child: GuessSideCard(
+              key: const ValueKey('where-card'),
+              padding: EdgeInsets.all(t.lightPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  WhereHeader(
+                    title: wl.title,
+                    showTitle: t.titles,
+                    points: t.points ? l.whereMaxPoints : null,
+                    place: pin == null
+                        ? l.guessMapHintClick
+                        : (_place ?? formatCoordinate(pin, wl.coordinates)),
+                  ),
+                  SizedBox(height: m.innerGap),
+                  Expanded(child: _mapSlot(l, lang, s)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (s.actionError != null) ...[gap, _ErrorStrip(error: s.actionError!)],
+        gap,
+        SizedBox(
+          height: t.actionHeight,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (s.showHintButton) ...[
+                SizedBox(
+                  width: m.hintIconOnly
+                      ? AppSizes.desktopHintWidthIcon
+                      : AppSizes.desktopHintWidth,
+                  child: AppButton(
+                    key: const ValueKey('dock-hint'),
+                    label: m.hintIconOnly
+                        ? ''
+                        : '${l.guessHintButton} ${l.guessHintCost}',
+                    semanticLabel: l.guessHintAction(
+                      GameRules.hintPenaltyPoints,
+                    ),
+                    variant: AppButtonVariant.surface,
+                    size: AppButtonSize.heroAside,
+                    height: t.actionHeight,
+                    fullWidth: true,
+                    leadingIcon: m.hintIconOnly ? LucideIcons.lightbulb : null,
+                    onPressed: s.canRevealHint ? _controller.revealHint : null,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.s12),
+              ],
+              Expanded(
+                child: KeyedSubtree(
+                  key: _tourSubmitKey,
+                  child: AppButton(
+                    key: const ValueKey('dock-submit'),
+                    label: submitting ? l.guessSubmitting : l.guessSubmit,
+                    size: AppButtonSize.hero,
+                    height: t.actionHeight,
+                    fullWidth: true,
+                    onPressed: s.canSubmit ? () => _controller.submit() : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The map's place in the side column: the map itself, or a placeholder
+  /// while it is enlarged over the photo (one map instance).
+  Widget _mapSlot(AppLocalizations l, String lang, GuessState s) {
+    return KeyedSubtree(
+      key: _mapSlotKey,
+      child: _mapOpen
+          ? Container(
+              key: const ValueKey('map-slot-placeholder'),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceRaised,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+              ),
+              child: Text(
+                l.whereLabels.expandedPlaceholder ?? '',
+                style: AppTextStyles.sideMuted,
+                textAlign: TextAlign.center,
+              ),
+            )
+          : _desktopMapBox(l, lang, s),
+    );
+  }
+
+  Widget _desktopMapBox(AppLocalizations l, String lang, GuessState s) {
+    final wl = l.whereLabels;
+    final inResult = s.phase == GuessPhase.result;
+    final result = inResult ? s.result : null;
+    final pin = s.pin;
+    final String value;
+    if (result != null) {
+      final km = result.guess == null
+          ? null
+          : (result.score.distanceKm ??
+                haversineKm(result.guess!.point, result.answer.point));
+      value = km == null
+          ? l.guessNoGuess
+          : l.guessDistanceAway(formatScore(km.round(), lang));
+    } else if (pin == null) {
+      value = wl.noPin;
+    } else {
+      final coords = formatCoordinate(pin, wl.coordinates);
+      value = _place == null ? coords : '$_place, $coords';
+    }
+    final canEnlarge =
+        (s.phase == GuessPhase.playing || result != null) && !_mapClosing;
+    final enlarged = _mapOpen && !_mapClosing;
+    return WhereMapBox(
+      key: _mapKey,
+      config: result != null
+          ? _resultMapConfig(l, lang, s, result)
+          : buildWhereMapConfig(
+              selected: pin,
+              result: null,
+              regionId: s.meta?.regionId,
+              languageCode: lang,
+              onChanged: _controller.setPin,
+            ),
+      mapBuilder: ref.watch(guessMapBuilderProvider),
+      controller: _mapController,
+      semanticLabel: result != null
+          ? l.guessResultMapSemantic
+          : wl.mapSemanticLabel,
+      semanticValue: value,
+      semanticHint: wl.mapSemanticHint,
+      zoomInLabel: wl.zoomIn,
+      zoomOutLabel: wl.zoomOut,
+      interactive: result == null && s.phase == GuessPhase.playing,
+      onDropAtCenter: _controller.setPin,
+      focusRingInside: true,
+      borderRadius: AppRadius.input,
+      zoomButtonSize: AppIconButtonSize.medium44,
+      expandButton: canEnlarge
+          ? AppIconButton(
+              key: const ValueKey('map-enlarge'),
+              icon: enlarged ? LucideIcons.minimize2 : LucideIcons.maximize2,
+              semanticLabel: enlarged ? l.guessMapShrink : l.whereExpand,
+              size: AppIconButtonSize.medium44,
+              focusNode: _expandFocus,
+              onPressed: enlarged ? _closeMap : _openMap,
+            )
+          : null,
+    );
+  }
+
+  // ---- side column, result -------------------------------------------------
+
+  Widget _desktopResultSide(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    DesktopGuessMetrics m,
+  ) {
+    final t = m.tier;
+    final r = s.result;
+    final gap = SizedBox(height: t.gap);
+    final next = SizedBox(
+      height: t.actionHeight,
+      child: AppButton(
+        key: const ValueKey('next-round'),
+        label: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
+        onPressed: _controller.nextRound,
+        focusNode: _nextFocus,
+        size: AppButtonSize.hero,
+        height: t.actionHeight,
+        fullWidth: true,
+      ),
+    );
+    final error = s.actionError == null
+        ? null
+        : [gap, _ErrorStrip(error: s.actionError!)];
+
+    if (r == null) {
+      // Closed by time on the server, the answer never came (A5.3b).
+      return Column(
+        key: const ValueKey('result-side'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _desktopStatus(l, lang, s, m, inResult: true),
+          gap,
+          GuessSideCard(
+            key: const ValueKey('timed-out-card'),
+            dark: true,
+            padding: EdgeInsets.all(t.darkPadding),
+            child: RoundScorePanel(
+              scoreText: '0',
+              minSlots: 1,
+              semanticLabel: l.guessResultTimedOut,
+              outOf: l.guessResultOutOf,
+              flapHeight: m.flapHeight,
+            ),
+          ),
+          gap,
+          // Fills the column down to "Sonraki tur", content centred.
+          Expanded(
+            child: GuessSideCard(
+              key: const ValueKey('timed-out-message'),
+              padding: EdgeInsets.all(t.lightPadding),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        LucideIcons.clock,
+                        size: AppSizes.timedOutIcon,
+                        color: AppColors.accentText,
+                      ),
+                      const SizedBox(height: AppSpacing.s12),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.guessResultTimedOut,
+                          style: AppTextStyles.sideTitle,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.s6),
+                      Text(
+                        l.guessResultTimedOutBody,
+                        style: AppTextStyles.sideMuted,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          ...?error,
+          gap,
+          next,
+        ],
+      );
+    }
+
+    final sc = r.score;
+    final a = r.answer;
+    final guess = r.guess;
+    final verdict = YearVerdict.compute(
+      guessYear: guess?.year,
+      answerMin: a.yearMin,
+      answerMax: a.yearMax,
+    );
+    final verdictText = switch (verdict.kind) {
+      YearVerdictKind.exact => l.guessExactHit,
+      YearVerdictKind.inRange => l.guessInRange,
+      YearVerdictKind.off => l.guessYearsOff(verdict.years),
+      YearVerdictKind.none => l.guessNoGuess,
+    };
+    final verdictShort = switch (verdict.kind) {
+      YearVerdictKind.exact => l.guessExactHitShort,
+      YearVerdictKind.inRange => l.guessInRangeShort,
+      YearVerdictKind.off => l.guessYearsOffShort(verdict.years),
+      YearVerdictKind.none => l.guessNoGuessShort,
+    };
+    final fullYearSummary = verdict.recentPeriod
+        ? '$verdictText ${l.guessRecentTolerance}'
+        : verdictText;
+    final layout = TimelineLayout.compute(
+      guessYear: guess?.year,
+      answerMin: a.yearMin,
+      answerMax: a.yearMax,
+    );
+    final km = guess == null
+        ? null
+        : (sc.distanceKm ?? haversineKm(guess.point, a.point));
+    final kmText = km == null ? null : formatScore(km.round(), lang);
+    final summaryText = kmText == null
+        ? l.guessNoGuess
+        : l.guessDistanceAway(kmText);
+    final semantic = kmText == null
+        ? l.guessResultSemanticNoGuess(
+            formatScore(sc.roundScore, lang),
+            formatScore(sc.yearScore, lang),
+            formatScore(sc.locationScore, lang),
+          )
+        : l.guessResultSemanticFull(
+            formatScore(sc.roundScore, lang),
+            formatScore(sc.yearScore, lang),
+            formatScore(sc.locationScore, lang),
+            kmText,
+            fullYearSummary,
+          );
+    final penalty = sc.hintPenalty;
+    final small = t.smallTitles;
+
+    return Semantics(
+      key: const ValueKey('result-side'),
+      container: true,
+      explicitChildNodes: true,
+      label: semantic,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _desktopStatus(l, lang, s, m, inResult: true),
+          gap,
+          GuessSideCard(
+            key: const ValueKey('round-score-card'),
+            dark: true,
+            padding: EdgeInsets.all(t.darkPadding),
+            child: RoundScorePanel(
+              scoreText: formatScore(sc.roundScore, lang),
+              semanticLabel:
+                  '${l.guessResultThisRound} ${formatScore(sc.roundScore, lang)}',
+              outOf: l.guessResultOutOf,
+              flapHeight: m.flapHeight,
+              penaltyText: penalty > 0
+                  ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
+                  : null,
+            ),
+          ),
+          gap,
+          GuessSideCard(
+            key: const ValueKey('time-result-card'),
+            padding: EdgeInsets.all(t.lightPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ResultPartHeader(
+                  title: l.guessResultTimeTitle,
+                  valueText: l.guessResultPartOf(
+                    formatScore(sc.yearScore, lang),
+                  ),
+                  score: sc.yearScore,
+                  barSemanticLabel: l.guessResultTimeBarSemantic,
+                  small: small,
+                  note: verdictShort,
+                  noteKey: const ValueKey('year-verdict'),
+                ),
+                if (t.timeline) ...[
+                  const SizedBox(height: AppSpacing.s10),
+                  SizedBox(
+                    height: AppSizes.resultTimelineHeight,
+                    child: TimelineBar(
+                      key: const ValueKey('result-timeline'),
+                      layout: layout,
+                      texts: TimelineTexts(
+                        guessCaption: l.guessTimelineGuess,
+                        actualCaption: l.guessTimelineActual,
+                        guessYear: guess == null
+                            ? null
+                            : _yearText(l, guess.year),
+                        actualYear: _answerYears(l, a),
+                        axisStart: _yearText(l, layout.axisMin),
+                        axisEnd: _yearText(l, layout.axisMax),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          gap,
+          Expanded(
+            child: GuessSideCard(
+              key: const ValueKey('place-result-card'),
+              padding: EdgeInsets.all(t.lightPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ResultPartHeader(
+                    title: l.guessResultPlaceTitle,
+                    valueText: l.guessResultPartOf(
+                      formatScore(sc.locationScore, lang),
+                    ),
+                    score: sc.locationScore,
+                    barSemanticLabel: l.guessResultPlaceBarSemantic,
+                    small: small,
+                  ),
+                  const SizedBox(height: AppSpacing.s10),
+                  Expanded(
+                    child: Semantics(
+                      value: summaryText,
+                      child: _mapSlot(l, lang, s),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ...?error,
+          gap,
+          next,
+        ],
+      ),
+    );
+  }
+}
+
+/// Inline error of the last action, on a white strip in the side column
+/// (the film ground is too dark for the danger colour).
+class _ErrorStrip extends StatelessWidget {
+  const _ErrorStrip({required this.error});
+
+  final GameError error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('action-error-strip'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: _InlineError(error: error),
+    );
+  }
+}

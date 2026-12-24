@@ -1,31 +1,25 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:histoguessr/core/widgets/app_icon_button.dart';
-import 'package:histoguessr/core/widgets/where_card.dart';
-import 'package:histoguessr/core/widgets/zoomable_photo.dart';
+import 'package:histoguessr/features/guess/desktop/desktop_metrics.dart';
 
 import '../../helpers/fake_game_api.dart';
 import 'guess_test_app.dart';
 
-const _panel = ValueKey('map-panel');
-const _larger = ValueKey('map-panel-larger');
-const _smaller = ValueKey('map-panel-smaller');
-const _close = ValueKey('map-panel-close');
-
-Finder _iconButton(String label) => find.byWidgetPredicate(
-  (w) => w is AppIconButton && w.semanticLabel == label,
-  description: 'AppIconButton "$label"',
-);
-
-Finder get _expand => _iconButton('Haritayı büyüt');
+const _enlarged = ValueKey('enlarged-map');
+const _button = ValueKey('map-enlarge');
+const _placeholder = ValueKey('map-slot-placeholder');
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 4; i++) {
+  for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
+/// The enlarged map (A12.2): only the enlarge button opens it (no hover);
+/// it grows to the left over the photo, up to 65 % of the photo; a second
+/// press or Esc shrinks it back. One map instance all along.
 void main() {
   late GuessTestEnv env;
 
@@ -33,265 +27,123 @@ void main() {
 
   Future<void> openPlaying(
     WidgetTester tester, {
-    Size size = const Size(1440, 1000),
-    DateTime? deadline,
+    Size size = const Size(1440, 900),
   }) async {
-    env.api.startRounds.add(makeStart(makeRound(deadline: deadline)));
+    env.api.startRounds.add(makeStart(makeRound()));
     await env.pump(tester, size: size);
   }
 
-  Future<void> openPanel(WidgetTester tester) async {
-    await tester.tap(_expand);
+  testWidgets('hovering the map does not enlarge it', (tester) async {
+    await openPlaying(tester);
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await gesture.addPointer(location: Offset.zero);
+    addTearDown(gesture.removePointer);
+    await gesture.moveTo(
+      tester.getCenter(find.byKey(const ValueKey('fake-map'))),
+    );
     await _settle(tester);
+    expect(find.byKey(_enlarged), findsNothing);
+  });
+
+  for (final size in const [Size(1440, 900), Size(1024, 768), Size(900, 500)]) {
+    testWidgets('enlarge -> 65 % of the photo, second press shrinks, '
+        '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
+      await openPlaying(tester, size: size);
+      final small = tester.getSize(find.byKey(const ValueKey('fake-map')));
+      await tester.tap(find.byKey(_button));
+      await _settle(tester);
+      expect(find.byKey(_enlarged), findsOneWidget);
+      expect(find.byKey(_placeholder), findsOneWidget);
+      expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
+      final rect = DesktopGuessMetrics.of(size).enlargedMapRect;
+      final frame = tester.getRect(find.byKey(_enlarged));
+      expect(frame.left, closeTo(rect.left, 1));
+      expect(frame.width, closeTo(rect.width, 1));
+      expect(frame.height, closeTo(rect.height, 1));
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(_button));
+      await _settle(tester);
+      expect(find.byKey(_enlarged), findsNothing);
+      expect(find.byKey(_placeholder), findsNothing);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('fake-map'))),
+        small,
+        reason: 'the map is back in its slot',
+      );
+    });
   }
 
-  double photoWidth(WidgetTester tester) =>
-      tester.getSize(find.byType(ZoomablePhoto)).width;
-
-  double panelFraction(WidgetTester tester) =>
-      tester.getSize(find.byKey(_panel)).width / photoWidth(tester);
-
-  bool enabled(WidgetTester tester, Key key) =>
-      tester.widget<AppIconButton>(find.byKey(key)).onPressed != null;
-
-  testWidgets('opens at 65 %, anchored to the photo bottom right corner', (
+  testWidgets('Esc shrinks the map; the focus goes back to the button', (
     tester,
   ) async {
     await openPlaying(tester);
-    expect(find.byKey(_panel), findsNothing);
-    expect(find.text('Harita büyütüldü'), findsNothing);
-
-    await openPanel(tester);
-    expect(find.byKey(_panel), findsOneWidget);
-    expect(panelFraction(tester), closeTo(0.65, 0.005));
-    // Height has the same fraction of the photo height.
-    final photo = tester.getRect(find.byType(ZoomablePhoto));
-    final panel = tester.getRect(find.byKey(_panel));
-    expect(panel.height / photo.height, closeTo(0.65, 0.005));
-    expect(photo.right - panel.right, 12);
-    expect(photo.bottom - panel.bottom, 12);
-    // The photo's top left stays visible.
-    expect(panel.left, greaterThan(photo.left + 100));
-    // The card shows the placeholder, and there is ONE map instance.
-    expect(find.text('Harita büyütüldü'), findsOneWidget);
-    expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
-    expect(_expand, findsNothing); // the panel's map has no enlarge button
-  });
-
-  testWidgets('levels: larger / smaller, limits, remembered across reopen', (
-    tester,
-  ) async {
-    await openPlaying(tester);
-    await openPanel(tester);
-
-    await tester.tap(find.byKey(_larger));
+    await tester.tap(find.byKey(_button));
     await _settle(tester);
-    expect(panelFraction(tester), closeTo(0.85, 0.005));
-    expect(enabled(tester, _larger), isFalse);
-    expect(enabled(tester, _smaller), isTrue);
-
-    // Close and reopen: the level is remembered.
-    await tester.tap(find.byKey(_close));
-    await _settle(tester);
-    expect(find.byKey(_panel), findsNothing);
-    await openPanel(tester);
-    expect(panelFraction(tester), closeTo(0.85, 0.005));
-
-    await tester.tap(find.byKey(_smaller));
-    await tester.tap(find.byKey(_smaller));
-    await _settle(tester);
-    expect(panelFraction(tester), closeTo(0.5, 0.005));
-    expect(enabled(tester, _smaller), isFalse);
-    expect(enabled(tester, _larger), isTrue);
-  });
-
-  testWidgets('reduce motion: size changes without animation', (tester) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await openPlaying(tester);
-    await tester.tap(_expand);
-    await tester.pump();
-    await tester.tap(find.byKey(_larger));
-    await tester.pump();
-    expect(panelFraction(tester), closeTo(0.85, 0.005));
-  });
-
-  testWidgets('Esc closes; focus returns to "Enlarge map"', (tester) async {
-    await openPlaying(tester);
-    await openPanel(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _settle(tester);
-
-    expect(find.byKey(_panel), findsNothing);
-    final focus = FocusManager.instance.primaryFocus;
+    expect(find.byKey(_enlarged), findsNothing);
+    final focused = FocusManager.instance.primaryFocus?.context;
+    expect(focused, isNotNull);
+    var onButton = false;
+    focused!.visitAncestorElements((e) {
+      if (e.widget.key == _button) onButton = true;
+      return !onButton;
+    });
     expect(
-      focus?.context
-          ?.findAncestorWidgetOfExactType<AppIconButton>()
-          ?.semanticLabel,
-      'Haritayı büyüt',
+      onButton || focused.widget.key == _button,
+      isTrue,
+      reason: 'focus returns to the enlarge button',
     );
   });
 
-  testWidgets('the pin is one state: dropped in the panel, shown in the card', (
+  testWidgets('the map resizes only twice per open/close (fixed size while '
+      'the frame animates)', (tester) async {
+    await openPlaying(tester);
+    final sizes = <Size>{};
+    sizes.add(tester.getSize(find.byKey(const ValueKey('fake-map'))));
+    await tester.tap(find.byKey(_button));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      sizes.add(tester.getSize(find.byKey(const ValueKey('fake-map'))));
+    }
+    await tester.tap(find.byKey(_button));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+      sizes.add(tester.getSize(find.byKey(const ValueKey('fake-map'))));
+    }
+    expect(sizes, hasLength(2), reason: 'slot size and enlarged size only');
+  });
+
+  testWidgets('submit closes the enlarged map; the result map enlarges too', (
     tester,
   ) async {
     await openPlaying(tester);
-    await openPanel(tester);
     await tester.tap(find.byKey(const ValueKey('fake-map')));
     await _settle(tester);
-    expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
-
-    await tester.tap(find.byKey(_close));
-    await _settle(tester);
-    expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(WhereCard),
-        matching: find.byKey(const ValueKey('fake-guess')),
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('41.05'), findsWidgets);
-  });
-
-  testWidgets('the map State survives the move (single instance)', (
-    tester,
-  ) async {
-    await openPlaying(tester);
-    final fake = find.byWidgetPredicate(
-      (w) => w.runtimeType.toString() == 'FakeGuessMap',
-    );
-    final before = tester.state(fake);
-    await openPanel(tester);
-    expect(identical(tester.state(fake), before), isTrue);
-    await tester.tap(find.byKey(_close));
-    await _settle(tester);
-    expect(identical(tester.state(fake), before), isTrue);
-  });
-
-  testWidgets('year card, submit and clock stay usable while open', (
-    tester,
-  ) async {
-    await openPlaying(tester, deadline: t0.add(const Duration(seconds: 84)));
-    await openPanel(tester);
-    expect(find.text('01:24'), findsOneWidget);
-    expect(find.text('Ne zaman?'), findsOneWidget);
-    expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
-    await tester.tap(find.byKey(const ValueKey('fake-map')));
-    await _settle(tester);
-    expect(isEnabled(tester, 'Tahmini gönder'), isTrue);
-  });
-
-  testWidgets(
-    'submitting closes the panel; the result map has its own enlarge button',
-    (tester) async {
-      await openPlaying(tester);
-      await openPanel(tester);
-      await tester.tap(find.byKey(const ValueKey('fake-map')));
-      await _settle(tester);
-
-      env.api.guessResults.add(makeResult());
-      await tester.tap(buttonLabeled('Tahmini gönder'));
-      await _settle(tester);
-
-      expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-      expect(find.byKey(_panel), findsNothing);
-      expect(_expand, findsOneWidget); // A5.4: the result map can be enlarged
-    },
-  );
-
-  testWidgets('the countdown submitting automatically closes the panel', (
-    tester,
-  ) async {
-    await openPlaying(tester, deadline: t0.add(const Duration(seconds: 84)));
-    await openPanel(tester);
-    await tester.tap(find.byKey(const ValueKey('fake-map')));
-    await _settle(tester);
-    expect(find.byKey(_panel), findsOneWidget);
-
-    env.api.guessResults.add(makeResult());
-    env.clock.advance(const Duration(seconds: 90));
-    env.ticker.tick();
-    await _settle(tester);
-
-    expect(env.api.submits, hasLength(1));
-    expect(find.byKey(_panel), findsNothing);
-    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    expect(_expand, findsOneWidget);
-  });
-
-  testWidgets('result map: enlarge opens the panel with the same result '
-      'drawing; closing returns to the card', (tester) async {
-    await openPlaying(tester);
-    await tester.tap(find.byKey(const ValueKey('fake-map')));
+    await tester.tap(find.byKey(_button));
     await _settle(tester);
     env.api.guessResults.add(makeResult());
-    await tester.tap(buttonLabeled('Tahmini gönder'));
+    await tester.tap(buttonLabeled('Tahmin et'));
     await _settle(tester);
     await tester.pump(const Duration(seconds: 2));
+    expect(find.byKey(_enlarged), findsNothing);
 
-    await tester.tap(_expand);
+    await tester.tap(find.byKey(_button));
     await _settle(tester);
-    expect(find.byKey(_panel), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('result-map-placeholder')),
-      findsOneWidget,
-    );
+    expect(find.byKey(_enlarged), findsOneWidget);
     final overlay = env.probe.lastConfig!.overlay;
     expect(overlay.isResult, isTrue);
     expect(overlay.linePath, isNotNull);
-    expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
-
-    await tester.tap(find.byKey(_close));
-    await _settle(tester);
-    expect(find.byKey(_panel), findsNothing);
-    expect(find.byKey(const ValueKey('result-map-placeholder')), findsNothing);
+    expect(env.probe.lastConfig!.fitPadding, isNotNull);
     expect(find.byKey(const ValueKey('fake-map')), findsOneWidget);
   });
 
-  testWidgets('photo zoom buttons move to the bottom left while open', (
-    tester,
-  ) async {
-    await openPlaying(tester);
-    Finder photoButtons() => find.descendant(
-      of: find.byType(ZoomablePhoto),
-      matching: find.byType(AppIconButton),
-    );
-    final photo = tester.getRect(find.byType(ZoomablePhoto));
-    expect(
-      tester.getCenter(photoButtons().first).dx,
-      greaterThan(photo.center.dx),
-    );
-
-    await openPanel(tester);
-    for (final e in photoButtons().evaluate()) {
-      final c = tester.getCenter(find.byElementPredicate((x) => x == e));
-      expect(c.dx, lessThan(photo.left + 80));
-      expect(c.dy, greaterThan(photo.center.dy));
-    }
-  });
-
-  group('narrow layout (< 900): the mobile screen has no enlarged panel', () {
-    testWidgets('no "enlarge map" button (A9.1a: tabs instead)', (
-      tester,
-    ) async {
+  group('narrow layout (< 900): the phone screen has no enlarge button', () {
+    testWidgets('no "enlarge map" button (tabs instead)', (tester) async {
       await openPlaying(tester, size: const Size(800, 900));
-      expect(_expand, findsNothing);
-      expect(find.byKey(_panel), findsNothing);
-      expect(find.byKey(const ValueKey('fake-map')), findsNothing);
-    });
-  });
-
-  group('wide layout block', () {
-    testWidgets('1920x900: photo and sidebar are adjacent (24) and centred', (
-      tester,
-    ) async {
-      await openPlaying(tester, size: const Size(1920, 900));
-      final photo = tester.getRect(find.byType(ZoomablePhoto));
-      final card = tester.getRect(find.byType(WhereCard));
-      expect(card.left - photo.right, closeTo(24, 0.5));
-      expect(photo.left, closeTo(1920 - card.right, 1));
+      expect(find.byKey(_button), findsNothing);
+      expect(find.byKey(_enlarged), findsNothing);
     });
   });
 }

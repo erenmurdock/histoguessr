@@ -18,7 +18,11 @@ class TourHelpButton extends StatefulWidget {
     this.highlight = false,
     this.focusNode,
     this.compactHeight = false,
+    this.overPhoto = false,
   });
+
+  /// White 48 px button for the box over the guess photo (A12.2).
+  final bool overPhoto;
 
   final String label;
   final VoidCallback onPressed;
@@ -66,8 +70,12 @@ class _TourHelpButtonState extends State<TourHelpButton>
           icon: LucideIcons.circleHelp,
           semanticLabel: widget.label,
           onPressed: widget.onPressed,
-          variant: AppIconButtonVariant.outline,
-          size: AppIconButtonSize.small36,
+          variant: widget.overPhoto
+              ? AppIconButtonVariant.surface
+              : AppIconButtonVariant.outline,
+          size: widget.overPhoto
+              ? AppIconButtonSize.large48
+              : AppIconButtonSize.small36,
           focusNode: widget.focusNode,
         ),
         if (widget.highlight)

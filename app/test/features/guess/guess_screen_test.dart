@@ -5,7 +5,8 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/widgets/hint_card_tile.dart';
-import 'package:histoguessr/core/widgets/info_pill.dart';
+import 'package:histoguessr/core/widgets/app_button.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/where_map_box.dart';
 
 import '../../helpers/fake_game_api.dart';
@@ -27,38 +28,37 @@ void main() {
     await env.pump(tester, size: size);
   }
 
-  testWidgets(
-    'desktop: two columns, header, disabled submit, no summary line',
-    (tester) async {
-      await openPlaying(
-        tester,
-        game: makeGame(total: 6404),
-        round: makeRound(number: 2),
-      );
+  testWidgets('desktop (A12.2): film photo, side cards, disabled submit', (
+    tester,
+  ) async {
+    await openPlaying(
+      tester,
+      game: makeGame(total: 6404),
+      round: makeRound(number: 2),
+    );
 
-      expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
-      expect(find.text('Serbest oyun'), findsOneWidget);
-      expect(find.text('2 / 5'), findsOneWidget);
-      expect(find.text('6.404'), findsOneWidget); // thousands separator
-      expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
-      expect(find.text('Ne zaman?'), findsOneWidget);
-      expect(find.text('Nerede?'), findsOneWidget);
-      expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
-      // the "Seçimin: …" summary line was removed (A5.5)
-      expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
-      // untimed: no countdown pill
-      expect(find.byIcon(Icons.access_time), findsNothing);
-      expect(
-        find.byWidgetPredicate((w) => w is InfoPill && w.highlighted),
-        findsNothing,
-      );
-    },
-  );
+    expect(find.byKey(const ValueKey('film-frame')), findsOneWidget);
+    expect(find.byKey(const ValueKey('year-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('where-card')), findsOneWidget);
+    expect(flapText(tester, 'score-flaps'), '6.404'); // thousands separator
+    expect(flapText(tester, 'dock-year-flaps'), '1900');
+    expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
+    expect(find.text('Ne zaman?'), findsOneWidget);
+    expect(find.text('Nerede?'), findsOneWidget);
+    expect(isEnabled(tester, 'Tahmin et'), isFalse);
+    // the old header and the "Seçimin: …" line are gone
+    expect(find.text('Serbest oyun'), findsNothing);
+    expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
+    // untimed: no time
+    expect(find.byKey(const ValueKey('time-chip')), findsNothing);
+    // the map hint is written in full
+    expect(find.text('Haritaya tıkla, iğneni bırak'), findsOneWidget);
+  });
 
   testWidgets('narrow screen uses the mobile layout (A9.1a)', (tester) async {
     await openPlaying(tester, size: const Size(800, 1200));
     expect(find.byType(MobileGuessView), findsOneWidget);
-    expect(find.byKey(const ValueKey('guess-columns')), findsNothing);
+    expect(find.byKey(const ValueKey('film-frame')), findsNothing);
   });
 
   testWidgets('dropping a pin enables submit', (tester) async {
@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('fake-map')));
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(isEnabled(tester, 'Tahmini gönder'), isTrue);
+    expect(isEnabled(tester, 'Tahmin et'), isTrue);
   });
 
   testWidgets('submit shows the interim result, next round continues', (
@@ -77,18 +77,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
 
     env.api.guessResults.add(makeResult());
-    await tester.tap(buttonLabeled('Tahmini gönder'));
+    await tester.tap(buttonLabeled('Tahmin et'));
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    // The score counts up; at the end it shows the round score.
+    expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('round-score'))).data,
-      '7.000',
-    );
+    expect(flapText(tester, 'round-score-flaps'), '7.000');
     expect(
       find.textContaining('Galata Köprüsü', findRichText: true),
       findsWidgets,
@@ -105,7 +100,7 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
-    expect(find.text('2 / 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Tur 2 / 5'), findsOneWidget);
     expect(find.text('Ne zaman?'), findsOneWidget);
   });
 
@@ -126,7 +121,7 @@ void main() {
         game: makeGame(total: 27000, played: 5, status: 'completed'),
       ),
     );
-    await tester.tap(buttonLabeled('Tahmini gönder'));
+    await tester.tap(buttonLabeled('Tahmin et'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
@@ -148,12 +143,12 @@ void main() {
       tester,
     ) async {
       await openPlaying(tester);
-      expect(isEnabled(tester, 'İpucu'), isTrue);
+      expect(hintEnabled(tester), isTrue);
       for (var n = 1; n <= 3; n++) {
         env.api.reveals.add(
           HintReveal(roundId: 'round-1', hintsRevealed: n, hint: hintCard(n)),
         );
-        await tester.tap(buttonLabeled('İpucu'));
+        await tester.tap(find.byKey(const ValueKey('dock-hint')));
         for (var i = 0; i < 3; i++) {
           await tester.pump(const Duration(milliseconds: 10));
         }
@@ -161,7 +156,7 @@ void main() {
       }
       expect(find.text('Başlık 1'), findsOneWidget);
       expect(find.text('Gövde 3'), findsOneWidget);
-      expect(isEnabled(tester, 'İpucu'), isFalse);
+      expect(hintEnabled(tester), isFalse);
     });
 
     testWidgets('already revealed hints come back with the round', (
@@ -178,20 +173,28 @@ void main() {
         regionId: null,
       );
       await openPlaying(tester, round: makeRound(hintsAvailable: 0));
-      expect(buttonLabeled('İpucu'), findsNothing);
-      expect(find.textContaining('Günlük meydan okuma'), findsOneWidget);
+      expect(find.byKey(const ValueKey('dock-hint')), findsNothing);
+      expect(find.byKey(const ValueKey('hints-panel')), findsNothing);
     });
   });
 
-  testWidgets('timed round shows the countdown pill and semantics', (
-    tester,
-  ) async {
+  testWidgets('timed round shows the time flaps and semantics', (tester) async {
     final handle = tester.ensureSemantics();
     await openPlaying(
       tester,
       round: makeRound(deadline: t0.add(const Duration(seconds: 84))),
     );
-    expect(find.text('01:24'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(const ValueKey('time-chip')),
+              matching: find.byType(Text),
+            ),
+          )
+          .data,
+      '1:24',
+    );
     expect(
       find.bySemanticsLabel('Kalan süre 1 dakika 24 saniye'),
       findsOneWidget,
@@ -218,7 +221,7 @@ void main() {
   testWidgets('hint error shows inline and keeps the screen', (tester) async {
     await openPlaying(tester);
     env.api.reveals.add(const NetworkError());
-    await tester.tap(buttonLabeled('İpucu'));
+    await tester.tap(find.byKey(const ValueKey('dock-hint')));
     for (var i = 0; i < 3; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
@@ -229,8 +232,8 @@ void main() {
   testWidgets('English locale uses English texts', (tester) async {
     env = GuessTestEnv(locale: const Locale('en'));
     await openPlaying(tester);
-    expect(find.text('Free play'), findsOneWidget);
-    expect(find.text('Submit guess'), findsOneWidget);
+    expect(find.text('When?'), findsOneWidget);
+    expect(find.text('Guess'), findsOneWidget);
     expect(find.text('Real archive photo'), findsOneWidget);
   });
 
@@ -244,7 +247,7 @@ void main() {
         round: makeRound(id: 'round-5', number: 5, deadline: deadline),
         game: makeGame(total: 20000, played: 4),
       );
-      expect(find.text('01:24'), findsOneWidget);
+      expect(find.byKey(const ValueKey('time-chip')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('fake-map')));
       await tester.pump(const Duration(milliseconds: 10));
@@ -255,15 +258,15 @@ void main() {
           game: makeGame(total: 27000, played: 5, status: 'completed'),
         ),
       );
-      await tester.tap(buttonLabeled('Tahmini gönder'));
+      await tester.tap(buttonLabeled('Tahmin et'));
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
-      expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-      expect(find.text('01:24'), findsNothing);
+      expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
       expect(find.text('00:00'), findsNothing);
-      // distance with a thousands separator
-      expect(find.textContaining('321 km'), findsWidgets);
+      // the distance pill on the result map
+      expect(env.probe.lastConfig!.overlay.distanceLabel, contains('321 km'));
 
       await tester.tap(buttonLabeled('Sonuçları gör'));
       for (var i = 0; i < 4; i++) {
@@ -272,69 +275,60 @@ void main() {
       expect(find.text('Oyun bitti'), findsOneWidget);
       expect(find.byKey(const ValueKey('action-error')), findsNothing);
       expect(find.text('Bu oyun bitti.'), findsNothing);
-      expect(find.text('01:24'), findsNothing);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
     });
   });
 
-  group('fits the window without scrolling', () {
-    // 1440x800 no longer fits: the map box keeps its 200 px minimum height
-    // (A5.4), so there the page scrolls a little (accepted, see below).
-    for (final size in const [Size(1920, 900), Size(1440, 900)]) {
+  group('fits the window without scrolling (A12.2)', () {
+    setUpAll(loadGoldenFonts);
+
+    for (final size in const [
+      Size(900, 500),
+      Size(1024, 768),
+      Size(1366, 650),
+      Size(1440, 900),
+      Size(1920, 910),
+    ]) {
       for (final lang in ['tr', 'en']) {
         testWidgets('${size.width.toInt()}x${size.height.toInt()} ($lang)', (
           tester,
         ) async {
           env = GuessTestEnv(locale: Locale(lang));
-          await openPlaying(tester, size: size);
-
-          final scrollable = tester.state<ScrollableState>(
-            find.descendant(
-              of: find.byType(Scaffold),
-              matching: find.byType(Scrollable),
+          await openPlaying(
+            tester,
+            size: size,
+            round: makeRound(
+              deadline: t0.add(const Duration(seconds: 84)),
+              hints: [hintCard(1), hintCard(2)],
             ),
           );
-          expect(scrollable.position.maxScrollExtent, 0);
-
-          // photo keeps 3:2
-          final photo = tester.getSize(
-            find.byKey(const ValueKey('photo-round-1')),
-          );
-          expect(photo.width / photo.height, closeTo(1.5, 0.02));
-          // right column stays 380 wide
+          expect(tester.takeException(), isNull);
           expect(
-            tester.getSize(find.byKey(const ValueKey('guess-columns'))).width,
-            greaterThan(0),
+            find.byType(Scrollable).evaluate().where(_pageScrolls),
+            isEmpty,
+          );
+          // "Tahmin et" at the bottom of the side column, fully visible
+          final submit = tester.getRect(
+            find.byKey(const ValueKey('dock-submit')),
+          );
+          expect(submit.bottom, closeTo(size.height - 18, 0.5));
+          // the map keeps at least 120 px, above the action row
+          final map = tester.getRect(find.byKey(const ValueKey('fake-map')));
+          expect(map.height, greaterThanOrEqualTo(120));
+          expect(map.bottom, lessThanOrEqualTo(submit.top));
+          expect(find.byType(WhereMapBox), findsOneWidget);
+          // the photo frame and the side column fill the window height
+          final frame = tester.getRect(
+            find.byKey(const ValueKey('photo-frame')),
+          );
+          expect(frame.bottom, lessThanOrEqualTo(size.height));
+          expect(
+            find.byKey(const ValueKey('film-perforations')),
+            size.height >= 600 ? findsWidgets : findsNothing,
           );
         });
       }
     }
-
-    // A5.5: the hints area under the buttons takes 120 px, so a low window
-    // steps down earlier (1440x800 is the tiny level: the 160 px map floor).
-    for (final e in const [
-      (Size(1440, 800), 160.0),
-      (Size(1920, 900), 200.0),
-    ]) {
-      final size = e.$1;
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}: map box is '
-          'never squashed below ${e.$2.toInt()} px', (tester) async {
-        await openPlaying(tester, size: size);
-        final box = tester.getSize(find.byType(WhereMapBox));
-        expect(box.height, greaterThanOrEqualTo(e.$2));
-        expect(tester.takeException(), isNull);
-      });
-    }
-
-    testWidgets('a very short window may scroll (accepted)', (tester) async {
-      await openPlaying(tester, size: const Size(1440, 500));
-      final scrollable = tester.state<ScrollableState>(
-        find.descendant(
-          of: find.byType(Scaffold),
-          matching: find.byType(Scrollable),
-        ),
-      );
-      expect(scrollable.position.maxScrollExtent, greaterThan(0));
-    });
   });
 
   group('after a manual submit the clock is irrelevant (real ticker)', () {
@@ -351,7 +345,17 @@ void main() {
           ),
         );
         await env.pump(tester);
-        expect(find.text('01:30'), findsOneWidget);
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(const ValueKey('time-chip')),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          '1:30',
+        );
 
         // Player drops a pin and submits by hand, 10 s in.
         env.clock.advance(const Duration(seconds: 10));
@@ -369,19 +373,13 @@ void main() {
             ),
           ),
         );
-        await tester.tap(buttonLabeled('Tahmini gönder'));
+        await tester.tap(buttonLabeled('Tahmin et'));
         for (var i = 0; i < 4; i++) {
           env.clock.advance(const Duration(milliseconds: 10));
           await tester.pump(const Duration(milliseconds: 10));
         }
-        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-        expect(
-          find
-              .byType(InfoPill)
-              .evaluate()
-              .where((e) => (e.widget as InfoPill).highlighted),
-          isEmpty,
-        );
+        expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
+        expect(find.byKey(const ValueKey('time-chip')), findsNothing);
 
         final callsAfterResult = env.api.calls.length;
 
@@ -396,7 +394,7 @@ void main() {
         expect(find.byKey(const ValueKey('action-error')), findsNothing);
         expect(find.text('Bu oyun bitti.'), findsNothing);
         expect(find.text('00:00'), findsNothing);
-        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+        expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
 
         // Moving on never shows the game_finished error either.
         if (last) {
@@ -441,19 +439,19 @@ void main() {
           );
           // Flutter reports a RenderFlex overflow as a test exception.
           expect(tester.takeException(), isNull);
-          expect(find.text('01:24'), findsOneWidget);
+          expect(find.text('1:24'), findsOneWidget);
 
           await tester.tap(find.text('Nerede?'));
           await tester.pump(const Duration(milliseconds: 10));
           await tester.tap(find.byKey(const ValueKey('fake-map')));
           await tester.pump(const Duration(milliseconds: 10));
           env.api.guessResults.add(makeResult());
-          await tester.tap(find.text('Tahmini gönder'));
+          await tester.tap(find.text('Tahmin et'));
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 10));
           }
           expect(
-            find.byKey(const ValueKey('mobile-round-score')),
+            find.byKey(const ValueKey('round-score-flaps')),
             findsOneWidget,
           );
           expect(tester.takeException(), isNull);
@@ -461,4 +459,31 @@ void main() {
       }
     }
   });
+}
+
+String flapText(WidgetTester tester, String key) =>
+    tester.widget<FlapNumber>(find.byKey(ValueKey(key))).text;
+
+bool hintEnabled(WidgetTester tester) =>
+    tester
+        .widget<AppButton>(find.byKey(const ValueKey('dock-hint')))
+        .onPressed !=
+    null;
+
+/// A scrollable that scrolls the whole page (vertical, bigger than 0 extent
+/// and not inside the hints panel or the map).
+bool _pageScrolls(Element e) {
+  final state = (e as StatefulElement).state as ScrollableState;
+  final p = state.position;
+  if (p.axis != Axis.vertical || p.maxScrollExtent == 0) return false;
+  var inside = false;
+  e.visitAncestorElements((a) {
+    final k = a.widget.key;
+    if (k == const ValueKey('hints-panel')) {
+      inside = true;
+      return false;
+    }
+    return true;
+  });
+  return !inside;
 }

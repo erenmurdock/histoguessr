@@ -39,20 +39,10 @@ abstract final class AppSizes {
   /// [guessStackBreakpoint] = portrait phone / small tablet; a window lower
   /// than [mobileLandscapeMaxHeight] (any width) = phone held sideways.
   static const double mobileLandscapeMaxHeight = 500;
-  static const double mobileHeaderHeight = 56;
   static const double mobileContentMaxWidth = 560;
   static const double mobileSidePadding = 16;
-  static const double mobileTabMinHeight = 52;
   static const double mobileTouchTarget = 44;
-  static const double mobileSubmitHeight = 54;
-  static const double mobilePhotoMaxHeight = 250;
   static const double mobilePhotoMinHeight = 150;
-
-  /// Share of the window height the photo may take (390x844 -> ~250 px).
-  static const double mobilePhotoHeightShare = 0.296;
-  static const double mobileResultPhotoHeight = 190;
-  static const double mobileResultPhotoShare = 0.225;
-  static const double mobileResultMapMinHeight = 150;
 
   /// Top padding of the answer caption on the mobile result photo.
   static const double mobilePhotoCaptionTop = 36;
@@ -77,23 +67,13 @@ abstract final class AppSizes {
   /// Setup card width (one card, centred).
   static const double profileSetupCardWidth = 560;
 
-  /// Enlarged map panel (A5.3c): fractions of the photo area (width and
-  /// height), the level used first, the gap to the photo corner, the size
-  /// change animation and the shadow.
-  static const List<double> guessMapPanelFractions = [0.5, 0.65, 0.85];
-  static const int guessMapPanelDefaultLevel = 1;
-  static const double guessMapPanelInset = 12;
-  static const Duration guessMapPanelAnimation = Duration(milliseconds: 200);
-
   /// Smallest height of the "Where?" card's map box (A5.4 fix): the box is
-  /// never squashed below this; a map narrower than
-  /// [mapCompactAttributionWidth] shows the short attribution.
+  /// never squashed below this.
   static const double whereMapMinHeight = 200;
 
   /// Card map height on very short windows (A5.4 density tiny); the enlarge
   /// panel gives the real working area.
   static const double whereMapTinyHeight = 160;
-  static const double mapCompactAttributionWidth = 320;
 
   /// Login screen (A7.1a): card width, text field height, backdrop blur.
   static const double loginCardMaxWidth = 440;
@@ -102,14 +82,7 @@ abstract final class AppSizes {
   /// Story of a closed round (A11.2): width of the "Read more" dialog.
   static const double storyDialogMaxWidth = 560;
 
-  /// Narrowest photo the round result accepts for the story card under it
-  /// (A11.2): when the card would push the photo below this width, the story
-  /// opens from the "Story" button in the answer caption instead.
-  static const double storyCardMinPhotoWidth = 560;
-
   /// Round result screen (A5.4).
-  static const double resultMapAspectRatio = 11 / 6;
-  static const double resultBarHeight = 8;
   static const double timelineHeight = 54;
   static const double timelineMarker = 12;
   static const double timelineLineThickness = 2;
@@ -190,4 +163,217 @@ abstract final class AppSizes {
 
   /// Diameter of the "How to play?" button's attention dot.
   static const double tourHelpDot = 10;
+
+  // ---- guess screen (A12.2) -------------------------------------------------
+
+  /// Desktop guess screen (A12.2, `ekranlar/06_masaustu_yeni_duzen.png`):
+  /// window margin, gap between the photo column and the side column, side
+  /// column width = window x [desktopSideShare] within min / max.
+  static const double desktopMargin = 18;
+  static const double desktopColumnGap = 16;
+  static const double desktopSideShare = 0.27;
+  static const double desktopSideMin = 330;
+  static const double desktopSideMax = 430;
+
+  /// Side column rhythm by height tier (normal / reduced / tiny): gap between
+  /// cards, navy card padding, white card padding, status card height,
+  /// action row height.
+  static const double desktopCardGap = 12;
+  static const double desktopCardGapReduced = 8;
+  static const double desktopCardGapTiny = 6;
+  static const double desktopDarkPadding = 20;
+  static const double desktopDarkPaddingReduced = 14;
+  static const double desktopDarkPaddingTiny = 10;
+  static const double desktopLightPadding = 16;
+  static const double desktopLightPaddingReduced = 12;
+  static const double desktopLightPaddingTiny = 8;
+  static const double desktopStatusHeight = 64;
+  static const double desktopStatusHeightReduced = 56;
+  static const double desktopStatusHeightTiny = 48;
+  static const double desktopActionHeight = 80;
+  static const double desktopActionHeightReduced = 64;
+  static const double desktopActionHeightSmall = 56;
+  static const double desktopActionHeightTiny = 52;
+
+  /// Year (guess) and round score (result) flap caps by tier, and the
+  /// tallest leaf for its width (h / w).
+  static const double desktopYearFlapMax = 120;
+  static const double desktopYearFlapReduced = 84;
+  static const double desktopYearFlapSmall = 60;
+  static const double desktopYearFlapTiny = 44;
+
+  /// Desktop result: the map keeps at least this height; below it the
+  /// timeline goes first.
+  static const double desktopResultMapMin = 140;
+  static const double desktopScoreFlapMax = 96;
+  static const double desktopScoreFlapReduced = 72;
+  static const double desktopScoreFlapSmall = 56;
+  static const double desktopScoreFlapTiny = 44;
+  static const double flapPanelMaxAspect = 1.45;
+
+  /// Round score board on the desktop result: a leaf is at most this many
+  /// times as wide as it is tall (a lone "0" does not stretch).
+  static const double flapPanelLeafMaxWidth = 0.8;
+
+  /// Header row of a side card, the place line under it, the "Ne zaman?"
+  /// era column and its gap to the flaps.
+  static const double desktopCardTitleRow = 30;
+  static const double desktopPlaceLine = 20;
+  static const double desktopEraWidth = 40;
+
+  /// Smallest map in the side column; the hint button next to "Tahmin et".
+  static const double desktopHintWidth = 140;
+  static const double desktopHintWidthIcon = 64;
+
+  /// Side column narrower than this: the hint button shows its icon only.
+  static const double desktopHintIconBelow = 380;
+
+  /// Result: score bars, timeline height, answer card width on the photo.
+  static const double resultBarHeight = 10;
+  static const double resultTimelineHeight = 54;
+  static const double answerCardMaxWidth = 460;
+
+  /// Result map: room kept at the bottom for the two-line attribution when
+  /// the camera fits the pins and their captions.
+  static const double mapAttributionReserve = 34;
+
+  /// Phone round result (A12.2, `PastPinTelefonSonuc`): photo share of the
+  /// window (390 x 844 -> 196), how far the answer card hangs below the
+  /// photo, round score leaves, the map's smallest height (below it the
+  /// middle part scrolls) and the card padding.
+  static const double phoneResultPhotoShare = 0.232;
+  static const double phoneResultPhotoMin = 140;
+  static const double phoneAnswerOverlap = 12;
+  static const double phoneResultFlap = 70;
+  static const double phoneResultFlapCompact = 52;
+  static const double phoneResultMapMin = 170;
+  static const double phoneResultCardPadding = 14;
+
+  /// Landscape phone result: the one-row score card's padding, its leaf
+  /// height and the least map height (map shown whole, no scrolling).
+  static const double phoneResultCardPaddingCompact = 10;
+  static const double phoneResultFlapLandscape = 40;
+  static const double phoneResultMapMinLandscape = 110;
+
+  /// Phone result score card: the least width the "puan bu tur" caption
+  /// keeps beside the flaps.
+  static const double phoneScoreCaptionMin = 84;
+
+  static const double phoneResultLeafAspect = 50 / 70;
+
+  /// Window height below which the film holes go (their room goes to the
+  /// photo).
+  static const double filmPerforationsMinHeight = 600;
+
+  /// Film holes: size, gap between holes, margin above and below a row.
+  static const double filmHoleWidth = 16;
+  static const double filmHoleHeight = 12;
+
+  /// Film perforation pitch: from the start of one hole to the start of
+  /// the next (hole 16 + space 18).
+  static const double filmHolePitch = 34;
+  static const double filmRowInset = 18;
+
+  /// White frame of the photo and the inset of what sits on it (logo, kind,
+  /// help, photo buttons, hints panel, answer card).
+  static const double photoFrameBorder = 4;
+  static const double photoOverlayInset = 20;
+
+  /// Blur of the photo copy behind a contained (portrait) photo.
+  static const double photoBackdropBlur = 28;
+
+  /// Enlarged map: share of the photo area (width and height).
+  static const double mapEnlargedShare = 0.65;
+  static const Duration mapEnlargeDuration = Duration(milliseconds: 220);
+
+  /// Navy bottom bar of the desktop guess screen and its short-window height.
+  static const double dockHeightCompact = 132;
+
+  /// White boxes over the photo (logo, rounds, score, help).
+  static const double overlayBoxHeight = 52;
+
+  /// Round boxes (desktop / phone).
+  static const double roundBoxWidth = 42;
+  static const double roundBoxHeight = 32;
+  static const double roundBoxPhoneWidth = 25;
+  static const double roundBoxPhoneHeight = 28;
+
+  /// Flip board leaves: large (dock year), compact (short or narrow window),
+  /// phone (equal columns), small (score and time over the photo) and phone
+  /// small (phone top row). Widths of the separator slots ('.' and ':').
+  static const double flapPanelHeight = 120;
+  static const double flapPhoneHeight = 114;
+  static const double flapPhoneCompactHeight = 84;
+  static const double flapPhoneTinyHeight = 52;
+  static const double flapSmallWidth = 26;
+  static const double flapSmallHeight = 36;
+  static const double flapSmallSeparatorWidth = 12;
+  static const double flapPhoneSmallWidth = 18;
+  static const double flapPhoneSmallHeight = 28;
+  static const double flapPhoneSmallSeparatorWidth = 8;
+  static const double flapLargeSeparatorWidth = 37;
+  static const double flapLargeGap = 7;
+  static const double flapSmallGap = 2;
+  static const double flapSplitPhone = 3;
+  static const double flapSplitSmall = 2;
+
+  /// Leaf turn: rotateX(-88deg) to 0.
+  static const Duration flapTurn = Duration(milliseconds: 220);
+  static const double flapStartAngleDegrees = -88;
+  static const double flapPerspective = 1 / 700;
+
+  /// Dock controls.
+  static const double dockActionHeight = 72;
+  static const double dockIcon = 22;
+
+  /// Clock on the desktop "Süre doldu" card.
+  static const double timedOutIcon = 32;
+
+  /// Year slider on the dock.
+  static const double dockSliderTrack = 10;
+  static const double dockSliderThumbWidth = 24;
+  static const double dockSliderThumbWidthPhone = 28;
+  static const double dockSliderThumbHeight = 44;
+  static const double dockSliderThumbBorder = 4;
+  static const double dockSliderTickMajor = 12;
+  static const double dockSliderTickMinor = 6;
+  static const double dockSliderTickWidth = 1;
+  static const double dockSliderLabelRow = 18;
+
+  /// Photo controls (bottom left) and the hints panel.
+  static const double photoControlHeight = 48;
+  static const double photoControlIcon = 20;
+  static const double hintsPanelMaxWidth = 340;
+
+  /// Photo fit: below this visible share of a cover fit the photo starts in
+  /// contain.
+  static const double photoCoverMinVisibleShare = 0.45;
+
+  /// Focus point of a cover fit (x, y as alignment -1..1): 50 % / 62 %.
+  static const double photoCoverFocusY = 0.24;
+
+  /// Phone guess screen.
+  static const double phoneTopBarHeight = 60;
+  static const double phonePhotoShare = 0.34;
+  static const double phonePhotoShareCompact = 0.30;
+  static const double phoneCompactBelowHeight = 780;
+  static const double phoneHintWidth = 66;
+  static const double phoneActionHeight = 62;
+  static const double phoneTabHeight = 44;
+  static const double phoneTabPadding = 5;
+  static const double phoneTopBarPaddingX = 14;
+  static const double phoneSideInset = 16;
+  static const double phoneEraWidth = 30;
+  static const double phoneMapCardPadding = 7;
+  static const double phoneHintBadge = 20;
+
+  /// Vertical rhythm of the phone body: normal / short window (h < 720).
+  static const double phoneTabsTop = 14;
+  static const double phoneTabsTopCompact = 10;
+  static const double phoneTabsTopLandscape = 8;
+  static const double phoneContentTop = 16;
+  static const double phoneContentTopCompact = 12;
+  static const double phoneActionBottom = 28;
+  static const double phoneActionBottomCompact = 16;
+  static const double phoneActionTop = 12;
 }

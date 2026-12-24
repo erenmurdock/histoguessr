@@ -1,13 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/api/game_error.dart';
 import '../../core/api/models/guess_models.dart';
-import '../../core/api/models/round_models.dart';
 import '../../core/format/score_format.dart';
+import '../../core/map/caption_layout.dart';
 import '../../core/map/coordinate_format.dart';
 import '../../core/map/geo_point.dart';
 import '../../core/map/guess_map.dart';
@@ -21,24 +23,28 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/card_density.dart';
+import '../../core/game/game_rules.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/answer_caption.dart';
 import '../../core/widgets/app_header.dart';
 import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/brand_logo.dart';
-import '../../core/widgets/expanded_map_panel.dart';
+import '../../core/widgets/answer_card.dart';
+import '../../core/widgets/enlarged_map_frame.dart';
+import '../../core/widgets/film_frame.dart';
+import '../../core/widgets/guess_side_panel.dart';
+import '../../core/map/map_fit.dart';
+import '../../core/widgets/photo_overlay_box.dart';
+import '../../core/widgets/photo_stage.dart';
 import '../../core/widgets/image_kind_badge.dart';
-import '../../core/widgets/info_pill.dart';
-import '../../core/widgets/mobile_top_bar.dart';
-import '../../core/widgets/round_progress_dots.dart';
-import '../../core/widgets/round_result_cards.dart';
+import '../../core/widgets/phone_action_row.dart';
+import '../../core/widgets/phone_top_bar.dart';
+import '../../core/widgets/timeline_bar.dart';
 import '../../core/widgets/story_card.dart';
 import '../../core/widgets/tour_help_button.dart';
 import '../../core/widgets/where_card.dart';
 import '../../core/widgets/where_map_box.dart';
-import '../../core/widgets/year_slider_card.dart';
 import '../../core/widgets/zoomable_photo.dart';
 import '../../core/year/timeline_layout.dart';
 import '../../core/year/year_scale.dart';
@@ -53,17 +59,19 @@ import '../onboarding/onboarding_steps.dart';
 import '../onboarding/onboarding_tour.dart';
 import '../game_over/game_over_view.dart';
 import '../game_over/open_story_source.dart';
+import 'desktop/desktop_metrics.dart';
+import 'desktop/hints_panel.dart';
 import 'guess_controller.dart';
-import 'guess_layout.dart';
 import 'guess_providers.dart';
 import 'hints_block.dart';
 import 'guess_state.dart';
 import 'result_animation.dart';
-import 'round_result_fallback.dart';
 import 'mobile/mobile_guess_view.dart';
 import 'mobile/mobile_hints_sheet.dart';
-import 'mobile/mobile_result_view.dart';
+import 'mobile/phone_metrics.dart';
+import 'mobile/phone_result_view.dart';
 
+part 'desktop/guess_screen_desktop.dart';
 part 'mobile/guess_screen_mobile.dart';
 
 /// Guess screen (`/oyun/:gameId`): photo, year slider, map, hints, countdown.
@@ -86,24 +94,24 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// Place text of the current pin, reported by the map card (read by the
   /// enlarged map panel's Semantics value).
   String? _place;
+  int _placeLookup = 0;
 
-  /// Room made for open hints (A5.5), sticky for the round: 0 = none, 1 = the
-  /// year and map cards use the small (tiny) sizes, 2 = (windows that are
-  /// already at the lowest level) also the step buttons and the pin info row
-  /// are left out. Raised only when the hints list does not fit and lowered
-  /// when the round changes or no hint is open. The photo and the page do
-  /// not depend on it.
-  int _squeeze = 0;
-  String? _squeezeRound;
+  /// Desktop hints panel (A12.2) folded; back open on every new round.
+  bool _hintsCollapsed = false;
+  String? _hintsCollapsedRound;
 
-  /// Sizes derived from the window height (set in build).
-  GuessLayout _layout = const GuessLayout.relaxed();
+  /// Result: the hint cards panel over the photo is open (the answer
+  /// card's "İpuçları" button).
+  bool _resultHintsOpen = false;
 
-  // Enlarged map panel (A5.3c). The level survives rounds (kept in memory for
-  // the whole game, nothing is persisted). One map instance: the GlobalKey
-  // moves the same WhereMapBox between the card and the panel.
+  // Enlarged map (A12.2, desktop): it opens from its slot in the side column
+  // over the photo. One map instance: the GlobalKey moves the same
+  // WhereMapBox between the slot and the enlarged frame.
   bool _mapOpen = false;
-  int _mapLevel = AppSizes.guessMapPanelDefaultLevel;
+  bool _mapClosing = false;
+  Rect? _mapFromRect;
+  final GlobalKey _pageKey = GlobalKey(debugLabel: 'desktop-page');
+  final GlobalKey _mapSlotKey = GlobalKey(debugLabel: 'map-slot');
   final GlobalKey _mapKey = GlobalKey(debugLabel: 'where-map');
   final GuessMapController _mapController = GuessMapController();
   final FocusNode _expandFocus = FocusNode(debugLabel: 'expand-map');
@@ -128,6 +136,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   bool _tourOpen = false;
   bool _tourAutoDecided = false;
   final GlobalKey _tourPhotoKey = GlobalKey(debugLabel: 'tour-photo');
+  final GlobalKey _tourMapKey = GlobalKey(debugLabel: 'tour-map');
+  final GlobalKey _tourPlaceTabKey = GlobalKey(debugLabel: 'tour-place-tab');
+
+  /// The phone layout is on screen (set in build).
+  bool _phoneLayout = false;
   final GlobalKey _tourYearKey = GlobalKey(debugLabel: 'tour-year');
   final GlobalKey _tourSubmitKey = GlobalKey(debugLabel: 'tour-submit');
   final FocusNode _helpFocus = FocusNode(debugLabel: 'tour-help');
@@ -291,6 +304,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     AppLocalizations l,
     GuessState s, {
     bool compact = false,
+    bool overPhoto = false,
   }) {
     if (s.round == null ||
         (s.phase != GuessPhase.playing && s.phase != GuessPhase.submitting)) {
@@ -301,6 +315,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       onPressed: _openTour,
       focusNode: _helpFocus,
       compactHeight: compact,
+      overPhoto: overPhoto,
       highlight: ref.watch(onboardingSeenProvider) == false && !_tourOpen,
     );
   }
@@ -322,7 +337,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
                   body: l.tourStep1Body,
                 ),
                 TourStep(
-                  target: _mapKey,
+                  // Phone: the "Nerede?" tab (the map itself is offstage
+                  // while the "Ne zaman?" tab is open).
+                  target: _phoneLayout ? _tourPlaceTabKey : _tourMapKey,
                   title: l.tourStep2Title,
                   body: l.tourStep2Body,
                 ),
@@ -344,25 +361,47 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     );
   }
 
-  /// The enlarged map can be open while guessing and in the round result.
-  bool _mapPhase(GuessState s) =>
-      s.phase == GuessPhase.playing || s.phase == GuessPhase.result;
+  /// Rectangle of the map's slot in the side column, in the page's
+  /// coordinates (where the enlarged map opens from and closes to).
+  Rect? _mapSlotRect() {
+    final slot = _mapSlotKey.currentContext?.findRenderObject() as RenderBox?;
+    final page = _pageKey.currentContext?.findRenderObject() as RenderBox?;
+    if (slot == null || page == null || !slot.hasSize) return null;
+    return slot.localToGlobal(Offset.zero, ancestor: page) & slot.size;
+  }
 
-  bool _isWide(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= AppSizes.guessStackBreakpoint;
+  void _openMap() {
+    if (_mapOpen && !_mapClosing) return;
+    setState(() {
+      _mapFromRect = _mapSlotRect();
+      _mapOpen = true;
+      _mapClosing = false;
+    });
+  }
 
-  void _setMapLevel(int level) => setState(() => _mapLevel = level);
-
-  void _openMap() => setState(() => _mapOpen = true);
-
-  /// The player closes the panel: focus returns to "Enlarge map".
+  /// Second press of the button or Esc: the map shrinks back to its slot,
+  /// then the focus returns to the enlarge button.
   void _closeMap() {
-    if (!_mapOpen) return;
-    setState(() => _mapOpen = false);
+    if (!_mapOpen || _mapClosing) return;
+    setState(() {
+      _mapFromRect = _mapSlotRect() ?? _mapFromRect;
+      _mapClosing = true;
+    });
+  }
+
+  void _finishCloseMap() {
+    if (!mounted || !_mapOpen) return;
+    setState(() {
+      _mapOpen = false;
+      _mapClosing = false;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _expandFocus.requestFocus();
     });
   }
+
+  void _setResultHintsOpen(bool open) =>
+      setState(() => _resultHintsOpen = open);
 
   @override
   Widget build(BuildContext context) {
@@ -376,7 +415,10 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       final newRound =
           next.round != null && prev?.round?.roundId != next.round?.roundId;
       if ((prev?.phase != next.phase || newRound) && _mapOpen) {
-        setState(() => _mapOpen = false); // the level stays remembered
+        setState(() {
+          _mapOpen = false;
+          _mapClosing = false;
+        });
       }
       if (_sheetContext != null) {
         final stillValid = _sheetReadOnly
@@ -387,6 +429,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
         _mapController.savedCamera = null;
       }
+      if (prev?.pin != next.pin || newRound) _resolvePinPlace(next.pin);
       if (_tourOpen && next.phase != GuessPhase.playing) _closeTour();
       _maybeAutoOpenTour();
       // A new round opens on the game's region (or the world), not where the
@@ -404,6 +447,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     // screens (A9.1a). Loading, failure and the game-over view keep the
     // regular page below.
     final form = GuessFormFactor.of(context);
+    _phoneLayout = form.isMobile;
     if (form.isMobile &&
         s.round != null &&
         (s.phase == GuessPhase.playing ||
@@ -411,27 +455,20 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             s.phase == GuessPhase.result)) {
       return _withTour(l, _mobileScaffold(context, l, lang, s, form));
     }
+    // Desktop guessing and round result (A12.2): film column + side cards.
+    if (s.round != null &&
+        (s.phase == GuessPhase.playing ||
+            s.phase == GuessPhase.submitting ||
+            s.phase == GuessPhase.result)) {
+      return _withTour(l, _desktopScreen(context, l, lang, s));
+    }
 
-    // Same side padding as AppHeader on a phone-width screen.
+    // Loading, failure and the game-over view: the regular page.
     final sidePadding =
         AppSizes.screenSizeForWidth(MediaQuery.sizeOf(context).width) ==
             ScreenSize.compact
         ? AppSizes.pagePaddingMobile
         : AppSizes.pagePaddingDesktop;
-
-    // Density level of the wide layout, by window height and phase.
-    final wide = _isWide(context);
-    final layoutPhase = s.phase == GuessPhase.result
-        ? GuessLayoutPhase.result
-        : GuessLayoutPhase.guessing;
-    final density = !wide
-        ? CardDensity.normal
-        : (widget.debugDensity ??
-              GuessLayout.levelFor(
-                MediaQuery.sizeOf(context).height,
-                layoutPhase,
-              ));
-
     return _withTour(
       l,
       Scaffold(
@@ -439,43 +476,26 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _header(l, lang, s, dense: wide && density.isTight),
+            _header(l, lang, s),
             Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, viewport) {
-                      _layout = GuessLayout.forWindow(
-                        windowHeight: MediaQuery.sizeOf(context).height,
-                        bodyHeight: viewport.maxHeight,
-                        wide: wide,
-                        phase: layoutPhase,
-                        hasHints: false,
-                        force: density,
-                      );
-                      return SingleChildScrollView(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: AppSizes.maxContentWidth,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                sidePadding,
-                                _layout.topPadding,
-                                sidePadding,
-                                _layout.bottomPadding,
-                              ),
-                              child: _body(context, l, lang, s),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+              child: SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppSizes.maxContentWidth,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        sidePadding,
+                        AppSpacing.s20,
+                        sidePadding,
+                        AppSizes.pagePaddingDesktop,
+                      ),
+                      child: _body(context, l, lang, s),
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -486,12 +506,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
 
   // ---- header -------------------------------------------------------------
 
-  Widget _header(
-    AppLocalizations l,
-    String lang,
-    GuessState s, {
-    bool dense = false,
-  }) {
+  Widget _header(AppLocalizations l, String lang, GuessState s) {
     final meta = s.meta;
     final String? subtitle;
     if (meta == null) {
@@ -504,14 +519,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     } else {
       subtitle = l.guessSubtitleFree;
     }
-
-    final round = s.round;
-    final game = s.game;
-    final remaining = s.remaining;
-    final inResult = s.phase == GuessPhase.result;
-    final gain = inResult ? (s.result?.score.roundScore ?? 0) : 0;
     return AppHeader(
-      dense: dense,
       trailingSpacing: AppSpacing.s12,
       // Wrap: on a narrow screen the subtitle drops under the logo.
       leading: Wrap(
@@ -531,57 +539,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         ],
       ),
       trailing: [
-        if (round != null && game != null) ...[
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (inResult)
-                InfoPill(
-                  label: '',
-                  value: l.guessRoundCompleted(
-                    round.roundNumber,
-                    game.roundCount,
-                  ),
-                )
-              else
-                InfoPill(
-                  label: l.guessRoundLabel,
-                  value: l.guessRoundValue(round.roundNumber, game.roundCount),
-                ),
-              const SizedBox(width: AppSpacing.s8),
-              RoundProgressDots(
-                total: game.roundCount,
-                current: round.roundNumber,
-                semanticLabel: l.guessRoundProgressSemantic,
-              ),
-            ],
-          ),
-          // Score pill; in the result it also shows this round's gain
-          // (hidden when the round gave 0 points).
-          InfoPill(
-            label: l.guessScoreLabel,
-            value: formatScore(game.totalScore, lang),
-            delta: gain > 0 ? l.guessScoreGain(formatScore(gain, lang)) : null,
-            semanticLabel: gain > 0
-                ? '${l.guessScoreLabel} ${formatScore(game.totalScore, lang)}. '
-                      '${l.guessScoreGainSemantic(formatScore(gain, lang))}'
-                : null,
-          ),
-          if (remaining != null &&
-              (s.phase == GuessPhase.playing ||
-                  s.phase == GuessPhase.submitting))
-            InfoPill(
-              label: '',
-              value: _clockText(remaining),
-              icon: LucideIcons.clock,
-              highlighted: true,
-              semanticLabel: l.guessTimeSemantic(
-                _seconds(remaining) ~/ 60,
-                _seconds(remaining) % 60,
-              ),
-            ),
-        ],
-        ?_helpButton(l, s, compact: true),
         // Sign-in only on the game-over page (never while playing).
         if (s.phase == GuessPhase.finished) const AuthHeaderAction(),
       ],
@@ -590,11 +547,34 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
 
   static int _seconds(Duration d) => (d.inMilliseconds + 999) ~/ 1000;
 
-  static String _clockText(Duration d) {
+  void _toggleHintsPanel() =>
+      setState(() => _hintsCollapsed = !_hintsCollapsed);
+
+  /// "0:48" for the time flaps (A12.2).
+  static String _minuteText(Duration d) {
     final total = _seconds(d);
-    final mm = (total ~/ 60).toString().padLeft(2, '0');
-    final ss = (total % 60).toString().padLeft(2, '0');
-    return '$mm:$ss';
+    return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// Place name of the guessing pin for the corner map card (A12.2; the
+  /// small "Where?" card's lookup, A5.2b).
+  Future<void> _resolvePinPlace(GeoPoint? pin) async {
+    final token = ++_placeLookup;
+    if (pin == null) {
+      if (_place != null) setState(() => _place = null);
+      return;
+    }
+    final lang = Localizations.localeOf(context).languageCode;
+    final wl = AppLocalizations.of(context).whereLabels;
+    final candidates = await _mapController.placesNear(pin);
+    if (!mounted || token != _placeLookup) return;
+    final place = pickNearestPlace(pin, candidates, languageCode: lang);
+    final text = place == null
+        ? null
+        : place.near
+        ? wl.nearPlace(place.name)
+        : wl.nearestPlace(place.name);
+    if (text != _place) setState(() => _place = text);
   }
 
   // ---- body ---------------------------------------------------------------
@@ -638,48 +618,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       case GuessPhase.playing:
       case GuessPhase.submitting:
       case GuessPhase.result:
-        return _game(context, l, lang, s);
+        // Only reached without a round (built by the screens above).
+        return const SizedBox.shrink();
     }
-  }
-
-  Widget _game(
-    BuildContext context,
-    AppLocalizations l,
-    String lang,
-    GuessState s,
-  ) {
-    final round = s.round!;
-    final right = _rightColumn(context, l, lang, s);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        _sizeForOpenHints(
-          context,
-          l,
-          lang,
-          s,
-          constraints.maxWidth - AppSizes.guessSidebarWidth - AppSpacing.s24,
-        );
-        final left = _leftColumn(l, lang, s, round);
-        // Photo + sidebar stay together (gap 24) and are centred as a block.
-        return Row(
-          key: const ValueKey('guess-columns'),
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: _layout.photoWidth(
-                constraints.maxWidth -
-                    AppSizes.guessSidebarWidth -
-                    AppSpacing.s24,
-              ),
-              child: left,
-            ),
-            const SizedBox(width: AppSpacing.s24),
-            SizedBox(width: AppSizes.guessSidebarWidth, child: right),
-          ],
-        );
-      },
-    );
   }
 
   List<HintLine> _hintLines(AppLocalizations l, String lang, GuessState s) => [
@@ -696,274 +637,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       ),
   ];
 
-  // Memo of the last result-hints sizing (it scans many widths; the screen
-  // rebuilds on every animation frame).
-  Object? _hintSizingKey;
-  GuessLayout? _hintSizing;
-  bool _hintSizingStoryInCaption = false;
-
-  /// A11.2: the story card does not fit under the photo without a page
-  /// scroll (low windows): the story opens from a button in the answer
-  /// caption instead (same dialog).
-  bool _storyInCaption = false;
-
-  /// Round result only: the hints card under the photo belongs to the left
-  /// column's height, it is exactly as wide as the photo (3, 2 or 1 column by
-  /// that width) and the photo shrinks to give it room. The two depend on each
-  /// other, so the widest photo width whose 3:2 height still leaves room for
-  /// the card at that width is searched (from the full width down in 6 px
-  /// steps, never below 320 px). While guessing, the revealed hints are NOT
-  /// here: they are listed in the right column (A5.5) and never change the
-  /// photo.
-  List<ResultHint> _resultHintItems(String lang, GuessState s) => [
-    for (final hint in s.resultHints)
-      ResultHint(
-        title: lang == 'tr' ? hint.titleTr : hint.titleEn,
-        body: lang == 'tr' ? hint.bodyTr : hint.bodyEn,
-      ),
-  ];
-
-  void _sizeForOpenHints(
-    BuildContext context,
-    AppLocalizations l,
-    String lang,
-    GuessState s,
-    double availableWidth,
-  ) {
-    final story = s.result?.story;
-    _storyInCaption = false;
-    if (s.phase != GuessPhase.result ||
-        s.result == null ||
-        (s.resultHints.isEmpty && story == null) ||
-        _layout.photoMaxHeight.isInfinite) {
-      return;
-    }
-    final storyText = story?.textFor(lang);
-    final hasSource = story?.sourceUri != null;
-    final base = _layout;
-    final key = Object.hash(
-      base.photoMaxHeight,
-      base.density,
-      availableWidth,
-      lang,
-      Object.hashAll([for (final h in s.resultHints) h.position]),
-      storyText,
-      hasSource,
-    );
-    if (_hintSizingKey == key && _hintSizing != null) {
-      _layout = _hintSizing!;
-      _storyInCaption = _hintSizingStoryInCaption;
-      return;
-    }
-
-    final room = base.photoMaxHeight;
-    final lead = base.density.isTight ? AppSpacing.s12 : AppSpacing.s16;
-    const minWidth = 320.0;
-    final resultHints = _resultHintItems(lang, s);
-
-    // Hints card and (A11.2) story card under the photo, each with its gap.
-    double blockAt(double width, {required bool withStory}) =>
-        (resultHints.isEmpty
-            ? 0
-            : ResultHintsCard.measureHeight(
-                    context,
-                    title: l.guessResultHintsTitle,
-                    hints: resultHints,
-                    width: width,
-                    density: base.density,
-                  ) +
-                  lead) +
-        (storyText == null || !withStory
-            ? 0
-            : StoryCard.measureHeight(
-                    context,
-                    labels: l.storyLabels,
-                    text: storyText,
-                    hasSource: hasSource,
-                    width: width,
-                    density: base.density,
-                  ) +
-                  lead);
-
-    ({double width, double block}) search({required bool withStory}) {
-      var width = availableWidth < minWidth ? minWidth : availableWidth;
-      var block = blockAt(width, withStory: withStory);
-      while (width > minWidth) {
-        // fits when the photo's 3:2 height is within what the cards leave
-        if (width / 1.5 <= room - block) break;
-        width = width - 6 < minWidth ? minWidth : width - 6;
-        block = blockAt(width, withStory: withStory);
-      }
-      return (width: width, block: block);
-    }
-
-    var found = search(withStory: storyText != null);
-    // The card must not push the page into a scroll, nor squeeze the photo
-    // below AppSizes.storyCardMinPhotoWidth (or below the width the window
-    // offers, when that is already smaller): otherwise the caption button
-    // takes its place and the photo is sized for the hints alone.
-    final minPhoto = availableWidth < AppSizes.storyCardMinPhotoWidth
-        ? availableWidth
-        : AppSizes.storyCardMinPhotoWidth;
-    if (storyText != null &&
-        (found.width / 1.5 > room - found.block + 0.5 ||
-            found.width < minPhoto - 0.5)) {
-      _storyInCaption = true;
-      found = search(withStory: false);
-    }
-    final width = found.width;
-    final block = found.block;
-    _layout = base.withPhotoHeight(
-      width / 1.5 < room - block ? width / 1.5 : room - block,
-    );
-    _hintSizingKey = key;
-    _hintSizing = _layout;
-    _hintSizingStoryInCaption = _storyInCaption;
-  }
-
-  /// The hints list does not fit its area: give it room by shrinking the year
-  /// and map cards; on the lowest windows also drop the step buttons and the
-  /// pin info row. Long texts / low windows still scroll inside the list.
-  void _makeRoomForHints() {
-    if (!mounted) return;
-    final target = _layout.density.isTiny ? 2 : 1;
-    if (_squeeze < target) setState(() => _squeeze = target);
-  }
-
-  Widget _leftColumn(
-    AppLocalizations l,
-    String lang,
-    GuessState s,
-    RoundView round,
-  ) {
-    final urls = ref.watch(imageUrlBuilderProvider);
-    final real = round.image.kind != 'ai';
-    // Round result: the answer sits on the photo and the hints are listed
-    // as a card underneath (no tip text).
-    final result = s.phase == GuessPhase.result ? s.result : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, box) {
-            final wideOpen = _mapOpen && _mapPhase(s) && _isWide(context);
-            final fraction = AppSizes.guessMapPanelFractions[_mapLevel];
-            // PhotoFrame is 3:2; the panel is a fraction of the photo area.
-            final photoHeight = box.maxWidth / (3 / 2);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                KeyedSubtree(
-                  key: _tourPhotoKey,
-                  child: ZoomablePhoto(
-                    key: ValueKey('photo-${round.roundId}'),
-                    image: ref.watch(guessImageProviderProvider)(
-                      round.image.urlFor(urls),
-                    ),
-                    labels: l.zoomablePhotoLabels,
-                    semanticLabel: _layout.density.isTight && result == null
-                        ? '${l.guessPhotoSemantic}. ${l.guessPhotoTip}'
-                        : l.guessPhotoSemantic,
-                    controlsAtLeft: wideOpen && result == null,
-                    controlsAtTop: result != null,
-                    caption: result == null
-                        ? null
-                        : _answerCaption(l, lang, result),
-                    topLeft: ImageKindBadge(
-                      kind: real ? ImageKind.real : ImageKind.ai,
-                      label: real ? l.guessKindReal : l.guessKindAi,
-                    ),
-                  ),
-                ),
-                if (wideOpen)
-                  Positioned(
-                    right: AppSizes.guessMapPanelInset,
-                    bottom: AppSizes.guessMapPanelInset,
-                    child: _mapPanel(
-                      l,
-                      lang,
-                      s,
-                      size: Size(
-                        box.maxWidth * fraction,
-                        photoHeight * fraction,
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-        if (result != null) ...[
-          if (s.resultHints.isNotEmpty) ...[
-            SizedBox(
-              height: _layout.density.isTight ? AppSpacing.s12 : AppSpacing.s16,
-            ),
-            ResultHintsCard(
-              density: _layout.density,
-              title: l.guessResultHintsTitle,
-              hints: _resultHintItems(lang, s),
-            ),
-          ],
-          if (result.story != null && !_storyInCaption) ...[
-            SizedBox(
-              height: _layout.density.isTight ? AppSpacing.s12 : AppSpacing.s16,
-            ),
-            StoryCard(
-              density: _layout.density,
-              labels: l.storyLabels,
-              text: result.story!.textFor(lang),
-              onOpenSource: storySourceOpener(ref, result.story),
-            ),
-          ],
-        ] else ...[
-          // The tip goes on tight windows (it stays in the photo's Semantics).
-          if (!_layout.density.isTight) ...[
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              l.guessPhotoTip,
-              style: AppTextStyles.labelSmall.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-
-  Widget _answerCaption(AppLocalizations l, String lang, GuessResult result) {
-    final a = result.answer;
-    final title = (lang == 'tr' ? a.resultTitleTr : a.resultTitleEn) ?? '';
-    final credit = [
-      if (a.author != null && a.author!.trim().isNotEmpty) a.author!.trim(),
-      if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
-    ].join(' · ');
-    final story = result.story;
-    return AnswerCaption(
-      eyebrow: l.guessCorrectAnswer,
-      title: title,
-      yearText: _answerYears(l, a),
-      sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
-      trailing: story == null || !_storyInCaption
-          ? null
-          : AppButton(
-              key: const ValueKey('story-caption-button'),
-              label: l.resultStoryTitle,
-              size: AppButtonSize.small,
-              // Filled: it sits on the dark photo fade (A12.1).
-              variant: AppButtonVariant.tonal,
-              leadingIcon: LucideIcons.bookOpen,
-              onPressed: () => showStoryDialog(
-                context,
-                labels: l.storyLabels,
-                text: story.textFor(lang),
-                onOpenSource: storySourceOpener(ref, story),
-              ),
-            ),
-    );
-  }
-
   String _yearText(AppLocalizations l, int year) =>
       formatYear(year, bcLabel: l.eraBc, adLabel: l.eraAd);
 
@@ -971,119 +644,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       a.yearMin == a.yearMax
       ? _yearText(l, a.yearMin)
       : '${_yearText(l, a.yearMin)} – ${_yearText(l, a.yearMax)}';
-
-  Widget _rightColumn(
-    BuildContext context,
-    AppLocalizations l,
-    String lang,
-    GuessState s,
-  ) {
-    if (s.phase == GuessPhase.result) return _resultColumn(l, lang, s);
-
-    final clock = ref.read(clockProvider);
-    final submitting = s.phase == GuessPhase.submitting;
-
-    final d = _layout.density;
-    if (_squeezeRound != s.round?.roundId || s.hints.isEmpty) {
-      _squeezeRound = s.round?.roundId;
-      _squeeze = 0;
-    }
-    final squeezed = _squeeze >= 1 && !d.isTiny;
-    final cardDensity = squeezed ? CardDensity.tiny : d;
-    final ultra = _squeeze >= 2 && d.isTiny;
-    final gap = SizedBox(height: cardDensity.sectionGap);
-    final buttonSize = cardDensity.isTiny
-        ? AppButtonSize.medium
-        : AppButtonSize.large;
-    final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        KeyedSubtree(
-          key: _tourYearKey,
-          child: YearSliderCard(
-            year: s.year,
-            maxYear: clock().year,
-            onChanged: _controller.setYear,
-            labels: l.yearSliderLabels,
-            density: cardDensity,
-            showSteps: !ultra,
-          ),
-        ),
-        gap,
-        WhereCard(
-          selected: s.pin,
-          onChanged: _controller.setPin,
-          labels: l.whereLabels,
-          languageCode: lang,
-          mapBuilder: ref.watch(guessMapBuilderProvider),
-          density: cardDensity,
-          showInfo: !ultra,
-          regionId: s.meta?.regionId,
-          controller: _mapController,
-          mapKey: _mapKey,
-          mapExpanded: _mapOpen && s.phase == GuessPhase.playing,
-          expandFocusNode: _expandFocus,
-          onExpand: s.phase == GuessPhase.playing ? _openMap : null,
-          onPlaceChanged: (text) {
-            if (mounted && text != _place) setState(() => _place = text);
-          },
-        ),
-        gap,
-        Row(
-          children: [
-            if (s.showHintButton) ...[
-              AppButton(
-                label: l.guessHintButton,
-                suffixLabel: l.guessHintCost,
-                variant: AppButtonVariant.ghost,
-                size: buttonSize,
-                leadingIcon: LucideIcons.lightbulb,
-                leadingIconColor: AppColors.accentText,
-                onPressed: s.canRevealHint ? _controller.revealHint : null,
-              ),
-              const SizedBox(width: AppSpacing.s10),
-            ],
-            Expanded(
-              child: KeyedSubtree(
-                key: _tourSubmitKey,
-                child: AppButton(
-                  label: submitting ? l.guessSubmitting : l.guessSubmit,
-                  size: buttonSize,
-                  fullWidth: true,
-                  trailingIcon: LucideIcons.arrowRight,
-                  onPressed: s.canSubmit ? () => _controller.submit() : null,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (s.actionError != null) ...[
-          const SizedBox(height: AppSpacing.s12),
-          _InlineError(error: s.actionError!),
-        ],
-        // Revealed hints (A5.5): under the buttons, in the height that is
-        // left, scrolling inside itself.
-        if (s.hints.isNotEmpty) ...[
-          gap,
-          Expanded(
-            child: GuessHintsList(
-              hints: _hintLines(l, lang, s),
-              semanticTitle: l.guessHintsTitle,
-              onOverflow: _makeRoomForHints,
-            ),
-          ),
-        ] else
-          const Spacer(),
-      ],
-    );
-    return SizedBox(
-      height: _layout.guessingColumnHeight(
-        hasError: s.actionError != null,
-        hasHints: s.hints.isNotEmpty,
-      ),
-      child: column,
-    );
-  }
 
   // ---- round result (A5.4) ------------------------------------------------
 
@@ -1112,236 +672,26 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     String lang,
     GuessState s,
     GuessResult r,
-  ) => buildWhereMapConfig(
-    selected: r.guess?.point,
-    result: _whereResult(l, lang, r),
-    regionId: s.meta?.regionId,
-    languageCode: lang,
-    onChanged: (_) {},
-  );
-
-  Widget _resultColumn(AppLocalizations l, String lang, GuessState s) {
-    final r = s.result;
-    final error = s.actionError == null ? null : l.messageFor(s.actionError!);
-    if (r == null) {
-      return RoundResultFallback(
-        isLastRound: s.isLastRound,
-        onNext: _controller.nextRound,
-        nextFocusNode: _nextFocus,
-        errorText: error,
-      );
-    }
-
-    final sc = r.score;
-    final a = r.answer;
-    final guess = r.guess;
-    final wl = l.whereLabels;
-
-    final verdict = YearVerdict.compute(
-      guessYear: guess?.year,
-      answerMin: a.yearMin,
-      answerMax: a.yearMax,
-    );
-    final verdictText = switch (verdict.kind) {
-      YearVerdictKind.exact => l.guessExactHit,
-      YearVerdictKind.inRange => l.guessInRange,
-      YearVerdictKind.off => l.guessYearsOff(verdict.years),
-      YearVerdictKind.none => l.guessNoGuess,
-    };
-    // Short windows drop the explanations (they stay in the Semantics label).
-    final d = _layout.density;
-    final fullYearSummary = verdict.recentPeriod
-        ? '$verdictText ${l.guessRecentTolerance}'
-        : verdictText;
-    final yearSummary = d.hidesHints ? verdictText : fullYearSummary;
-    final layout = TimelineLayout.compute(
-      guessYear: guess?.year,
-      answerMin: a.yearMin,
-      answerMax: a.yearMax,
-    );
-
-    final km = guess == null
-        ? null
-        : (sc.distanceKm ?? haversineKm(guess.point, a.point));
-    final kmText = km == null ? null : formatScore(km.round(), lang);
-    final summaryText = kmText == null
-        ? l.guessNoGuess
-        : l.guessDistanceAway(kmText);
-
-    final penalty = sc.hintPenalty;
-    final semantic = kmText == null
-        ? l.guessResultSemanticNoGuess(
-            formatScore(sc.roundScore, lang),
-            formatScore(sc.yearScore, lang),
-            formatScore(sc.locationScore, lang),
-          )
-        : l.guessResultSemanticFull(
-            formatScore(sc.roundScore, lang),
-            formatScore(sc.yearScore, lang),
-            formatScore(sc.locationScore, lang),
-            kmText,
-            fullYearSummary,
-          );
-
-    final panelOpen = _mapOpen && _mapPhase(s);
-    final progress = _resultAnim.score;
-    final gap = SizedBox(height: d.sectionGap);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          container: true,
-          explicitChildNodes: true,
-          label: semantic,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              RoundScoreCard(
-                title: l.guessResultThisRound,
-                score: sc.roundScore,
-                outOf: l.guessResultOutOf,
-                languageCode: lang,
-                penaltyText: penalty > 0
-                    ? l.guessResultHintPenaltyLine(formatScore(penalty, lang))
-                    : null,
-                progress: progress,
-                density: d,
-              ),
-              gap,
-              TimeResultCard(
-                title: l.guessResultTimeTitle,
-                valueText: l.guessResultPartOf(formatScore(sc.yearScore, lang)),
-                score: sc.yearScore,
-                barSemanticLabel: l.guessResultTimeBarSemantic,
-                layout: layout,
-                timelineTexts: TimelineTexts(
-                  guessCaption: l.guessTimelineGuess,
-                  actualCaption: l.guessTimelineActual,
-                  guessYear: guess == null ? null : _yearText(l, guess.year),
-                  actualYear: _answerYears(l, a),
-                  axisStart: _yearText(l, layout.axisMin),
-                  axisEnd: _yearText(l, layout.axisMax),
-                ),
-                summary: yearSummary,
-                progress: progress,
-                density: d,
-              ),
-              gap,
-              LocationResultCard(
-                title: l.guessResultPlaceTitle,
-                valueText: l.guessResultPartOf(
-                  formatScore(sc.locationScore, lang),
-                ),
-                score: sc.locationScore,
-                barSemanticLabel: l.guessResultPlaceBarSemantic,
-                config: _resultMapConfig(l, lang, s, r),
-                mapBuilder: ref.watch(guessMapBuilderProvider),
-                controller: _mapController,
-                mapKey: _mapKey,
-                mapSemanticLabel: l.guessResultMapSemantic,
-                mapSemanticValue: summaryText,
-                mapSemanticHint: wl.mapSemanticHint,
-                zoomInLabel: wl.zoomIn,
-                zoomOutLabel: wl.zoomOut,
-                summary: d.hidesHints ? null : summaryText,
-                density: d,
-                mapExpanded: panelOpen,
-                expandedPlaceholder: wl.expandedPlaceholder ?? '',
-                expandButton: wl.expand == null
-                    ? null
-                    : AppIconButton(
-                        icon: LucideIcons.maximize2,
-                        semanticLabel: wl.expand!,
-                        size: AppIconButtonSize.small36,
-                        focusNode: _expandFocus,
-                        onPressed: _openMap,
-                      ),
-                progress: progress,
-              ),
-            ],
-          ),
-        ),
-        gap,
-        if (error != null) ...[
-          Text(
-            error,
-            key: const ValueKey('action-error'),
-            style: AppTextStyles.caption.copyWith(color: AppColors.danger),
-          ),
-          const SizedBox(height: AppSpacing.s12),
+  ) {
+    final result = _whereResult(l, lang, r);
+    return buildWhereMapConfig(
+      selected: r.guess?.point,
+      result: result,
+      regionId: s.meta?.regionId,
+      languageCode: lang,
+      onChanged: (_) {},
+      // Room for the pin captions so they are never cut at the map's edge
+      // or hidden under the zoom buttons / attribution.
+      fitPadding: resultFitPadding(
+        captions: [
+          ?result.guessLabel,
+          ?result.correctLabel,
+          ?result.distanceLabel,
         ],
-        AppButton(
-          label: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
-          onPressed: _controller.nextRound,
-          focusNode: _nextFocus,
-          size: d.isTiny ? AppButtonSize.medium : AppButtonSize.large,
-          fullWidth: true,
-          trailingIcon: LucideIcons.arrowRight,
-        ),
-      ],
-    );
-  }
-}
-
-extension on _GuessScreenState {
-  /// The enlarged panel: the same [WhereMapBox] (same GlobalKey) the card
-  /// shows while closed.
-  Widget _mapPanel(
-    AppLocalizations l,
-    String lang,
-    GuessState s, {
-    Size? size,
-  }) {
-    final wl = l.whereLabels;
-    final pin = s.pin;
-    final result = s.phase == GuessPhase.result ? s.result : null;
-    final String value;
-    if (result != null) {
-      final km = result.guess == null
-          ? null
-          : (result.score.distanceKm ??
-                haversineKm(result.guess!.point, result.answer.point));
-      value = km == null
-          ? l.guessNoGuess
-          : l.guessDistanceAway(formatScore(km.round(), lang));
-    } else if (pin == null) {
-      value = wl.noPin;
-    } else {
-      final coords = formatCoordinate(pin, wl.coordinates);
-      value = _place == null ? coords : '$_place, $coords';
-    }
-    final last = AppSizes.guessMapPanelFractions.length - 1;
-    return ExpandedMapPanel(
-      labels: l.expandedMapPanelLabels,
-      size: size,
-      onClose: _closeMap,
-      onLarger: _mapLevel < last ? () => _setMapLevel(_mapLevel + 1) : null,
-      onSmaller: _mapLevel > 0 ? () => _setMapLevel(_mapLevel - 1) : null,
-      child: WhereMapBox(
-        key: _mapKey,
-        config: result != null
-            ? _resultMapConfig(l, lang, s, result)
-            : buildWhereMapConfig(
-                selected: s.pin,
-                result: null,
-                regionId: s.meta?.regionId,
-                languageCode: lang,
-                onChanged: _controller.setPin,
-              ),
-        mapBuilder: ref.watch(guessMapBuilderProvider),
-        controller: _mapController,
-        semanticLabel: result != null
-            ? l.guessResultMapSemantic
-            : wl.mapSemanticLabel,
-        semanticValue: value,
-        semanticHint: wl.mapSemanticHint,
-        zoomInLabel: wl.zoomIn,
-        zoomOutLabel: wl.zoomOut,
-        interactive: result == null,
-        onDropAtCenter: _controller.setPin,
-        focusRingInside: true,
-        borderRadius: AppRadius.card,
+        controlsWidth: AppSizes.minTouchTarget + AppSpacing.s8,
+        attributionHeight: AppSizes.mapAttributionReserve,
       ),
+      captionReserve: MapReservedAreas.result,
     );
   }
 }

@@ -12,13 +12,22 @@ class ButtonsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final v in AppButtonVariant.values)
+        // A12.2's dock and surface variants and its guess-screen sizes are not
+        // part of the gallery (its golden stays as it was).
+        for (final v in AppButtonVariant.values.where(
+          (v) => v != AppButtonVariant.dock && v != AppButtonVariant.surface,
+        ))
           GalleryGroup(
             title: v.name,
             child: galleryWrap([
               // `cta` (admin page action, A8.1b) is not part of the gallery.
               for (final s in AppButtonSize.values.where(
-                (s) => s != AppButtonSize.cta,
+                (s) => const [
+                  AppButtonSize.small,
+                  AppButtonSize.medium,
+                  AppButtonSize.large,
+                  AppButtonSize.xlarge,
+                ].contains(s),
               ))
                 AppButton(
                   label: '${v.name} ${s.name}',

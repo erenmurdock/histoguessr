@@ -256,7 +256,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get guessSubmit => 'Tahmini gönder';
+  String get guessSubmit => 'Tahmin et';
 
   @override
   String get guessSubmitting => 'Gönderiliyor…';
@@ -281,7 +281,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessConfigErrorTitle => 'Uygulama yapılandırması eksik';
 
   @override
-  String get guessCorrectAnswer => 'DOĞRU CEVAP';
+  String get guessCorrectAnswer => 'Doğru cevap';
 
   @override
   String guessRoundCompleted(int current, int total) {
@@ -300,6 +300,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessResultThisRound => 'Bu tur';
+
+  @override
+  String get guessPointsThisRound => 'puan bu tur';
 
   @override
   String get guessResultOutOf => '/ 10.000 puan';
@@ -342,6 +345,26 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String guessYearsOffShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl fark',
+      one: '1 yıl fark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessExactHitShort => 'Tam isabet';
+
+  @override
+  String get guessInRangeShort => 'Aralıkta';
+
+  @override
+  String get guessNoGuessShort => 'Tahmin yok';
 
   @override
   String get guessExactHit => 'Tam isabet!';
@@ -1837,7 +1860,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessMobileTimeLabel => 'Zaman';
 
   @override
-  String get guessMobilePlaceLabel => 'Konum';
+  String get guessMobilePlaceLabel => 'Yer';
 
   @override
   String guessMobileYearsOff(int count) {
@@ -2863,4 +2886,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminFormDelete => 'Kalıcı olarak sil';
+
+  @override
+  String get guessFitAll => 'Tamamını gör';
+
+  @override
+  String get guessFitFill => 'Ekranı kapla';
+
+  @override
+  String get guessHintsPanelTitle => 'İpuçları';
+
+  @override
+  String get guessHintsCollapse => 'İpuçlarını daralt';
+
+  @override
+  String get guessHintsExpand => 'İpuçlarını aç';
+
+  @override
+  String get guessMapShrink => 'Haritayı küçült';
+
+  @override
+  String guessRoundBoxesSemantic(int current, int total) {
+    return 'Tur $current / $total';
+  }
+
+  @override
+  String get guessScoreShort => 'Puan';
+
+  @override
+  String guessScoreSemantic(String score) {
+    return 'Toplam puan $score';
+  }
+
+  @override
+  String guessHintAction(int points) {
+    return 'İpucu aç, $points puan';
+  }
+
+  @override
+  String guessYearFlapSemantic(String year) {
+    return 'Seçilen yıl $year';
+  }
+
+  @override
+  String get guessMapHintClick => 'Haritaya tıkla, iğneni bırak';
+
+  @override
+  String get guessMapHintTap => 'Haritaya dokun, iğneni bırak';
+
+  @override
+  String guessResultHintPenaltyShort(String penalty) {
+    return 'İpucu −$penalty';
+  }
 }

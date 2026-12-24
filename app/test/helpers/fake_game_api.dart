@@ -760,6 +760,8 @@ RoundView makeRound({
   int hintsAvailable = 3,
   List<HintCard> hints = const [],
   String kind = 'real',
+  int imageWidth = 1600,
+  int imageHeight = 1067,
 }) => RoundView(
   roundId: id,
   roundNumber: number,
@@ -770,7 +772,12 @@ RoundView makeRound({
   hintsRevealed: hints.length,
   hintsAvailable: hintsAvailable,
   hints: hints,
-  image: RoundImage(storageKey: fakeKey, kind: kind, width: 1600, height: 1067),
+  image: RoundImage(
+    storageKey: fakeKey,
+    kind: kind,
+    width: imageWidth,
+    height: imageHeight,
+  ),
 );
 
 GameSummary makeGame({

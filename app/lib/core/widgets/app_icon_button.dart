@@ -5,9 +5,12 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import 'interactive_surface.dart';
 
-enum AppIconButtonVariant { overlay, outline }
+/// [surface]: white fill without an edge, for the white boxes over the
+/// guess photo (A12.2).
+enum AppIconButtonVariant { overlay, outline, surface }
 
-enum AppIconButtonSize { small36, medium44 }
+/// [large48]: photo controls on the guess screen (A12.2).
+enum AppIconButtonSize { small36, medium44, large48 }
 
 /// Square icon button. The 36 size draws 36x36 but keeps a 44x44 hit area.
 class AppIconButton extends StatelessWidget {
@@ -32,7 +35,11 @@ class AppIconButton extends StatelessWidget {
   /// Optional external focus node.
   final FocusNode? focusNode;
 
-  double get _side => size == AppIconButtonSize.small36 ? 36 : 44;
+  double get _side => switch (size) {
+    AppIconButtonSize.small36 => 36,
+    AppIconButtonSize.medium44 => AppSizes.minTouchTarget,
+    AppIconButtonSize.large48 => AppSizes.photoControlHeight,
+  };
   double get _radius =>
       size == AppIconButtonSize.small36 ? AppRadius.button : AppRadius.button;
 
@@ -48,6 +55,7 @@ class AppIconButton extends StatelessWidget {
         radius: _radius,
         builder: (context, hovered) {
           final overlay = variant == AppIconButtonVariant.overlay;
+          final plain = variant == AppIconButtonVariant.surface;
           final borderColor = overlay
               ? (hovered ? AppColors.accentText : AppColors.borderStrong)
               : (hovered ? AppColors.borderStrong : AppColors.border);
@@ -56,18 +64,25 @@ class AppIconButton extends StatelessWidget {
             height: _side,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: overlay ? AppColors.surface : null,
-              borderRadius: BorderRadius.circular(_radius),
-              border: Border.all(
-                width: AppSizes.borderWidth,
-                color: borderColor,
+              color: plain
+                  ? (hovered ? AppColors.surfaceRaised : AppColors.surface)
+                  : overlay
+                  ? AppColors.surface
+                  : null,
+              borderRadius: BorderRadius.circular(
+                plain ? AppRadius.input : _radius,
               ),
+              border: plain
+                  ? null
+                  : Border.all(width: AppSizes.borderWidth, color: borderColor),
             ),
             child: Icon(
               icon,
-              size: size == AppIconButtonSize.small36
-                  ? AppSizes.icon16
-                  : AppSizes.icon18,
+              size: switch (size) {
+                AppIconButtonSize.small36 => AppSizes.icon16,
+                AppIconButtonSize.medium44 => AppSizes.icon18,
+                AppIconButtonSize.large48 => AppSizes.photoControlIcon,
+              },
               color: AppColors.textPrimary,
             ),
           );
