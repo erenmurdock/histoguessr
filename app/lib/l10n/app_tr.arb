@@ -138,7 +138,7 @@
   "guessLoading": "Tur yükleniyor",
   "guessRetry": "Tekrar dene",
   "guessConfigErrorTitle": "Uygulama yapılandırması eksik",
-  "guessCorrectAnswer": "DOĞRU CEVAP",
+  "guessCorrectAnswer": "Doğru cevap",
   "guessRoundCompleted": "Tur {current} / {total} tamamlandı",
   "@guessRoundCompleted": {
     "placeholders": {
@@ -167,6 +167,7 @@
     }
   },
   "guessResultThisRound": "Bu tur",
+  "guessPointsThisRound": "puan bu tur",
   "guessResultOutOf": "/ 10.000 puan",
   "guessResultHintPenaltyLine": "İpucu cezası −{penalty}",
   "@guessResultHintPenaltyLine": {
@@ -1036,7 +1037,7 @@
   },
   "guessHintsSheetClose": "İpuçlarını kapat",
   "guessMobileTimeLabel": "Zaman",
-  "guessMobilePlaceLabel": "Konum",
+  "guessMobilePlaceLabel": "Yer",
   "guessMobileYearsOff": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
   "@guessMobileYearsOff": {
     "placeholders": {
@@ -1634,6 +1635,16 @@
   "@guessYearFlapSemantic": {
     "placeholders": {
       "year": {
+        "type": "String"
+      }
+    }
+  },
+  "guessMapHintClick": "Haritaya tıkla, iğneni bırak",
+  "guessMapHintTap": "Haritaya dokun, iğneni bırak",
+  "guessResultHintPenaltyShort": "İpucu −{penalty}",
+  "@guessResultHintPenaltyShort": {
+    "placeholders": {
+      "penalty": {
         "type": "String"
       }
     }

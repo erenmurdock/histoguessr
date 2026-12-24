@@ -14,4 +14,7 @@ abstract final class AppOpacity {
 
   /// Split line across the small (dark) flip leaves (A12.2).
   static const double flapSplitOnDark = 0.22;
+
+  /// Darkening over the blurred photo copy beside a contained photo (A12.2).
+  static const double photoBackdropScrim = 0.55;
 }

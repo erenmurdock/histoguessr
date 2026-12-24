@@ -44,12 +44,8 @@ class FakeMapProbe implements GuessMapDelegate {
   /// How often the card sent the camera back to its opening view.
   int cameraResets = 0;
 
-  /// Like the real map, a programmatic camera move reports a camera move.
   @override
-  void resetCamera() {
-    cameraResets++;
-    controller?.reportActivity(GuessMapActivity.cameraMove);
-  }
+  void resetCamera() => cameraResets++;
 
   /// The controller of the live fake map (null when none is attached).
   GuessMapController? controller;
@@ -60,12 +56,6 @@ class FakeMapProbe implements GuessMapDelegate {
   /// Every distinct size the map was laid out at (a real map resizes its
   /// canvas each time).
   final List<Size> sizes = [];
-
-  /// Simulates the user moving the pointer over / dragging the map.
-  void userPointerMove() =>
-      controller?.reportActivity(GuessMapActivity.pointerMove);
-  void userCameraMove() =>
-      controller?.reportActivity(GuessMapActivity.cameraMove);
 
   @override
   void zoomIn() => zoomIns++;
@@ -118,12 +108,6 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
     widget.controller.attach(widget.probe);
     widget.probe.controller = widget.controller;
     widget.probe.instances++;
-    // The opening fit is a programmatic camera move.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        widget.controller.reportActivity(GuessMapActivity.cameraMove);
-      }
-    });
   }
 
   @override

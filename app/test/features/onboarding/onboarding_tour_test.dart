@@ -392,21 +392,59 @@ void main() {
       }
     });
 
-    testWidgets('mobile: map step is in the middle (map tab is hidden)', (
-      tester,
-    ) async {
-      queueRound();
-      await env.pump(tester, size: const Size(390, 844));
-      await frames(tester);
-      await tester.tap(next()); // step 2: map
-      await frames(tester);
-      expect(find.text('Adım 2/4'), findsOneWidget);
-      final cardBox = tester.getRect(card());
-      final center = Offset(390 / 2, 844 / 2);
-      expect((cardBox.center - center).distance, lessThan(2));
-      // No tab switch behind the tour.
-      expect(tester.takeException(), isNull);
-    });
+    for (final size in const [
+      Size(1440, 900),
+      Size(1024, 768),
+      Size(900, 500),
+    ]) {
+      testWidgets('desktop ${size.width.toInt()}x${size.height.toInt()}: '
+          'the card never covers the step target', (tester) async {
+        queueRound();
+        await env.pump(tester, size: size);
+        await frames(tester);
+        const targets = [
+          ValueKey('where-card'),
+          ValueKey('year-card'),
+          ValueKey('dock-submit'),
+        ];
+        for (final key in targets) {
+          await tester.tap(next());
+          await frames(tester);
+          final cardBox = tester.getRect(card());
+          final target = tester.getRect(find.byKey(key));
+          expect(
+            cardBox.overlaps(target),
+            isFalse,
+            reason: '$key at $size: $cardBox vs $target',
+          );
+          expect(cardBox.left, greaterThanOrEqualTo(0));
+          expect(cardBox.bottom, lessThanOrEqualTo(size.height));
+        }
+      });
+    }
+
+    for (final size in const [Size(390, 844), Size(360, 640)]) {
+      testWidgets('phone ${size.width.toInt()}x${size.height.toInt()}: step 2 '
+          'spotlights the "Nerede?" tab', (tester) async {
+        queueRound();
+        await env.pump(tester, size: size);
+        await frames(tester);
+        await tester.tap(next()); // step 2: map
+        await frames(tester);
+        expect(find.text('Adım 2/4'), findsOneWidget);
+        final cardBox = tester.getRect(card());
+        final tab = tester.getRect(find.byKey(const ValueKey('phone-tab-1')));
+        expect(cardBox.overlaps(tab), isFalse);
+        expect(
+          (cardBox.center - size.center(Offset.zero)).distance,
+          greaterThan(2),
+          reason: 'not the centred (no target) card',
+        );
+        // No tab switch behind the tour.
+        expect(find.byKey(const ValueKey('phone-year-flaps')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('mobile: year step spotlights the year card (tab is open)', (
       tester,

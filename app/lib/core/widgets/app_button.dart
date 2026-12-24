@@ -54,7 +54,12 @@ class AppButton extends StatelessWidget {
     this.leadingIconColor,
     this.focusNode,
     this.dense = false,
+    this.height,
   });
+
+  /// Overrides the size's height (the desktop guess panel's action row
+  /// follows the window height, A12.2).
+  final double? height;
 
   final String label;
 
@@ -79,7 +84,9 @@ class AppButton extends StatelessWidget {
   /// 40 px high instead of the size's height (short desktop windows, A5.4).
   final bool dense;
 
-  double get _height => dense
+  double get _height => height != null
+      ? height!
+      : dense
       ? AppSizes.buttonHeight40
       : switch (size) {
           AppButtonSize.small || AppButtonSize.step => AppSizes.buttonHeight44,
@@ -127,6 +134,13 @@ class AppButton extends StatelessWidget {
     _ => AppSizes.icon18,
   };
 
+  /// The yellow guess-screen action (A12.2): disabled it is navy raised with
+  /// light-blue text instead of a faded yellow (it sits on the navy / film
+  /// ground, where 40 % yellow looked muddy).
+  bool get _ownDisabledLook =>
+      variant == AppButtonVariant.primary &&
+      (size == AppButtonSize.hero || size == AppButtonSize.heroPhone);
+
   @override
   Widget build(BuildContext context) {
     return InteractiveSurface(
@@ -134,8 +148,11 @@ class AppButton extends StatelessWidget {
       focusNode: focusNode,
       onTap: onPressed,
       radius: _radius,
+      dimWhenDisabled: !_ownDisabledLook,
       builder: (context, hovered) {
-        final (bg, fg, border) = _colors(hovered);
+        final (bg, fg, border) = _ownDisabledLook && onPressed == null
+            ? (AppColors.dockRaised, AppColors.roundDone, null)
+            : _colors(hovered);
         final iconColor = fg;
         return Container(
           height: _height,

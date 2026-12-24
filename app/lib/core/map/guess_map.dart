@@ -24,7 +24,27 @@ class GuessMapConfig {
     required this.onTap,
     this.initialBounds,
     this.ringStyle,
+    this.fitPadding,
   });
+
+  /// Room kept free around what the camera fits (result view: the pin
+  /// captions and the map buttons, A12.2); null = 48 px on every side. The
+  /// map never lets one side take more than [maxFitPaddingShare] of it.
+  final EdgeInsets? fitPadding;
+
+  static const double maxFitPaddingShare = 0.35;
+
+  /// [fitPadding] limited to what a map of [size] can give.
+  static EdgeInsets clampFitPadding(EdgeInsets padding, Size size) {
+    double side(double v, double extent) =>
+        v.clamp(0.0, extent * maxFitPaddingShare).toDouble();
+    return EdgeInsets.fromLTRB(
+      side(padding.left, size.width),
+      side(padding.top, size.height),
+      side(padding.right, size.width),
+      side(padding.bottom, size.height),
+    );
+  }
 
   /// Region box to open on; null = world view.
   final MapBounds? initialBounds;
@@ -71,33 +91,8 @@ class GuessCameraSnapshot {
 }
 
 /// Handle the card holds; the map attaches its [GuessMapDelegate] to it.
-/// What the user did on the map surface (A12.2, corner map card).
-enum GuessMapActivity {
-  /// The pointer moved over the map: counts as the pointer entering it.
-  pointerMove,
-
-  /// The camera moved. Also fires for programmatic moves (opening, region
-  /// fit, new round): it must never grow the card, it only keeps a pending
-  /// shrink waiting while the user drags.
-  cameraMove,
-}
-
 class GuessMapController {
   GuessMapDelegate? _delegate;
-  final List<ValueChanged<GuessMapActivity>> _activityListeners = [];
-
-  void addActivityListener(ValueChanged<GuessMapActivity> listener) =>
-      _activityListeners.add(listener);
-
-  void removeActivityListener(ValueChanged<GuessMapActivity> listener) =>
-      _activityListeners.remove(listener);
-
-  /// Called by the map widget.
-  void reportActivity(GuessMapActivity activity) {
-    for (final l in List.of(_activityListeners)) {
-      l(activity);
-    }
-  }
 
   /// Last camera written by the map when it went away; a new map instance
   /// opens there instead of on the region box. Null until a map is disposed.

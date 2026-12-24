@@ -71,8 +71,10 @@ GuessMapConfig buildWhereMapConfig({
   required String? regionId,
   required String languageCode,
   required ValueChanged<GeoPoint> onChanged,
+  EdgeInsets? fitPadding,
 }) {
   return GuessMapConfig(
+    fitPadding: fitPadding,
     initialBounds: boundsForRegion(regionId),
     overlay: buildMapOverlay(selected: selected, result: result),
     tapEnabled: result == null,

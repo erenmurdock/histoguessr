@@ -15,7 +15,6 @@ class RoundBoxes extends StatelessWidget {
     required this.total,
     required this.semanticLabel,
     this.phone = false,
-    this.allDone = false,
   });
 
   /// 1-based current round.
@@ -23,9 +22,6 @@ class RoundBoxes extends StatelessWidget {
   final int total;
   final String semanticLabel;
   final bool phone;
-
-  /// The current round is finished too (result view).
-  final bool allDone;
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +33,8 @@ class RoundBoxes extends StatelessWidget {
       if (i > 1) {
         boxes.add(SizedBox(width: phone ? AppSpacing.s4 : AppSpacing.s6));
       }
-      final done = i < current || (allDone && i == current);
-      final isCurrent = i == current && !allDone;
+      final done = i < current;
+      final isCurrent = i == current;
       final (bg, fg) = done
           ? (AppColors.roundDone, AppColors.textPrimary)
           : isCurrent

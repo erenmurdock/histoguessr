@@ -130,17 +130,6 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Round score of the mobile result screen (A9.1a): Barlow Condensed.
-  static const TextStyle scoreMobile = TextStyle(
-    fontFamily: fontFamilyDisplay,
-    fontFamilyFallback: fontFamilyFallback,
-    fontWeight: FontWeight.w700,
-    fontSize: 54,
-    height: 1.0,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: AppColors.accentText,
-  );
-
   /// Small year readout for short windows (A5.4 density tiny).
   static const TextStyle yearDisplayCompact = TextStyle(
     fontFamily: fontFamilyDisplay,
@@ -150,18 +139,6 @@ abstract final class AppTextStyles {
     height: 1.0,
     fontFeatures: [FontFeature.tabularFigures()],
     color: AppColors.textPrimary,
-  );
-
-  /// Small round score for short windows (A5.4 density tiny): one line with
-  /// its caption.
-  static const TextStyle scoreCompact = TextStyle(
-    fontFamily: fontFamilyDisplay,
-    fontFamilyFallback: fontFamilyFallback,
-    fontWeight: FontWeight.w700,
-    fontSize: 34,
-    height: 1.0,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: AppColors.accentText,
   );
 
   static const TextStyle bodyLarge = TextStyle(
@@ -304,23 +281,20 @@ abstract final class AppTextStyles {
     color: AppColors.textPrimary,
   );
 
-  /// Flip board digits: dock year (A12.2).
+  /// Flip board digit geometry (Barlow Condensed Bold: ascent 1000,
+  /// descent 200, digits 700 high on a 1000 em). A digit fills
+  /// [flapDigitShare] of its leaf's height on every board size.
+  static const double flapCapShare = 0.70;
+  static const double flapBaselineShare = 1000 / 1200;
+  static const double flapDigitShare = 0.6875;
+
+  /// Flip board digits (A12.2). The size is set from the leaf height
+  /// (`flapFontSize`); these carry family, weight and colour.
   static const TextStyle flapLarge = TextStyle(
     fontFamily: fontFamilyDisplay,
     fontFamilyFallback: fontFamilyFallback,
     fontWeight: FontWeight.w700,
     fontSize: 126,
-    height: 1.0,
-    fontFeatures: [FontFeature.tabularFigures()],
-    color: AppColors.flapText,
-  );
-
-  /// Flip board digits: dock year, short or narrow window.
-  static const TextStyle flapCompact = TextStyle(
-    fontFamily: fontFamilyDisplay,
-    fontFamilyFallback: fontFamilyFallback,
-    fontWeight: FontWeight.w700,
-    fontSize: 92,
     height: 1.0,
     fontFeatures: [FontFeature.tabularFigures()],
     color: AppColors.flapText,
@@ -391,16 +365,6 @@ abstract final class AppTextStyles {
     color: AppColors.onDock,
   );
 
-  /// "Ne zaman?" on the dock and phone tabs.
-  static const TextStyle dockTitle = TextStyle(
-    fontFamily: fontFamilyDisplay,
-    fontFamilyFallback: fontFamilyFallback,
-    fontWeight: FontWeight.w700,
-    fontSize: 29,
-    height: 1.1,
-    color: AppColors.onDock,
-  );
-
   /// 72 / 62 px main action ("Tahmin et", "Sonraki tur").
   static const TextStyle heroButton = TextStyle(
     fontFamily: fontFamilyDisplay,
@@ -409,16 +373,6 @@ abstract final class AppTextStyles {
     fontSize: 32,
     height: 1.0,
     color: AppColors.onAccent,
-  );
-
-  /// Word mark in the photo overlay box.
-  static const TextStyle overlayLogo = TextStyle(
-    fontFamily: fontFamilyDisplay,
-    fontFamilyFallback: fontFamilyFallback,
-    fontWeight: FontWeight.w700,
-    fontSize: 31,
-    height: 1.0,
-    color: AppColors.textPrimary,
   );
 
   /// Year step buttons (-10 / -1 / +1 / +10).
@@ -524,5 +478,77 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w700,
     fontSize: 15,
     color: AppColors.textPrimary,
+  );
+
+  /// Desktop side panel (A12.2): card titles ("Ne zaman?", "Nerede?",
+  /// "Zaman", "Konum"), the small version for low windows, the muted
+  /// "5.000 puan" and place texts, the result values.
+  static const TextStyle sideTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 28,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle sideTitleSmall = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 22,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle sideMuted = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w600,
+    fontSize: 15,
+    height: 1.3,
+    color: AppColors.textSecondary,
+  );
+  static const TextStyle sideValue = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 16,
+    height: 1.3,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.textPrimary,
+  );
+
+  /// Answer card on the result photo: "Doğru cevap", place · year, the
+  /// source and story lines.
+  static const TextStyle answerEyebrow = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 14,
+    height: 1.2,
+    color: AppColors.danger,
+  );
+  static const TextStyle answerTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 30,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle answerTitleSmall = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 24,
+    height: 1.1,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle answerBody = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w500,
+    fontSize: 14,
+    height: 1.4,
+    color: AppColors.textSecondary,
   );
 }

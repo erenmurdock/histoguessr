@@ -17,6 +17,7 @@ class PhoneTabs extends StatelessWidget {
     required this.onChanged,
     required this.semanticLabel,
     this.semanticValues,
+    this.tabKeys,
   });
 
   final List<String> labels;
@@ -26,6 +27,9 @@ class PhoneTabs extends StatelessWidget {
 
   /// Spoken current value of each tab ("MS 1909", the pin); optional.
   final List<String>? semanticValues;
+
+  /// Optional keys put around each tab (the first-game tour finds them).
+  final List<GlobalKey?>? tabKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,14 @@ class PhoneTabs extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++) ...[
               if (i > 0) const SizedBox(width: AppSizes.phoneTabPadding),
-              Expanded(child: _tab(i)),
+              Expanded(
+                child: KeyedSubtree(
+                  key: tabKeys != null && i < tabKeys!.length
+                      ? tabKeys![i]
+                      : null,
+                  child: _tab(i),
+                ),
+              ),
             ],
           ],
         ),

@@ -10,11 +10,9 @@ import '../theme/app_text_styles.dart';
 
 /// Size roles of the flip board (A12.2, `docs/design/pastpin/TASARIM.md`).
 enum FlapSize {
-  /// Dock year (88 x 128).
-  large,
-
-  /// Dock year in a short or narrow window.
-  compact,
+  /// Desktop side panel (year, round score): equal columns; the height
+  /// comes from the layout ([FlapNumber.leafHeight]), 120 by default.
+  panel,
 
   /// Phone year: equal columns, 114 high.
   phone,
@@ -62,36 +60,54 @@ class FlapSpec {
   /// Colour of '.' and ':' (they sit on the ground, not on a leaf).
   final Color separatorColor;
 
-  static FlapSpec of(FlapSize size, {Color separatorColor = AppColors.onDock}) {
+  /// [leafHeight] overrides the role's height (equal-column roles only).
+  /// The digits are sized from the leaf height for every role: the same
+  /// digit-to-leaf ratio ([AppTextStyles.flapDigitShare]) everywhere.
+  static FlapSpec of(
+    FlapSize size, {
+    Color separatorColor = AppColors.onDock,
+    double? leafHeight,
+  }) {
+    final spec = _base(size, separatorColor, leafHeight);
+    return FlapSpec(
+      leafWidth: spec.leafWidth,
+      leafHeight: spec.leafHeight,
+      separatorWidth: spec.separatorWidth,
+      gap: spec.gap,
+      radius: spec.radius,
+      leafColor: spec.leafColor,
+      textStyle: spec.textStyle.copyWith(
+        fontSize: flapFontSize(spec.leafHeight),
+        height: 1.0,
+      ),
+      splitColor: spec.splitColor,
+      splitThickness: spec.splitThickness,
+      separatorColor: spec.separatorColor,
+    );
+  }
+
+  static FlapSpec _base(
+    FlapSize size,
+    Color separatorColor,
+    double? leafHeight,
+  ) {
     const darkSplit = AppColors.onDock;
     return switch (size) {
-      FlapSize.large => FlapSpec(
-        leafWidth: AppSizes.flapLargeWidth,
-        leafHeight: AppSizes.flapLargeHeight,
-        separatorWidth: AppSizes.flapLargeSeparatorWidth,
+      FlapSize.panel => FlapSpec(
+        leafWidth: null,
+        leafHeight: leafHeight ?? AppSizes.flapPanelHeight,
+        separatorWidth: AppSizes.flapLargeSeparatorWidth * 0.6,
         gap: AppSizes.flapLargeGap,
         radius: AppRadius.flap,
         leafColor: AppColors.flap,
         textStyle: AppTextStyles.flapLarge,
-        splitColor: AppColors.flapSplit,
-        splitThickness: AppSizes.flapSplitLarge,
-        separatorColor: separatorColor,
-      ),
-      FlapSize.compact => FlapSpec(
-        leafWidth: AppSizes.flapCompactWidth,
-        leafHeight: AppSizes.flapCompactHeight,
-        separatorWidth: AppSizes.flapLargeSeparatorWidth * 0.73,
-        gap: AppSizes.flapLargeGap,
-        radius: AppRadius.flap,
-        leafColor: AppColors.flap,
-        textStyle: AppTextStyles.flapCompact,
         splitColor: AppColors.flapSplit,
         splitThickness: AppSizes.flapSplitPhone,
         separatorColor: separatorColor,
       ),
       FlapSize.phone => FlapSpec(
         leafWidth: null,
-        leafHeight: AppSizes.flapPhoneHeight,
+        leafHeight: leafHeight ?? AppSizes.flapPhoneHeight,
         separatorWidth: AppSizes.flapLargeSeparatorWidth,
         gap: AppSizes.flapLargeGap - 1,
         radius: AppRadius.flap,
@@ -103,7 +119,7 @@ class FlapSpec {
       ),
       FlapSize.phoneCompact => FlapSpec(
         leafWidth: null,
-        leafHeight: AppSizes.flapPhoneCompactHeight,
+        leafHeight: leafHeight ?? AppSizes.flapPhoneCompactHeight,
         separatorWidth: AppSizes.flapLargeSeparatorWidth * 0.73,
         gap: AppSizes.flapLargeGap - 1,
         radius: AppRadius.flap,
@@ -115,7 +131,7 @@ class FlapSpec {
       ),
       FlapSize.phoneTiny => FlapSpec(
         leafWidth: null,
-        leafHeight: AppSizes.flapPhoneTinyHeight,
+        leafHeight: leafHeight ?? AppSizes.flapPhoneTinyHeight,
         separatorWidth: AppSizes.flapLargeSeparatorWidth * 0.5,
         gap: AppSizes.flapLargeGap - 1,
         radius: AppRadius.flap,
@@ -153,6 +169,55 @@ class FlapSpec {
   }
 }
 
+/// Font size whose digits fill [AppTextStyles.flapDigitShare] of a leaf of
+/// [leafHeight] (Barlow Condensed digits are [AppTextStyles.flapCapShare]
+/// of the font size high).
+double flapFontSize(double leafHeight) =>
+    leafHeight * AppTextStyles.flapDigitShare / AppTextStyles.flapCapShare;
+
+/// Moves a digit drawn in a line box of height 1.0 so its ink sits in the
+/// middle of the box: the line box puts the baseline at
+/// [AppTextStyles.flapBaselineShare] of the font size and the digit is
+/// [AppTextStyles.flapCapShare] high above it.
+double flapDigitShift(double fontSize) =>
+    fontSize *
+    (0.5 - (AppTextStyles.flapBaselineShare - AppTextStyles.flapCapShare / 2));
+
+/// Width of a fixed-leaf board ([FlapSize.small], [FlapSize.phoneSmall])
+/// showing [text] padded to [minSlots] leaves; null for equal-column roles.
+double? flapBoardWidth(String text, FlapSize size, {int minSlots = 0}) {
+  final spec = FlapSpec.of(size);
+  final leafWidth = spec.leafWidth;
+  if (leafWidth == null) return null;
+  final slots = flapSlots(text, minSlots);
+  var width = 0.0;
+  for (var i = 0; i < slots.length; i++) {
+    if (i > 0) width += spec.gap;
+    width += isFlapSeparator(slots[i]) ? spec.separatorWidth : leafWidth;
+  }
+  return width;
+}
+
+/// Width of an equal-column board ([FlapSize.panel]) whose leaves are
+/// [leafHeight] x [leafAspect] (phone round score: 50 x 70).
+double flapPanelBoardWidth(
+  String text, {
+  required double leafHeight,
+  required double leafAspect,
+  int minSlots = 0,
+}) {
+  final spec = FlapSpec.of(FlapSize.panel, leafHeight: leafHeight);
+  final slots = flapSlots(text, minSlots);
+  var width = 0.0;
+  for (var i = 0; i < slots.length; i++) {
+    if (i > 0) width += spec.gap;
+    width += isFlapSeparator(slots[i])
+        ? spec.separatorWidth
+        : leafHeight * leafAspect;
+  }
+  return width;
+}
+
 /// Characters that take a narrow slot without a leaf.
 bool isFlapSeparator(String char) => char == '.' || char == ':' || char == ',';
 
@@ -175,10 +240,15 @@ class FlapNumber extends StatefulWidget {
     super.key,
     required this.text,
     required this.semanticLabel,
-    this.size = FlapSize.large,
+    this.size = FlapSize.panel,
     this.minSlots = 0,
     this.separatorColor = AppColors.onDock,
+    this.leafHeight,
   });
+
+  /// Overrides the leaf height of an equal-column role ([FlapSize.panel],
+  /// the phone roles); the digits follow it.
+  final double? leafHeight;
 
   /// Digits and separators, e.g. "1909", "7.590", "0:48".
   final String text;
@@ -262,7 +332,9 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
     final spec = FlapSpec.of(
       widget.size,
       separatorColor: widget.separatorColor,
+      leafHeight: widget.leafHeight,
     );
+    final shift = flapDigitShift(spec.textStyle.fontSize!);
     final children = <Widget>[];
     for (var i = 0; i < _slots.length; i++) {
       if (i > 0) children.add(SizedBox(width: spec.gap));
@@ -273,10 +345,12 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
             width: spec.separatorWidth,
             height: spec.leafHeight,
             child: Center(
-              child: Text(
-                char,
-                style: spec.textStyle.copyWith(color: spec.separatorColor),
-                textHeightBehavior: _tight,
+              child: Transform.translate(
+                offset: Offset(0, shift),
+                child: Text(
+                  char,
+                  style: spec.textStyle.copyWith(color: spec.separatorColor),
+                ),
               ),
             ),
           ),
@@ -310,11 +384,6 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
   }
 }
 
-const _tight = TextHeightBehavior(
-  applyHeightToFirstAscent: false,
-  applyHeightToLastDescent: false,
-);
-
 class _FlapLeaf extends StatelessWidget {
   const _FlapLeaf({
     super.key,
@@ -339,13 +408,14 @@ class _FlapLeaf extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // Line box 1.0 high (< the leaf): only a too narrow leaf
+            // scales the digit down; the shift centres its ink.
             Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  char,
-                  style: spec.textStyle,
-                  textHeightBehavior: _tight,
+                child: Transform.translate(
+                  offset: Offset(0, flapDigitShift(spec.textStyle.fontSize!)),
+                  child: Text(char, style: spec.textStyle),
                 ),
               ),
             ),

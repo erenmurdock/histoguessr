@@ -31,7 +31,11 @@ class InteractiveSurface extends StatefulWidget {
     this.focusNode,
     this.toggled,
     this.semanticsRole,
+    this.dimWhenDisabled = true,
   });
+
+  /// false: the [builder] draws its own disabled look (no 40 % opacity).
+  final bool dimWhenDisabled;
 
   /// Builds the visual. `hovered` is always false while disabled.
   final Widget Function(BuildContext context, bool hovered) builder;
@@ -128,7 +132,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
       child: Align(widthFactor: 1, heightFactor: 1, child: content),
     );
 
-    if (!enabled) {
+    if (!enabled && widget.dimWhenDisabled) {
       content = Opacity(opacity: AppOpacity.disabled, child: content);
     }
 

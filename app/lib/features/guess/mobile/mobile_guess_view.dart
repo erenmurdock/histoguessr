@@ -50,6 +50,7 @@ class MobileGuessView extends StatefulWidget {
     this.initialTab = 0,
     this.tourYearKey,
     this.tourSubmitKey,
+    this.tourPlaceTabKey,
   });
 
   final Widget topBar;
@@ -90,6 +91,7 @@ class MobileGuessView extends StatefulWidget {
   /// Targets of the first-game tour (A11.0b); null = not tracked.
   final GlobalKey? tourYearKey;
   final GlobalKey? tourSubmitKey;
+  final GlobalKey? tourPlaceTabKey;
 
   @override
   State<MobileGuessView> createState() => _MobileGuessViewState();
@@ -108,6 +110,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
     onChanged: _select,
     labels: [widget.yearTabLabel, widget.placeTabLabel],
     semanticValues: [widget.yearTabValue, widget.placeTabValue],
+    tabKeys: [null, widget.tourPlaceTabKey],
   );
 
   Widget _when(PhoneGuessMetrics m) {

@@ -124,7 +124,7 @@
   "guessLoading": "Loading round",
   "guessRetry": "Try again",
   "guessConfigErrorTitle": "The app is not configured",
-  "guessCorrectAnswer": "CORRECT ANSWER",
+  "guessCorrectAnswer": "Correct answer",
   "guessRoundCompleted": "Round {current} / {total} complete",
   "@guessRoundCompleted": {
     "placeholders": {
@@ -153,6 +153,7 @@
     }
   },
   "guessResultThisRound": "This round",
+  "guessPointsThisRound": "points this round",
   "guessResultOutOf": "/ 10,000 points",
   "guessResultHintPenaltyLine": "Hint penalty −{penalty}",
   "@guessResultHintPenaltyLine": {
@@ -1022,7 +1023,7 @@
   },
   "guessHintsSheetClose": "Close hints",
   "guessMobileTimeLabel": "Time",
-  "guessMobilePlaceLabel": "Location",
+  "guessMobilePlaceLabel": "Place",
   "guessMobileYearsOff": "{count, plural, =1{1 year off} other{{count} years off}}",
   "@guessMobileYearsOff": {
     "placeholders": {
@@ -1623,5 +1624,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "guessMapHintClick": "Click the map to drop your pin",
+  "guessMapHintTap": "Tap the map to drop your pin",
+  "guessResultHintPenaltyShort": "Hint −{penalty}"
 }

@@ -7,18 +7,17 @@ import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/game/game_rules.dart';
 import 'package:histoguessr/core/layout/form_factor.dart';
 import 'package:histoguessr/core/layout/safe_insets.dart';
-import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
+import 'package:histoguessr/core/widgets/phone_action_row.dart';
 import 'package:histoguessr/core/widgets/interactive_surface.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
-import 'package:histoguessr/core/widgets/phone_action_row.dart';
 import 'package:histoguessr/core/widgets/phone_tabs.dart';
 import 'package:histoguessr/core/widgets/zoomable_photo.dart';
 import 'package:histoguessr/features/guess/guess_controller.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
 import 'package:histoguessr/features/guess/mobile/mobile_guess_view.dart';
 import 'package:histoguessr/features/guess/mobile/mobile_hints_sheet.dart';
-import 'package:histoguessr/features/guess/mobile/mobile_result_view.dart';
+import 'package:histoguessr/features/guess/mobile/phone_result_view.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
@@ -176,8 +175,8 @@ void main() {
         await openPlaying(tester, e.value, hints: [hintCard(1), hintCard(2)]);
         await toResult(tester, hintPenalty: 1000);
         expect(tester.takeException(), isNull);
-        expect(find.byType(MobileResultView), findsOneWidget);
-        final bar = tester.getRect(find.byType(MobileActionBar));
+        expect(find.byType(PhoneResultView), findsOneWidget);
+        final bar = tester.getRect(find.byType(PhoneActionRow));
         expect(bar.bottom, lessThanOrEqualTo(e.value.height + 0.01));
         expect(find.text('Sonraki tur'), findsOneWidget);
       });
@@ -188,7 +187,7 @@ void main() {
         await openPlaying(tester, e.value);
         expect(tester.takeException(), isNull);
         expect(find.byType(MobileGuessView), findsNothing);
-        expect(find.byKey(const ValueKey('guess-dock')), findsOneWidget);
+        expect(find.byKey(const ValueKey('film-frame')), findsOneWidget);
       });
     }
   });
@@ -440,14 +439,23 @@ void main() {
     testWidgets('shows answer, score, breakdown and the map', (tester) async {
       await openPlaying(tester, const Size(390, 844), hints: [hintCard(1)]);
       await toResult(tester, hintPenalty: 500);
-      expect(find.text('Tur 2 / 5 tamamlandı'), findsOneWidget);
-      expect(find.text('DOĞRU CEVAP'), findsOneWidget);
+      expect(find.text('Doğru cevap'), findsOneWidget);
       expect(find.textContaining('Galata Köprüsü'), findsOneWidget);
       expect(find.textContaining('Ara Güler'), findsOneWidget);
-      expect(find.text('6.469'), findsOneWidget); // 2954 + 4015 − 500
-      expect(find.textContaining('Zaman', findRichText: true), findsOneWidget);
-      expect(find.textContaining('329 km', findRichText: true), findsOneWidget);
-      expect(find.byKey(const ValueKey('mobile-hint-penalty')), findsOneWidget);
+      expect(
+        tester
+            .widget<FlapNumber>(find.byKey(const ValueKey('round-score-flaps')))
+            .text,
+        '6.469', // 2954 + 4015 − 500
+      );
+      expect(find.text('puan bu tur'), findsOneWidget);
+      expect(find.text('Zaman'), findsOneWidget);
+      expect(find.text('Yer'), findsOneWidget);
+      expect(find.text('2.954'), findsOneWidget);
+      expect(find.text('4.015'), findsOneWidget);
+      expect(find.byKey(const ValueKey('round-hint-penalty')), findsOneWidget);
+      // The round box of the finished round is drawn as done; no time.
+      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
       expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
       expect(find.byKey(const ValueKey('fake-correct')), findsOneWidget);
       expect(find.text('Sonraki tur'), findsOneWidget);
@@ -457,7 +465,7 @@ void main() {
       await openPlaying(tester, const Size(390, 844));
       await toResult(tester);
       expect(find.bySemanticsLabel(RegExp('^İpuçları')), findsNothing);
-      expect(find.byKey(const ValueKey('mobile-hint-penalty')), findsNothing);
+      expect(find.byKey(const ValueKey('round-hint-penalty')), findsNothing);
     });
 
     testWidgets('time-up round without an answer shows the fallback', (

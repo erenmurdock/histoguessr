@@ -6,14 +6,13 @@ import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/map/geo_point.dart';
 import 'package:histoguessr/core/map/nearest_place.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
-import 'package:histoguessr/core/widgets/info_pill.dart';
-import 'package:histoguessr/core/widgets/round_result_cards.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import 'guess_test_app.dart';
 
-const _score = ValueKey('round-score');
+const _score = ValueKey('round-score-flaps');
 
 Future<void> _pumpFrames(WidgetTester tester, [int n = 4]) async {
   for (var i = 0; i < n; i++) {
@@ -22,7 +21,10 @@ Future<void> _pumpFrames(WidgetTester tester, [int n = 4]) async {
 }
 
 String _scoreText(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(_score)).data!;
+    tester.widget<FlapNumber>(find.byKey(_score)).text;
+
+String _keyText(WidgetTester tester, String key) =>
+    tester.widget<Text>(find.byKey(ValueKey(key))).data!;
 
 void main() {
   late GuessTestEnv env;
@@ -62,40 +64,39 @@ void main() {
   }
 
   group('content', () {
-    testWidgets('normal result: answer on the photo, three cards, next', (
+    testWidgets('normal result: answer card on the photo, side cards, next', (
       tester,
     ) async {
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
 
-      expect(find.text('DOĞRU CEVAP'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('answer-headline'))).data,
-        'Galata Köprüsü · MS 1905',
-      );
+      expect(find.text('Doğru cevap'), findsOneWidget);
+      expect(_keyText(tester, 'answer-title'), 'Galata Köprüsü · MS 1905');
       expect(_scoreText(tester), '7.000');
       expect(find.text('/ 10.000 puan'), findsOneWidget);
-      expect(find.text('Bu tur'), findsOneWidget);
       expect(find.text('4.000 / 5.000'), findsOneWidget);
       expect(find.text('3.000 / 5.000'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        '5 yıl fark. Yakın dönemlerde tolerans daha dar tutulur.',
-      );
-      expect(
-        tester
-            .widget<Text>(find.byKey(const ValueKey('distance-summary')))
-            .data,
-        'Tahminin doğru konumdan yaklaşık 321 km uzakta.',
-      );
+      expect(_keyText(tester, 'year-verdict'), '5 yıl fark.');
       expect(find.byKey(const ValueKey('timeline-guess')), findsOneWidget);
       expect(find.byKey(const ValueKey('timeline-actual')), findsOneWidget);
       expect(find.byKey(const ValueKey('timeline-band')), findsNothing);
       expect(buttonLabeled('Sonraki tur'), findsOneWidget);
       expect(find.text('Süre doldu'), findsNothing);
+      // the answer card sits inside the photo, at its bottom-left
+      final card = tester.getRect(find.byKey(const ValueKey('answer-card')));
+      final photo = tester.getRect(find.byKey(const ValueKey('photo-frame')));
+      expect(card.left, closeTo(photo.left + 24, 0.5));
+      expect(card.bottom, closeTo(photo.bottom - 24, 0.5));
+      expect(card.width, lessThanOrEqualTo(460));
+      // photo buttons move to the top-right in the result
+      final controls = tester.getRect(
+        find.byKey(const ValueKey('photo-controls')),
+      );
+      expect(controls.right, closeTo(photo.right - 24, 0.5));
+      expect(controls.top, lessThan(photo.top + 100));
     });
 
-    testWidgets('header: "Tur 1 / 5 tamamlandı", total and the gain pill', (
+    testWidgets('status card: total score, the round box done, no time', (
       tester,
     ) async {
       await reachResult(
@@ -103,44 +104,19 @@ void main() {
         makeResult(game: makeGame(total: 13600, played: 1)),
       );
       await finishAnimation(tester);
-
-      expect(find.text('Tur 1 / 5 tamamlandı'), findsOneWidget);
-      expect(find.text('13.600'), findsOneWidget);
-      final gain = find.byKey(const ValueKey('score-gain'));
-      expect(tester.widget<Text>(gain).data, '+7.000');
-      // no countdown pill in the result
       expect(
-        find
-            .byType(InfoPill)
-            .evaluate()
-            .where((e) => (e.widget as InfoPill).highlighted),
-        isEmpty,
+        tester
+            .widget<FlapNumber>(find.byKey(const ValueKey('score-flaps')))
+            .text,
+        '13.600',
       );
-    });
-
-    testWidgets('gain pill is hidden when the round gave 0 points', (
-      tester,
-    ) async {
-      await reachResult(
-        tester,
-        makeResult(
-          yearScore: 0,
-          locationScore: 0,
-          game: makeGame(total: 6000, played: 1),
-        ),
-      );
-      await finishAnimation(tester);
-      expect(_scoreText(tester), '0');
-      expect(find.byKey(const ValueKey('score-gain')), findsNothing);
+      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
     });
 
     testWidgets('exact hit', (tester) async {
       await reachResult(tester, makeResult(guessYear: 1905));
       await finishAnimation(tester);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        startsWith('Tam isabet!'),
-      );
+      expect(_keyText(tester, 'year-verdict'), startsWith('Tam isabet'));
     });
 
     testWidgets('answer is a range: band, range text, "in range"', (
@@ -153,13 +129,10 @@ void main() {
       await finishAnimation(tester);
       expect(find.byKey(const ValueKey('timeline-band')), findsOneWidget);
       expect(
-        tester.widget<Text>(find.byKey(const ValueKey('answer-headline'))).data,
+        _keyText(tester, 'answer-title'),
         'Galata Köprüsü · MS 1900 – MS 1910',
       );
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        startsWith('Doğru aralıktasın.'),
-      );
+      expect(_keyText(tester, 'year-verdict'), startsWith('Doğru aralıktasın'));
     });
 
     testWidgets('BC years: "MÖ", no recent-period note', (tester) async {
@@ -168,14 +141,8 @@ void main() {
         makeResult(guessYear: -300, yearMin: -330, yearMax: -330),
       );
       await finishAnimation(tester);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('answer-headline'))).data,
-        'Galata Köprüsü · MÖ 331',
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        '30 yıl fark.',
-      );
+      expect(_keyText(tester, 'answer-title'), 'Galata Köprüsü · MÖ 331');
+      expect(_keyText(tester, 'year-verdict'), '30 yıl fark.');
       expect(
         find.text('MÖ 301'),
         findsOneWidget,
@@ -185,20 +152,16 @@ void main() {
     testWidgets('1 year off uses the singular', (tester) async {
       await reachResult(tester, makeResult(guessYear: 1904, yearMin: 1905));
       await finishAnimation(tester);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        startsWith('1 yıl fark.'),
-      );
+      expect(_keyText(tester, 'year-verdict'), startsWith('1 yıl fark'));
     });
 
-    testWidgets('time ran out: no guess, no distance, no gain', (tester) async {
+    testWidgets('time ran out: no guess, no distance', (tester) async {
       await reachResult(tester, makeResult(timedOut: true));
       await finishAnimation(tester);
 
-      expect(find.textContaining('Tahmin yapılmadı.'), findsNWidgets(2));
+      expect(find.textContaining('Tahmin yapılmadı.'), findsOneWidget);
       expect(find.byKey(const ValueKey('timeline-guess')), findsNothing);
       expect(find.byKey(const ValueKey('timeline-actual')), findsOneWidget);
-      expect(find.byKey(const ValueKey('score-gain')), findsNothing);
       final overlay = env.probe.lastConfig!.overlay;
       expect(overlay.guess, isNull);
       expect(overlay.distanceLabel, isNull);
@@ -209,14 +172,14 @@ void main() {
     testWidgets('hint penalty line only when hints were used', (tester) async {
       await reachResult(tester, makeResult(hintPenalty: 1000));
       await finishAnimation(tester);
-      expect(find.text('İpucu cezası −1.000'), findsOneWidget);
+      expect(_keyText(tester, 'round-hint-penalty'), 'İpucu −1.000');
       expect(_scoreText(tester), '6.000');
     });
 
     testWidgets('no penalty line without hints', (tester) async {
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
-      expect(find.byKey(const ValueKey('hint-penalty')), findsNothing);
+      expect(find.byKey(const ValueKey('round-hint-penalty')), findsNothing);
     });
 
     testWidgets('source and license line only when there is data', (
@@ -227,19 +190,16 @@ void main() {
         makeResult(author: 'Ara Güler', license: 'CC BY-SA 4.0'),
       );
       await finishAnimation(tester);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('answer-source'))).data,
-        'Kaynak: Ara Güler · CC BY-SA 4.0',
-      );
+      expect(find.text('Kaynak: Ara Güler · CC BY-SA 4.0'), findsOneWidget);
     });
 
     testWidgets('no source line without data', (tester) async {
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
-      expect(find.byKey(const ValueKey('answer-source')), findsNothing);
+      expect(find.textContaining('Kaynak:'), findsNothing);
     });
 
-    testWidgets('hints card: revealed hints only, none = no card', (
+    testWidgets('"İpuçları" opens the revealed hints over the photo', (
       tester,
     ) async {
       await reachResult(
@@ -250,35 +210,33 @@ void main() {
         ),
       );
       await finishAnimation(tester);
-      expect(find.text('Bu karedeki ipuçları'), findsOneWidget);
-      expect(find.byKey(const ValueKey('result-hint-1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('result-hint-2')), findsOneWidget);
-      expect(find.byKey(const ValueKey('result-hint-3')), findsNothing);
+      expect(find.text('Başlık 1'), findsNothing, reason: 'closed at first');
+      await tester.tap(find.byKey(const ValueKey('answer-hints-button')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('hints-panel')), findsOneWidget);
+      expect(find.text('Başlık 1'), findsOneWidget);
       expect(find.text('Başlık 2'), findsOneWidget);
+      expect(find.text('Başlık 3'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('answer-hints-button')));
+      await tester.pump();
+      expect(find.text('Başlık 1'), findsNothing);
     });
 
-    testWidgets('no hints = no hints card', (tester) async {
+    testWidgets('no hints = no "İpuçları" button', (tester) async {
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
-      expect(find.text('Bu karedeki ipuçları'), findsNothing);
+      expect(find.byKey(const ValueKey('answer-hints-button')), findsNothing);
     });
 
     testWidgets('English texts', (tester) async {
       env = GuessTestEnv(locale: const Locale('en'));
       await reachResult(tester, makeResult(guessYear: 1904, yearMin: 1905));
       await finishAnimation(tester);
-      expect(find.text('CORRECT ANSWER'), findsOneWidget);
-      expect(find.text('Round 1 / 5 complete'), findsOneWidget);
+      expect(find.text('Correct answer'), findsOneWidget);
       expect(buttonLabeled('Next round'), findsOneWidget);
       expect(find.text('4,000 / 5,000'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('year-summary'))).data,
-        startsWith('1 year off.'),
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('answer-headline'))).data,
-        'Galata Bridge · AD 1905',
-      );
+      expect(_keyText(tester, 'year-verdict'), startsWith('1 year off'));
+      expect(_keyText(tester, 'answer-title'), 'Galata Bridge · AD 1905');
     });
   });
 
@@ -329,7 +287,7 @@ void main() {
       expect(env.probe.lastConfig!.overlay.isResult, isFalse);
     });
 
-    testWidgets('round closed by the server: simple fallback, no answer', (
+    testWidgets('round closed by the server: "Süre doldu" card, no answer', (
       tester,
     ) async {
       env.api.startRounds.add(makeStart(makeRound()));
@@ -347,45 +305,34 @@ void main() {
       await _pumpFrames(tester, 8);
 
       expect(find.text('Süre doldu'), findsOneWidget);
-      expect(find.byKey(_score), findsNothing);
-      expect(find.text('DOĞRU CEVAP'), findsNothing);
+      expect(find.byKey(const ValueKey('timed-out-card')), findsOneWidget);
+      expect(_scoreText(tester), '0');
+      expect(find.byKey(const ValueKey('answer-card')), findsNothing);
+      expect(find.byKey(const ValueKey('film-frame')), findsOneWidget);
       expect(buttonLabeled('Sonraki tur'), findsOneWidget);
     });
   });
 
   group('animation', () {
-    testWidgets(
-      'line grows 0 -> 1, then the answer pin appears; score counts',
-      (tester) async {
-        await reachResult(tester, makeResult());
-        expect(env.probe.lineProgress, lessThan(0.2));
-        expect(env.probe.revealProgress, 0);
-        expect(_scoreText(tester), isNot('7.000'));
-
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(env.probe.lineProgress, inExclusiveRange(0, 1));
-        expect(env.probe.revealProgress, 0);
-
-        await tester.pump(const Duration(milliseconds: 700));
-        expect(env.probe.lineProgress, closeTo(1, 1e-9));
-        expect(env.probe.revealProgress, lessThan(1));
-
-        await finishAnimation(tester);
-        expect(env.probe.lineProgress, 1);
-        expect(env.probe.revealProgress, 1);
-        expect(_scoreText(tester), '7.000');
-      },
-    );
-
-    testWidgets('the score never overshoots while counting', (tester) async {
+    testWidgets('line grows 0 -> 1, then the answer pin appears', (
+      tester,
+    ) async {
       await reachResult(tester, makeResult());
-      var last = -1;
-      for (var i = 0; i < 50; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-        final value = int.parse(_scoreText(tester).replaceAll('.', ''));
-        expect(value, inInclusiveRange(last, 7000));
-        last = value;
-      }
+      expect(env.probe.lineProgress, lessThan(0.2));
+      expect(env.probe.revealProgress, 0);
+
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(env.probe.lineProgress, inExclusiveRange(0, 1));
+      expect(env.probe.revealProgress, 0);
+
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(env.probe.lineProgress, closeTo(1, 1e-9));
+      expect(env.probe.revealProgress, lessThan(1));
+
+      await finishAnimation(tester);
+      expect(env.probe.lineProgress, 1);
+      expect(env.probe.revealProgress, 1);
+      expect(_scoreText(tester), '7.000');
     });
 
     testWidgets('reduced motion: everything is final at once', (tester) async {
@@ -530,11 +477,19 @@ void main() {
     });
   });
 
-  group('layouts: no overflow', () {
+  group('layouts: no overflow, no page scroll', () {
     setUpAll(loadGoldenFonts);
 
-    for (final width in [900.0, 1024.0]) {
-      testWidgets('${width.toInt()} px, long texts, 3 hints', (tester) async {
+    for (final size in const [
+      Size(900, 500),
+      Size(1024, 768),
+      Size(1366, 650),
+      Size(1440, 900),
+      Size(1536, 730),
+      Size(1920, 910),
+    ]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: long texts, '
+          '3 hints', (tester) async {
         await reachResult(
           tester,
           makeResult(
@@ -543,51 +498,46 @@ void main() {
             guessYear: 1890,
             author: 'Çok Uzun Bir Fotoğrafçı Adı Soyadı',
             license: 'CC BY-SA 4.0',
-            titleTr: 'Galata Köprüsü ve Eminönü Meydanı, Haliç Manzarası',
+            titleTr:
+                'Galata Köprüsü ve Eminönü Meydanı, Haliç Manzarası, İstanbul',
             hintPenalty: 1500,
           ),
-          size: Size(width, 3000),
+          size: size,
           round: RoundStartSetup(
             round: makeRound(hints: [hintCard(1), hintCard(2), hintCard(3)]),
           ),
         );
         await finishAnimation(tester);
         expect(tester.takeException(), isNull);
-        expect(find.byKey(_score), findsOneWidget);
-        expect(find.byType(TimelineBar), findsOneWidget);
-      });
-    }
-
-    testWidgets('wide: hints are in three columns', (tester) async {
-      await reachResult(
-        tester,
-        makeResult(),
-        size: const Size(1440, 1400),
-        round: RoundStartSetup(
-          round: makeRound(hints: [hintCard(1), hintCard(2), hintCard(3)]),
-        ),
-      );
-      await finishAnimation(tester);
-      final a = tester.getTopLeft(find.byKey(const ValueKey('result-hint-1')));
-      final b = tester.getTopLeft(find.byKey(const ValueKey('result-hint-2')));
-      final c = tester.getTopLeft(find.byKey(const ValueKey('result-hint-3')));
-      expect(b.dy, a.dy);
-      expect(c.dy, a.dy);
-      expect(c.dx, greaterThan(b.dx));
-    });
-
-    for (final size in const [Size(1920, 900), Size(1440, 900)]) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}: no overflow, '
-          'photo keeps 3:2', (tester) async {
-        await reachResult(tester, makeResult(), size: size);
-        await finishAnimation(tester);
-        expect(tester.takeException(), isNull);
-        final photo = tester.getSize(
-          find.byKey(const ValueKey('photo-round-1')),
+        final next = tester.getRect(buttonLabeled('Sonraki tur'));
+        expect(next.bottom, closeTo(size.height - 18, 0.5));
+        final map = tester.getRect(find.byKey(const ValueKey('fake-map')));
+        expect(map.height, greaterThanOrEqualTo(120));
+        expect(map.bottom, lessThanOrEqualTo(next.top));
+        expect(
+          find.byKey(const ValueKey('result-timeline')),
+          size.height >= 768 ? findsOneWidget : findsNothing,
+          reason: 'the timeline simplifies first on a low window',
         );
-        expect(photo.width / photo.height, closeTo(1.5, 0.02));
+        final card = tester.getRect(find.byKey(const ValueKey('answer-card')));
+        final photo = tester.getRect(find.byKey(const ValueKey('photo-frame')));
+        expect(card.top, greaterThanOrEqualTo(photo.top));
+        await tester.tap(find.byKey(const ValueKey('answer-hints-button')));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('the result map leaves room for the pin captions', (
+      tester,
+    ) async {
+      await reachResult(tester, makeResult());
+      await finishAnimation(tester);
+      final pad = env.probe.lastConfig!.fitPadding!;
+      expect(pad.top, greaterThan(40));
+      expect(pad.right, greaterThanOrEqualTo(44));
+      expect(pad.bottom, greaterThanOrEqualTo(34));
+    });
   });
 }
 

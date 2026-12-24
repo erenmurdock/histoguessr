@@ -593,7 +593,7 @@ abstract class AppLocalizations {
   /// No description provided for @guessCorrectAnswer.
   ///
   /// In tr, this message translates to:
-  /// **'DOĞRU CEVAP'**
+  /// **'Doğru cevap'**
   String get guessCorrectAnswer;
 
   /// No description provided for @guessRoundCompleted.
@@ -619,6 +619,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu tur'**
   String get guessResultThisRound;
+
+  /// No description provided for @guessPointsThisRound.
+  ///
+  /// In tr, this message translates to:
+  /// **'puan bu tur'**
+  String get guessPointsThisRound;
 
   /// No description provided for @guessResultOutOf.
   ///
@@ -3163,7 +3169,7 @@ abstract class AppLocalizations {
   /// No description provided for @guessMobilePlaceLabel.
   ///
   /// In tr, this message translates to:
-  /// **'Konum'**
+  /// **'Yer'**
   String get guessMobilePlaceLabel;
 
   /// No description provided for @guessMobileYearsOff.
@@ -4935,6 +4941,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Seçilen yıl {year}'**
   String guessYearFlapSemantic(String year);
+
+  /// No description provided for @guessMapHintClick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya tıkla, iğneni bırak'**
+  String get guessMapHintClick;
+
+  /// No description provided for @guessMapHintTap.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritaya dokun, iğneni bırak'**
+  String get guessMapHintTap;
+
+  /// No description provided for @guessResultHintPenaltyShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu −{penalty}'**
+  String guessResultHintPenaltyShort(String penalty);
 }
 
 class _AppLocalizationsDelegate

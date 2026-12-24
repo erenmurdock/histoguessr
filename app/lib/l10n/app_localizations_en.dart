@@ -282,7 +282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessConfigErrorTitle => 'The app is not configured';
 
   @override
-  String get guessCorrectAnswer => 'CORRECT ANSWER';
+  String get guessCorrectAnswer => 'Correct answer';
 
   @override
   String guessRoundCompleted(int current, int total) {
@@ -301,6 +301,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessResultThisRound => 'This round';
+
+  @override
+  String get guessPointsThisRound => 'points this round';
 
   @override
   String get guessResultOutOf => '/ 10,000 points';
@@ -1848,7 +1851,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessMobileTimeLabel => 'Time';
 
   @override
-  String get guessMobilePlaceLabel => 'Location';
+  String get guessMobilePlaceLabel => 'Place';
 
   @override
   String guessMobileYearsOff(int count) {
@@ -2938,5 +2941,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String guessYearFlapSemantic(String year) {
     return 'Chosen year $year';
+  }
+
+  @override
+  String get guessMapHintClick => 'Click the map to drop your pin';
+
+  @override
+  String get guessMapHintTap => 'Tap the map to drop your pin';
+
+  @override
+  String guessResultHintPenaltyShort(String penalty) {
+    return 'Hint −$penalty';
   }
 }

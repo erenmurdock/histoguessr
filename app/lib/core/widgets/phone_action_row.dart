@@ -90,11 +90,12 @@ class PhoneActionRow extends StatelessWidget {
       key: const ValueKey('phone-aside'),
       label: asideText,
       semanticLabel: asideLabel,
-      leadingIcon: asideIcon,
+      // A written side button ("Hikâye") is text only, as wide as its text.
+      leadingIcon: asideText.isEmpty ? asideIcon : null,
       onPressed: onAside,
       variant: AppButtonVariant.surface,
       size: AppButtonSize.heroPhone,
-      fullWidth: true,
+      fullWidth: asideText.isEmpty,
     );
     return Stack(
       clipBehavior: Clip.none,

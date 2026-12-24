@@ -4,15 +4,14 @@ import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/hint_card_tile.dart';
-import 'package:histoguessr/core/widgets/photo_stage.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../../helpers/tap_target_audit.dart';
 import 'guess_test_app.dart';
 
-/// Desktop guess screen details (A12.2): photo fit rule, hints panel, inline
-/// error strip, tap targets.
+/// Desktop guess screen details (A12.2, film + side cards): photo fit,
+/// hints panel, inline error strip, tap targets.
 void main() {
   setUpAll(loadGoldenFonts);
 
@@ -43,19 +42,7 @@ void main() {
       .widget<AppButton>(find.byKey(const ValueKey('photo-fit-toggle')))
       .label;
 
-  group('photo fit (cover unless less than 60 % shows)', () {
-    test('pure rule', () {
-      const area = Size(1440, 728);
-      expect(
-        coverVisibleShare(const Size(1600, 1067), area),
-        closeTo(0.76, 0.01),
-      );
-      expect(initialPhotoFit(const Size(1600, 1067), area), BoxFit.cover);
-      // A portrait photo shows far less than 60 % in cover.
-      expect(initialPhotoFit(const Size(711, 1067), area), BoxFit.contain);
-      expect(initialPhotoFit(null, area), BoxFit.cover);
-    });
-
+  group('photo fit (cover unless less than 45 % shows)', () {
     testWidgets('3:2 photo at 1440x900 opens in cover; the button toggles', (
       tester,
     ) async {
@@ -76,11 +63,11 @@ void main() {
     ) async {
       await open(tester);
       final row = tester.getRect(find.byKey(const ValueKey('photo-controls')));
-      expect(row.left, closeTo(28, 0.5));
+      final photo = tester.getRect(find.byKey(const ValueKey('photo-frame')));
+      // 4 px white border + 20 px overlay inset.
+      expect(row.left, closeTo(photo.left + 24, 0.5));
+      expect(row.bottom, closeTo(photo.bottom - 24, 0.5));
       expect(row.height, 48);
-      final dock = tester.getRect(find.byKey(const ValueKey('guess-dock')));
-      expect(row.bottom, lessThanOrEqualTo(dock.top));
-      expect(row.bottom, greaterThan(dock.top - 60));
     });
   });
 
@@ -90,7 +77,8 @@ void main() {
     ) async {
       await open(tester, hints: [hintCard(1), hintCard(2)]);
       final panel = tester.getRect(find.byKey(const ValueKey('hints-panel')));
-      expect(panel.left, closeTo(28, 0.5));
+      final photo = tester.getRect(find.byKey(const ValueKey('photo-frame')));
+      expect(panel.left, closeTo(photo.left + 24, 0.5));
       expect(panel.width, lessThanOrEqualTo(340));
       expect(find.byType(HintCardTile), findsNWidgets(2));
 
@@ -139,7 +127,9 @@ void main() {
     });
   });
 
-  testWidgets('an action error sits right above the dock', (tester) async {
+  testWidgets('an action error sits right above the action row', (
+    tester,
+  ) async {
     await open(tester);
     env.api.reveals.add(const NetworkError());
     await tester.tap(find.byKey(const ValueKey('dock-hint')));
@@ -149,11 +139,12 @@ void main() {
     final strip = tester.getRect(
       find.byKey(const ValueKey('action-error-strip')),
     );
-    final dock = tester.getRect(find.byKey(const ValueKey('guess-dock')));
-    expect(strip.bottom, closeTo(dock.top, 0.5));
+    final submit = tester.getRect(find.byKey(const ValueKey('dock-submit')));
+    expect(strip.bottom, lessThanOrEqualTo(submit.top));
+    expect(strip.bottom, greaterThan(submit.top - 20));
   });
 
-  for (final size in const [Size(900, 500), Size(1440, 900)]) {
+  for (final size in const [Size(900, 500), Size(1024, 768), Size(1440, 900)]) {
     testWidgets('tap targets are at least 44 px, '
         '${size.width.toInt()}x${size.height.toInt()}', (tester) async {
       final handle = tester.ensureSemantics();

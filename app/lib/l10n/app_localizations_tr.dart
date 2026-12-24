@@ -281,7 +281,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessConfigErrorTitle => 'Uygulama yapılandırması eksik';
 
   @override
-  String get guessCorrectAnswer => 'DOĞRU CEVAP';
+  String get guessCorrectAnswer => 'Doğru cevap';
 
   @override
   String guessRoundCompleted(int current, int total) {
@@ -300,6 +300,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessResultThisRound => 'Bu tur';
+
+  @override
+  String get guessPointsThisRound => 'puan bu tur';
 
   @override
   String get guessResultOutOf => '/ 10.000 puan';
@@ -1837,7 +1840,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessMobileTimeLabel => 'Zaman';
 
   @override
-  String get guessMobilePlaceLabel => 'Konum';
+  String get guessMobilePlaceLabel => 'Yer';
 
   @override
   String guessMobileYearsOff(int count) {
@@ -2906,5 +2909,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String guessYearFlapSemantic(String year) {
     return 'Seçilen yıl $year';
+  }
+
+  @override
+  String get guessMapHintClick => 'Haritaya tıkla, iğneni bırak';
+
+  @override
+  String get guessMapHintTap => 'Haritaya dokun, iğneni bırak';
+
+  @override
+  String guessResultHintPenaltyShort(String penalty) {
+    return 'İpucu −$penalty';
   }
 }

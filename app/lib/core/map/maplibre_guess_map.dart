@@ -146,7 +146,6 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   @override
   void dispose() {
-    _map?.onMapMouseMove.remove(_onMouseMove);
     final camera = _map?.cameraPosition;
     if (_styleReady && camera != null) {
       widget.controller.savedCamera = GuessCameraSnapshot(
@@ -321,12 +320,18 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   Future<void> _fit(MapBounds b, {required bool animate}) async {
     if (animate) _cameraStarted();
+    final size = (context.findRenderObject() as RenderBox?)?.size;
+    final wanted =
+        widget.config.fitPadding ?? const EdgeInsets.all(_fitPadding);
+    final pad = size == null
+        ? wanted
+        : GuessMapConfig.clampFitPadding(wanted, size);
     final update = CameraUpdate.newLatLngBounds(
       _bounds(b),
-      left: _fitPadding,
-      top: _fitPadding,
-      right: _fitPadding,
-      bottom: _fitPadding,
+      left: pad.left,
+      top: pad.top,
+      right: pad.right,
+      bottom: pad.bottom,
     );
     if (animate) {
       await _map?.animateCamera(update);
@@ -706,15 +711,8 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       ? 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'
       : '© OpenStreetMap contributors · Protomaps';
 
-  void _onMouseMove(math.Point<double> point, LatLng latLng) =>
-      widget.controller.reportActivity(GuessMapActivity.pointerMove);
-
-  void _onCameraMove(CameraPosition position) =>
-      widget.controller.reportActivity(GuessMapActivity.cameraMove);
-
   void _onMapCreated(MapLibreMapController c) {
     _map = c;
-    c.onMapMouseMove.add(_onMouseMove);
   }
 
   @override
@@ -748,7 +746,6 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
               attributionEnabled: false,
               trackCameraPosition: true,
               onMapCreated: _onMapCreated,
-              onCameraMove: _onCameraMove,
               onMapIdle: _onMapIdle,
               onStyleLoadedCallback: _onStyleLoaded,
               onMapClick: _onMapClick,

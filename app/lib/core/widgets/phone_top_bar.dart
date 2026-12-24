@@ -20,7 +20,6 @@ class PhoneTopBar extends StatelessWidget {
     required this.roundsSemantic,
     required this.scoreText,
     required this.scoreSemantic,
-    this.roundDone = false,
     this.timeText,
     this.timeSemantic,
   });
@@ -28,7 +27,6 @@ class PhoneTopBar extends StatelessWidget {
   final int round;
   final int roundCount;
   final String roundsSemantic;
-  final bool roundDone;
 
   /// "6.969" (grouped).
   final String scoreText;
@@ -59,13 +57,12 @@ class PhoneTopBar extends StatelessWidget {
                 total: roundCount,
                 semanticLabel: roundsSemantic,
                 phone: true,
-                allDone: roundDone,
               ),
               const Spacer(),
               FlapNumber(
                 key: const ValueKey('phone-score-flaps'),
                 text: scoreText,
-                minSlots: 5,
+                minSlots: 4,
                 size: FlapSize.phoneSmall,
                 separatorColor: AppColors.textPrimary,
                 semanticLabel: scoreSemantic,

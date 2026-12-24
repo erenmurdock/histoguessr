@@ -28,35 +28,37 @@ void main() {
     await env.pump(tester, size: size);
   }
 
-  testWidgets(
-    'desktop (A12.2): photo with overlay boxes, dock, disabled submit',
-    (tester) async {
-      await openPlaying(
-        tester,
-        game: makeGame(total: 6404),
-        round: makeRound(number: 2),
-      );
+  testWidgets('desktop (A12.2): film photo, side cards, disabled submit', (
+    tester,
+  ) async {
+    await openPlaying(
+      tester,
+      game: makeGame(total: 6404),
+      round: makeRound(number: 2),
+    );
 
-      expect(find.byKey(const ValueKey('guess-dock')), findsOneWidget);
-      expect(find.byKey(const ValueKey('corner-map-card')), findsOneWidget);
-      expect(flapText(tester, 'score-flaps'), '6.404'); // thousands separator
-      expect(flapText(tester, 'dock-year-flaps'), '1900');
-      expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
-      expect(find.text('Ne zaman?'), findsOneWidget);
-      expect(find.text('Nerede?'), findsOneWidget);
-      expect(isEnabled(tester, 'Tahmin et'), isFalse);
-      // the old header and the "Seçimin: …" line are gone
-      expect(find.text('Serbest oyun'), findsNothing);
-      expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
-      // untimed: no time box
-      expect(find.byKey(const ValueKey('time-box')), findsNothing);
-    },
-  );
+    expect(find.byKey(const ValueKey('film-frame')), findsOneWidget);
+    expect(find.byKey(const ValueKey('year-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('where-card')), findsOneWidget);
+    expect(flapText(tester, 'score-flaps'), '6.404'); // thousands separator
+    expect(flapText(tester, 'dock-year-flaps'), '1900');
+    expect(find.text('Gerçek arşiv fotoğrafı'), findsOneWidget);
+    expect(find.text('Ne zaman?'), findsOneWidget);
+    expect(find.text('Nerede?'), findsOneWidget);
+    expect(isEnabled(tester, 'Tahmin et'), isFalse);
+    // the old header and the "Seçimin: …" line are gone
+    expect(find.text('Serbest oyun'), findsNothing);
+    expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
+    // untimed: no time
+    expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+    // the map hint is written in full
+    expect(find.text('Haritaya tıkla, iğneni bırak'), findsOneWidget);
+  });
 
   testWidgets('narrow screen uses the mobile layout (A9.1a)', (tester) async {
     await openPlaying(tester, size: const Size(800, 1200));
     expect(find.byType(MobileGuessView), findsOneWidget);
-    expect(find.byKey(const ValueKey('guess-dock')), findsNothing);
+    expect(find.byKey(const ValueKey('film-frame')), findsNothing);
   });
 
   testWidgets('dropping a pin enables submit', (tester) async {
@@ -79,14 +81,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-    // The score counts up; at the end it shows the round score.
+    expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
-    expect(
-      tester.widget<Text>(find.byKey(const ValueKey('round-score'))).data,
-      '7.000',
-    );
+    expect(flapText(tester, 'round-score-flaps'), '7.000');
     expect(
       find.textContaining('Galata Köprüsü', findRichText: true),
       findsWidgets,
@@ -240,7 +237,7 @@ void main() {
         round: makeRound(id: 'round-5', number: 5, deadline: deadline),
         game: makeGame(total: 20000, played: 4),
       );
-      expect(find.byKey(const ValueKey('time-box')), findsOneWidget);
+      expect(find.byKey(const ValueKey('time-flaps')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('fake-map')));
       await tester.pump(const Duration(milliseconds: 10));
@@ -255,11 +252,11 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 10));
       }
-      expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-      expect(find.byKey(const ValueKey('time-box')), findsNothing);
+      expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
       expect(find.text('00:00'), findsNothing);
-      // distance with a thousands separator
-      expect(find.textContaining('321 km'), findsWidgets);
+      // the distance pill on the result map
+      expect(env.probe.lastConfig!.overlay.distanceLabel, contains('321 km'));
 
       await tester.tap(buttonLabeled('Sonuçları gör'));
       for (var i = 0; i < 4; i++) {
@@ -268,7 +265,7 @@ void main() {
       expect(find.text('Oyun bitti'), findsOneWidget);
       expect(find.byKey(const ValueKey('action-error')), findsNothing);
       expect(find.text('Bu oyun bitti.'), findsNothing);
-      expect(find.byKey(const ValueKey('time-box')), findsNothing);
+      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
     });
   });
 
@@ -300,19 +297,25 @@ void main() {
             find.byType(Scrollable).evaluate().where(_pageScrolls),
             isEmpty,
           );
-          // the dock sits at the bottom, fully visible
-          final dock = tester.getRect(find.byKey(const ValueKey('guess-dock')));
-          expect(dock.bottom, size.height);
+          // "Tahmin et" at the bottom of the side column, fully visible
           final submit = tester.getRect(
             find.byKey(const ValueKey('dock-submit')),
           );
-          expect(submit.bottom, lessThanOrEqualTo(size.height));
-          // the corner map sits above the dock
-          final map = tester.getRect(
-            find.byKey(const ValueKey('corner-map-card')),
-          );
-          expect(map.bottom, lessThanOrEqualTo(dock.top));
+          expect(submit.bottom, closeTo(size.height - 18, 0.5));
+          // the map keeps at least 120 px, above the action row
+          final map = tester.getRect(find.byKey(const ValueKey('fake-map')));
+          expect(map.height, greaterThanOrEqualTo(120));
+          expect(map.bottom, lessThanOrEqualTo(submit.top));
           expect(find.byType(WhereMapBox), findsOneWidget);
+          // the photo frame and the side column fill the window height
+          final frame = tester.getRect(
+            find.byKey(const ValueKey('photo-frame')),
+          );
+          expect(frame.bottom, lessThanOrEqualTo(size.height));
+          expect(
+            find.byKey(const ValueKey('film-perforations')),
+            size.height >= 600 ? findsWidgets : findsNothing,
+          );
         });
       }
     }
@@ -355,8 +358,8 @@ void main() {
           env.clock.advance(const Duration(milliseconds: 10));
           await tester.pump(const Duration(milliseconds: 10));
         }
-        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
-        expect(find.byKey(const ValueKey('time-box')), findsNothing);
+        expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
+        expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
 
         final callsAfterResult = env.api.calls.length;
 
@@ -371,7 +374,7 @@ void main() {
         expect(find.byKey(const ValueKey('action-error')), findsNothing);
         expect(find.text('Bu oyun bitti.'), findsNothing);
         expect(find.text('00:00'), findsNothing);
-        expect(find.byKey(const ValueKey('round-score')), findsOneWidget);
+        expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
 
         // Moving on never shows the game_finished error either.
         if (last) {
@@ -428,7 +431,7 @@ void main() {
             await tester.pump(const Duration(milliseconds: 10));
           }
           expect(
-            find.byKey(const ValueKey('mobile-round-score')),
+            find.byKey(const ValueKey('round-score-flaps')),
             findsOneWidget,
           );
           expect(tester.takeException(), isNull);
