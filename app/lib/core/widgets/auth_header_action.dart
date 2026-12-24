@@ -128,7 +128,7 @@ class _AccountMenu extends ConsumerWidget {
         ),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.r12),
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'interactive_surface.dart';
@@ -19,6 +20,26 @@ class NavLink extends StatelessWidget {
   final VoidCallback? onTap;
   final bool active;
 
+  /// Width of [label] in bold, so the active state (700) does not move
+  /// the neighbouring links.
+  double _boldWidth(BuildContext context, TextStyle style) {
+    final painter = TextPainter(
+      // Same merge as [Text] (the theme's default style may add e.g.
+      // letter spacing), otherwise the box is too narrow and clips.
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context).style
+            .merge(style.copyWith(fontWeight: FontWeight.w700)),
+      ),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
     return InteractiveSurface(
@@ -28,21 +49,45 @@ class NavLink extends StatelessWidget {
       selected: active,
       radius: 0,
       builder: (context, hovered) {
-        final color = hovered
-            ? AppColors.accentLight
-            : (active ? AppColors.accent : AppColors.textPrimary);
+        final color = (hovered || active)
+            ? AppColors.accentText
+            : AppColors.textPrimary;
+        final style = AppTextStyles.body.copyWith(
+          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          color: color,
+        );
         return Padding(
           padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.s12,
             horizontal: _horizontalPadding,
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: AppTextStyles.body.copyWith(
-              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-              color: color,
-            ),
+          // The bold width is always reserved, so switching the active link
+          // does not move its neighbours; the underline sits in the bottom
+          // padding and takes no space.
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SizedBox(
+                width: _boldWidth(context, style),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  textAlign: TextAlign.center,
+                  style: style,
+                ),
+              ),
+              if (active)
+                const Positioned(
+                  key: ValueKey('nav-active-underline'),
+                  left: 0,
+                  right: 0,
+                  bottom:
+                      -(AppSizes.navActiveUnderlineGap +
+                          AppSizes.navActiveUnderline),
+                  height: AppSizes.navActiveUnderline,
+                  child: ColoredBox(color: AppColors.accent),
+                ),
+            ],
           ),
         );
       },

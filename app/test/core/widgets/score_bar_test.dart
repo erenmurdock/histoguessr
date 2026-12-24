@@ -54,7 +54,7 @@ void main() {
     expect(tester.getSize(fill).width, 100);
   });
 
-  testWidgets('track: height 8 or 6, pill, border color; fill accent', (
+  testWidgets('track: height 8 or 6, pill, border color; fill accentText', (
     tester,
   ) async {
     await pumpApp(tester, _bar(value: 1000));
@@ -63,7 +63,7 @@ void main() {
     expect(track.color, AppColors.border);
     expect(track.borderRadius, BorderRadius.circular(999));
     final f = tester.widget<DecoratedBox>(fill).decoration as BoxDecoration;
-    expect(f.color, AppColors.accent);
+    expect(f.color, AppColors.accentText);
     expect(f.borderRadius, BorderRadius.circular(999));
 
     await pumpApp(tester, _bar(value: 1000, height: 6));

@@ -1242,7 +1242,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
                 vertical: AppSpacing.s12,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.r10),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 border: Border.all(
                   color: checksIssue != null
                       ? AppColors.danger
@@ -1325,7 +1325,7 @@ class _AdminImageFormScreenState extends ConsumerState<AdminImageFormScreen> {
       return Container(
         padding: const EdgeInsets.all(AppSpacing.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(
@@ -1799,7 +1799,7 @@ class _FormSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(
     height: AppSizes.adminTableSkeletonHeight,
     child: ClipRRect(
-      borderRadius: BorderRadius.all(Radius.circular(14)),
+      borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
       child: SkeletonBox(),
     ),
   );

@@ -62,10 +62,10 @@ class AppButton extends StatelessWidget {
         };
 
   double get _radius => switch (size) {
-    AppButtonSize.small || AppButtonSize.medium => AppRadius.r10,
+    AppButtonSize.small || AppButtonSize.medium => AppRadius.button,
     AppButtonSize.large ||
     AppButtonSize.xlarge ||
-    AppButtonSize.cta => AppRadius.r12,
+    AppButtonSize.cta => AppRadius.button,
   };
 
   double get _horizontalPadding => switch (size) {
@@ -76,11 +76,11 @@ class AppButton extends StatelessWidget {
   };
 
   TextStyle get _textStyle => switch (size) {
-    AppButtonSize.small => AppTextStyles.label,
-    AppButtonSize.medium => AppTextStyles.label.copyWith(fontSize: 15),
+    AppButtonSize.small => AppTextStyles.button.copyWith(fontSize: 17),
+    AppButtonSize.medium => AppTextStyles.button.copyWith(fontSize: 19),
     AppButtonSize.large => AppTextStyles.button,
-    AppButtonSize.xlarge => AppTextStyles.button.copyWith(fontSize: 17),
-    AppButtonSize.cta => AppTextStyles.button.copyWith(fontSize: 15),
+    AppButtonSize.xlarge => AppTextStyles.button.copyWith(fontSize: 22),
+    AppButtonSize.cta => AppTextStyles.button.copyWith(fontSize: 19),
   };
 
   @override
@@ -131,7 +131,7 @@ class AppButton extends StatelessWidget {
                   maxLines: 1,
                   style: AppTextStyles.label.copyWith(
                     color: AppColors.textMuted,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -171,7 +171,7 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.text => (
         null,
-        hovered ? AppColors.accentLight : AppColors.accent,
+        hovered ? AppColors.textPrimary : AppColors.accentText,
         null,
       ),
       AppButtonVariant.dangerText => (null, AppColors.danger, null),

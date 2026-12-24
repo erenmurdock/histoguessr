@@ -31,8 +31,8 @@ class StatusBadge extends StatelessWidget {
       ),
       StatusBadgeVariant.outline => (
         null as Color?,
-        AppColors.accentLight,
-        AppColors.accent,
+        AppColors.accentText,
+        AppColors.accentText,
       ),
       StatusBadgeVariant.neutral => (
         AppColors.surfaceRaised,
@@ -51,7 +51,7 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: border == null
             ? null
             : Border.all(width: AppSizes.borderWidth, color: border),
@@ -79,7 +79,7 @@ class StatusBadge extends StatelessWidget {
     if (variant == StatusBadgeVariant.dashed) {
       badge = DashedBorder(
         color: AppColors.textMuted,
-        radius: AppRadius.pill,
+        radius: AppRadius.small,
         child: badge,
       );
     }

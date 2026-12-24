@@ -10,14 +10,14 @@ void main() {
 
   final cases =
       <AppCardVariant, (Color bg, Color border, double radius, double padding)>{
-        AppCardVariant.standard: (AppColors.surface, AppColors.border, 14, 20),
+        AppCardVariant.standard: (AppColors.surface, AppColors.border, 8, 20),
         AppCardVariant.highlight: (
           AppColors.surfaceRaised,
           AppColors.borderStrong,
-          14,
+          8,
           20,
         ),
-        AppCardVariant.inset: (AppColors.background, AppColors.border, 10, 12),
+        AppCardVariant.inset: (AppColors.background, AppColors.border, 8, 12),
       };
 
   cases.forEach((variant, c) {

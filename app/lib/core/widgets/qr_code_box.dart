@@ -43,7 +43,7 @@ class QrCodeBox extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: true,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.r8),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         child: SizedBox(
           width: side.toDouble(),
           height: side.toDouble(),

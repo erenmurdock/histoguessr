@@ -112,7 +112,7 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
                   borderRadius: BorderRadius.circular(
                     focusRingRadius(widget.radius),
                   ),
-                  border: Border.all(color: AppColors.accentLight, width: w),
+                  border: Border.all(color: AppColors.accentText, width: w),
                 ),
               ),
             ),

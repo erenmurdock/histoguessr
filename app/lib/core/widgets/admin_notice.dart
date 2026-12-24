@@ -26,7 +26,7 @@ class AdminNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? AppColors.danger : AppColors.accent;
+    final color = isError ? AppColors.danger : AppColors.accentText;
     return Semantics(
       liveRegion: true,
       container: true,
@@ -38,7 +38,7 @@ class AdminNotice extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(width: AppSizes.borderWidth, color: color),
         ),
         child: Column(

@@ -33,7 +33,7 @@ class AdminTagChip extends StatelessWidget {
       padding: const EdgeInsets.only(left: AppSpacing.s14),
       decoration: BoxDecoration(
         color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(color: AppColors.borderStrong),
       ),
       child: Row(
@@ -44,14 +44,14 @@ class AdminTagChip extends StatelessWidget {
               tag,
               style: AppTextStyles.body.copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
           InteractiveSurface(
             semanticLabel: removeLabel,
-            radius: AppRadius.pill,
+            radius: AppRadius.small,
             onTap: onRemove,
             builder: (context, hovered) => SizedBox(
               width: AppSizes.minTouchTarget,
@@ -59,7 +59,7 @@ class AdminTagChip extends StatelessWidget {
               child: Icon(
                 LucideIcons.x,
                 size: 16,
-                color: hovered ? AppColors.accent : AppColors.textSecondary,
+                color: hovered ? AppColors.accentText : AppColors.textSecondary,
               ),
             ),
           ),

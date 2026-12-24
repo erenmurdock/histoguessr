@@ -15,7 +15,7 @@ void main() {
     );
     final d = boxDecoration(tester, root);
     expect(d.color, AppColors.accent);
-    expect(borderColorOf(d), AppColors.accent);
+    expect(borderColorOf(d), AppColors.accentText);
     expect(textStyleOf(tester, 'Ancient').color, AppColors.onAccent);
   });
 
@@ -39,13 +39,13 @@ void main() {
       SelectChip(label: 'Ancient', selected: false, onTap: () {}),
     );
     final d = boxDecoration(tester, root);
-    expect(d.borderRadius, BorderRadius.circular(999));
+    expect(d.borderRadius, BorderRadius.circular(5));
     expect(
       firstContainer(tester, root).padding,
       const EdgeInsets.symmetric(horizontal: 16),
     );
     expect(textStyleOf(tester, 'Ancient').fontWeight, FontWeight.w600);
-    expect(textStyleOf(tester, 'Ancient').fontSize, 14);
+    expect(textStyleOf(tester, 'Ancient').fontSize, 15);
     expectMinTouchTarget(tester, root);
   });
 

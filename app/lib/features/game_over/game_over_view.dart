@@ -117,7 +117,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
   }
 
   Widget _skeleton(double height) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.r18),
+    borderRadius: BorderRadius.circular(AppRadius.card),
     child: SizedBox(height: height, child: const SkeletonBox()),
   );
 
@@ -129,7 +129,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
         padding: const EdgeInsets.all(AppSpacing.s28),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.r18),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.border,
@@ -464,7 +464,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
   Future<void> _download(FinishedGame game) async {
     final l = _l;
     final fileName =
-        'histoguessr-${DateFormat('yyyy-MM-dd').format(_gameDate(game))}.png';
+        'pastpin-${DateFormat('yyyy-MM-dd').format(_gameDate(game))}.png';
     try {
       final boundary =
           _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;

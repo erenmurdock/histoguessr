@@ -134,7 +134,7 @@ class Fonts(unittest.TestCase):
             self.assertTrue(path.endswith(".woff2"))
 
     def test_critical_fonts_are_preloaded(self):
-        for name in ("fraunces-700", "inter-400"):
+        for name in ("barlow-condensed-700", "barlow-500"):
             self.assertRegex(
                 INDEX,
                 rf'<link rel="preload" href="fonts/{name}\.woff2" as="font" '
@@ -142,7 +142,7 @@ class Fonts(unittest.TestCase):
             )
 
     def test_licences_are_shipped(self):
-        for name in ("OFL-Fraunces.txt", "OFL-Inter.txt"):
+        for name in ("OFL-Barlow.txt", "OFL-BarlowCondensed.txt"):
             text = (LANDING / "fonts" / name).read_text(encoding="utf-8")
             self.assertIn("SIL OPEN FONT LICENSE", text.upper())
 
@@ -205,7 +205,7 @@ class DeploymentFiles(unittest.TestCase):
                      "/assets/AssetManifest.bin"):
             self.assertEqual(get(path, "Cache-Control"), ["no-cache"], path)
         for path in ("/vendor/maplibre-gl/6.16.0/maplibre-gl.mjs",
-                     "/flutter-fonts/roboto/v32/x.woff2", "/fonts/inter-400.woff2"):
+                     "/flutter-fonts/roboto/v32/x.woff2", "/fonts/barlow-500.woff2"):
             self.assertEqual(
                 get(path, "Cache-Control"),
                 ["public, max-age=31536000, immutable"],

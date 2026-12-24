@@ -47,7 +47,7 @@ void main() {
           await _setSize(tester, size);
           await tester.pumpWidget(
             MaterialApp(
-              theme: AppTheme.dark,
+              theme: AppTheme.light,
               home: AdminScaffold(
                 sidebar: _sidebar,
                 title: 'Görsel havuzu',
@@ -67,7 +67,7 @@ void main() {
       await _setSize(tester, const Size(1440, 900));
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.dark,
+          theme: AppTheme.light,
           home: AdminScaffold(
             sidebar: _sidebar,
             title: 'Görsel havuzu',

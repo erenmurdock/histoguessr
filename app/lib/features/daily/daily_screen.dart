@@ -123,7 +123,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           Text(
             l.dailyDateLine(date),
             textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(color: AppColors.accent),
+            style: AppTextStyles.label.copyWith(color: AppColors.accentText),
           ),
           const SizedBox(height: AppSpacing.s8),
         ],
@@ -140,7 +140,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           l.dailySubtitle,
           textAlign: TextAlign.center,
           style: AppTextStyles.body.copyWith(
-            fontSize: 17,
+            fontSize: 18,
             color: AppColors.textSecondary,
           ),
         ),
@@ -152,7 +152,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
 
   Widget _card(AppLocalizations l, DailyViewState s) {
     return AppCard(
-      radius: AppRadius.r18,
+      radius: AppRadius.card,
       padding: const EdgeInsets.all(AppSpacing.s28),
       child: switch (s.phase) {
         DailyPhase.loading => _loading(l),
@@ -173,7 +173,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           SizedBox(
             height: 150,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.r12),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: const SkeletonBox(),
             ),
           ),
@@ -181,7 +181,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           SizedBox(
             height: 70,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.r12),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: const SkeletonBox(),
             ),
           ),
@@ -237,7 +237,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           Text(
             l.dailyProgress(done, status.roundCount),
             textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(color: AppColors.accentLight),
+            style: AppTextStyles.label.copyWith(color: AppColors.accentText),
           ),
           const SizedBox(height: AppSpacing.s16),
         ],
@@ -306,7 +306,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           l.dailyYourScore,
           textAlign: TextAlign.center,
           style: AppTextStyles.label.copyWith(
-            fontWeight: FontWeight.w400,
+            fontWeight: FontWeight.w500,
             color: AppColors.textMuted,
           ),
         ),
@@ -315,8 +315,8 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           formatScore(status.totalScore, lang),
           textAlign: TextAlign.center,
           style: AppTextStyles.scoreHero.copyWith(
-            fontSize: 72,
-            color: AppColors.accentLight,
+            fontSize: 80,
+            color: AppColors.accentText,
           ),
         ),
         const SizedBox(height: AppSpacing.s8),
@@ -326,13 +326,26 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
           style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: AppSpacing.s20),
-        _squares(l, lang, l.gameOverLabelYear, [
-          for (final r in status.rounds) r.yearScore,
-        ]),
-        const SizedBox(height: AppSpacing.s8),
-        _squares(l, lang, l.gameOverLabelLocation, [
-          for (final r in status.rounds) r.locationScore,
-        ]),
+        Center(
+          child: ScoreSquareGround(
+            // Narrow phones (360 px) scale the two rows down a little.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _squares(l, lang, l.gameOverLabelYear, [
+                    for (final r in status.rounds) r.yearScore,
+                  ]),
+                  const SizedBox(height: AppSpacing.s8),
+                  _squares(l, lang, l.gameOverLabelLocation, [
+                    for (final r in status.rounds) r.locationScore,
+                  ]),
+                ],
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: AppSpacing.s24),
         Wrap(
           alignment: WrapAlignment.center,
@@ -367,15 +380,15 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
     List<int> scores,
   ) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: 56,
           child: Text(
             label,
             style: AppTextStyles.labelSmall.copyWith(
-              fontWeight: FontWeight.w400,
-              color: AppColors.textMuted,
+              fontWeight: FontWeight.w500,
+              color: AppColors.onDockMuted,
             ),
           ),
         ),
@@ -419,7 +432,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
                 Text(
                   l.dailyNextIn,
                   style: AppTextStyles.label.copyWith(
-                    fontWeight: FontWeight.w400,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.textMuted,
                   ),
                 ),
@@ -428,7 +441,7 @@ class _DailyScreenState extends ConsumerState<DailyScreen> {
                   time,
                   key: const ValueKey('daily-countdown'),
                   style: AppTextStyles.title2.copyWith(
-                    fontSize: 22,
+                    fontSize: 26,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

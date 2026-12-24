@@ -438,7 +438,7 @@ void main() {
 
     testWidgets('the logo opens /oyna', (tester) async {
       await env.open(tester);
-      await tester.tap(find.bySemanticsLabel('HistoGuessr'));
+      await tester.tap(find.bySemanticsLabel('PastPin'));
       await env.settle(tester);
       expect(env.path, AppRoutes.play);
     });

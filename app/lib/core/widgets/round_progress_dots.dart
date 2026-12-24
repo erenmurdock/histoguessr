@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_opacity.dart';
 import '../theme/app_spacing.dart';
 
 /// Shows [total] dots; rounds before [current] are done, [current] is the
@@ -51,14 +50,11 @@ class RoundProgressDots extends StatelessWidget {
       height: _dot,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: (isDone || isCurrent) ? AppColors.accent : AppColors.inactive,
-        boxShadow: isCurrent
-            ? [
-                BoxShadow(
-                  color: AppColors.accent.withValues(alpha: AppOpacity.halo),
-                  spreadRadius: _halo,
-                ),
-              ]
+        color: isCurrent
+            ? AppColors.accent
+            : (isDone ? AppColors.accentText : AppColors.inactive),
+        border: isCurrent
+            ? Border.all(width: _halo, color: AppColors.accentText)
             : null,
       ),
     );

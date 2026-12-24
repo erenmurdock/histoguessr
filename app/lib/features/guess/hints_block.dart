@@ -193,11 +193,11 @@ class _GuessHintsListState extends State<GuessHintsList> {
           return DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.r10),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               border: ring
                   ? Border.all(
                       width: AppSizes.focusRingWidth,
-                      color: AppColors.accent,
+                      color: AppColors.accentText,
                     )
                   : null,
             ),

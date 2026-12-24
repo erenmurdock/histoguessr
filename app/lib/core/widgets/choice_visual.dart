@@ -29,7 +29,7 @@ class ChoiceVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? AppColors.onAccent : AppColors.textPrimary;
     final border = selected
-        ? AppColors.accent
+        ? AppColors.accentText
         : (hovered ? AppColors.borderStrong : AppColors.border);
     return Container(
       constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),

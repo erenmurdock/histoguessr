@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/theme/app_text_styles.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 
 import 'test_helpers.dart';
@@ -9,7 +10,7 @@ void main() {
   final root = find.byType(AvatarButton);
 
   testWidgets(
-    'normal: 44 circle, surfaceRaised, borderStrong, accentLight text',
+    'normal: 44 circle, surfaceRaised, borderStrong, accentText initials',
     (tester) async {
       await pumpApp(
         tester,
@@ -21,10 +22,10 @@ void main() {
       expect(d.color, AppColors.surfaceRaised);
       expect(borderColorOf(d), AppColors.borderStrong);
       final s = textStyleOf(tester, 'EM');
-      expect(s.color, AppColors.accentLight);
+      expect(s.color, AppColors.accentText);
       expect(s.fontWeight, FontWeight.w700);
-      expect(s.fontSize, 15);
-      expect(s.fontFamily, 'Inter');
+      expect(s.fontSize, 18);
+      expect(s.fontFamily, AppTextStyles.fontFamilyDisplay);
     },
   );
 
@@ -42,13 +43,13 @@ void main() {
     expect(textStyleOf(tester, 'EM').color, AppColors.onAccent);
   });
 
-  testWidgets('hover turns the border accent', (tester) async {
+  testWidgets('hover turns the border accentText', (tester) async {
     await pumpApp(
       tester,
       AvatarButton(initials: 'EM', semanticLabel: 'Profile', onTap: () {}),
     );
     await hoverOver(tester, root);
-    expect(borderColorOf(boxDecoration(tester, root)), AppColors.accent);
+    expect(borderColorOf(boxDecoration(tester, root)), AppColors.accentText);
   });
 
   testWidgets('onTap is called, disabled is not', (tester) async {

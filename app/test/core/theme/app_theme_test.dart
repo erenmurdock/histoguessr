@@ -8,23 +8,31 @@ import 'package:histoguessr/core/theme/app_text_styles.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 
 void main() {
-  final theme = AppTheme.dark;
+  final theme = AppTheme.light;
 
-  group('AppTheme.dark', () {
-    test('is Material 3 and dark', () {
+  group('AppTheme.light', () {
+    test('is Material 3 and light', () {
       expect(theme.useMaterial3, isTrue);
-      expect(theme.brightness, Brightness.dark);
-      expect(theme.colorScheme.brightness, Brightness.dark);
+      expect(theme.brightness, Brightness.light);
+      expect(theme.colorScheme.brightness, Brightness.light);
     });
 
     test('default fontFamily is Inter', () {
-      expect(theme.textTheme.bodyMedium?.fontFamily, 'Inter');
+      expect(theme.textTheme.bodyMedium?.fontFamily, 'Barlow');
       expect(
         ThemeData(fontFamily: AppTextStyles.fontFamilyBody)
             .textTheme
             .bodyMedium
             ?.fontFamily,
-        'Inter',
+        'Barlow',
+      );
+    });
+
+    test('cursor and selection never use the yellow fill as a line', () {
+      expect(theme.textSelectionTheme.cursorColor, AppColors.accentText);
+      expect(
+        theme.textSelectionTheme.selectionHandleColor,
+        AppColors.accentText,
       );
     });
 
@@ -39,8 +47,8 @@ void main() {
     });
 
     test('textTheme maps token styles', () {
-      expect(theme.textTheme.displayLarge?.fontSize, 64);
-      expect(theme.textTheme.bodyMedium?.fontSize, 15);
+      expect(theme.textTheme.displayLarge?.fontSize, 72);
+      expect(theme.textTheme.bodyMedium?.fontSize, 16);
       expect(theme.textTheme.labelLarge?.fontWeight, FontWeight.w700);
     });
   });
@@ -67,7 +75,11 @@ void main() {
     });
 
     test('radius values', () {
-      expect(AppRadius.all, [6, 8, 10, 12, 14, 16, 18, 20, 999]);
+      expect(AppRadius.all, [8, 8, 6, 5, 5, 3, 999]);
+      expect(AppRadius.card, 8);
+      expect(AppRadius.button, 8);
+      expect(AppRadius.input, 6);
+      expect(AppRadius.small, 5);
     });
 
     test('sizes', () {

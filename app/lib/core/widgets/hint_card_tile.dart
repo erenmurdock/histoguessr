@@ -56,7 +56,7 @@ class HintCardTile extends StatelessWidget {
               child: Text(
                 '$number',
                 style: AppTextStyles.labelSmall.copyWith(
-                  color: AppColors.accentLight,
+                  color: AppColors.accentText,
                 ),
               ),
             ),

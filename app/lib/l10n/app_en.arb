@@ -386,7 +386,7 @@
       }
     }
   },
-  "gameOverShareHeadingDaily": "HistoGuessr · Daily · {date}",
+  "gameOverShareHeadingDaily": "PastPin · Daily · {date}",
   "@gameOverShareHeadingDaily": {
     "placeholders": {
       "date": {
@@ -394,7 +394,7 @@
       }
     }
   },
-  "gameOverShareHeadingFree": "HistoGuessr · Free play",
+  "gameOverShareHeadingFree": "PastPin · Free play",
   "gameOverCardSubtitle": "/ {max} · {mode}",
   "@gameOverCardSubtitle": {
     "placeholders": {
@@ -624,7 +624,7 @@
   "loginAlreadySignedIn": "You are already signed in.",
   "authCallbackWorking": "Finishing sign-in…",
   "authConflictTitle": "This Google account is already registered",
-  "authConflictBody": "This Google account belongs to another HistoGuessr account. You can sign in with it instead.",
+  "authConflictBody": "This Google account belongs to another PastPin account. You can sign in with it instead.",
   "authConflictWarning": "Your guest games will move to this account.",
   "authConflictSignIn": "Sign in with this account",
   "authConflictCancel": "Cancel",

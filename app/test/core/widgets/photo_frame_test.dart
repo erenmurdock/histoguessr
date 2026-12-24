@@ -44,14 +44,14 @@ void main() {
     expect(tester.getSize(root), const Size(300, 300));
   });
 
-  testWidgets('frame style: radius 14, 1px border, surfaceRaised, clipped', (
+  testWidgets('frame style: radius 8, 1px border, surfaceRaised, clipped', (
     tester,
   ) async {
     await pumpApp(tester, const SizedBox(width: 300, child: PhotoFrame()));
     final c = firstContainer(tester, root);
     final d = c.decoration! as BoxDecoration;
     expect(d.color, AppColors.surfaceRaised);
-    expect(d.borderRadius, BorderRadius.circular(14));
+    expect(d.borderRadius, BorderRadius.circular(8));
     expect(borderColorOf(d), AppColors.border);
     expect((d.border! as Border).top.width, 1);
     expect(c.clipBehavior, Clip.antiAlias);
@@ -80,7 +80,7 @@ void main() {
     expect(frame.bottom - br.bottom, 15);
   });
 
-  testWidgets('caption: gradient from background 94% to transparent, padding', (
+  testWidgets('caption: gradient from scrim 94% to transparent, padding', (
     tester,
   ) async {
     await pumpApp(
@@ -98,7 +98,7 @@ void main() {
     expect(captionBox.padding, const EdgeInsets.fromLTRB(20, 48, 20, 18));
     final gradient =
         (captionBox.decoration! as BoxDecoration).gradient! as LinearGradient;
-    expect(gradient.colors.first, AppColors.background.withValues(alpha: 0.94));
+    expect(gradient.colors.first, AppColors.scrim.withValues(alpha: 0.94));
     expect(gradient.colors.last.a, 0);
     // Sits at the bottom of the frame.
     expect(

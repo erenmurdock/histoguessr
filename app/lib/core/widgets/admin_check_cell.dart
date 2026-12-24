@@ -36,7 +36,7 @@ class AdminCheckCell extends StatelessWidget {
       child: InteractiveSurface(
         semanticLabel: label,
         toggled: value,
-        radius: AppRadius.r8,
+        radius: AppRadius.small,
         onTap: onTap,
         builder: (context, hovered) => SizedBox(
           width: width,
@@ -46,11 +46,11 @@ class AdminCheckCell extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: value ? AppColors.accent : AppColors.background,
-                borderRadius: BorderRadius.circular(AppRadius.r6),
+                color: value ? AppColors.accent : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.small),
                 border: Border.all(
                   color: value || hovered
-                      ? AppColors.accent
+                      ? AppColors.accentText
                       : AppColors.borderStrong,
                 ),
               ),

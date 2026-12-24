@@ -44,7 +44,7 @@ class AvatarButton extends StatelessWidget {
             border: Border.all(
               width: AppSizes.borderWidth,
               color: (active || hovered)
-                  ? AppColors.accent
+                  ? AppColors.accentText
                   : AppColors.borderStrong,
             ),
           ),
@@ -56,8 +56,8 @@ class AvatarButton extends StatelessWidget {
                   initials,
                   maxLines: 1,
                   style: AppTextStyles.button.copyWith(
-                    fontSize: 15,
-                    color: active ? AppColors.onAccent : AppColors.accentLight,
+                    fontSize: 18,
+                    color: active ? AppColors.onAccent : AppColors.accentText,
                   ),
                 )
               : AvatarImage(

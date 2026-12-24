@@ -195,7 +195,7 @@ class _ScrimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final scrim = Paint()
-      ..color = AppColors.background.withValues(alpha: AppOpacity.overlay);
+      ..color = AppColors.scrim.withValues(alpha: AppOpacity.overlay);
     final full = Path()..addRect(Offset.zero & size);
     final h = hole;
     if (h == null) {
@@ -204,7 +204,7 @@ class _ScrimPainter extends CustomPainter {
     }
     final rrect = RRect.fromRectAndRadius(
       h,
-      const Radius.circular(AppRadius.r14),
+      const Radius.circular(AppRadius.card),
     );
     canvas.drawPath(
       Path.combine(PathOperation.difference, full, Path()..addRRect(rrect)),
@@ -274,7 +274,7 @@ class _TourCard extends StatelessWidget {
                       stepText,
                       key: const ValueKey('tour-step'),
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: AppColors.accent,
+                        color: AppColors.accentText,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

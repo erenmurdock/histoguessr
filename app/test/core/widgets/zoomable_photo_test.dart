@@ -25,7 +25,7 @@ Future<void> _pump(WidgetTester tester) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: Scaffold(
         body: Center(
           child: SizedBox(

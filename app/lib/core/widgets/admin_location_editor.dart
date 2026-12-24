@@ -149,11 +149,11 @@ class AdminLocationEditor extends StatelessWidget {
         child: SliderTheme(
           data: SliderThemeData(
             trackHeight: AppSizes.adminSliderTrackHeight,
-            activeTrackColor: AppColors.accent,
+            activeTrackColor: AppColors.accentText,
             inactiveTrackColor: AppColors.border,
             disabledActiveTrackColor: AppColors.borderStrong,
             disabledInactiveTrackColor: AppColors.border,
-            thumbColor: AppColors.accent,
+            thumbColor: AppColors.accentText,
             disabledThumbColor: AppColors.borderStrong,
           ),
           child: Slider(

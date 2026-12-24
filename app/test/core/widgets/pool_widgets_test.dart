@@ -34,7 +34,7 @@ void main() {
       final d = c.decoration! as BoxDecoration;
       expect(d.color, AppColors.surfaceRaised);
       expect(borderColorOf(d), AppColors.borderStrong);
-      expect(d.borderRadius, BorderRadius.circular(14));
+      expect(d.borderRadius, BorderRadius.circular(8));
       expect(c.padding, const EdgeInsets.all(16));
     });
 
@@ -49,36 +49,37 @@ void main() {
       final d = boxDecoration(tester, find.byType(AppCard));
       expect(d.color, AppColors.surface);
       expect(borderColorOf(d), AppColors.border);
-      expect(d.borderRadius, BorderRadius.circular(14));
+      expect(d.borderRadius, BorderRadius.circular(8));
     });
 
-    testWidgets('label 13 muted, number Fraunces 28 bold, suffix 16 muted', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        const SizedBox(
-          width: 260,
-          child: PoolStatCard(
-            label: 'Yayında / hedef',
-            value: '20',
-            suffix: '/ 300',
-            progress: 0.5,
+    testWidgets(
+      'label 14 muted, number Barlow Condensed 32 bold, suffix 17 muted',
+      (tester) async {
+        await pumpApp(
+          tester,
+          const SizedBox(
+            width: 260,
+            child: PoolStatCard(
+              label: 'Yayında / hedef',
+              value: '20',
+              suffix: '/ 300',
+              progress: 0.5,
+            ),
           ),
-        ),
-      );
-      final label = textStyleOf(tester, 'Yayında / hedef');
-      expect(label.fontSize, 13);
-      expect(label.color, AppColors.textMuted);
-      final value = textStyleOf(tester, '20');
-      expect(value.fontFamily, 'Fraunces');
-      expect(value.fontSize, 28);
-      expect(value.fontWeight, FontWeight.w700);
-      expect(value.color, AppColors.textPrimary);
-      final suffix = textStyleOf(tester, '/ 300');
-      expect(suffix.fontSize, 16);
-      expect(suffix.color, AppColors.textMuted);
-    });
+        );
+        final label = textStyleOf(tester, 'Yayında / hedef');
+        expect(label.fontSize, 14);
+        expect(label.color, AppColors.textMuted);
+        final value = textStyleOf(tester, '20');
+        expect(value.fontFamily, 'Barlow Condensed');
+        expect(value.fontSize, 32);
+        expect(value.fontWeight, FontWeight.w700);
+        expect(value.color, AppColors.textPrimary);
+        final suffix = textStyleOf(tester, '/ 300');
+        expect(suffix.fontSize, 17);
+        expect(suffix.color, AppColors.textMuted);
+      },
+    );
 
     testWidgets('the bar: 6 px, border-coloured track, accent fill, pill', (
       tester,
@@ -102,7 +103,7 @@ void main() {
           )
           .map((b) => b.color)
           .toList();
-      expect(colors, [AppColors.border, AppColors.accent]);
+      expect(colors, [AppColors.border, AppColors.accentText]);
       final fill = tester.getSize(
         find.descendant(of: bar, matching: find.byType(FractionallySizedBox)),
       );
@@ -231,8 +232,8 @@ void main() {
       'review': (
         const PoolBadge.review(label: 'Kontrolde'),
         null,
-        AppColors.accentLight,
-        AppColors.accent,
+        AppColors.accentText,
+        AppColors.accentText,
       ),
       'draft': (
         const PoolBadge.draft(label: 'Taslak'),
@@ -251,11 +252,11 @@ void main() {
       });
     });
 
-    testWidgets('the draft fill is #2C2620', (tester) async {
-      expect(AppColors.badgeDraft, const Color(0xFF2C2620));
+    testWidgets('the draft fill is #E6EBF4', (tester) async {
+      expect(AppColors.badgeDraft, const Color(0xFFE6EBF4));
     });
 
-    testWidgets('every badge: 26 px high, pill, 12 / 700 Inter', (
+    testWidgets('every badge: 26 px high, small radius, 700 body face', (
       tester,
     ) async {
       for (final b in const [
@@ -269,12 +270,12 @@ void main() {
         expect(tester.getSize(root).height, 26);
         expect(
           boxDecoration(tester, root).borderRadius,
-          BorderRadius.circular(999),
+          BorderRadius.circular(5),
         );
         final s = textStyleOf(tester, 'a');
-        expect(s.fontSize, 12);
+        expect(s.fontSize, 13);
         expect(s.fontWeight, FontWeight.w700);
-        expect(s.fontFamily, 'Inter');
+        expect(s.fontFamily, 'Barlow');
       }
     });
 
@@ -314,7 +315,7 @@ void main() {
       return c;
     }
 
-    testWidgets('44 px high, radius 10, surface fill, normal border', (
+    testWidgets('44 px high, radius 6, surface fill, strong border', (
       tester,
     ) async {
       await show(tester);
@@ -323,10 +324,10 @@ void main() {
       final deco = field.decoration!;
       expect(deco.fillColor, AppColors.surface);
       final border = deco.enabledBorder! as OutlineInputBorder;
-      expect(border.borderRadius, BorderRadius.circular(10));
-      expect(border.borderSide.color, AppColors.border);
+      expect(border.borderRadius, BorderRadius.circular(6));
+      expect(border.borderSide.color, AppColors.borderStrong);
       final focus = deco.focusedBorder! as OutlineInputBorder;
-      expect(focus.borderSide.color, AppColors.accent);
+      expect(focus.borderSide.color, AppColors.accentText);
     });
 
     testWidgets('16 px muted magnifier on the left, hint in muted text', (

@@ -56,7 +56,7 @@ class AppTextField extends StatelessWidget {
 
   OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r12),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -69,7 +69,7 @@ class AppTextField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.label.copyWith(
-            fontSize: 13,
+            fontSize: 14,
             color: AppColors.textPrimary,
           ),
         ),
@@ -87,7 +87,7 @@ class AppTextField extends StatelessWidget {
             onChanged: onChanged,
             inputFormatters: inputFormatters,
             scrollPadding: scrollPadding,
-            cursorColor: AppColors.accent,
+            cursorColor: AppColors.accentText,
             style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: hintText,
@@ -95,7 +95,7 @@ class AppTextField extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               filled: true,
-              fillColor: AppColors.background,
+              fillColor: AppColors.surface,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.s16,
               ),
@@ -104,7 +104,7 @@ class AppTextField extends StatelessWidget {
               ),
               disabledBorder: _border(AppColors.border),
               focusedBorder: _border(
-                hasError ? AppColors.danger : AppColors.accent,
+                hasError ? AppColors.danger : AppColors.accentText,
                 width: AppSizes.focusRingWidth,
               ),
             ),

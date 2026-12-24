@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>PastPin, telefon tahmin ekranı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+button{cursor:pointer;font-family:inherit}
+button:active{transform:translateY(2px)}
+button:focus-visible,input:focus-visible{outline:3px solid #0B1B2B;outline-offset:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;width:100%;height:44px;cursor:grab}
+@keyframes dropA{from{transform:translate(-50%,-240%);opacity:0}70%{transform:translate(-50%,-88%)}to{transform:translate(-50%,-100%);opacity:1}}
+@keyframes dropB{from{transform:translate(-50%,-240%);opacity:0}70%{transform:translate(-50%,-88%)}to{transform:translate(-50%,-100%);opacity:1}}
+@keyframes flapA{from{transform:rotateX(-88deg)}to{transform:none}}
+@keyframes flapB{from{transform:rotateX(-88deg)}to{transform:none}}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:#5A72B0;border-radius: 99px}
+input[type=range]::-moz-range-track{height:10px;background:#5A72B0;border-radius: 99px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-17px;height:44px;width:28px;border-radius: 5px;background:#F6C445;border:4px solid #fff;box-sizing:border-box;box-shadow:0 3px 8px rgba(0,0,0,.3);}
+input[type=range]::-moz-range-thumb{height:44px;width:28px;border-radius: 5px;background:#F6C445;border:4px solid #fff;box-sizing:border-box;box-shadow:0 3px 8px rgba(0,0,0,.3);}
+@keyframes zoomA{from{transform:none}20%{transform:scale(.8)}78%{transform:scale(.8)}to{transform:none}}
+@keyframes zoomB{from{transform:none}20%{transform:scale(.8)}78%{transform:scale(.8)}to{transform:none}}
+@keyframes gainA{from{opacity:0;transform:translateY(14px) scale(.8)}18%{opacity:1;transform:none}72%{opacity:1;transform:none}to{opacity:0;transform:translateY(-10px)}}
+@keyframes gainB{from{opacity:0;transform:translateY(14px) scale(.8)}18%{opacity:1;transform:none}72%{opacity:1;transform:none}to{opacity:0;transform:translateY(-10px)}}
+.strip{transition:transform .85s cubic-bezier(.6,0,.25,1)}
+@media (prefers-reduced-motion:reduce){.strip{transition:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #172A5C; color: #FFFFFF; font-family: Barlow, sans-serif">
+<div style="position: relative; height: 60px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; color: #111D3F"><div role="img" aria-label="5 turluk oyunda ilerleme" style="display: flex; gap: 4px"><sc-for list="{{ frames }}" as="f" hint-placeholder-count="5"><div style="width: 25px; height: 28px; border-radius: 3px; background: {{ f.bg }}; color: {{ f.fg }}; display: flex; align-items: center; justify-content: center; font: 700 18px/1 'Barlow Condensed', sans-serif">{{f.n}}</div></sc-for></div>
+<div role="img" aria-label="Toplam puan" style="display: flex; gap: 2px; perspective: 300px"><sc-for list="{{ points }}" as="q" hint-placeholder-count="6"><span style="display: inline-flex; width: {{ q.w }}; height: 28px; align-items: center; justify-content: center; background: #0C1530; color: #FFFFFF; border-radius: 3px; font: 700 21px/1 'Barlow Condensed', sans-serif; animation: {{ q.anim }}">{{q.d}}</span></sc-for></div>
+<div style="background: #F6C445; border-radius: 5px; padding: 7px 11px; font: 700 23px/1 'Barlow Condensed', sans-serif">0:48</div></div>
+<div style="position: relative; height: 292px; overflow: hidden; background: #0C1530"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 292px; animation: {{ zoomAnim }}"><div class="strip" style="position: absolute; left: 0; top: 0; width: 2874px; height: 292px; background: #0C1530; transform: {{ strip }}"><svg width="2874" height="34" style="position: absolute; left: 0; top: -34px" aria-hidden="true"><defs><pattern id="ma" width="28" height="34" patternUnits="userSpaceOnUse"><path d="M0 0h28v34H0z" fill="#0C1530"/><rect x="7" y="9" width="14" height="16" rx="4" fill="#E6EBF4"/></pattern></defs><path d="M0 0H2874V34H0z" fill="url(#ma)"/></svg><svg width="2874" height="34" style="position: absolute; left: 0; top: 292px" aria-hidden="true"><defs><pattern id="mb" width="28" height="34" patternUnits="userSpaceOnUse"><path d="M0 0h28v34H0z" fill="#0C1530"/><rect x="7" y="9" width="14" height="16" rx="4" fill="#E6EBF4"/></pattern></defs><path d="M0 0H2874V34H0z" fill="url(#mb)"/></svg><div style="display: flex; gap: 24px"><img src="/_blob/dabdd19bc962aa09ff84ab203b512162" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/f7d0749359222a8ddb62879e5f0fdd8b" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/4d6a1bcae22c8638cb8b6e51f4f3dde6" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/f7d0749359222a8ddb62879e5f0fdd8b" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/dabdd19bc962aa09ff84ab203b512162" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/4d6a1bcae22c8638cb8b6e51f4f3dde6" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"><img src="/_blob/f7d0749359222a8ddb62879e5f0fdd8b" alt="Örnek eski fotoğraf" style="display: block; flex-shrink: 0; width: 390px; height: 292px; object-fit: cover; object-position: 50% 60%"></div></div></div>
+<div style="position: absolute; right: 14px; top: 14px; opacity: 0; animation: {{ gainAnim }}; background: #F6C445; color: #111D3F; border-radius: 6px; padding: 6px 14px; font: 700 34px/1 'Barlow Condensed', sans-serif">{{gain}}</div>
+<button aria-label="Fotoğrafı tam ekran aç" style="position: absolute; right: 14px; bottom: 14px; width: 48px; height: 48px; border: 0; border-radius: 6px; background: #FFFFFF; color: #111D3F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div>
+<div style="margin: 14px 16px 0; padding: 5px; border-radius: 8px; background: #2A407C; display: flex; gap: 5px"><button onClick="{{ goWhen }}" style="flex: 1; height: 44px; border: 0; border-radius: 6px; font: 700 23px/1 'Barlow Condensed', sans-serif; background: {{ whenBg }}; color: {{ whenFg }}">Ne zaman?</button><button onClick="{{ goWhere }}" style="flex: 1; height: 44px; border: 0; border-radius: 6px; font: 700 23px/1 'Barlow Condensed', sans-serif; background: {{ whereBg }}; color: {{ whereFg }}">Nerede?</button></div>
+<sc-if value="{{ when }}" hint-placeholder-val="{{ true }}"><div style="padding: 16px 16px 0"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 30px; font: 700 27px/1 'Barlow Condensed', sans-serif">{{era}}</span><div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; perspective: 600px"><sc-for list="{{ flaps }}" as="f" hint-placeholder-count="4"><div style="position: relative; height: 114px; background: #FFFFFF; color: #111D3F; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 700 110px/1 'Barlow Condensed', sans-serif; animation: {{ f.anim }}">{{f.d}}<span style="position: absolute; left: 0; right: 0; top: 55px; height: 3px; background: #CDD4E3"></span></div></sc-for></div></div>
+<div style="margin-top: 12px"><input type="range" min="0" max="1000" step="1" value="{{ pos }}" onChange="{{ slide }}" aria-label="Yıl tahmini"></div><div style="position: relative; height: 18px; font-size: 14px; font-weight: 600"><span style="position: absolute; left: 0">MÖ 3000</span><span style="position: absolute; left: 20%; transform: translateX(-50%)">0</span><span style="position: absolute; left: 45%; transform: translateX(-50%)">1500</span><span style="position: absolute; left: 70%; transform: translateX(-50%)">1900</span><span style="position: absolute; right: 0">2026</span></div>
+<div style="display: flex; gap: 8px; margin-top: 14px"><button onClick="{{ m10 }}" aria-label="10 yıl geri" style="flex: 1; height: 48px; border: 0; border-radius: 6px; background: #2A407C; color: #FFFFFF; font-size: 18px; font-weight: 700">−10</button><button onClick="{{ m1 }}" aria-label="1 yıl geri" style="flex: 1; height: 48px; border: 0; border-radius: 6px; background: #2A407C; color: #FFFFFF; font-size: 18px; font-weight: 700">−1</button><button onClick="{{ p1 }}" aria-label="1 yıl ileri" style="flex: 1; height: 48px; border: 0; border-radius: 6px; background: #2A407C; color: #FFFFFF; font-size: 18px; font-weight: 700">+1</button><button onClick="{{ p10 }}" aria-label="10 yıl ileri" style="flex: 1; height: 48px; border: 0; border-radius: 6px; background: #2A407C; color: #FFFFFF; font-size: 18px; font-weight: 700">+10</button></div></div></sc-if>
+<sc-if value="{{ where }}" hint-placeholder-val="{{ false }}"><div style="margin: 14px 16px 0; background: #FFFFFF; border-radius: 8px; padding: 7px; color: #111D3F"><div style="height: 262px; overflow: hidden; border-radius: 5px"><div style="width: 420px; margin-left: -76px"><button onClick="{{ drop }}" aria-label="Haritaya iğne bırak" style="position: relative; display: block; width: 420px; height: 262px; padding: 0; border: 0; overflow: hidden; background: transparent; cursor: crosshair; transform: none">
+<img src="/_blob/eeba6e1f0eb717acd32e4932f1ab9c5c" alt="" style="display: block; width: 100%; height: 100%; object-fit: fill">
+<span style="position: absolute; left: {{ pinX }}; top: {{ pinY }}; width: 40px; height: 52px; transform: translate(-50%, -100%); visibility: {{ pinVis }}; animation: {{ pinAnim }}"><svg width="40" height="52" viewBox="0 0 20 26" aria-hidden="true"><path d="M10 25C10 25 1.5 15.500 1.500 9.500a8.500 8.500 0 0 1 17 0C18.500 15.500 10 25 10 25z" fill="#E4573D" stroke="#FFFFFF" stroke-width="2"/><circle cx="10" cy="9.500" r="3" fill="#FFFFFF"/></svg></span>
+</button></div></div><div style="padding: 8px 6px 2px; font-size: 15px; font-weight: 700">{{place}}</div></div></sc-if>
+<div style="position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; gap: 12px"><button aria-label="İpucu aç, 500 puan" style="width: 66px; height: 62px; border: 0; border-radius: 8px; background: #FFFFFF; color: #111D3F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700c.700.600 1 1.300 1 2.300h6c0-1 .300-1.700 1-2.300A7 7 0 0 0 12 2z"/></svg></button><button onClick="{{ send }}" style="border: 0; border-radius: 8px; background: #F6C445; color: #111D3F; font: 700 32px/1 'Barlow Condensed', sans-serif; display: flex; align-items: center; justify-content: center; text-decoration: none; flex: 1; height: 62px">Tahmin et</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  scale = [[0, -2999], [200, 0], [450, 1500], [700, 1900], [1000, 2026]];
+  gains = { 1: 6969, 2: 8120, 3: 5440, 4: 9010, 5: 7305 };
+  timers = [];
+  state = { pos: 907, px: 44.1, py: 34.1, pin: true, first: true, drop: 0, flips: [0, 0, 0, 0], tour: 2, total: 6969, sflips: [0, 0, 0, 0, 0, 0], run: 0, gain: 8120, busy: false, fit: false, tab: 'when' };
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  yearAt(p) {
+    const t = this.scale; let i = 0; while (i < 3 && p > t[i + 1][0]) i++;
+    const a = t[i], b = t[i + 1];
+    return Math.round(a[1] + (b[1] - a[1]) * (p - a[0]) / (b[0] - a[0]));
+  }
+  posAt(y) {
+    const t = this.scale; let i = 0; while (i < 3 && y > t[i + 1][1]) i++;
+    const a = t[i], b = t[i + 1];
+    return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]);
+  }
+  digits(y) { return String(y <= 0 ? 1 - y : y).padStart(4, ' ').split(''); }
+  points(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '.').padStart(6, ' ').split(''); }
+  move(p) {
+    const pos = Math.max(0, Math.min(1000, p));
+    this.setState((s) => {
+      const a = this.digits(this.yearAt(s.pos)), b = this.digits(this.yearAt(pos));
+      return { pos, flips: s.flips.map((n, i) => a[i] === b[i] ? n : n + 1) };
+    });
+  }
+  step(n) { this.move(this.posAt(Math.max(-2999, Math.min(2026, this.yearAt(this.state.pos) + n)))); }
+  score(total) {
+    this.setState((s) => {
+      const a = this.points(s.total), b = this.points(total);
+      return { total, sflips: s.sflips.map((n, i) => a[i] === b[i] ? n : n + 1) };
+    });
+  }
+  send() {
+    const s = this.state;
+    if (s.busy) return;
+    const next = s.tour % 5 + 1, total = next === 1 ? 0 : s.total + this.gains[s.tour], gain = this.gains[s.tour];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.setState({ tour: next, pin: false, first: false }); this.score(total); this.move(700); return;
+    }
+    const at = (ms, f) => this.timers.push(setTimeout(f, ms));
+    this.timers = [];
+    this.setState((q) => ({ busy: true, run: q.run + 1, gain }));
+    at(330, () => this.setState({ tour: next, pin: false, first: false }));
+    [1187, 342, 1643, 1958, 1721, 1812].forEach((y, i) => at(300 + i * 130, () => this.move(this.posAt(y))));
+    at(1100, () => this.move(700));
+    at(700, () => this.score(total));
+    at(1700, () => this.setState({ busy: false }));
+  }
+  renderVals() {
+    const s = this.state, y = this.yearAt(s.pos);
+    const flap = (n) => n === 0 ? 'none' : 'flap' + (n % 2 ? 'A' : 'B') + ' .2s ease-out';
+    const run = (k, d) => s.run === 0 ? 'none' : k + (s.run % 2 ? 'A' : 'B') + ' ' + d;
+    const nb = (d) => d === ' ' ? '\u00a0' : d;
+    return {
+      pos: s.pos, era: y <= 0 ? 'M\u00d6' : 'MS',
+      flaps: this.digits(y).map((d, i) => ({ d: nb(d), anim: flap(s.flips[i]) })),
+      points: this.points(s.total).map((d, i) => ({ d: nb(d), w: d === '.' ? '8px' : '18px', anim: flap(s.sflips[i]) })),
+      frames: [1, 2, 3, 4, 5].map((n) => ({ n: String(n), bg: n < s.tour ? '#A9C3E6' : n === s.tour ? '#F6C445' : '#E6EBF8', fg: n < s.tour ? '#111D3F' : n === s.tour ? '#111D3F' : '#475480' })),
+      strip: 'translateX(' + (-414 * s.tour) + 'px)', fit: s.fit ? 'contain' : 'cover', fitLabel: s.fit ? 'Ekran\u0131 kapla' : 'Tamam\u0131n\u0131 g\u00f6r',
+      zoomAnim: run('zoom', '1.6s ease-in-out'), mapAnim: run('map', '1.6s ease-in-out'), gainAnim: run('gain', '1.7s ease-out'),
+      gain: '+' + this.points(s.gain).join('').trim(),
+      pinX: s.px + '%', pinY: s.py + '%', pinVis: s.pin ? 'visible' : 'hidden', pinAnim: s.drop === 0 ? 'none' : 'drop' + (s.drop % 2 ? 'A' : 'B') + ' .32s ease-out',
+      place: !s.pin ? 'Haritaya t\u0131kla' : s.first ? 'Viyana civar\u0131' : '\u0130\u011fne b\u0131rak\u0131ld\u0131',
+      slide: (e) => this.move(Number(e.target.value)),
+      m10: () => this.step(-10), m1: () => this.step(-1), p1: () => this.step(1), p10: () => this.step(10),
+      toggleFit: () => this.setState((q) => ({ fit: !q.fit })), send: () => { this.setState({ tab: 'when' }); this.send(); },
+      when: s.tab === 'when', where: s.tab === 'where', goWhen: () => this.setState({ tab: 'when' }), goWhere: () => this.setState({ tab: 'where' }),
+      whenBg: s.tab === 'when' ? '#FFFFFF' : 'transparent', whereBg: s.tab === 'where' ? '#FFFFFF' : 'transparent', whenFg: s.tab === 'when' ? '#111D3F' : '#FFFFFF', whereFg: s.tab === 'where' ? '#111D3F' : '#FFFFFF',
+      drop: (e) => {
+        if (!e.clientX && !e.clientY) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width * 100, py = (e.clientY - r.top) / r.height * 100;
+        this.setState((q) => ({ px, py, pin: true, first: false, drop: q.drop + 1 }));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

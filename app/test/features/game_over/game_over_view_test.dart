@@ -167,7 +167,7 @@ void main() {
       await env.settle(tester);
       expect(
         env.share.copied.single.split('\n').first,
-        'HistoGuessr · Günlük · 17 Kasım',
+        'PastPin · Günlük · 17 Kasım',
       );
     });
 
@@ -198,10 +198,10 @@ void main() {
       await env.settle(tester);
       expect(
         env.share.copied.single,
-        'HistoGuessr · Serbest oyun\n'
+        'PastPin · Serbest oyun\n'
         '27.000 / 50.000\n'
-        'Yıl 🟧🟧⬛🟧🟧\n'
-        'Konum 🟨🟧⬛🟨🟨\n'
+        'Yıl 🟨🟨⬛🟨🟨\n'
+        'Konum 🟦🟨⬛🟦🟦\n'
         'histoguessr.test',
       );
       expect(find.text('Metin kopyalandı'), findsOneWidget);
@@ -232,7 +232,7 @@ void main() {
       expect(x.path, '/intent/post');
       for (final u in [wa, x]) {
         final text = u.queryParameters['text']!;
-        expect(text, startsWith('HistoGuessr · Serbest oyun\n27.000 / 50.000'));
+        expect(text, startsWith('PastPin · Serbest oyun\n27.000 / 50.000'));
         expect(text, endsWith('histoguessr.test'));
         expect(text, isNot(contains('Birinci')));
       }
@@ -249,7 +249,7 @@ void main() {
       });
       await tester.pump();
       expect(env.share.saved, hasLength(1));
-      expect(env.share.saved.single.name, 'histoguessr-2026-11-17.png');
+      expect(env.share.saved.single.name, 'pastpin-2026-11-17.png');
       final bytes = env.share.saved.single.bytes;
       // PNG signature
       expect(bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);

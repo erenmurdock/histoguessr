@@ -16,12 +16,12 @@ void main() {
     final d = c.decoration! as BoxDecoration;
     expect(d.color, AppColors.surface);
     expect(borderColorOf(d), AppColors.border);
-    expect(d.borderRadius, BorderRadius.circular(999));
+    expect(d.borderRadius, BorderRadius.circular(5));
     final label = textStyleOf(tester, 'Round');
-    expect(label.fontSize, 13);
+    expect(label.fontSize, 14);
     expect(label.color, AppColors.textMuted);
     final value = textStyleOf(tester, '3/5');
-    expect(value.fontSize, 15);
+    expect(value.fontSize, 16);
     expect(value.fontWeight, FontWeight.w700);
     expect(value.color, AppColors.textPrimary);
     expect(value.fontFeatures, contains(const FontFeature.tabularFigures()));
@@ -36,17 +36,19 @@ void main() {
     final d = boxDecoration(tester, root);
     expect(d.color, AppColors.surfaceRaised);
     expect(borderColorOf(d), AppColors.borderStrong);
-    expect(textStyleOf(tester, '3/5').color, AppColors.accentLight);
+    expect(textStyleOf(tester, '3/5').color, AppColors.accentText);
   });
 
-  testWidgets('optional leading icon: 16px accent, 8px gaps', (tester) async {
+  testWidgets('optional leading icon: 16px accentText, 8px gaps', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       const InfoPill(label: 'Time', value: '0:42', icon: LucideIcons.clock),
     );
     final icon = tester.widget<Icon>(find.byType(Icon));
     expect(icon.size, 16);
-    expect(icon.color, AppColors.accent);
+    expect(icon.color, AppColors.accentText);
     final iconRect = tester.getRect(find.byType(Icon));
     final labelRect = tester.getRect(find.text('Time'));
     final valueRect = tester.getRect(find.text('0:42'));

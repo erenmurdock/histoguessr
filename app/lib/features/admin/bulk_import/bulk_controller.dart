@@ -541,11 +541,11 @@ class BulkImportController extends Notifier<BulkState> {
 
   Future<void> downloadReport() async {
     final text = buildBulkReport(state.rows, stopCode: state.stopCode);
-    await _save(text, 'histoguessr-toplu-rapor-${_today()}.csv');
+    await _save(text, 'pastpin-toplu-rapor-${_today()}.csv');
   }
 
   Future<void> downloadTemplate() =>
-      _save(buildBulkTemplate(), 'histoguessr-toplu-sablon.csv');
+      _save(buildBulkTemplate(), 'pastpin-toplu-sablon.csv');
 
   Future<void> _save(String csv, String name) async {
     final ok = await ref

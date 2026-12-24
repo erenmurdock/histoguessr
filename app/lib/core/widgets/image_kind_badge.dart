@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
@@ -30,8 +29,8 @@ class ImageKindBadge extends StatelessWidget {
         horizontal: _horizontalPadding,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: AppOpacity.overlay),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: real
             ? Border.all(
                 width: AppSizes.borderWidth,
@@ -45,7 +44,7 @@ class ImageKindBadge extends StatelessWidget {
           Icon(
             real ? LucideIcons.camera : LucideIcons.sparkles,
             size: AppSizes.icon14,
-            color: real ? AppColors.accent : AppColors.textMuted,
+            color: real ? AppColors.accentText : AppColors.textMuted,
           ),
           const SizedBox(width: _iconGap),
           Text(
@@ -62,7 +61,7 @@ class ImageKindBadge extends StatelessWidget {
     if (!real) {
       badge = DashedBorder(
         color: AppColors.textMuted,
-        radius: AppRadius.pill,
+        radius: AppRadius.small,
         child: badge,
       );
     }

@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
@@ -69,15 +68,15 @@ class ExpandedMapPanel extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : AppSizes.guessMapPanelAnimation;
+    // No shadow (A12.1): a white edge sets the panel off the photo.
     final body = DecoratedBox(
+      position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.r14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow.withValues(alpha: AppOpacity.panelShadow),
-            blurRadius: AppSizes.guessMapPanelShadowBlur,
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          width: AppSizes.borderWidth,
+          color: AppColors.surface,
+        ),
       ),
       child: Stack(
         fit: StackFit.expand,

@@ -68,7 +68,7 @@ class MobileActionBar extends StatelessWidget {
                 semanticLabel: primaryLabel,
                 focusNode: primaryFocusNode,
                 onTap: onPrimary,
-                radius: AppRadius.r14,
+                radius: AppRadius.button,
                 builder: (context, hovered) => Container(
                   height: AppSizes.mobileSubmitHeight,
                   alignment: Alignment.center,
@@ -77,14 +77,14 @@ class MobileActionBar extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: hovered ? AppColors.accentLight : AppColors.accent,
-                    borderRadius: BorderRadius.circular(AppRadius.r14),
+                    borderRadius: BorderRadius.circular(AppRadius.button),
                   ),
                   child: Text(
                     primaryLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.button.copyWith(
-                      fontSize: 17,
+                      fontSize: 22,
                       color: AppColors.onAccent,
                     ),
                   ),
@@ -125,7 +125,7 @@ class _BulbButton extends StatelessWidget {
     return InteractiveSurface(
       semanticLabel: label,
       onTap: onTap,
-      radius: AppRadius.r14,
+      radius: AppRadius.button,
       builder: (context, hovered) => SizedBox(
         width: AppSizes.mobileSubmitHeight,
         height: AppSizes.mobileSubmitHeight,
@@ -137,16 +137,18 @@ class _BulbButton extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.r14),
+                  borderRadius: BorderRadius.circular(AppRadius.button),
                   border: Border.all(
                     width: AppSizes.borderWidth,
-                    color: hovered ? AppColors.accent : AppColors.borderStrong,
+                    color: hovered
+                        ? AppColors.accentText
+                        : AppColors.borderStrong,
                   ),
                 ),
                 child: const Icon(
                   LucideIcons.lightbulb,
                   size: 20,
-                  color: AppColors.accent,
+                  color: AppColors.accentText,
                 ),
               ),
             ),

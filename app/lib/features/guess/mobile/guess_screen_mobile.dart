@@ -135,7 +135,7 @@ extension _MobileGuess on _GuessScreenState {
       interactive: result == null,
       onDropAtCenter: _controller.setPin,
       focusRingInside: true,
-      borderRadius: AppRadius.r14,
+      borderRadius: AppRadius.card,
       zoomButtonSize: AppIconButtonSize.medium44,
     );
   }

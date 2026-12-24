@@ -122,7 +122,7 @@ class ProfileController extends Notifier<ProfileState> {
           .read(shareActionsProvider)
           .saveFile(
             utf8.encode(text),
-            'histoguessr-verilerim-$day.json',
+            'pastpin-verilerim-$day.json',
             'application/json',
           );
       if (!ref.mounted) return;

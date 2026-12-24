@@ -534,7 +534,7 @@ void main() {
       await n.start();
       await n.downloadReport();
       final file = h.share.files.last;
-      expect(file.name, startsWith('histoguessr-toplu-rapor-'));
+      expect(file.name, startsWith('pastpin-toplu-rapor-'));
       expect(file.mime, 'text/csv');
       expect(file.bytes.take(3), [0xEF, 0xBB, 0xBF]);
       final text = utf8Decode(file.bytes);
@@ -626,7 +626,7 @@ void main() {
         addTearDown(c.dispose);
         await c.read(bulkImportControllerProvider.notifier).downloadTemplate();
         final f = h.share.files.single;
-        expect(f.name, 'histoguessr-toplu-sablon.csv');
+        expect(f.name, 'pastpin-toplu-sablon.csv');
         final records = parseCsv(utf8Decode(f.bytes));
         expect(records, hasLength(2));
         expect(records.first, contains('internal_title'));

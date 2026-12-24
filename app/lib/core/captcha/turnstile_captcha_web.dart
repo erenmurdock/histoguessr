@@ -79,7 +79,7 @@ class TurnstileCaptcha implements CaptchaProvider {
       ..['sitekey'] = _siteKey.toJS
       ..['action'] = action.toJS
       ..['appearance'] = 'interaction-only'.toJS
-      ..['theme'] = 'dark'.toJS
+      ..['theme'] = 'light'.toJS
       ..['language'] = _ui.language.toJS
       ..['callback'] = ((JSString token) => finish(token.toDart, null)).toJS
       ..['error-callback'] = ((JSAny? _) => finish(
@@ -182,7 +182,7 @@ class TurnstileCaptcha implements CaptchaProvider {
     title.style
       ..setProperty('display', 'none')
       ..setProperty('color', _css(AppColors.textPrimary))
-      ..setProperty('font-family', 'Inter, sans-serif')
+      ..setProperty('font-family', 'Barlow, sans-serif')
       ..setProperty('font-size', '${AppTextStyles.body.fontSize ?? 14}px')
       ..setProperty('font-weight', '600')
       ..setProperty('margin-bottom', '${AppSpacing.s12}px')
@@ -207,12 +207,8 @@ class TurnstileCaptcha implements CaptchaProvider {
       host.style
         ..setProperty('background', _css(AppColors.surface))
         ..setProperty('border', '1px solid ${_css(AppColors.border)}')
-        ..setProperty('border-radius', '${AppRadius.r16}px')
-        ..setProperty('padding', '${AppSpacing.s16}px')
-        ..setProperty(
-          'box-shadow',
-          '0 8px 24px ${_css(AppColors.shadow, 0.5)}',
-        );
+        ..setProperty('border-radius', '${AppRadius.card}px')
+        ..setProperty('padding', '${AppSpacing.s16}px');
     } else {
       title.style.setProperty('display', 'none');
       for (final p in const [

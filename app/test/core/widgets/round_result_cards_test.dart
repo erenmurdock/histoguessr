@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/answer_caption.dart';
 import 'package:histoguessr/core/widgets/info_pill.dart';
@@ -7,7 +8,7 @@ import 'package:histoguessr/core/widgets/round_result_cards.dart';
 import 'package:histoguessr/core/year/timeline_layout.dart';
 
 Widget _wrap(Widget child, {double width = 340}) => MaterialApp(
-  theme: AppTheme.dark,
+  theme: AppTheme.light,
   home: Scaffold(
     body: Center(
       child: SizedBox(width: width, child: child),
@@ -144,7 +145,7 @@ void main() {
         find.byKey(const ValueKey('score-gain')),
       );
       expect(gain.data, '+6.969');
-      expect(gain.style!.color, const Color(0xFF8FCB8B));
+      expect(gain.style!.color, AppColors.success);
     });
 
     testWidgets('no delta, no gain text', (tester) async {

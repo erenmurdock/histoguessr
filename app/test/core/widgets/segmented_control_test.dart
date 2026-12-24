@@ -23,7 +23,7 @@ Widget _control({int value = 1, ValueChanged<int>? onChanged}) => SizedBox(
 );
 
 void main() {
-  testWidgets('equal widths, 8px gap, 44px height, radius 10', (tester) async {
+  testWidgets('equal widths, 8px gap, 44px height, radius 8', (tester) async {
     await pumpApp(tester, _control(onChanged: (_) {}));
     final segs = find.byType(InteractiveSurface);
     final rects = [for (var i = 0; i < 3; i++) tester.getRect(segs.at(i))];
@@ -32,7 +32,7 @@ void main() {
     expect(rects[1].left - rects[0].right, 8);
     expect(rects.every((r) => r.height == 44), isTrue);
     final d = boxDecoration(tester, segs.first);
-    expect(d.borderRadius, BorderRadius.circular(10));
+    expect(d.borderRadius, BorderRadius.circular(8));
     expectMinTouchTarget(tester, segs.first);
   });
 
@@ -41,7 +41,7 @@ void main() {
     final segs = find.byType(InteractiveSurface);
     final selected = boxDecoration(tester, segs.at(1));
     expect(selected.color, AppColors.accent);
-    expect(borderColorOf(selected), AppColors.accent);
+    expect(borderColorOf(selected), AppColors.accentText);
     expect(textStyleOf(tester, 'Two').color, AppColors.onAccent);
     final other = boxDecoration(tester, segs.at(0));
     expect(other.color, isNull);

@@ -26,7 +26,7 @@ class DefinitionRow extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textMuted,
               ),
             ),

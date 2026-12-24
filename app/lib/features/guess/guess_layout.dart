@@ -97,8 +97,8 @@ class GuessLayout {
 
   /// Height of the top bar per level (guess: with the clock pill).
   static double headerHeight(CardDensity d) => switch (d) {
-    CardDensity.normal || CardDensity.compact => 81,
-    CardDensity.tight || CardDensity.tiny => 61,
+    CardDensity.normal || CardDensity.compact => 84,
+    CardDensity.tight || CardDensity.tiny => 64,
   };
 
   static double topPaddingFor(CardDensity d) => switch (d) {
@@ -117,16 +117,16 @@ class GuessLayout {
   /// see [hintsReserve]); the result column is whole.
   static const Map<GuessLayoutPhase, Map<CardDensity, double>> _rightColumn = {
     GuessLayoutPhase.guessing: {
-      CardDensity.normal: 755,
-      CardDensity.compact: 686,
-      CardDensity.tight: 638,
-      CardDensity.tiny: 532,
+      CardDensity.normal: 775,
+      CardDensity.compact: 703,
+      CardDensity.tight: 655,
+      CardDensity.tiny: 530,
     },
     GuessLayoutPhase.result: {
-      CardDensity.normal: 810,
-      CardDensity.compact: 758,
-      CardDensity.tight: 709,
-      CardDensity.tiny: 552,
+      CardDensity.normal: 847,
+      CardDensity.compact: 789,
+      CardDensity.tight: 739,
+      CardDensity.tiny: 562,
     },
   };
 
@@ -146,8 +146,8 @@ class GuessLayout {
       return d.isTight ? 0 : AppSpacing.s12 + 40;
     }
     if (!hasHints) return 0;
-    // The hints card: 3 lines of body (180 px) or, tight, 2 lines (141 px).
-    return d.isTight ? AppSpacing.s12 + 143 : AppSpacing.s16 + 182;
+    // The hints card: 3 lines of body (176 px) or, tight, 2 lines (140 px).
+    return d.isTight ? AppSpacing.s12 + 141 : AppSpacing.s16 + 178;
   }
 
   /// Picks the level for a window of [windowHeight] px and derives the rest;

@@ -6,7 +6,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_card.dart';
 
-/// Card of the Free Play setup: Fraunces title, a muted hint beside it (it
+/// Card of the Free Play setup: Barlow Condensed title, a muted hint beside it (it
 /// drops under the title when there is no room) and the choice controls.
 class PlayFilterCard extends StatelessWidget {
   const PlayFilterCard({
@@ -27,7 +27,7 @@ class PlayFilterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      radius: AppRadius.r16,
+      radius: AppRadius.card,
       padding: EdgeInsets.all(dense ? AppSpacing.s20 : AppSpacing.s24),
       child: Semantics(
         container: true,
@@ -45,7 +45,7 @@ class PlayFilterCard extends StatelessWidget {
   }
 }
 
-/// Title (Fraunces 22) with the muted 13 px hint; wraps when narrow.
+/// Title (Barlow Condensed) with the muted hint; wraps when narrow.
 class PlayCardHeading extends StatelessWidget {
   const PlayCardHeading({super.key, required this.title, this.hint});
 

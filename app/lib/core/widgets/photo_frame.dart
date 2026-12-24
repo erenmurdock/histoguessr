@@ -68,7 +68,7 @@ class PhotoFrame extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surfaceRaised,
-        borderRadius: bleed ? null : BorderRadius.circular(AppRadius.r14),
+        borderRadius: bleed ? null : BorderRadius.circular(AppRadius.card),
         border: bleed
             ? null
             : Border.all(width: AppSizes.borderWidth, color: AppColors.border),
@@ -122,10 +122,8 @@ class PhotoFrame extends StatelessWidget {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      AppColors.background.withValues(
-                        alpha: AppOpacity.captionFade,
-                      ),
-                      AppColors.background.withValues(alpha: 0),
+                      AppColors.scrim.withValues(alpha: AppOpacity.captionFade),
+                      AppColors.scrim.withValues(alpha: 0),
                     ],
                   ),
                 ),

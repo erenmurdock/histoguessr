@@ -146,7 +146,7 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
                 height: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: AppColors.accent,
+                  color: AppColors.accentText,
                 ),
               ),
               const SizedBox(width: AppSpacing.s12),
@@ -173,7 +173,7 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
             header: true,
             child: Text(
               conflict ? l.authConflictTitle : l.authFailedTitle,
-              style: AppTextStyles.title1.copyWith(fontSize: 26),
+              style: AppTextStyles.title1.copyWith(fontSize: 29),
             ),
           ),
           const SizedBox(height: AppSpacing.s14),

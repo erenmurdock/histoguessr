@@ -97,7 +97,7 @@ class ProfileIdentityEditor extends StatelessWidget {
             Text(
               labels.avatarGroup,
               style: AppTextStyles.label.copyWith(
-                fontSize: 13,
+                fontSize: 14,
                 color: AppColors.textPrimary,
               ),
             ),

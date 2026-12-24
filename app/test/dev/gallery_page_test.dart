@@ -13,7 +13,7 @@ Future<void> _pumpGallery(WidgetTester tester, Size size) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
-    MaterialApp(theme: AppTheme.dark, home: const GalleryPage()),
+    MaterialApp(theme: AppTheme.light, home: const GalleryPage()),
   );
   await tester.pumpAndSettle();
 }

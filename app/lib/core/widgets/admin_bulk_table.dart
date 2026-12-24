@@ -114,7 +114,7 @@ class AdminBulkTable extends StatelessWidget {
       child: InteractiveSurface(
         semanticLabel: label,
         toggled: onTap == null ? null : value,
-        radius: AppRadius.r8,
+        radius: AppRadius.small,
         onTap: onTap,
         builder: (context, hovered) => SizedBox(
           width: _selectWidth,
@@ -126,11 +126,11 @@ class AdminBulkTable extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: value ? AppColors.accent : AppColors.background,
-                      borderRadius: BorderRadius.circular(AppRadius.r6),
+                      color: value ? AppColors.accent : AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.small),
                       border: Border.all(
                         color: value || hovered
-                            ? AppColors.accent
+                            ? AppColors.accentText
                             : AppColors.borderStrong,
                       ),
                     ),
@@ -150,7 +150,7 @@ class AdminBulkTable extends StatelessWidget {
 
   Color _toneColor(AdminBulkTone t) => switch (t) {
     AdminBulkTone.ready || AdminBulkTone.done => AppColors.success,
-    AdminBulkTone.warning || AdminBulkTone.running => AppColors.accent,
+    AdminBulkTone.warning || AdminBulkTone.running => AppColors.accentText,
     AdminBulkTone.error || AdminBulkTone.failed => AppColors.danger,
   };
 
@@ -162,7 +162,7 @@ class AdminBulkTable extends StatelessWidget {
         vertical: AppSpacing.s4,
       ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(width: AppSizes.borderWidth, color: color),
       ),
       child: Text(
@@ -337,7 +337,7 @@ class AdminBulkTable extends StatelessWidget {
                     InteractiveSurface(
                       semanticLabel: r.linkLabel!,
                       role: SurfaceRole.link,
-                      radius: AppRadius.r8,
+                      radius: AppRadius.small,
                       onTap: r.onOpen,
                       builder: (context, hovered) => ConstrainedBox(
                         constraints: const BoxConstraints(
@@ -348,9 +348,9 @@ class AdminBulkTable extends StatelessWidget {
                           child: Text(
                             r.linkLabel!,
                             style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.accent,
+                              color: AppColors.accentText,
                               decoration: TextDecoration.underline,
-                              decorationColor: AppColors.accent,
+                              decorationColor: AppColors.accentText,
                             ),
                           ),
                         ),
@@ -368,7 +368,7 @@ class AdminBulkTable extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,

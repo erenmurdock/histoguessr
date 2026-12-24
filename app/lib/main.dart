@@ -71,11 +71,10 @@ class _HistoGuessrAppState extends ConsumerState<HistoGuessrApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'HistoGuessr',
+      title: 'PastPin',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
       // The real site follows the saved language choice (A7.3); the dev
       // pages keep their own switch.
       locale: _devPage.isEmpty ? ref.watch(localeProvider) : _locale,

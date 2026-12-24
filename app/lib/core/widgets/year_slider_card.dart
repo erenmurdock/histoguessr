@@ -123,10 +123,10 @@ class _YearSliderCardState extends State<YearSliderCard> {
 
   late final SliderThemeData _sliderTheme = SliderThemeData(
     trackHeight: AppSpacing.s4,
-    activeTrackColor: AppColors.accent,
+    activeTrackColor: AppColors.accentText,
     inactiveTrackColor: AppColors.border,
-    thumbColor: AppColors.accent,
-    overlayColor: AppColors.accent.withValues(alpha: AppOpacity.halo),
+    thumbColor: AppColors.accentText,
+    overlayColor: AppColors.accentText.withValues(alpha: AppOpacity.halo),
     thumbShape: _thumbShape,
     overlayShape: _overlayShape,
   );
@@ -188,9 +188,13 @@ class _YearSliderCardState extends State<YearSliderCard> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                l.title,
-                style: d.isTiny ? AppTextStyles.title3 : AppTextStyles.title2,
+              Flexible(
+                child: Text(
+                  l.title,
+                  style: d.isTiny
+                      ? AppTextStyles.title3Compact
+                      : AppTextStyles.title2,
+                ),
               ),
               Text(
                 l.maxPoints,
@@ -207,7 +211,9 @@ class _YearSliderCardState extends State<YearSliderCard> {
             children: [
               Text(
                 era,
-                style: AppTextStyles.label.copyWith(color: AppColors.accent),
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.accentText,
+                ),
               ),
               const SizedBox(width: AppSpacing.s8),
               Text(
@@ -257,7 +263,7 @@ class _YearSliderCardState extends State<YearSliderCard> {
     final dense = widget.mobileDense;
     final gap = SizedBox(height: dense ? AppSpacing.s8 : AppSpacing.s14);
     return AppCard(
-      radius: AppRadius.r14,
+      radius: AppRadius.card,
       padding: EdgeInsets.all(dense ? AppSpacing.s12 : 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -269,7 +275,9 @@ class _YearSliderCardState extends State<YearSliderCard> {
             children: [
               Text(
                 era,
-                style: AppTextStyles.label.copyWith(color: AppColors.accent),
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.accentText,
+                ),
               ),
               const SizedBox(width: AppSpacing.s8),
               Text(
@@ -359,10 +367,10 @@ class _YearSliderCardState extends State<YearSliderCard> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(
-                          focusRingRadius(AppRadius.r10),
+                          focusRingRadius(AppRadius.button),
                         ),
                         border: Border.all(
-                          color: AppColors.accentLight,
+                          color: AppColors.accentText,
                           width: AppSizes.focusRingWidth,
                         ),
                       ),

@@ -9,16 +9,17 @@ import '../theme/app_text_styles.dart';
 
 /// Which marker to draw.
 enum PinKind {
-  /// The player's guess while playing (A5.2b, unchanged): accent teardrop with
-  /// a dark dot.
+  /// The player's guess while playing: accent (yellow) teardrop with a thick
+  /// navy outline (reads on the light map and on yellow roads) and a dark
+  /// dot. Never red: [AppColors.marker] is only for the actual location.
   guess,
 
-  /// The player's guess in the result view (A5.4): light (text colored)
-  /// teardrop with a dark outline and dot, so it differs from the actual one.
+  /// The player's guess in the result view: white teardrop with a navy
+  /// outline and dot, so it differs from the actual one.
   guessResult,
 
-  /// The correct location (result view): accent teardrop with a dark ring
-  /// instead of a dot (told apart from the guess by shape and colour).
+  /// The correct location (result view): red ([AppColors.marker]) teardrop
+  /// with a dark ring instead of a dot (told apart by shape and colour).
   correct,
 }
 
@@ -29,6 +30,7 @@ class PinStyle {
     required this.outline,
     required this.mark,
     required this.ring,
+    this.outlineWidth = 2,
   });
 
   final Color fill;
@@ -39,6 +41,9 @@ class PinStyle {
 
   /// true = a ring, false = a filled dot.
   final bool ring;
+
+  /// Width of [outline], logical px.
+  final double outlineWidth;
 }
 
 PinStyle pinStyleFor(PinKind kind) => switch (kind) {
@@ -47,17 +52,18 @@ PinStyle pinStyleFor(PinKind kind) => switch (kind) {
     outline: AppColors.onAccent,
     mark: AppColors.onAccent,
     ring: false,
+    outlineWidth: 2.5,
   ),
   PinKind.guessResult => const PinStyle(
-    fill: AppColors.textPrimary,
+    fill: AppColors.surface,
     outline: AppColors.onAccent,
     mark: AppColors.onAccent,
     ring: false,
   ),
   PinKind.correct => const PinStyle(
-    fill: AppColors.accent,
-    outline: AppColors.onAccent,
-    mark: AppColors.onAccent,
+    fill: AppColors.marker,
+    outline: AppColors.onMarker,
+    mark: AppColors.onMarker,
     ring: true,
   ),
 };
@@ -100,7 +106,7 @@ Future<Uint8List> buildPinPng({
     ui.Paint()
       ..color = style.outline
       ..style = ui.PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = style.outlineWidth
       ..isAntiAlias = true,
   );
   if (!style.ring) {
@@ -131,7 +137,7 @@ Future<Uint8List> buildPinPng({
   return data!.buffer.asUint8List();
 }
 
-/// Draws a small caption pill (background fill, border, bold 10 px text) to
+/// Draws a small caption pill (fill, border, bold 10 px text) to
 /// PNG bytes, for map symbols (A5.4: distance label, pin captions). Returns
 /// the bytes and the logical size. Use with `iconAnchor: 'center'` or
 /// 'bottom'.
@@ -139,6 +145,7 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
   String text, {
   Color textColor = AppColors.textPrimary,
   Color borderColor = AppColors.borderStrong,
+  Color fillColor = AppColors.surface,
   double pixelRatio = 2,
 }) async {
   const padX = 8.0;
@@ -147,7 +154,7 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
     text: TextSpan(
       text: text,
       style: AppTextStyles.tiny.copyWith(
-        fontSize: 10,
+        fontSize: 13,
         fontWeight: FontWeight.w700,
         color: textColor,
       ),
@@ -162,12 +169,12 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
   final canvas = ui.Canvas(recorder)..scale(pixelRatio);
   final rect = ui.RRect.fromRectAndRadius(
     ui.Rect.fromLTWH(1, 1, w - 2, h - 2),
-    const ui.Radius.circular(AppRadius.pill),
+    const ui.Radius.circular(AppRadius.small),
   );
   canvas.drawRRect(
     rect,
     ui.Paint()
-      ..color = AppColors.background
+      ..color = fillColor
       ..isAntiAlias = true,
   );
   canvas.drawRRect(

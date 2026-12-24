@@ -7,12 +7,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 const String _uri =
     'otpauth://totp/HistoGuessr:admin%40example.com?secret=JBSWY3DPEHPK3PXP'
-    '&issuer=HistoGuessr';
+    '&issuer=PastPin';
 
 Future<void> _pump(WidgetTester tester, {String data = _uri}) =>
     tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: Scaffold(
           body: Center(
             child: QrCodeBox(data: data, semanticLabel: 'QR code'),

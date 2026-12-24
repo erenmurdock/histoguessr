@@ -46,7 +46,7 @@ class ScoreBar extends StatelessWidget {
           child: DecoratedBox(
             key: const ValueKey('score-bar-fill'),
             decoration: BoxDecoration(
-              color: AppColors.accent,
+              color: AppColors.accentText,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
           ),

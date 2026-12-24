@@ -26,10 +26,10 @@ void main() {
     });
   });
 
-  testWidgets('sizes 36 and 40, radius 8', (tester) async {
+  testWidgets('sizes 36 and 40, radius 5', (tester) async {
     await pumpApp(tester, const ScoreSquare(score: 4000, semanticLabel: 's'));
     expect(tester.getSize(root), const Size(36, 36));
-    expect(boxDecoration(tester, root).borderRadius, BorderRadius.circular(8));
+    expect(boxDecoration(tester, root).borderRadius, BorderRadius.circular(5));
     await pumpApp(
       tester,
       const ScoreSquare(score: 4000, size: 40, semanticLabel: 's'),

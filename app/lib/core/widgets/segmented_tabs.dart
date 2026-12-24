@@ -20,7 +20,7 @@ class SegmentedTabs<T> extends StatelessWidget {
   });
 
   static const double _tabHeight = 40;
-  static const double _tabRadius = 9;
+  static const double _tabRadius = AppRadius.button;
   static const double _tabHorizontalPadding = 18;
 
   final List<SegmentedOption<T>> options;
@@ -37,7 +37,7 @@ class SegmentedTabs<T> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.r12),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.border,

@@ -943,13 +943,13 @@ abstract class AppLocalizations {
   /// No description provided for @gameOverShareHeadingDaily.
   ///
   /// In tr, this message translates to:
-  /// **'HistoGuessr · Günlük · {date}'**
+  /// **'PastPin · Günlük · {date}'**
   String gameOverShareHeadingDaily(String date);
 
   /// No description provided for @gameOverShareHeadingFree.
   ///
   /// In tr, this message translates to:
-  /// **'HistoGuessr · Serbest oyun'**
+  /// **'PastPin · Serbest oyun'**
   String get gameOverShareHeadingFree;
 
   /// No description provided for @gameOverCardSubtitle.
@@ -1675,7 +1675,7 @@ abstract class AppLocalizations {
   /// No description provided for @authConflictBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.'**
+  /// **'Bu Google hesabı başka bir PastPin hesabına bağlı. İstersen o hesapla giriş yapabilirsin.'**
   String get authConflictBody;
 
   /// No description provided for @authConflictWarning.

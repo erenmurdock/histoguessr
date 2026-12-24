@@ -87,6 +87,15 @@ class StoryCard extends StatelessWidget {
   static TextStyle get _titleStyle =>
       AppTextStyles.body.copyWith(fontWeight: FontWeight.w700);
 
+  /// Height of a [StoryLink] row: its text plus the vertical padding, at
+  /// least the touch target.
+  static double _linkHeight(BuildContext context, String label) {
+    final p = _painter(context, label, StoryLink.textStyle, double.infinity);
+    final h = p.height + 2 * AppSpacing.s12;
+    p.dispose();
+    return h < AppSizes.minTouchTarget ? AppSizes.minTouchTarget : h;
+  }
+
   static TextStyle get _bodyStyle =>
       AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary);
 
@@ -142,7 +151,7 @@ class StoryCard extends StatelessWidget {
         head.height +
         _headGap(density) +
         body.height +
-        (hasActions ? AppSpacing.s4 + AppSizes.minTouchTarget : 0);
+        (hasActions ? AppSpacing.s4 + _linkHeight(context, labels.source) : 0);
     head.dispose();
     body.dispose();
     return h;
@@ -223,23 +232,28 @@ class StoryLink extends StatelessWidget {
   final String semanticLabel;
   final VoidCallback onTap;
 
+  /// Text style of the link (colour aside), shared with the measurement.
+  static TextStyle get textStyle =>
+      AppTextStyles.bodySmall.copyWith(fontWeight: FontWeight.w600);
+
   @override
   Widget build(BuildContext context) {
     return InteractiveSurface(
       semanticLabel: semanticLabel,
       onTap: onTap,
       role: SurfaceRole.link,
-      radius: 4,
+      radius: AppRadius.small,
       focusRingInset: const EdgeInsets.symmetric(vertical: 10),
       builder: (context, hovered) => Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
         child: Text(
           label,
-          style: AppTextStyles.bodySmall.copyWith(
-            fontWeight: FontWeight.w600,
-            color: hovered ? AppColors.accentLight : AppColors.accent,
+          style: textStyle.copyWith(
+            color: hovered ? AppColors.textPrimary : AppColors.accentText,
             decoration: TextDecoration.underline,
-            decorationColor: hovered ? AppColors.accentLight : AppColors.accent,
+            decorationColor: hovered
+                ? AppColors.textPrimary
+                : AppColors.accentText,
           ),
         ),
       ),
@@ -261,7 +275,7 @@ Future<void> showStoryDialog(
       key: const ValueKey('story-dialog'),
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: const BorderSide(
           width: AppSizes.borderWidth,
           color: AppColors.borderStrong,
@@ -281,7 +295,7 @@ Future<void> showStoryDialog(
                 header: true,
                 child: Text(
                   labels.title,
-                  style: AppTextStyles.title1.copyWith(fontSize: 22),
+                  style: AppTextStyles.title1.copyWith(fontSize: 26),
                 ),
               ),
               const SizedBox(height: AppSpacing.s12),

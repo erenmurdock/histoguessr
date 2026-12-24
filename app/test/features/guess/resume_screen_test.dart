@@ -373,10 +373,10 @@ void main() {
     // (window, hints, expects the card?) measured with the real fonts
     const cases = [
       (Size(1920, 1080), 3, true),
-      (Size(1920, 910), 3, true),
+      (Size(1920, 910), 3, false), // A12.1: taller Barlow lines
       (Size(1536, 864), 3, true),
       (Size(1440, 900), 3, true),
-      (Size(1440, 800), 3, true),
+      (Size(1440, 800), 3, false), // A12.1: taller Barlow lines
       (Size(1366, 768), 3, false), // the card would leave a 472 px photo
       (Size(1280, 720), 3, false),
       (Size(1366, 650), 3, false),

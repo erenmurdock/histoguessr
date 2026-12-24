@@ -19,19 +19,19 @@ void main() {
     );
     final c = firstContainer(tester, root);
     final d = c.decoration! as BoxDecoration;
-    expect(d.color, AppColors.background.withValues(alpha: 0.85));
+    expect(d.color, AppColors.surface);
     expect(borderColorOf(d), AppColors.borderStrong);
-    expect(d.borderRadius, BorderRadius.circular(999));
+    expect(d.borderRadius, BorderRadius.circular(5));
     expect(c.padding, const EdgeInsets.symmetric(vertical: 6, horizontal: 12));
     final icon = tester.widget<Icon>(find.byType(Icon));
     expect(icon.icon, LucideIcons.camera);
-    expect(icon.color, AppColors.accent);
+    expect(icon.color, AppColors.accentText);
     expect(icon.size, 14);
     expect(find.byType(DashedBorder), findsNothing);
     final s = textStyleOf(tester, 'Photo');
     expect(s.color, AppColors.textPrimary);
     expect(s.fontWeight, FontWeight.w600);
-    expect(s.fontSize, 12);
+    expect(s.fontSize, 13);
     expect(
       tester.getRect(find.text('Photo')).left -
           tester.getRect(find.byType(Icon)).right,

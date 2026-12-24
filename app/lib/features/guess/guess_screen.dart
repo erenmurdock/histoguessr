@@ -524,7 +524,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             Text(
               subtitle,
               style: AppTextStyles.labelSmall.copyWith(
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textMuted,
               ),
             ),
@@ -922,7 +922,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             Text(
               l.guessPhotoTip,
               style: AppTextStyles.labelSmall.copyWith(
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w500,
                 color: AppColors.textMuted,
               ),
             ),
@@ -951,7 +951,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               key: const ValueKey('story-caption-button'),
               label: l.resultStoryTitle,
               size: AppButtonSize.small,
-              variant: AppButtonVariant.secondary,
+              // Filled: it sits on the dark photo fade (A12.1).
+              variant: AppButtonVariant.tonal,
               leadingIcon: LucideIcons.bookOpen,
               onPressed: () => showStoryDialog(
                 context,
@@ -1037,7 +1038,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
                 variant: AppButtonVariant.ghost,
                 size: buttonSize,
                 leadingIcon: LucideIcons.lightbulb,
-                leadingIconColor: AppColors.accent,
+                leadingIconColor: AppColors.accentText,
                 onPressed: s.canRevealHint ? _controller.revealHint : null,
               ),
               const SizedBox(width: AppSpacing.s10),
@@ -1339,7 +1340,7 @@ extension on _GuessScreenState {
         interactive: result == null,
         onDropAtCenter: _controller.setPin,
         focusRingInside: true,
-        borderRadius: AppRadius.r14,
+        borderRadius: AppRadius.card,
       ),
     );
   }

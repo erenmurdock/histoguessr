@@ -62,7 +62,7 @@ class MobileTopBar extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelSmall.copyWith(
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -82,8 +82,8 @@ class MobileTopBar extends StatelessWidget {
                     Text(
                       scoreLabel,
                       style: AppTextStyles.labelSmall.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -92,7 +92,7 @@ class MobileTopBar extends StatelessWidget {
                       scoreText,
                       maxLines: 1,
                       style: AppTextStyles.labelSmall.copyWith(
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -131,7 +131,7 @@ class _TimePill extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.borderStrong,
@@ -143,16 +143,16 @@ class _TimePill extends StatelessWidget {
             const Icon(
               LucideIcons.clock,
               size: AppSizes.icon14,
-              color: AppColors.accent,
+              color: AppColors.accentText,
             ),
             const SizedBox(width: AppSpacing.s6),
             Text(
               text,
               maxLines: 1,
               style: AppTextStyles.labelSmall.copyWith(
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.accentLight,
+                color: AppColors.accentText,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

@@ -417,7 +417,7 @@ void main() {
   });
 
   group('narrow screens: no overflow', () {
-    // Real fonts: the default test font (Ahem) is far wider than Inter/Fraunces.
+    // Real fonts: the default test font (Ahem) is far wider than Barlow.
     setUpAll(loadGoldenFonts);
 
     for (final width in [360.0, 400.0]) {

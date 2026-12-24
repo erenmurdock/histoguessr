@@ -537,11 +537,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String gameOverShareHeadingDaily(String date) {
-    return 'HistoGuessr · Günlük · $date';
+    return 'PastPin · Günlük · $date';
   }
 
   @override
-  String get gameOverShareHeadingFree => 'HistoGuessr · Serbest oyun';
+  String get gameOverShareHeadingFree => 'PastPin · Serbest oyun';
 
   @override
   String gameOverCardSubtitle(String max, String mode) {
@@ -948,7 +948,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authConflictBody =>
-      'Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.';
+      'Bu Google hesabı başka bir PastPin hesabına bağlı. İstersen o hesapla giriş yapabilirsin.';
 
   @override
   String get authConflictWarning => 'Misafir oyunların bu hesaba aktarılacak.';

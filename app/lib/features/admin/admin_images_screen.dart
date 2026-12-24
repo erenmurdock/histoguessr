@@ -690,7 +690,7 @@ class _PageSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     height: AppSizes.adminTableSkeletonHeight,
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.r18),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: const SkeletonBox(),
     ),
   );

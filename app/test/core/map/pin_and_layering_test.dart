@@ -5,28 +5,37 @@ import 'package:histoguessr/core/theme/app_colors.dart';
 
 void main() {
   group('pin colours (A5.4)', () {
-    test(
-      'the guess pin in the result is light (text colour), dark outline',
-      () {
-        final s = pinStyleFor(PinKind.guessResult);
-        expect(s.fill, AppColors.textPrimary);
-        expect(s.outline, AppColors.onAccent);
-        expect(s.ring, isFalse);
-      },
-    );
-
-    test('the actual pin is accent, with a ring', () {
-      final s = pinStyleFor(PinKind.correct);
-      expect(s.fill, AppColors.accent);
+    test('the guess pin in the result is white with a navy outline', () {
+      final s = pinStyleFor(PinKind.guessResult);
+      expect(s.fill, AppColors.surface);
       expect(s.outline, AppColors.onAccent);
+      expect(s.ring, isFalse);
+    });
+
+    test('the actual pin is the red marker, with a ring', () {
+      final s = pinStyleFor(PinKind.correct);
+      expect(s.fill, AppColors.marker);
+      expect(s.outline, AppColors.onMarker);
       expect(s.ring, isTrue);
     });
 
-    test('the playing pin (A5.2b) is unchanged: accent with a dark dot', () {
+    test('the playing pin is yellow with a thick navy outline (A12.1)', () {
       final s = pinStyleFor(PinKind.guess);
       expect(s.fill, AppColors.accent);
+      expect(s.outline, AppColors.onAccent);
       expect(s.mark, AppColors.onAccent);
       expect(s.ring, isFalse);
+      expect(
+        s.outlineWidth,
+        greaterThan(pinStyleFor(PinKind.correct).outlineWidth),
+      );
+    });
+
+    test('red is only for the actual location', () {
+      for (final k in PinKind.values) {
+        if (k == PinKind.correct) continue;
+        expect(pinStyleFor(k).fill, isNot(AppColors.marker));
+      }
     });
 
     test('no pin uses green', () {
@@ -48,7 +57,7 @@ void main() {
 
   group('result line colours (tokens)', () {
     test('dark core, light halo', () {
-      expect(AppColors.resultLine, AppColors.background);
+      expect(AppColors.resultLine, AppColors.textPrimary);
       expect(AppColors.resultLineHalo.toARGB32(), 0xFFFFFFFF);
     });
   });

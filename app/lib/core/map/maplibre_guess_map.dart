@@ -266,7 +266,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         _ringSource,
         _ringLine,
         LineLayerProperties(
-          lineColor: colorToHex(AppColors.accent),
+          lineColor: colorToHex(AppColors.accentText),
           lineWidth: widget.config.ringStyle?.lineWidth ?? 2,
         ),
         belowLayerId: _lineHaloLayer,
@@ -455,7 +455,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         o.correctLabel,
         o.correct,
         offsetUp: _pinHeight + _captionGap,
-        textColor: AppColors.accentLight,
+        textColor: AppColors.onMarker,
+        fillColor: AppColors.marker,
+        borderColor: AppColors.onMarker,
       );
     }
     final midpoint = o.linePath == null ? null : lineMidpoint(o.linePath!);
@@ -469,6 +471,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         offsetUp: 0,
         anchor: 'center',
         zIndex: MapLayering.distancePillZ,
+        textColor: AppColors.onAccent,
+        fillColor: AppColors.accent,
+        borderColor: AppColors.onAccent,
       );
     }
     await _applyReveal();
@@ -509,13 +514,20 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     required double offsetUp,
     String anchor = 'bottom',
     Color textColor = AppColors.textPrimary,
+    Color fillColor = AppColors.surface,
+    Color borderColor = AppColors.borderStrong,
     int zIndex = MapLayering.captionZ,
   }) async {
     final c = _map;
     if (c == null) return null;
     if (old != null) await c.removeSymbol(old);
     if (text == null || text.isEmpty || at == null) return null;
-    final pill = await buildPillPng(text, textColor: textColor);
+    final pill = await buildPillPng(
+      text,
+      textColor: textColor,
+      fillColor: fillColor,
+      borderColor: borderColor,
+    );
     final name = 'caption-${_imageCounter++}';
     await c.addImage(name, pill.bytes, false, 2);
     return c.addSymbol(
@@ -753,10 +765,10 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
                   alignment: Alignment.centerLeft,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.background.withValues(
+                      color: AppColors.surface.withValues(
                         alpha: AppOpacity.overlay,
                       ),
-                      borderRadius: BorderRadius.circular(AppRadius.r6),
+                      borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
