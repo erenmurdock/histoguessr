@@ -185,6 +185,18 @@
       }
     }
   },
+  "guessYearsOffShort": "{count, plural, =1{1 year off} other{{count} years off}}",
+  "@guessYearsOffShort": {
+    "description": "Next to the 'Zaman' title on the desktop result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHitShort": "Spot on",
+  "guessInRangeShort": "In range",
+  "guessNoGuessShort": "No guess",
   "guessExactHit": "Spot on!",
   "guessInRange": "You are within the correct range.",
   "guessRecentTolerance": "For recent periods the tolerance is narrower.",
@@ -1600,7 +1612,6 @@
     }
   },
   "guessScoreShort": "Score",
-  "guessTimeShort": "Time",
   "guessScoreSemantic": "Total score {score}",
   "@guessScoreSemantic": {
     "placeholders": {

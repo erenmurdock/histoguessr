@@ -74,8 +74,9 @@ class PhoneResultView extends StatelessWidget {
   }
 
   /// Leaves of the round score: smaller on a low window.
-  static double flapHeight(Size window, {required bool landscape}) =>
-      landscape || window.height < AppSizes.phoneCompactBelowHeight
+  static double flapHeight(Size window, {required bool landscape}) => landscape
+      ? AppSizes.phoneResultFlapLandscape
+      : window.height < AppSizes.phoneCompactBelowHeight
       ? AppSizes.phoneResultFlapCompact
       : AppSizes.phoneResultFlap;
 
@@ -113,25 +114,21 @@ class PhoneResultView extends StatelessWidget {
   Widget _cards({
     required double side,
     required double fixedAbove,
-    required double flap,
+    required double scoreHeight,
+    required double mapMin,
     Widget? leading,
   }) {
     return LayoutBuilder(
       builder: (context, c) {
         const gap = AppSpacing.s12;
-        final need =
-            fixedAbove +
-            gap +
-            scoreCardEstimate(flap) +
-            gap +
-            AppSizes.phoneResultMapMin;
+        final need = fixedAbove + gap + scoreHeight + gap + mapMin;
         final fits = c.maxHeight.isFinite && c.maxHeight >= need;
         final pad = EdgeInsets.symmetric(horizontal: side);
         Widget lower({required bool flexible}) {
           if (map != null) {
             return flexible
                 ? Expanded(child: map!)
-                : SizedBox(height: AppSizes.phoneResultMapMin, child: map);
+                : SizedBox(height: mapMin, child: map);
           }
           final card = extra ?? const SizedBox.shrink();
           return flexible
@@ -191,7 +188,8 @@ class PhoneResultView extends StatelessWidget {
           child: _cards(
             side: side,
             fixedAbove: photoH + overlap,
-            flap: flap,
+            scoreHeight: scoreCardEstimate(flap),
+            mapMin: AppSizes.phoneResultMapMin,
             leading: _photoWithAnswer(height: photoH, side: side),
           ),
         ),
@@ -235,7 +233,15 @@ class PhoneResultView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: _cards(side: side, fixedAbove: 0, flap: flap),
+                          child: _cards(
+                            side: side,
+                            fixedAbove: 0,
+                            scoreHeight: PhoneScoreCard.compactEstimate(
+                              flap,
+                              penalty: true,
+                            ),
+                            mapMin: AppSizes.phoneResultMapMinLandscape,
+                          ),
                         ),
                         ?error,
                         actions,
@@ -266,10 +272,16 @@ class PhoneScoreCard extends StatelessWidget {
     required this.place,
     this.penaltyText,
     this.minSlots = 4,
+    this.compact = false,
   });
 
   final String scoreText;
   final String scoreSemantic;
+
+  /// Landscape phone: one row, the leaves (penalty under them) beside the
+  /// "Zaman" / "Yer" bars stacked; no "puan bu tur" caption (the leaves
+  /// carry the spoken label), so the map below gets the room.
+  final bool compact;
 
   /// Leaf slots the board keeps; 1 for the timed-out "0".
   final int minSlots;
@@ -281,6 +293,75 @@ class PhoneScoreCard extends StatelessWidget {
   final DockScoreBar? place;
   final String? penaltyText;
 
+  /// Height of the [compact] card: a safe estimate (the bars' label rows
+  /// measured with a margin) for the fit-or-scroll decision.
+  static double compactEstimate(double flap, {required bool penalty}) {
+    const pad = AppSizes.phoneResultCardPaddingCompact;
+    final label = AppTextStyles.sideTitleSmall.fontSize! * 1.4;
+    final bars =
+        2 * (label + AppSpacing.s6 + AppSizes.resultBarHeight) + AppSpacing.s8;
+    final left = flap + (penalty ? AppSpacing.s4 + label : 0);
+    return 2 * pad + math.max(bars, left) + AppSpacing.s8;
+  }
+
+  Widget _flaps(double width) => SizedBox(
+    width: width,
+    height: flapHeight,
+    child: FlapNumber(
+      key: const ValueKey('round-score-flaps'),
+      text: scoreText,
+      minSlots: minSlots,
+      leafHeight: flapHeight,
+      semanticLabel: scoreSemantic,
+    ),
+  );
+
+  Widget? get _penalty => penaltyText == null
+      ? null
+      : Text(
+          penaltyText!,
+          key: const ValueKey('round-hint-penalty'),
+          style: AppTextStyles.sideMuted.copyWith(color: AppColors.onDockMuted),
+          maxLines: 2,
+        );
+
+  Widget _compact(double boardWidth) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = math.min(boardWidth, box.maxWidth * 0.5);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _flaps(width),
+                if (_penalty != null) ...[
+                  const SizedBox(height: AppSpacing.s4),
+                  SizedBox(width: width, child: _penalty),
+                ],
+              ],
+            ),
+            const SizedBox(width: AppSpacing.s12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?time,
+                  if (time != null && place != null)
+                    const SizedBox(height: AppSpacing.s8),
+                  ?place,
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final boardWidth = flapPanelBoardWidth(
@@ -289,6 +370,17 @@ class PhoneScoreCard extends StatelessWidget {
       leafAspect: AppSizes.phoneResultLeafAspect,
       minSlots: minSlots,
     );
+    if (compact) {
+      return Container(
+        key: const ValueKey('phone-score-card'),
+        padding: const EdgeInsets.all(AppSizes.phoneResultCardPaddingCompact),
+        decoration: BoxDecoration(
+          color: AppColors.dock,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: _compact(boardWidth),
+      );
+    }
     return Container(
       key: const ValueKey('phone-score-card'),
       padding: const EdgeInsets.all(AppSizes.phoneResultCardPadding),
@@ -313,19 +405,7 @@ class PhoneScoreCard extends StatelessWidget {
               );
               return Row(
                 children: [
-                  SizedBox(
-                    width: width,
-                    child: SizedBox(
-                      height: flapHeight,
-                      child: FlapNumber(
-                        key: const ValueKey('round-score-flaps'),
-                        text: scoreText,
-                        minSlots: minSlots,
-                        leafHeight: flapHeight,
-                        semanticLabel: scoreSemantic,
-                      ),
-                    ),
-                  ),
+                  _flaps(width),
                   const SizedBox(width: AppSpacing.s12),
                   Expanded(
                     child: Column(
@@ -341,15 +421,7 @@ class PhoneScoreCard extends StatelessWidget {
                             maxLines: 2,
                           ),
                         ),
-                        if (penaltyText != null)
-                          Text(
-                            penaltyText!,
-                            key: const ValueKey('round-hint-penalty'),
-                            style: AppTextStyles.sideMuted.copyWith(
-                              color: AppColors.onDockMuted,
-                            ),
-                            maxLines: 2,
-                          ),
+                        ?_penalty,
                       ],
                     ),
                   ),

@@ -11,6 +11,7 @@ import 'dock_year_slider.dart';
 import 'flap_number.dart';
 import 'round_boxes.dart';
 import 'score_bar.dart';
+import 'time_chip.dart';
 import 'year_slider_card.dart';
 
 /// A card of the desktop guess screen's side column (A12.2): white, or navy
@@ -197,6 +198,8 @@ class ResultPartHeader extends StatelessWidget {
     required this.score,
     required this.barSemanticLabel,
     this.small = false,
+    this.note,
+    this.noteKey,
   });
 
   final String title;
@@ -204,6 +207,11 @@ class ResultPartHeader extends StatelessWidget {
   final int score;
   final String barSemanticLabel;
   final bool small;
+
+  /// Short muted text right after the title ("7 yıl fark"); cut with an
+  /// ellipsis before it can push the score.
+  final String? note;
+  final Key? noteKey;
 
   @override
   Widget build(BuildContext context) {
@@ -216,18 +224,37 @@ class ResultPartHeader extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: small
-                        ? AppTextStyles.sideTitleSmall
-                        : AppTextStyles.sideTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: small
+                              ? AppTextStyles.sideTitleSmall
+                              : AppTextStyles.sideTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    if (note != null) ...[
+                      const SizedBox(width: AppSpacing.s8),
+                      Flexible(
+                        child: Text(
+                          note!,
+                          key: noteKey,
+                          style: AppTextStyles.sideMuted,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+              const SizedBox(width: AppSpacing.s8),
               Text(valueText, style: AppTextStyles.sideValue, maxLines: 1),
             ],
           ),
@@ -249,17 +276,15 @@ class GuessStatusLabels {
     required this.rounds,
     required this.scoreCaption,
     required this.scoreSemantic,
-    this.timeCaption,
     this.timeSemantic,
   });
 
   /// "Tur 2 / 5"
   final String rounds;
 
-  /// "Puan" / "Süre" (dropped when the row is short of room).
+  /// "Puan" (dropped when the row is short of room).
   final String scoreCaption;
   final String scoreSemantic;
-  final String? timeCaption;
   final String? timeSemantic;
 }
 
@@ -330,12 +355,7 @@ class GuessStatusCard extends StatelessWidget {
             _captionGap;
       }
       if (timed) {
-        w += _groupGap + flapBoardWidth(timeText!, flaps, minSlots: 3)!;
-        if (captions && labels.timeCaption != null) {
-          w +=
-              _textWidth(labels.timeCaption!, AppTextStyles.overlayLabel) +
-              _captionGap;
-        }
+        w += _groupGap + TimeChip.widthFor(timeText!);
       }
       return w;
     }
@@ -377,15 +397,10 @@ class GuessStatusCard extends StatelessWidget {
         ),
         if (timed) ...[
           const SizedBox(width: _groupGap),
-          if (captions && labels.timeCaption != null)
-            caption(labels.timeCaption!),
-          FlapNumber(
-            key: const ValueKey('time-flaps'),
+          TimeChip(
+            key: const ValueKey('time-chip'),
             text: timeText!,
-            minSlots: 3,
-            size: flaps,
-            separatorColor: AppColors.textPrimary,
-            semanticLabel: labels.timeSemantic ?? timeText!,
+            semanticLabel: labels.timeSemantic,
           ),
         ],
       ],

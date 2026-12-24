@@ -28,7 +28,6 @@ class DesktopTier {
     required this.points,
     required this.minMap,
     this.timeline = true,
-    this.verdict = true,
     this.smallTitles = false,
   });
 
@@ -47,12 +46,9 @@ class DesktopTier {
   /// "5.000 puan" shown.
   final bool points;
 
-  /// Result: the timeline is drawn (else only the year verdict).
+  /// Result: the timeline is drawn (the year verdict sits by the title).
   final bool timeline;
 
-  /// Result: the year verdict line under the time bar ("5 yıl fark"); the
-  /// lowest tier keeps it only in the spoken summary.
-  final bool verdict;
   final bool smallTitles;
 
   /// Smallest map this tier accepts before the next one is tried.
@@ -133,20 +129,7 @@ const _resultTiers = [
     flapCap: AppSizes.desktopScoreFlapMax,
     titles: true,
     points: true,
-    minMap: 160,
-  ),
-  DesktopTier(
-    name: 'simple',
-    gap: AppSizes.desktopCardGap,
-    darkPadding: AppSizes.desktopDarkPadding,
-    lightPadding: AppSizes.desktopLightPadding,
-    statusHeight: AppSizes.desktopStatusHeight,
-    actionHeight: AppSizes.desktopActionHeight,
-    flapCap: AppSizes.desktopScoreFlapMax,
-    titles: true,
-    points: true,
-    timeline: false,
-    minMap: 170,
+    minMap: AppSizes.desktopResultMapMin,
   ),
   DesktopTier(
     name: 'spaces',
@@ -158,8 +141,7 @@ const _resultTiers = [
     flapCap: AppSizes.desktopScoreFlapMax,
     titles: true,
     points: true,
-    timeline: false,
-    minMap: 160,
+    minMap: AppSizes.desktopResultMapMin,
   ),
   DesktopTier(
     name: 'flaps',
@@ -171,8 +153,7 @@ const _resultTiers = [
     flapCap: AppSizes.desktopScoreFlapReduced,
     titles: true,
     points: true,
-    timeline: false,
-    minMap: 150,
+    minMap: AppSizes.desktopResultMapMin,
   ),
   DesktopTier(
     name: 'labels',
@@ -185,8 +166,22 @@ const _resultTiers = [
     titles: true,
     smallTitles: true,
     points: false,
+    minMap: AppSizes.desktopResultMapMin,
+  ),
+  // Only now, with the map at its least, does the timeline go.
+  DesktopTier(
+    name: 'simple',
+    gap: AppSizes.desktopCardGapReduced,
+    darkPadding: AppSizes.desktopDarkPaddingReduced,
+    lightPadding: AppSizes.desktopLightPaddingReduced,
+    statusHeight: AppSizes.desktopStatusHeightTiny,
+    actionHeight: AppSizes.desktopActionHeightSmall,
+    flapCap: AppSizes.desktopScoreFlapSmall,
+    titles: true,
+    smallTitles: true,
+    points: false,
     timeline: false,
-    minMap: 140,
+    minMap: AppSizes.desktopResultMapMin,
   ),
   DesktopTier(
     name: 'tiny',
@@ -200,7 +195,6 @@ const _resultTiers = [
     smallTitles: true,
     points: false,
     timeline: false,
-    verdict: false,
     minMap: 0,
   ),
 ];
@@ -301,8 +295,7 @@ class DesktopGuessMetrics {
       resultHeaderHeight +
       AppSpacing.s8 +
       AppSizes.resultBarHeight +
-      (tier.timeline ? AppSpacing.s10 + AppSizes.resultTimelineHeight : 0) +
-      (tier.verdict ? AppSpacing.s8 + AppSizes.desktopPlaceLine : 0);
+      (tier.timeline ? AppSpacing.s10 + AppSizes.resultTimelineHeight : 0);
 
   /// Room the map gets in the side column.
   double get mapHeight {

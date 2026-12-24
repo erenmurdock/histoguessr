@@ -143,7 +143,7 @@ class _DockYearSliderState extends State<DockYearSlider> {
                       builder: (context, keyboard, _) => CustomPaint(
                         key: const ValueKey('dock-year-slider-paint'),
                         size: Size(width, AppSizes.dockSliderThumbHeight),
-                        painter: _TrackPainter(
+                        painter: DockSliderTrackPainter(
                           fraction: fraction,
                           thumbWidth: _thumbWidth,
                           focusRing: _focused && keyboard,
@@ -239,8 +239,9 @@ List<(double, bool)> dockRulerTicks() {
   ];
 }
 
-class _TrackPainter extends CustomPainter {
-  _TrackPainter({
+/// Track, ruler, thumb and (only while [focusRing]) the focus ring.
+class DockSliderTrackPainter extends CustomPainter {
+  DockSliderTrackPainter({
     required this.fraction,
     required this.thumbWidth,
     required this.focusRing,
@@ -304,7 +305,7 @@ class _TrackPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrackPainter old) =>
+  bool shouldRepaint(DockSliderTrackPainter old) =>
       old.fraction != fraction ||
       old.thumbWidth != thumbWidth ||
       old.focusRing != focusRing;

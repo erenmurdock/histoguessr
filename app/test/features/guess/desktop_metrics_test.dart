@@ -106,9 +106,14 @@ void main() {
         expect(xs.first, 0);
         expect(xs.last + AppSizes.filmHoleWidth, closeTo(w, 0.001));
         for (var i = 1; i < xs.length; i++) {
-          final gap = xs[i] - xs[i - 1] - AppSizes.filmHoleWidth;
-          expect(gap, greaterThanOrEqualTo(AppSizes.filmHoleGap - 0.001));
-          expect(gap, lessThan(AppSizes.filmHoleGap + AppSizes.filmHoleWidth));
+          // 34 px from one hole's start to the next (16 + 18), stretched by
+          // less than one pitch over the whole row.
+          final pitch = xs[i] - xs[i - 1];
+          expect(pitch, greaterThanOrEqualTo(AppSizes.filmHolePitch - 0.001));
+          expect(
+            (pitch - AppSizes.filmHolePitch) * (xs.length - 1),
+            lessThan(AppSizes.filmHolePitch),
+          );
         }
       }
     });

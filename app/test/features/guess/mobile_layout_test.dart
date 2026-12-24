@@ -455,7 +455,7 @@ void main() {
       expect(find.text('4.015'), findsOneWidget);
       expect(find.byKey(const ValueKey('round-hint-penalty')), findsOneWidget);
       // The round box of the finished round is drawn as done; no time.
-      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
       expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
       expect(find.byKey(const ValueKey('fake-correct')), findsOneWidget);
       expect(find.text('Sonraki tur'), findsOneWidget);

@@ -11,6 +11,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import 'caption_layout.dart';
 import 'geo_point.dart';
 import 'guess_map.dart';
 import 'map_config.dart';
@@ -316,6 +317,80 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   void _onMapIdle() {
     final w = _idleWaiter;
     if (w != null && !w.isCompleted) w.complete();
+    if (widget.config.captionReserve != null &&
+        widget.config.overlay.isResult) {
+      _enqueue(_layoutCaptions);
+    }
+  }
+
+  // ---- result captions (A12.2) ----------------------------------------------
+
+  /// Logical size of each caption image, by symbol id.
+  final Map<String, Size> _captionSizes = {};
+
+  /// Offset last given to each caption symbol, by symbol id.
+  final Map<String, Offset> _captionOffsets = {};
+
+  /// Moves the result captions so that none covers another, a pin, a map
+  /// button or the attribution ([placeResultCaptions]). Runs whenever the
+  /// camera stops; a symbol is updated only when its place changes, so the
+  /// update's own redraw (and the idle event after it) ends here.
+  Future<void> _layoutCaptions() async {
+    final c = _map;
+    final reserve = widget.config.captionReserve;
+    final o = widget.config.overlay;
+    if (!mounted || c == null || !_styleReady) return;
+    if (reserve == null || !o.isResult) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || box.size.isEmpty) return;
+    final size = box.size;
+    Future<Offset?> screen(GeoPoint? p) async {
+      if (p == null) return null;
+      final s = await c.toScreenLocation(_latLng(p));
+      return Offset(s.x.toDouble(), s.y.toDouble());
+    }
+
+    final guess = await screen(o.guess);
+    final correct = await screen(o.correct);
+    final mid = await screen(
+      o.linePath == null ? null : lineMidpoint(o.linePath!),
+    );
+    if (!mounted) return;
+    final guessLabel = _guessLabelSymbol;
+    final correctLabel = _correctLabelSymbol;
+    final distance = _distanceSymbol;
+    final layout = placeResultCaptions(
+      map: size,
+      guessPin: guess,
+      guessCaption: _captionSizes[guessLabel?.id],
+      correctPin: correct,
+      correctCaption: _captionSizes[correctLabel?.id],
+      distanceAt: mid,
+      distanceCaption: _captionSizes[distance?.id],
+      reserved: reserve.rectsIn(size),
+    );
+    await _placeCaption(guessLabel, layout.guess, guess);
+    await _placeCaption(correctLabel, layout.correct, correct);
+    await _placeCaption(distance, layout.distance, mid);
+  }
+
+  Future<void> _placeCaption(
+    Symbol? symbol,
+    CaptionPlacement? place,
+    Offset? anchor,
+  ) async {
+    final c = _map;
+    if (c == null || symbol == null || place == null || anchor == null) {
+      return;
+    }
+    final offset = place.offsetFrom(anchor);
+    final last = _captionOffsets[symbol.id];
+    if (last != null && (last - offset).distance < 0.5) return;
+    _captionOffsets[symbol.id] = offset;
+    await c.updateSymbol(
+      symbol,
+      SymbolOptions(iconAnchor: 'center', iconOffset: offset),
+    );
   }
 
   Future<void> _fit(MapBounds b, {required bool animate}) async {
@@ -526,7 +601,11 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   }) async {
     final c = _map;
     if (c == null) return null;
-    if (old != null) await c.removeSymbol(old);
+    if (old != null) {
+      _captionSizes.remove(old.id);
+      _captionOffsets.remove(old.id);
+      await c.removeSymbol(old);
+    }
     if (text == null || text.isEmpty || at == null) return null;
     final pill = await buildPillPng(
       text,
@@ -536,11 +615,13 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     );
     final name = 'caption-${_imageCounter++}';
     await c.addImage(name, pill.bytes, false, 2);
-    return c.addSymbol(
+    final symbol = await c.addSymbol(
       _pinSymbol(_latLng(at), name, zIndex: zIndex).copyWith(
         SymbolOptions(iconAnchor: anchor, iconOffset: Offset(0, -offsetUp)),
       ),
     );
+    _captionSizes[symbol.id] = pill.size;
+    return symbol;
   }
 
   /// Draws the part of the line given by [_lineProgress].

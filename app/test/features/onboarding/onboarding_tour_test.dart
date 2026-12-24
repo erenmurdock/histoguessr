@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/widgets/tour_help_button.dart';
@@ -345,8 +344,13 @@ void main() {
       expect(env.ticker.running, isTrue);
       expect(
         tester
-            .widget<FlapNumber>(find.byKey(const ValueKey('time-flaps')))
-            .text,
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const ValueKey('time-chip')),
+                matching: find.byType(Text),
+              ),
+            )
+            .data,
         '0:30',
       );
 

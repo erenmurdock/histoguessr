@@ -7,15 +7,16 @@ import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 
 /// Left edges of the perforation holes along a strip of [width] px: whole
-/// holes only, the first at x = 0 and the last ending exactly at [width]
-/// (the gap stretches a little so no half hole is left at the right end).
+/// holes only, the first at x = 0 and the last ending exactly at [width].
+/// Holes start every [AppSizes.filmHolePitch] px; the pitch stretches a
+/// little so no half hole is left at the right end.
 /// [phase] (px) slides the row for the film transition (A12.3); then holes
 /// may be cut at the two ends, as on a moving strip.
 List<double> filmHolePositions(double width, {double phase = 0}) {
   const hole = AppSizes.filmHoleWidth;
-  const gap = AppSizes.filmHoleGap;
+  const step = AppSizes.filmHolePitch;
   if (width < hole) return const [];
-  final count = math.max(1, ((width + gap) / (hole + gap)).floor());
+  final count = math.max(1, ((width - hole) / step).floor() + 1);
   final pitch = count == 1 ? 0.0 : (width - hole) / (count - 1);
   if (phase == 0 || pitch == 0) {
     return [for (var i = 0; i < count; i++) i * pitch];

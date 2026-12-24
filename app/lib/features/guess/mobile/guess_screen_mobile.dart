@@ -344,6 +344,7 @@ extension _MobileGuess on _GuessScreenState {
               window,
               landscape: landscape,
             ),
+            compact: landscape,
             penaltyText: penalty > 0
                 ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
                 : null,
@@ -397,6 +398,7 @@ extension _MobileGuess on _GuessScreenState {
         scoreSemantic: l.guessResultTimedOut,
         caption: l.guessPointsThisRound,
         flapHeight: PhoneResultView.flapHeight(window, landscape: landscape),
+        compact: landscape,
         time: null,
         place: null,
       ),

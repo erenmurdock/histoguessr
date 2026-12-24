@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/guess_models.dart';
 import '../../core/format/score_format.dart';
+import '../../core/map/caption_layout.dart';
 import '../../core/map/coordinate_format.dart';
 import '../../core/map/geo_point.dart';
 import '../../core/map/guess_map.dart';
@@ -690,6 +691,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         controlsWidth: AppSizes.minTouchTarget + AppSpacing.s8,
         attributionHeight: AppSizes.mapAttributionReserve,
       ),
+      captionReserve: MapReservedAreas.result,
     );
   }
 }

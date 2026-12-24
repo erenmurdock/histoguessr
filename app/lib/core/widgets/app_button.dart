@@ -134,12 +134,15 @@ class AppButton extends StatelessWidget {
     _ => AppSizes.icon18,
   };
 
-  /// The yellow guess-screen action (A12.2): disabled it is navy raised with
-  /// light-blue text instead of a faded yellow (it sits on the navy / film
-  /// ground, where 40 % yellow looked muddy).
+  /// The guess-screen action buttons (A12.2: yellow "Tahmin et", white hint
+  /// button): disabled they are navy raised with light-blue text instead of
+  /// a faded fill (on the navy / film ground a 40 % fill looked muddy).
   bool get _ownDisabledLook =>
-      variant == AppButtonVariant.primary &&
-      (size == AppButtonSize.hero || size == AppButtonSize.heroPhone);
+      (variant == AppButtonVariant.primary ||
+          variant == AppButtonVariant.surface) &&
+      (size == AppButtonSize.hero ||
+          size == AppButtonSize.heroPhone ||
+          size == AppButtonSize.heroAside);
 
   @override
   Widget build(BuildContext context) {

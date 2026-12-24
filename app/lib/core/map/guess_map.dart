@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'caption_layout.dart';
 import 'geo_point.dart';
 import 'map_overlay.dart';
 import 'nearest_place.dart';
@@ -25,7 +26,14 @@ class GuessMapConfig {
     this.initialBounds,
     this.ringStyle,
     this.fitPadding,
+    this.captionReserve,
   });
+
+  /// Result view (A12.2): parts of the map the pin captions and the distance
+  /// pill keep clear of (map buttons, attribution); once the camera stops the
+  /// map moves the captions with [placeResultCaptions]. Null = captions stay
+  /// above their pins.
+  final MapReservedAreas? captionReserve;
 
   /// Room kept free around what the camera fits (result view: the pin
   /// captions and the map buttons, A12.2); null = 48 px on every side. The

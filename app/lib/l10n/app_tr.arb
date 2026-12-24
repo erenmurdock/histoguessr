@@ -199,6 +199,18 @@
       }
     }
   },
+  "guessYearsOffShort": "{count, plural, =1{1 yıl fark} other{{count} yıl fark}}",
+  "@guessYearsOffShort": {
+    "description": "Next to the 'Zaman' title on the desktop result.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessExactHitShort": "Tam isabet",
+  "guessInRangeShort": "Aralıkta",
+  "guessNoGuessShort": "Tahmin yok",
   "guessExactHit": "Tam isabet!",
   "guessInRange": "Doğru aralıktasın.",
   "guessRecentTolerance": "Yakın dönemlerde tolerans daha dar tutulur.",
@@ -1614,7 +1626,6 @@
     }
   },
   "guessScoreShort": "Puan",
-  "guessTimeShort": "Süre",
   "guessScoreSemantic": "Toplam puan {score}",
   "@guessScoreSemantic": {
     "placeholders": {

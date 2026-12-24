@@ -347,6 +347,26 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String guessYearsOffShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl fark',
+      one: '1 yıl fark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessExactHitShort => 'Tam isabet';
+
+  @override
+  String get guessInRangeShort => 'Aralıkta';
+
+  @override
+  String get guessNoGuessShort => 'Tahmin yok';
+
+  @override
   String get guessExactHit => 'Tam isabet!';
 
   @override
@@ -2892,9 +2912,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guessScoreShort => 'Puan';
-
-  @override
-  String get guessTimeShort => 'Süre';
 
   @override
   String guessScoreSemantic(String score) {

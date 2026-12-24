@@ -640,7 +640,6 @@ void main() {
                   rounds: 'Tur 2 / 5',
                   scoreCaption: 'Puan',
                   scoreSemantic: 'Puan 14.559',
-                  timeCaption: 'Süre',
                   timeSemantic: 'Kalan süre 0:48',
                 ),
               ),
@@ -706,6 +705,53 @@ void main() {
           ),
         ),
       );
+    });
+
+    testWidgets('disabled hint buttons look like disabled "Tahmin et"', (
+      tester,
+    ) async {
+      for (final size in [AppButtonSize.heroAside, AppButtonSize.heroPhone]) {
+        await _check(
+          tester,
+          'disabled hint $size',
+          _subject(
+            SizedBox(
+              width: 300,
+              child: ColoredBox(
+                color: AppColors.background,
+                child: AppButton(
+                  label: 'İpucu −500',
+                  variant: AppButtonVariant.surface,
+                  size: size,
+                  onPressed: null,
+                ),
+              ),
+            ),
+          ),
+        );
+        final fill = tester
+            .widgetList<Container>(
+              find.descendant(
+                of: find.byType(AppButton),
+                matching: find.byType(Container),
+              ),
+            )
+            .map((c) => (c.decoration as BoxDecoration?)?.color)
+            .whereType<Color>();
+        expect(fill, contains(AppColors.dockRaised));
+        final text = tester.widget<Text>(find.text('İpucu −500'));
+        expect(text.style?.color, AppColors.roundDone);
+        // Not dimmed with opacity.
+        expect(
+          find.ancestor(
+            of: find.text('İpucu −500'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Opacity && w.opacity < 1,
+            ),
+          ),
+          findsNothing,
+        );
+      }
     });
 
     testWidgets('an unfilled (secondary) button on the film is caught', (

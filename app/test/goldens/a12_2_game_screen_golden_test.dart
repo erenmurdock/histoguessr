@@ -1,8 +1,8 @@
 @Tags(['golden'])
 library;
 
-import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,13 +17,42 @@ import '../features/guess/guess_test_app.dart';
 import '../helpers/fake_game_api.dart';
 import '../helpers/golden_helpers.dart';
 
-/// A12.2 REVIEW images (temporary). They are written to the git-ignored
-/// `content/_local/a12_2_inceleme/`, never next to the repo goldens. Run
-/// ONLY: `flutter test --update-goldens test/goldens/a12_2_review_golden_test.dart`.
-const _dir = '../../../content/_local/a12_2_inceleme';
-
-Uint8List _photo(String name) =>
-    File('../content/_local/a12_2_inceleme/$name').readAsBytesSync();
+/// A12.2 game screen at the sizes and states the older goldens do not show:
+/// short and wide windows, 5:4 and portrait photos, open hints, the result
+/// with its timeline at 1536×730, a long place name, "time ran out", the
+/// phone result (small and landscape) and step 2 of the first-game tour.
+/// The photos are drawn here (a sepia gradient with a horizon line) so the
+/// fit and the film frame are visible.
+/// Regenerate ONLY this file: `flutter test --update-goldens
+/// test/goldens/a12_2_game_screen_golden_test.dart`.
+Future<Uint8List> _drawPhoto(int width, int height) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final w = width.toDouble();
+  final h = height.toDouble();
+  canvas.drawRect(
+    Rect.fromLTWH(0, 0, w, h),
+    Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(0, h),
+        const [Color(0xFFD9C7A3), Color(0xFF8C7352), Color(0xFF4A3B29)],
+        const [0, 0.55, 1],
+      ),
+  );
+  canvas.drawRect(
+    Rect.fromLTWH(0, h * 0.55, w, h * 0.02),
+    Paint()..color = const Color(0xFF2F2619),
+  );
+  canvas.drawCircle(
+    Offset(w * 0.7, h * 0.3),
+    h * 0.08,
+    Paint()..color = const Color(0xFFF1E6CC),
+  );
+  final image = await recorder.endRecording().toImage(width, height);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
+}
 
 void main() {
   setUpAll(loadGoldenFonts);
@@ -33,11 +62,14 @@ void main() {
     Size size, {
     List<HintCard> hints = const [],
     bool timed = true,
-    String photo = '_photo.png',
     int imageWidth = 1600,
     int imageHeight = 1067,
   }) async {
-    final env = GuessTestEnv(photoBytes: _photo(photo));
+    late Uint8List photo;
+    await tester.runAsync(() async {
+      photo = await _drawPhoto(imageWidth ~/ 8, imageHeight ~/ 8);
+    });
+    final env = GuessTestEnv(photoBytes: photo);
     env.api.startRounds.add(
       makeStart(
         makeRound(
@@ -61,7 +93,7 @@ void main() {
     }
     await tester.runAsync(() async {
       await precacheImage(
-        MemoryImage(env.photoBytes!),
+        MemoryImage(photo),
         tester.element(find.byType(GuessScreen)),
       );
     });
@@ -73,10 +105,7 @@ void main() {
   Future<void> shot(WidgetTester tester, String name) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('$_dir/$name.png'),
-    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('$name.png'));
   }
 
   Future<void> pin(WidgetTester tester) async {
@@ -91,10 +120,11 @@ void main() {
   ) async {
     await pin(tester);
     env.api.guessResults.add(r);
+    final dock = find.byKey(const ValueKey('dock-submit')).hitTestable();
     await tester.tap(
-      find.byKey(const ValueKey('dock-submit')).hitTestable().evaluate().isEmpty
+      dock.evaluate().isEmpty
           ? find.byKey(const ValueKey('mobile-submit'))
-          : find.byKey(const ValueKey('dock-submit')),
+          : dock,
     );
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
@@ -102,41 +132,36 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
-  GuessResult answer({String? title, bool story = false, int penalty = 500}) =>
-      makeResult(
-        number: 2,
-        game: makeGame(total: 13994, played: 2),
-        yearScore: 3573,
-        locationScore: 4517,
-        hintPenalty: penalty,
-        guessYear: 1900,
-        yearMin: 1907,
-        yearMax: 1907,
-        author: 'Abdullah Biraderler',
-        license: 'Public Domain',
-        titleTr: title ?? 'Boğaz kıyısı, İstanbul',
-        allHints: [hintCard(1), hintCard(2), hintCard(3)],
-        story: story
-            ? const RoundStory(
-                tr:
-                    'Fotoğraf, Boğaz kıyısındaki yalıların önünden geçen bir '
-                    'vapuru gösteriyor. 1900\'lerin başında vapur seferleri '
-                    'şehrin iki yakasını birbirine bağlayan en önemli yoldu; '
-                    'iskeleler her sabah kalabalıklaşırdı.',
-                en: null,
-                sourceUrl: 'https://example.org/bogaz',
-              )
-            : null,
-      );
+  GuessResult answer({String? title}) => makeResult(
+    number: 2,
+    game: makeGame(total: 13994, played: 2),
+    yearScore: 3573,
+    locationScore: 4517,
+    hintPenalty: 500,
+    guessYear: 1900,
+    yearMin: 1907,
+    yearMax: 1907,
+    author: 'Abdullah Biraderler',
+    license: 'Public Domain',
+    titleTr: title ?? 'Boğaz kıyısı, İstanbul',
+    allHints: [hintCard(1), hintCard(2), hintCard(3)],
+    story: const RoundStory(
+      tr:
+          'Fotoğraf, Boğaz kıyısındaki yalıların önünden geçen bir vapuru '
+          'gösteriyor. 1900\'lerin başında vapur seferleri şehrin iki '
+          'yakasını birbirine bağlayan en önemli yoldu; iskeleler her sabah '
+          'kalabalıklaşırdı.',
+      en: null,
+      sourceUrl: 'https://example.org/bogaz',
+    ),
+  );
 
   // ---- guessing --------------------------------------------------------
 
   for (final (size, name) in const [
-    (Size(1440, 900), 'b01_tahmin_1440x900'),
-    (Size(1536, 730), 'b02_tahmin_1536x730_3x2'),
-    (Size(1920, 910), 'b04_tahmin_1920x910'),
-    (Size(1024, 768), 'b05_tahmin_1024x768'),
-    (Size(900, 500), 'b06_tahmin_900x500'),
+    (Size(1536, 730), 'a12_2_guess_1536x730'),
+    (Size(1920, 910), 'a12_2_guess_1920x910'),
+    (Size(900, 500), 'a12_2_guess_900x500'),
   ]) {
     testWidgets(name, (tester) async {
       await open(tester, size, hints: [hintCard(1)]);
@@ -145,73 +170,62 @@ void main() {
     });
   }
 
-  testWidgets('b03 1536x730 5:4', (tester) async {
+  testWidgets('a12_2_guess_photo_5x4', (tester) async {
     await open(
       tester,
       const Size(1536, 730),
-      photo: '_photo_54.png',
-      imageWidth: 1333,
-      imageHeight: 1067,
+      imageWidth: 1336,
+      imageHeight: 1072,
     );
-    await shot(tester, 'b03_tahmin_1536x730_5x4');
+    await shot(tester, 'a12_2_guess_photo_5x4');
   });
 
-  testWidgets('b07 portrait photo', (tester) async {
+  testWidgets('a12_2_guess_photo_portrait', (tester) async {
     await open(
       tester,
       const Size(1440, 900),
       timed: false,
-      photo: '_photo_portrait.png',
-      imageWidth: 711,
-      imageHeight: 1067,
+      imageWidth: 712,
+      imageHeight: 1072,
     );
-    await shot(tester, 'b07_tahmin_dikey_foto');
+    await shot(tester, 'a12_2_guess_photo_portrait');
   });
 
-  testWidgets('b08 hints open', (tester) async {
+  testWidgets('a12_2_guess_hints_open', (tester) async {
     await open(
       tester,
       const Size(1440, 900),
       hints: [hintCard(1), hintCard(2), hintCard(3)],
     );
-    await shot(tester, 'b08_tahmin_ipuclari_acik');
-  });
-
-  testWidgets('b09 map enlarged', (tester) async {
-    await open(tester, const Size(1440, 900), hints: [hintCard(1)]);
-    await pin(tester);
-    await tester.tap(find.byKey(const ValueKey('map-enlarge')));
-    await shot(tester, 'b09_tahmin_harita_buyuk');
+    await shot(tester, 'a12_2_guess_hints_open');
   });
 
   // ---- round result ----------------------------------------------------
 
   for (final (size, name) in const [
-    (Size(1440, 900), 'b10_sonuc_1440x900'),
-    (Size(1536, 730), 'b11_sonuc_1536x730'),
-    (Size(900, 500), 'b12_sonuc_900x500'),
+    (Size(1536, 730), 'a12_2_result_1536x730'),
+    (Size(900, 500), 'a12_2_result_900x500'),
   ]) {
     testWidgets(name, (tester) async {
       final env = await open(tester, size, hints: [hintCard(1)]);
-      await result(tester, env, answer(story: true));
+      await result(tester, env, answer());
       await shot(tester, name);
     });
   }
 
-  testWidgets('b13 long place name', (tester) async {
+  testWidgets('a12_2_result_long_place', (tester) async {
     final env = await open(tester, const Size(1440, 900));
     await result(
       tester,
       env,
       answer(
         title: 'Galata Köprüsü ve Eminönü Meydanı, Haliç kıyısı, İstanbul',
-        story: true,
       ),
     );
-    await shot(tester, 'b13_sonuc_uzun_yer_adi');
+    await shot(tester, 'a12_2_result_long_place');
   });
 
-  testWidgets('b14 time ran out', (tester) async {
+  testWidgets('a12_2_result_timed_out', (tester) async {
     final env = await open(tester, const Size(1440, 900));
     await pin(tester);
     env.api.guessResults.add(const RoundAlreadyGuessed());
@@ -225,49 +239,44 @@ void main() {
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
-    await shot(tester, 'b14_sonuc_sure_doldu');
+    await shot(tester, 'a12_2_result_timed_out');
   });
 
   // ---- phone result ------------------------------------------------------
 
   for (final (size, name) in const [
-    (Size(390, 844), 'b15_telefon_sonuc_390x844'),
-    (Size(360, 640), 'b16_telefon_sonuc_360x640'),
-    (Size(844, 390), 'b17_telefon_sonuc_yatay_844x390'),
+    (Size(360, 640), 'a12_2_phone_result_360x640'),
+    (Size(844, 390), 'a12_2_phone_result_landscape'),
   ]) {
     testWidgets(name, (tester) async {
       final env = await open(tester, size, hints: [hintCard(1)]);
-      if (size.width < 900) {
-        await tester.tap(find.byKey(const ValueKey('phone-tab-1')));
-        await tester.pump();
-      }
-      await result(tester, env, answer(story: true));
+      await tester.tap(find.byKey(const ValueKey('phone-tab-1')));
+      await tester.pump();
+      await result(tester, env, answer());
       await shot(tester, name);
     });
   }
 
-  // ---- first-game tour, step 2 ------------------------------------------
+  // ---- first-game tour, step 2 (the map) ----------------------------------
 
-  Future<void> tour(WidgetTester tester, int steps) async {
+  Future<void> tourStep2(WidgetTester tester) async {
     await tester.tap(find.byType(TourHelpButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    for (var i = 0; i < steps; i++) {
-      await tester.tap(find.byKey(const ValueKey('tour-next')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    await tester.tap(find.byKey(const ValueKey('tour-next')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('b18 tour step 2 desktop', (tester) async {
+  testWidgets('a12_2_tour_step2_desktop', (tester) async {
     await open(tester, const Size(1440, 900));
-    await tour(tester, 1);
-    await shot(tester, 'b18_tur_adim2_masaustu');
+    await tourStep2(tester);
+    await shot(tester, 'a12_2_tour_step2_desktop');
   });
 
-  testWidgets('b19 tour step 2 phone', (tester) async {
+  testWidgets('a12_2_tour_step2_phone', (tester) async {
     await open(tester, const Size(390, 844));
-    await tour(tester, 1);
-    await shot(tester, 'b19_tur_adim2_telefon');
+    await tourStep2(tester);
+    await shot(tester, 'a12_2_tour_step2_phone');
   });
 }

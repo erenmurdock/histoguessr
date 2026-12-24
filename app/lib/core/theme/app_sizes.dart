@@ -201,6 +201,10 @@ abstract final class AppSizes {
   static const double desktopYearFlapReduced = 84;
   static const double desktopYearFlapSmall = 60;
   static const double desktopYearFlapTiny = 44;
+
+  /// Desktop result: the map keeps at least this height; below it the
+  /// timeline goes first.
+  static const double desktopResultMapMin = 140;
   static const double desktopScoreFlapMax = 96;
   static const double desktopScoreFlapReduced = 72;
   static const double desktopScoreFlapSmall = 56;
@@ -245,6 +249,12 @@ abstract final class AppSizes {
   static const double phoneResultMapMin = 170;
   static const double phoneResultCardPadding = 14;
 
+  /// Landscape phone result: the one-row score card's padding, its leaf
+  /// height and the least map height (map shown whole, no scrolling).
+  static const double phoneResultCardPaddingCompact = 10;
+  static const double phoneResultFlapLandscape = 40;
+  static const double phoneResultMapMinLandscape = 110;
+
   /// Phone result score card: the least width the "puan bu tur" caption
   /// keeps beside the flaps.
   static const double phoneScoreCaptionMin = 84;
@@ -258,7 +268,10 @@ abstract final class AppSizes {
   /// Film holes: size, gap between holes, margin above and below a row.
   static const double filmHoleWidth = 16;
   static const double filmHoleHeight = 12;
-  static const double filmHoleGap = 34;
+
+  /// Film perforation pitch: from the start of one hole to the start of
+  /// the next (hole 16 + space 18).
+  static const double filmHolePitch = 34;
   static const double filmRowInset = 18;
 
   /// White frame of the photo and the inset of what sits on it (logo, kind,
@@ -312,6 +325,9 @@ abstract final class AppSizes {
   /// Dock controls.
   static const double dockActionHeight = 72;
   static const double dockIcon = 22;
+
+  /// Clock on the desktop "Süre doldu" card.
+  static const double timedOutIcon = 32;
 
   /// Year slider on the dock.
   static const double dockSliderTrack = 10;

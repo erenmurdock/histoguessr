@@ -686,6 +686,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 yıl fark.} other{{count} yıl fark.}}'**
   String guessYearsOff(int count);
 
+  /// Next to the 'Zaman' title on the desktop result.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 yıl fark} other{{count} yıl fark}}'**
+  String guessYearsOffShort(int count);
+
+  /// No description provided for @guessExactHitShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam isabet'**
+  String get guessExactHitShort;
+
+  /// No description provided for @guessInRangeShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralıkta'**
+  String get guessInRangeShort;
+
+  /// No description provided for @guessNoGuessShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahmin yok'**
+  String get guessNoGuessShort;
+
   /// No description provided for @guessExactHit.
   ///
   /// In tr, this message translates to:
@@ -4917,12 +4941,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Puan'**
   String get guessScoreShort;
-
-  /// No description provided for @guessTimeShort.
-  ///
-  /// In tr, this message translates to:
-  /// **'Süre'**
-  String get guessTimeShort;
 
   /// No description provided for @guessScoreSemantic.
   ///

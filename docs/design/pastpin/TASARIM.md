@@ -87,14 +87,14 @@ Kart gölgesi yok. Fotoğraf üstünde duran kartlarda da yok, beyaz zemin yeter
 
 Genişlik ≥ 900 ve yükseklik ≥ 500. Üst bar ve alt şerit (dock) YOK; iki sütun pencere yüksekliğini tam doldurur. Zemin `film`. Kenar 18, sütun arası 16, kartlar arası 12.
 
-- **Sol: film karesi** (`FilmFrame`, dekoratif, Semantics dışı). Fotoğraf 4 px beyaz çerçeveli, köşe `card`, kalan genişliğin tamamı. Üstünde ve altında birer sıra film deliği: 16×12, `background` rengi, delikler arası 34 (son delik sütunun sonuna tam yaslanacak şekilde aralık hafifçe esner; yarım delik yok), sol pencere kenarından sütunun sonuna. Pencere yüksekliği < 600 ise delikler gizlenir, yeri fotoğrafa kalır. A12.3'te şerit kayacak (`FilmFrame.offset`).
+- **Sol: film karesi** (`FilmFrame`, dekoratif, Semantics dışı). Fotoğraf 4 px beyaz çerçeveli, köşe `card`, kalan genişliğin tamamı. Üstünde ve altında birer sıra film deliği: 16×12, `background` rengi, adım 34 (bir deliğin başından diğerinin başına: delik 16 + boşluk 18; son delik sütunun sonuna tam yaslanacak şekilde adım hafifçe esner, sağ uçta yarım delik yok), sol pencere kenarından sütunun sonuna. Pencere yüksekliği < 600 ise delikler gizlenir, yeri fotoğrafa kalır. A12.3'te şerit kayacak (`FilmFrame.offset`).
 - **Fotoğraf yerleşimi:** görünen pay (cover'da) = min(r, R) / max(r, R); ≥ %45 ise `cover` (çerçeveyi doldurur, kırpılan yer sürüklenerek görülür, kenardan dışarı kaymaz), değilse ve her zaman dikey fotoğrafta `contain` + boş yanlarda aynı fotoğrafın bulanık, koyultulmuş kopyası (ek ağ isteği yok). Çerçevede düz boş alan görünmez.
 - **Fotoğraf üstü:** solda ad kutusu ve altında tür etiketi, sağ üstte "?" (öğretici tur), sol altta yakınlaştır / uzaklaştır / "Tamamını gör" (yatay). İpucu paneli (≤ 340) solda, ad kutusunun altında; içeride kayar, daraltılabilir.
 - **Sağ sütun** genişliği clamp(pencere × 0,27, 330, 430); ayrı kartlar, yukarıdan aşağı:
-  1. Beyaz kart: 5 tur kutusu + "Puan" tabelası (küçük tabela, en az 4 yaprak) + süreli turda süre.
+  1. Beyaz kart: 5 tur kutusu + "Puan" tabelası (küçük tabela, en az 4 yaprak) + süreli turda süre: telefondaki gibi sarı (`accent`) kutu, `onAccent` yazı, tabela değil; puanla arasında en az 12 px (900 px genişlikte de sığar).
   2. Lacivert (`dock`) kart "Ne zaman?": başlık + "5.000 puan", dönem (MÖ/MS) + 4 yaprak (en çok 120 yükseklik), kaydırıcı ve cetvel, −10/−1/+1/+10.
   3. Beyaz kart "Nerede?": koordinat/yer adı + "5.000 puan", harita (kalan yüksekliği alır, en az 120).
-  4. İpucu düğmesi (beyaz, "İpucu −500"; dar sütunda yalnız ikon) + "Tahmin et" (sarı). Devre dışı "Tahmin et": `dockRaised` zemin + `roundDone` yazı.
+  4. İpucu düğmesi (beyaz, "İpucu −500"; dar sütunda yalnız ikon) + "Tahmin et" (sarı). Devre dışı "Tahmin et" ve devre dışı ipucu (telefonda da): `dockRaised` zemin + `roundDone` yazı, soluklaştırma yok.
 - **Harita büyütme:** üstüne gelince büyüme YOK. Yalnız büyüt düğmesi (harita sol üstü): harita sağ alttan sola/yukarı, fotoğraf alanının %65'ine açılır (yardım satırının altında kalır); ikinci basış ya da Esc küçültür, odak düğmeye döner. Kartta yer tutucu kalır. Tek harita örneği; animasyon boyunca harita sabit boyutta çizilir (yalnız kırpma açılır/kapanır).
 - **Alçak pencere** (sırayla): boşluklar ve kart iç boşlukları küçülür → yaprak boyu küçülür → "5.000 puan" ve kart başlıkları gizlenir (Semantics'te kalır) → en küçük boylar. Harita en az 120. 900×500'de sayfa kaymaz, taşmaz.
 - Harita yönlendirmesi: "Haritaya tıkla, iğneni bırak" (telefonda "Haritaya dokun…").
@@ -103,17 +103,18 @@ Genişlik ≥ 900 ve yükseklik ≥ 500. Üst bar ve alt şerit (dock) YOK; iki 
 
 Aynı iskelet ve film karesi.
 - Fotoğrafın sol altında beyaz cevap kartı (en çok 460): "Doğru cevap" (`danger`), yer · yıl (Barlow Condensed), kaynak/lisans satırı, hikâyenin ilk 2 satırı + "Devamını oku" (diyalog), varsa "İpuçları" düğmesi (ipucu panelini açar/kapatır). Fotoğraf düğmeleri sonuçta sağ üstte.
-- Sağ sütun: (1) tur kutuları + toplam puan; (2) lacivert kart: tur puanı tabelası ("7.590", yaprak en çok 0,8 × yükseklik genişlikte; süre dolunca tek "0") + "/ 10.000 puan" ve varsa "İpucu −500"; (3) beyaz "Zaman": puan, çubuk, zaman çizgisi, yıl farkı; (4) beyaz "Konum": puan, çubuk, iki iğneli harita (kalan yükseklik); (5) "Sonraki tur" / "Sonuçları gör".
-- Haritada tahmin iğnesi beyaz, gerçek iğne `marker`, kesik çizgi, uzaklık hapı sarı. Kamera payı etiket haplarının ölçüsünden hesaplanır (kenar başına en çok %35); etiketler kesilmez, düğmelerin ve atfın altında kalmaz.
-- Alçak pencerede önce zaman çizgisi gizlenir (yükseklik < 768), sonra boşluklar, yapraklar, yıl farkı satırı; "Sonraki tur" hep görünür.
-- "Süre doldu": aynı iskelet, lacivert kartta "0", altında "Süre doldu" kartı, "Sonraki tur".
+- Sağ sütun: (1) tur kutuları + toplam puan; (2) lacivert kart: tur puanı tabelası ("7.590", yaprak en çok 0,8 × yükseklik genişlikte; süre dolunca tek "0") + "/ 10.000 puan" ve varsa "İpucu −500"; (3) beyaz "Zaman": başlığın yanında yıl farkı ("7 yıl fark", "Tam isabet", "Aralıkta"), sağda puan; çubuk, zaman çizgisi; (4) beyaz "Konum": puan, çubuk, iki iğneli harita (kalan yükseklik, en az 140); (5) "Sonraki tur" / "Sonuçları gör".
+- Haritada tahmin iğnesi beyaz, gerçek iğne `marker`, kesik çizgi, uzaklık hapı sarı. Kamera payı etiket haplarının ölçüsünden hesaplanır (kenar başına en çok %35). Kamera durunca etiketler yerleştirilir: önce iğnenin üstü, sonra altı/sağı/solu; iki nokta çok yakınsa iki iğnenin üstüne/altına, gerekirse bir sıra daha dışarı; uzaklık hapı çizginin ortasında ya da yanında. Etiketler birbirine, iğnelere, büyüt ve +/− düğmelerine ve atfa binmez, haritadan taşmaz.
+- Alçak pencerede önce boşluklar, yapraklar ve başlıklar küçülür; harita 140'ın altına inecekse zaman çizgisi gizlenir (1536×730'da görünür); "Sonraki tur" hep görünür.
+- "Süre doldu": aynı iskelet, lacivert kartta "0", altında "Süre doldu" kartı "Sonraki tur"a kadar kalan yüksekliği doldurur; saat ikonu, başlık ve metin ortada.
 - Şimdiki tur kutusu sonuçta da sarı kalır (referans 02/04).
 
 ## Telefon (390×844)
 
 - Üst satır 60 px beyaz: tur kutuları, puan tabelası, süre (yalnız tahminde).
 - Tahmin: fotoğraf ≈ %34 (390×844'te ≈ 290). Altında "Ne zaman? / Nerede?" sekmesi, sonra içerik. Tabelalar 114 px yüksek, −10/−1/+1/+10 48 px. Altta ipucu (66×62) ve "Tahmin et".
-- Sonuç (referans `ekranlar/04_telefon_sonuc.png`): fotoğraf ≈ %23 (en az 140) + alt kenarından 12 px taşan beyaz cevap kartı ("Doğru cevap", yer · yıl, kaynak); lacivert puan kartı (yapraklar 50×70, kısa ekranda 52; "puan bu tur", varsa "İpucu −500"; Zaman ve Yer çubukları yan yana); harita kartı (en az 170, sığmazsa orta bölüm kayar); eylem satırı sabit: "Hikâye" (hikâye yoksa ampul "İpuçları") + sarı "Sonraki tur". Yatayda fotoğraf solda, kartlar sağda.
+- Sonuç (referans `ekranlar/04_telefon_sonuc.png`): fotoğraf ≈ %23 (en az 140) + alt kenarından 12 px taşan beyaz cevap kartı ("Doğru cevap", yer · yıl, kaynak); lacivert puan kartı (yapraklar 50×70, kısa ekranda 52; "puan bu tur", varsa "İpucu −500"; Zaman ve Yer çubukları yan yana); harita kartı (en az 170, sığmazsa orta bölüm kayar); eylem satırı sabit: "Hikâye" (hikâye yoksa ampul "İpuçları") + sarı "Sonraki tur". Yatayda fotoğraf solda, kartlar sağda; puan kartı kompakt (tek satır: yapraklar ve ipucu cezası solda, Zaman/Yer çubukları sağda), harita kaydırmadan tam görünür (844×390).
+- Süre telefonda ve masaüstünde aynı sarı kutu.
 
 ## Hareketler
 

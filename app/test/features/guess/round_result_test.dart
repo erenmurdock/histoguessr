@@ -76,7 +76,7 @@ void main() {
       expect(find.text('/ 10.000 puan'), findsOneWidget);
       expect(find.text('4.000 / 5.000'), findsOneWidget);
       expect(find.text('3.000 / 5.000'), findsOneWidget);
-      expect(_keyText(tester, 'year-verdict'), '5 yıl fark.');
+      expect(_keyText(tester, 'year-verdict'), '5 yıl fark');
       expect(find.byKey(const ValueKey('timeline-guess')), findsOneWidget);
       expect(find.byKey(const ValueKey('timeline-actual')), findsOneWidget);
       expect(find.byKey(const ValueKey('timeline-band')), findsNothing);
@@ -110,7 +110,7 @@ void main() {
             .text,
         '13.600',
       );
-      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
     });
 
     testWidgets('exact hit', (tester) async {
@@ -132,7 +132,7 @@ void main() {
         _keyText(tester, 'answer-title'),
         'Galata Köprüsü · MS 1900 – MS 1910',
       );
-      expect(_keyText(tester, 'year-verdict'), startsWith('Doğru aralıktasın'));
+      expect(_keyText(tester, 'year-verdict'), 'Aralıkta');
     });
 
     testWidgets('BC years: "MÖ", no recent-period note', (tester) async {
@@ -142,7 +142,7 @@ void main() {
       );
       await finishAnimation(tester);
       expect(_keyText(tester, 'answer-title'), 'Galata Köprüsü · MÖ 331');
-      expect(_keyText(tester, 'year-verdict'), '30 yıl fark.');
+      expect(_keyText(tester, 'year-verdict'), '30 yıl fark');
       expect(
         find.text('MÖ 301'),
         findsOneWidget,
@@ -159,7 +159,7 @@ void main() {
       await reachResult(tester, makeResult(timedOut: true));
       await finishAnimation(tester);
 
-      expect(find.textContaining('Tahmin yapılmadı.'), findsOneWidget);
+      expect(_keyText(tester, 'year-verdict'), 'Tahmin yok');
       expect(find.byKey(const ValueKey('timeline-guess')), findsNothing);
       expect(find.byKey(const ValueKey('timeline-actual')), findsOneWidget);
       final overlay = env.probe.lastConfig!.overlay;
@@ -514,11 +514,13 @@ void main() {
         final map = tester.getRect(find.byKey(const ValueKey('fake-map')));
         expect(map.height, greaterThanOrEqualTo(120));
         expect(map.bottom, lessThanOrEqualTo(next.top));
-        expect(
-          find.byKey(const ValueKey('result-timeline')),
-          size.height >= 768 ? findsOneWidget : findsNothing,
-          reason: 'the timeline simplifies first on a low window',
-        );
+        // The timeline stays while the map keeps 140 px (1536×730 too);
+        // only a lower window drops it.
+        final timeline = find.byKey(const ValueKey('result-timeline'));
+        if (size.height >= 730) expect(timeline, findsOneWidget);
+        if (timeline.evaluate().isNotEmpty) {
+          expect(map.height, greaterThanOrEqualTo(140));
+        }
         final card = tester.getRect(find.byKey(const ValueKey('answer-card')));
         final photo = tester.getRect(find.byKey(const ValueKey('photo-frame')));
         expect(card.top, greaterThanOrEqualTo(photo.top));

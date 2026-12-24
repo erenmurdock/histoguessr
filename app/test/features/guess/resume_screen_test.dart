@@ -126,8 +126,13 @@ void main() {
       expect(find.byKey(const ValueKey('answer-hints-button')), findsNothing);
       expect(
         tester
-            .widget<FlapNumber>(find.byKey(const ValueKey('time-flaps')))
-            .text,
+            .widget<Text>(
+              find.descendant(
+                of: find.byKey(const ValueKey('time-chip')),
+                matching: find.byType(Text),
+              ),
+            )
+            .data,
         '0:40',
       );
       expect(env.api.calls, isNot(contains('startRound')));

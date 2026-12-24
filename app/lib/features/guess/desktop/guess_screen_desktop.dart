@@ -289,7 +289,6 @@ extension _DesktopGuess on _GuessScreenState {
         rounds: l.guessRoundBoxesSemantic(round.roundNumber, total),
         scoreCaption: l.guessScoreShort,
         scoreSemantic: l.guessScoreSemantic(score),
-        timeCaption: l.guessTimeShort,
         timeSemantic: remaining == null
             ? null
             : l.guessTimeSemantic(
@@ -547,24 +546,42 @@ extension _DesktopGuess on _GuessScreenState {
             ),
           ),
           gap,
-          GuessSideCard(
-            padding: EdgeInsets.all(t.lightPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l.guessResultTimedOut,
-                    style: AppTextStyles.sideTitle,
+          // Fills the column down to "Sonraki tur", content centred.
+          Expanded(
+            child: GuessSideCard(
+              key: const ValueKey('timed-out-message'),
+              padding: EdgeInsets.all(t.lightPadding),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        LucideIcons.clock,
+                        size: AppSizes.timedOutIcon,
+                        color: AppColors.accentText,
+                      ),
+                      const SizedBox(height: AppSpacing.s12),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.guessResultTimedOut,
+                          style: AppTextStyles.sideTitle,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.s6),
+                      Text(
+                        l.guessResultTimedOutBody,
+                        style: AppTextStyles.sideMuted,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.s6),
-                Text(l.guessResultTimedOutBody, style: AppTextStyles.sideMuted),
-              ],
+              ),
             ),
           ),
-          const Spacer(),
           ...?error,
           gap,
           next,
@@ -585,6 +602,12 @@ extension _DesktopGuess on _GuessScreenState {
       YearVerdictKind.inRange => l.guessInRange,
       YearVerdictKind.off => l.guessYearsOff(verdict.years),
       YearVerdictKind.none => l.guessNoGuess,
+    };
+    final verdictShort = switch (verdict.kind) {
+      YearVerdictKind.exact => l.guessExactHitShort,
+      YearVerdictKind.inRange => l.guessInRangeShort,
+      YearVerdictKind.off => l.guessYearsOffShort(verdict.years),
+      YearVerdictKind.none => l.guessNoGuessShort,
     };
     final fullYearSummary = verdict.recentPeriod
         ? '$verdictText ${l.guessRecentTolerance}'
@@ -657,6 +680,8 @@ extension _DesktopGuess on _GuessScreenState {
                   score: sc.yearScore,
                   barSemanticLabel: l.guessResultTimeBarSemantic,
                   small: small,
+                  note: verdictShort,
+                  noteKey: const ValueKey('year-verdict'),
                 ),
                 if (t.timeline) ...[
                   const SizedBox(height: AppSpacing.s10),
@@ -675,19 +700,6 @@ extension _DesktopGuess on _GuessScreenState {
                         axisStart: _yearText(l, layout.axisMin),
                         axisEnd: _yearText(l, layout.axisMax),
                       ),
-                    ),
-                  ),
-                ],
-                if (t.verdict) ...[
-                  const SizedBox(height: AppSpacing.s8),
-                  SizedBox(
-                    height: AppSizes.desktopPlaceLine,
-                    child: Text(
-                      verdictText,
-                      key: const ValueKey('year-verdict'),
-                      style: AppTextStyles.sideMuted,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

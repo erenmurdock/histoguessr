@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Serbest oyun'), findsNothing);
     expect(find.textContaining('Seçimin', findRichText: true), findsNothing);
     // untimed: no time
-    expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+    expect(find.byKey(const ValueKey('time-chip')), findsNothing);
     // the map hint is written in full
     expect(find.text('Haritaya tıkla, iğneni bırak'), findsOneWidget);
   });
@@ -184,7 +184,17 @@ void main() {
       tester,
       round: makeRound(deadline: t0.add(const Duration(seconds: 84))),
     );
-    expect(flapText(tester, 'time-flaps'), '1:24');
+    expect(
+      tester
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(const ValueKey('time-chip')),
+              matching: find.byType(Text),
+            ),
+          )
+          .data,
+      '1:24',
+    );
     expect(
       find.bySemanticsLabel('Kalan süre 1 dakika 24 saniye'),
       findsOneWidget,
@@ -237,7 +247,7 @@ void main() {
         round: makeRound(id: 'round-5', number: 5, deadline: deadline),
         game: makeGame(total: 20000, played: 4),
       );
-      expect(find.byKey(const ValueKey('time-flaps')), findsOneWidget);
+      expect(find.byKey(const ValueKey('time-chip')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('fake-map')));
       await tester.pump(const Duration(milliseconds: 10));
@@ -253,7 +263,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 10));
       }
       expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
-      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
       expect(find.text('00:00'), findsNothing);
       // the distance pill on the result map
       expect(env.probe.lastConfig!.overlay.distanceLabel, contains('321 km'));
@@ -265,7 +275,7 @@ void main() {
       expect(find.text('Oyun bitti'), findsOneWidget);
       expect(find.byKey(const ValueKey('action-error')), findsNothing);
       expect(find.text('Bu oyun bitti.'), findsNothing);
-      expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+      expect(find.byKey(const ValueKey('time-chip')), findsNothing);
     });
   });
 
@@ -335,7 +345,17 @@ void main() {
           ),
         );
         await env.pump(tester);
-        expect(flapText(tester, 'time-flaps'), '1:30');
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(const ValueKey('time-chip')),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          '1:30',
+        );
 
         // Player drops a pin and submits by hand, 10 s in.
         env.clock.advance(const Duration(seconds: 10));
@@ -359,7 +379,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 10));
         }
         expect(find.byKey(const ValueKey('round-score-card')), findsOneWidget);
-        expect(find.byKey(const ValueKey('time-flaps')), findsNothing);
+        expect(find.byKey(const ValueKey('time-chip')), findsNothing);
 
         final callsAfterResult = env.api.calls.length;
 
