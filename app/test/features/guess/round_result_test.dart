@@ -51,9 +51,7 @@ void main() {
     }
     env.api.guessResults.add(result);
     await tester.tap(
-      buttonLabeled(
-        env.locale.languageCode == 'en' ? 'Submit guess' : 'Tahmini gönder',
-      ),
+      buttonLabeled(env.locale.languageCode == 'en' ? 'Guess' : 'Tahmin et'),
     );
     await _pumpFrames(tester);
   }
@@ -345,7 +343,7 @@ void main() {
           game: makeGame(total: 0, played: 1),
         ),
       );
-      await tester.tap(buttonLabeled('Tahmini gönder'));
+      await tester.tap(buttonLabeled('Tahmin et'));
       await _pumpFrames(tester, 8);
 
       expect(find.text('Süre doldu'), findsOneWidget);

@@ -17,13 +17,18 @@ import 'package:histoguessr/core/widgets/auth_provider_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/core/widgets/avatar_picker.dart';
 import 'package:histoguessr/core/widgets/daily_slot_row.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/image_kind_badge.dart';
 import 'package:histoguessr/core/widgets/info_pill.dart';
 import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
 import 'package:histoguessr/core/widgets/mobile_tab_switch.dart';
 import 'package:histoguessr/core/widgets/nav_link.dart';
 import 'package:histoguessr/core/widgets/photo_frame.dart';
+import 'package:histoguessr/core/widgets/phone_action_row.dart';
+import 'package:histoguessr/core/widgets/phone_tabs.dart';
+import 'package:histoguessr/core/widgets/phone_top_bar.dart';
 import 'package:histoguessr/core/widgets/pool_badge.dart';
+import 'package:histoguessr/core/widgets/round_boxes.dart';
 import 'package:histoguessr/core/widgets/segmented_control.dart';
 import 'package:histoguessr/core/widgets/segmented_tabs.dart';
 import 'package:histoguessr/core/widgets/select_chip.dart';
@@ -247,11 +252,125 @@ void main() {
           SizedBox(
             width: 390,
             child: MobileActionBar(
-              primaryLabel: 'Tahmini gönder',
+              primaryLabel: 'Tahmin et',
               onPrimary: () {},
               hintsLabel: 'İpuçları',
               onHints: () {},
               hintCount: 2,
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('A12.2 guess screen pieces', () {
+    for (final size in FlapSize.values) {
+      final onDock = size != FlapSize.small && size != FlapSize.phoneSmall;
+      testWidgets('FlapNumber ${size.name}', (tester) async {
+        await _check(
+          tester,
+          'FlapNumber.${size.name}',
+          _subject(
+            ColoredBox(
+              color: onDock ? AppColors.dock : AppColors.surface,
+              child: SizedBox(
+                width: 380,
+                child: FlapNumber(
+                  text: onDock ? '1909' : '6.404',
+                  minSlots: onDock ? 4 : 5,
+                  size: size,
+                  separatorColor: onDock
+                      ? AppColors.onDock
+                      : AppColors.textPrimary,
+                  semanticLabel: 'x',
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final phone in [false, true]) {
+      testWidgets('RoundBoxes phone=$phone', (tester) async {
+        await _check(
+          tester,
+          'RoundBoxes',
+          _subject(
+            ColoredBox(
+              color: AppColors.surface,
+              child: RoundBoxes(
+                current: 3,
+                total: 5,
+                semanticLabel: 'Tur 3 / 5',
+                phone: phone,
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    for (final selected in [0, 1]) {
+      testWidgets('PhoneTabs selected=$selected', (tester) async {
+        await _check(
+          tester,
+          'PhoneTabs',
+          _subject(
+            ColoredBox(
+              color: AppColors.dock,
+              child: SizedBox(
+                width: 358,
+                child: PhoneTabs(
+                  labels: const ['Ne zaman?', 'Nerede?'],
+                  selected: selected,
+                  onChanged: (_) {},
+                  semanticLabel: 'Sekmeler',
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+
+    testWidgets('PhoneTopBar (rounds, score, time)', (tester) async {
+      await _check(
+        tester,
+        'PhoneTopBar',
+        _subject(
+          const SizedBox(
+            width: 390,
+            child: PhoneTopBar(
+              round: 2,
+              roundCount: 5,
+              roundsSemantic: 'Tur 2 / 5',
+              scoreText: '6.404',
+              scoreSemantic: 'Toplam puan 6.404',
+              timeText: '0:48',
+            ),
+          ),
+        ),
+      );
+    });
+
+    testWidgets('PhoneActionRow (hint + badge, main button)', (tester) async {
+      await _check(
+        tester,
+        'PhoneActionRow',
+        _subject(
+          ColoredBox(
+            color: AppColors.dock,
+            child: SizedBox(
+              width: 390,
+              child: PhoneActionRow(
+                primaryLabel: 'Tahmin et',
+                onPrimary: () {},
+                asideLabel: 'İpuçları',
+                onAside: () {},
+                asideCount: 2,
+              ),
             ),
           ),
         ),

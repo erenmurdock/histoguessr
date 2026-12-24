@@ -20,8 +20,10 @@ extension _MobileGuess on _GuessScreenState {
     } else {
       body = _mobileGuessing(context, l, lang, s, landscape);
     }
+    final guessing = s.phase != GuessPhase.result;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      // A12.2: the guess screen's body is the navy dock.
+      backgroundColor: guessing ? AppColors.dock : AppColors.background,
       // There is no text input on these screens: the page never resizes.
       resizeToAvoidBottomInset: false,
       body: body,
@@ -56,6 +58,31 @@ extension _MobileGuess on _GuessScreenState {
     );
   }
 
+  /// Top row of the phone guess screen (A12.2).
+  Widget _phoneTopBar(AppLocalizations l, String lang, GuessState s) {
+    final round = s.round!;
+    final game = s.game;
+    final total = game?.roundCount ?? 5;
+    final remaining = s.remaining;
+    final score = formatScore(game?.totalScore ?? 0, lang);
+    return PhoneTopBar(
+      round: round.roundNumber,
+      roundCount: total,
+      roundsSemantic: l.guessRoundBoxesSemantic(round.roundNumber, total),
+      scoreText: score,
+      scoreSemantic: l.guessScoreSemantic(score),
+      timeText: remaining == null
+          ? null
+          : _GuessScreenState._minuteText(remaining),
+      timeSemantic: remaining == null
+          ? null
+          : l.guessTimeSemantic(
+              _GuessScreenState._seconds(remaining) ~/ 60,
+              _GuessScreenState._seconds(remaining) % 60,
+            ),
+    );
+  }
+
   Widget _mobilePhoto(
     AppLocalizations l,
     String lang,
@@ -79,6 +106,7 @@ extension _MobileGuess on _GuessScreenState {
           kind: real ? ImageKind.real : ImageKind.ai,
           label: real ? l.guessKindReal : l.guessKindAi,
         ),
+        topRight: result == null ? _helpButton(l, s, overPhoto: true) : null,
       ),
     );
   }
@@ -135,7 +163,7 @@ extension _MobileGuess on _GuessScreenState {
       interactive: result == null,
       onDropAtCenter: _controller.setPin,
       focusRingInside: true,
-      borderRadius: AppRadius.card,
+      borderRadius: result == null ? AppRadius.flap : AppRadius.card,
       zoomButtonSize: AppIconButtonSize.medium44,
     );
   }
@@ -150,26 +178,26 @@ extension _MobileGuess on _GuessScreenState {
     final round = s.round!;
     final submitting = s.phase == GuessPhase.submitting;
     final pin = s.pin;
+    final wl = l.whereLabels;
     return MobileGuessView(
       key: ValueKey('mobile-guess-${round.roundId}'),
       landscape: landscape,
-      topBar: _mobileTopBar(l, lang, s, inResult: false),
+      topBar: _phoneTopBar(l, lang, s),
       photo: _mobilePhoto(l, lang, s),
       mapBox: _mobileMapBox(l, lang, s),
       year: s.year,
       maxYear: ref.read(clockProvider)().year,
       onYearChanged: _controller.setYear,
       yearLabels: l.yearSliderLabels,
+      yearFlapSemantic: l.guessYearFlapSemantic,
       yearTabLabel: l.guessMobileTabWhen,
       yearTabValue: _yearText(l, s.year),
       placeTabLabel: l.guessMobileTabWhere,
       placeTabValue: _mobilePinValue(l, s),
       tabsSemantic: l.guessMobileTabsSemantic,
-      mapHint: pin == null
-          ? l.guessMobileMapHint
-          : l.guessMobileMapHintWithPin(
-              formatCoordinate(pin, l.whereLabels.coordinates),
-            ),
+      placeText: pin == null
+          ? wl.hint
+          : (_place ?? formatCoordinate(pin, wl.coordinates)),
       submitLabel: submitting ? l.guessSubmitting : l.guessSubmit,
       onSubmit: s.canSubmit ? () => _controller.submit() : null,
       hintsLabel: s.hints.isEmpty

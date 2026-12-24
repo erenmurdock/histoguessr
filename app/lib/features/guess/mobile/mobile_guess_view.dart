@@ -1,32 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/mobile_action_bar.dart';
-import '../../../core/widgets/mobile_tab_switch.dart';
-import '../../../core/widgets/mobile_top_bar.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/dock_year_slider.dart';
+import '../../../core/widgets/flap_number.dart';
+import '../../../core/widgets/phone_action_row.dart';
+import '../../../core/widgets/phone_tabs.dart';
 import '../../../core/widgets/year_slider_card.dart';
+import '../../../core/year/year_scale.dart';
+import 'phone_metrics.dart';
 
-/// Photo height of the mobile guess screen: ~30 % of the window (250 px on a
-/// 390x844 phone), never above the 3:2 height of the column and never below
-/// 150 px.
-double mobilePhotoHeight({
-  required double windowHeight,
-  required double columnWidth,
-  double share = AppSizes.mobilePhotoHeightShare,
-}) {
-  final top = columnWidth / 1.5;
-  final low = AppSizes.mobilePhotoMinHeight;
-  return (windowHeight * share).clamp(low, top < low ? low : top).toDouble();
-}
-
-/// Mobile guess screen (A9.1a, design 9): top bar, photo, the "When?" /
-/// "Where?" tabs, the tab's content and the fixed action row. The page never
-/// scrolls; on a very low window only the tab content scrolls. [landscape]
-/// (phone held sideways) puts the photo on the left and everything else in a
-/// column on the right.
+/// Phone guess screen (A12.2, `PastPinTelefon`): white top row, the photo
+/// (~34 % of the window), then the navy body with the "When?" / "Where?"
+/// tabs, the tab's content and the fixed action row. The page never scrolls;
+/// on a very low window only the tab content scrolls. [landscape] (phone held
+/// sideways) puts the photo on the left and the body in a column on the right.
 ///
 /// The map is ONE widget ([mapBox], the screen's single instance): both tabs
 /// stay in the tree and the inactive one is [Offstage], so switching tabs
@@ -41,12 +33,13 @@ class MobileGuessView extends StatefulWidget {
     required this.maxYear,
     required this.onYearChanged,
     required this.yearLabels,
+    required this.yearFlapSemantic,
     required this.yearTabLabel,
     required this.yearTabValue,
     required this.placeTabLabel,
     required this.placeTabValue,
     required this.tabsSemantic,
-    required this.mapHint,
+    required this.placeText,
     required this.submitLabel,
     required this.onSubmit,
     required this.landscape,
@@ -59,7 +52,7 @@ class MobileGuessView extends StatefulWidget {
     this.tourSubmitKey,
   });
 
-  final MobileTopBar topBar;
+  final Widget topBar;
 
   /// The mobile [ZoomablePhoto].
   final Widget photo;
@@ -70,12 +63,17 @@ class MobileGuessView extends StatefulWidget {
   final int maxYear;
   final ValueChanged<int> onYearChanged;
   final YearSliderLabels yearLabels;
+
+  /// Spoken label of the year leaves ("Yıl tahmini: MS 1909").
+  final String Function(String year) yearFlapSemantic;
   final String yearTabLabel;
   final String yearTabValue;
   final String placeTabLabel;
   final String placeTabValue;
   final String tabsSemantic;
-  final String mapHint;
+
+  /// Text under the map: the place near the pin, or how to drop one.
+  final String placeText;
   final String submitLabel;
 
   /// null = disabled (no pin yet, or submitting).
@@ -104,113 +102,188 @@ class _MobileGuessViewState extends State<MobileGuessView> {
     if (tab != _tab) setState(() => _tab = tab);
   }
 
-  Widget _tabs() => MobileTabSwitch(
+  Widget _tabs() => PhoneTabs(
     semanticLabel: widget.tabsSemantic,
     selected: _tab,
     onChanged: _select,
-    tabs: [
-      MobileTabSpec(label: widget.yearTabLabel, value: widget.yearTabValue),
-      MobileTabSpec(label: widget.placeTabLabel, value: widget.placeTabValue),
-    ],
+    labels: [widget.yearTabLabel, widget.placeTabLabel],
+    semanticValues: [widget.yearTabValue, widget.placeTabValue],
   );
 
-  Widget _content() {
-    return LayoutBuilder(
-      builder: (context, box) {
-        // A very low area (sideways phone): the year card gets its dense look.
-        final dense = box.maxHeight < 270;
-        return Stack(
-          fit: StackFit.expand,
+  Widget _when(PhoneGuessMetrics m) {
+    final l = widget.yearLabels;
+    final scale = YearScale(widget.maxYear);
+    final y = scale.clampYear(widget.year);
+    final shown = displayYear(y);
+    final gap = m.groupGap;
+
+    Widget step(String text, String semantic, int delta) {
+      final next = scale.stepYear(y, delta);
+      return Expanded(
+        child: AppButton(
+          label: text,
+          semanticLabel: semantic,
+          variant: AppButtonVariant.dock,
+          size: AppButtonSize.stepPhone,
+          fullWidth: true,
+          onPressed: next == y ? null : () => widget.onYearChanged(next),
+        ),
+      );
+    }
+
+    final group = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Offstage(
-              offstage: _tab != 0,
-              child: SingleChildScrollView(
-                child: _targeted(
-                  widget.tourYearKey,
-                  YearSliderCard(
-                    year: widget.year,
-                    maxYear: widget.maxYear,
-                    onChanged: widget.onYearChanged,
-                    labels: widget.yearLabels,
-                    mobile: true,
-                    mobileDense: dense,
-                  ),
-                ),
+            SizedBox(
+              width: AppSizes.phoneEraWidth,
+              child: Text(
+                shown.era == YearEra.bc ? l.bc : l.ad,
+                key: const ValueKey('phone-era'),
+                style: AppTextStyles.phoneEra,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
               ),
             ),
-            Offstage(
-              offstage: _tab != 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: widget.mapBox),
-                  const SizedBox(height: AppSpacing.s8),
-                  Text(
-                    widget.mapHint,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
+            const SizedBox(width: AppSpacing.s10),
+            Expanded(
+              child: FlapNumber(
+                key: const ValueKey('phone-year-flaps'),
+                text: '${shown.number}',
+                minSlots: 4,
+                size: m.yearFlaps,
+                semanticLabel: widget.yearFlapSemantic(l.format(y)),
               ),
             ),
           ],
-        );
-      },
+        ),
+        SizedBox(height: gap),
+        DockYearSlider(
+          year: y,
+          maxYear: widget.maxYear,
+          onChanged: widget.onYearChanged,
+          labels: l,
+          phone: true,
+        ),
+        SizedBox(height: gap),
+        Row(
+          children: [
+            step('−10', l.back10, -10),
+            const SizedBox(width: AppSpacing.s8),
+            step('−1', l.back1, -1),
+            const SizedBox(width: AppSpacing.s8),
+            step('+1', l.forward1, 1),
+            const SizedBox(width: AppSpacing.s8),
+            step('+10', l.forward10, 10),
+          ],
+        ),
+      ],
+    );
+    final key = widget.tourYearKey;
+    return key == null ? group : KeyedSubtree(key: key, child: group);
+  }
+
+  Widget _where() {
+    return Container(
+      key: const ValueKey('phone-map-card'),
+      padding: const EdgeInsets.all(AppSizes.phoneMapCardPadding),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: widget.mapBox),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s6,
+              AppSpacing.s8,
+              AppSpacing.s6,
+              AppSpacing.s4,
+            ),
+            child: Text(
+              widget.placeText,
+              key: const ValueKey('phone-place'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.phonePlace,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  static Widget _targeted(GlobalKey? key, Widget child) =>
-      key == null ? child : KeyedSubtree(key: key, child: child);
+  Widget _content(PhoneGuessMetrics m) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: _tab != 0,
+          child: SingleChildScrollView(child: _when(m)),
+        ),
+        Offstage(offstage: _tab != 1, child: _where()),
+      ],
+    );
+  }
 
-  Widget _error() => widget.actionError == null
+  Widget _error(double side) => widget.actionError == null
       ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.mobileSidePadding,
-            AppSpacing.s8,
-            AppSizes.mobileSidePadding,
-            0,
+      : Container(
+          width: double.infinity,
+          margin: EdgeInsets.fromLTRB(side, AppSpacing.s8, side, 0),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s10,
+            vertical: AppSpacing.s6,
           ),
-          child: Text(
-            widget.actionError!,
-            key: const ValueKey('action-error'),
-            style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.small),
+          ),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              widget.actionError!,
+              key: const ValueKey('action-error'),
+              style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+            ),
           ),
         );
 
-  Widget _actions({double top = AppSpacing.s12}) => MobileActionBar(
-    primaryLabel: widget.submitLabel,
-    onPrimary: widget.onSubmit,
-    primaryTargetKey: widget.tourSubmitKey,
-    hintsLabel: widget.hintsLabel,
-    onHints: widget.onHints,
-    hintCount: widget.hintCount,
-    topPadding: top,
-    bottomPadding: widget.landscape ? AppSpacing.s12 : AppSpacing.s24,
-  );
+  Widget _actions(
+    PhoneGuessMetrics m, {
+    double side = AppSizes.phoneSideInset,
+  }) {
+    return PhoneActionRow(
+      primaryLabel: widget.submitLabel,
+      onPrimary: widget.onSubmit,
+      primaryTargetKey: widget.tourSubmitKey,
+      asideLabel: widget.hintsLabel,
+      onAside: widget.onHints,
+      asideCount: widget.hintCount,
+      bottomPadding: m.actionBottom,
+      topPadding: widget.landscape ? AppSpacing.s8 : AppSizes.phoneActionTop,
+      horizontalPadding: side,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return widget.landscape ? _landscape(context) : _portrait(context);
+    final size = MediaQuery.sizeOf(context);
+    final m = PhoneGuessMetrics.of(size, landscape: widget.landscape);
+    return widget.landscape ? _landscape(context, m) : _portrait(m);
   }
 
-  Widget _portrait(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final columnWidth = size.width < AppSizes.mobileContentMaxWidth
-        ? size.width
-        : AppSizes.mobileContentMaxWidth;
-    final photoHeight = mobilePhotoHeight(
-      windowHeight: size.height,
-      columnWidth: columnWidth,
-    );
+  Widget _portrait(PhoneGuessMetrics m) {
+    const side = AppSizes.phoneSideInset;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         widget.topBar,
+        SizedBox(height: m.photoHeight, child: widget.photo),
         Expanded(
           child: Center(
             child: ConstrainedBox(
@@ -220,25 +293,23 @@ class _MobileGuessViewState extends State<MobileGuessView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: photoHeight, child: widget.photo),
-                  const SizedBox(height: AppSpacing.s12),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.mobileSidePadding,
-                    ),
+                    padding: EdgeInsets.fromLTRB(side, m.tabsTop, side, 0),
                     child: _tabs(),
                   ),
-                  const SizedBox(height: AppSpacing.s12),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.mobileSidePadding,
+                      padding: EdgeInsets.fromLTRB(
+                        side,
+                        _tab == 0 ? m.contentTop : m.tabsTop,
+                        side,
+                        0,
                       ),
-                      child: _content(),
+                      child: _content(m),
                     ),
                   ),
-                  _error(),
-                  _actions(),
+                  _error(side),
+                  _actions(m),
                 ],
               ),
             ),
@@ -248,13 +319,14 @@ class _MobileGuessViewState extends State<MobileGuessView> {
     );
   }
 
-  Widget _landscape(BuildContext context) {
+  Widget _landscape(BuildContext context, PhoneGuessMetrics m) {
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
-    final side = (size.width * 0.45).clamp(
+    final sideWidth = (size.width * 0.45).clamp(
       280.0,
       AppSizes.mobileLandscapeSidebar,
     );
+    const side = AppSpacing.s12;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -267,31 +339,38 @@ class _MobileGuessViewState extends State<MobileGuessView> {
               children: [
                 Expanded(child: widget.photo),
                 SizedBox(
-                  width: side.toDouble(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.s12,
-                          AppSpacing.s8,
-                          AppSpacing.s12,
-                          0,
-                        ),
-                        child: _tabs(),
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.s12,
+                  width: sideWidth.toDouble(),
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeLeft: true,
+                    removeRight: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            side,
+                            m.tabsTop,
+                            side,
+                            0,
                           ),
-                          child: _content(),
+                          child: _tabs(),
                         ),
-                      ),
-                      _error(),
-                      _actions(top: AppSpacing.s8),
-                    ],
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              side,
+                              AppSpacing.s8,
+                              side,
+                              0,
+                            ),
+                            child: _content(m),
+                          ),
+                        ),
+                        _error(side),
+                        _actions(m, side: side),
+                      ],
+                    ),
                   ),
                 ),
               ],

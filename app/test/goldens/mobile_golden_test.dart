@@ -95,7 +95,7 @@ void main() {
         game: makeGame(total: 12600, played: 2),
       ),
     );
-    await tester.tap(find.text('Tahmini gönder'));
+    await tester.tap(find.text('Tahmin et'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }

@@ -71,8 +71,33 @@ class GuessCameraSnapshot {
 }
 
 /// Handle the card holds; the map attaches its [GuessMapDelegate] to it.
+/// What the user did on the map surface (A12.2, corner map card).
+enum GuessMapActivity {
+  /// The pointer moved over the map: counts as the pointer entering it.
+  pointerMove,
+
+  /// The camera moved. Also fires for programmatic moves (opening, region
+  /// fit, new round): it must never grow the card, it only keeps a pending
+  /// shrink waiting while the user drags.
+  cameraMove,
+}
+
 class GuessMapController {
   GuessMapDelegate? _delegate;
+  final List<ValueChanged<GuessMapActivity>> _activityListeners = [];
+
+  void addActivityListener(ValueChanged<GuessMapActivity> listener) =>
+      _activityListeners.add(listener);
+
+  void removeActivityListener(ValueChanged<GuessMapActivity> listener) =>
+      _activityListeners.remove(listener);
+
+  /// Called by the map widget.
+  void reportActivity(GuessMapActivity activity) {
+    for (final l in List.of(_activityListeners)) {
+      l(activity);
+    }
+  }
 
   /// Last camera written by the map when it went away; a new map instance
   /// opens there instead of on the region box. Null until a map is disposed.

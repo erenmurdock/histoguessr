@@ -9,7 +9,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/mobile_action_bar.dart';
 import '../../../core/widgets/mobile_top_bar.dart';
 import '../../../core/widgets/score_bar.dart';
-import 'mobile_guess_view.dart' show mobilePhotoHeight;
 
 /// One line of the mobile result's breakdown card: "Time · 5 years off" with
 /// the points on the right and a bar under it.
@@ -416,4 +415,16 @@ class MobileResultView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Photo height of the mobile result screen (A9.1a): a share of the window,
+/// never above the 3:2 height of the column and never below 150 px.
+double mobilePhotoHeight({
+  required double windowHeight,
+  required double columnWidth,
+  double share = AppSizes.mobilePhotoHeightShare,
+}) {
+  final top = columnWidth / 1.5;
+  final low = AppSizes.mobilePhotoMinHeight;
+  return (windowHeight * share).clamp(low, top < low ? low : top).toDouble();
 }

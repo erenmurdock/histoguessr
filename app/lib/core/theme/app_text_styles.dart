@@ -303,4 +303,226 @@ abstract final class AppTextStyles {
     fontSize: 13,
     color: AppColors.textPrimary,
   );
+
+  /// Flip board digits: dock year (A12.2).
+  static const TextStyle flapLarge = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 126,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.flapText,
+  );
+
+  /// Flip board digits: dock year, short or narrow window.
+  static const TextStyle flapCompact = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 92,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.flapText,
+  );
+
+  /// Flip board digits: phone year.
+  static const TextStyle flapPhone = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 110,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.flapText,
+  );
+
+  /// Flip board digits: phone year, short window.
+  static const TextStyle flapPhoneCompact = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 80,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.flapText,
+  );
+
+  /// Flip board digits: phone year, held sideways.
+  static const TextStyle flapPhoneTiny = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 50,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.flapText,
+  );
+
+  /// Flip board digits: score and time over the photo.
+  static const TextStyle flapSmall = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 28,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.onDock,
+  );
+
+  /// Flip board digits: phone top row.
+  static const TextStyle flapPhoneSmall = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 21,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.onDock,
+  );
+
+  /// Era (MS / MÖ) next to the dock year.
+  static const TextStyle dockEra = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 31,
+    height: 1.0,
+    color: AppColors.onDock,
+  );
+
+  /// "Ne zaman?" on the dock and phone tabs.
+  static const TextStyle dockTitle = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 29,
+    height: 1.1,
+    color: AppColors.onDock,
+  );
+
+  /// 72 / 62 px main action ("Tahmin et", "Sonraki tur").
+  static const TextStyle heroButton = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 32,
+    height: 1.0,
+    color: AppColors.onAccent,
+  );
+
+  /// Word mark in the photo overlay box.
+  static const TextStyle overlayLogo = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 31,
+    height: 1.0,
+    color: AppColors.textPrimary,
+  );
+
+  /// Year step buttons (-10 / -1 / +1 / +10).
+  static const TextStyle dockStep = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 17,
+    color: AppColors.onDock,
+  );
+
+  /// Year scale labels under the dock slider.
+  static const TextStyle dockScaleLabel = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    color: AppColors.onDockMuted,
+  );
+
+  /// "Puan" / "Süre" captions and photo controls.
+  static const TextStyle overlayLabel = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 16,
+    color: AppColors.textPrimary,
+  );
+
+  /// Round number inside a round box.
+  static const TextStyle roundBox = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 18,
+    color: AppColors.textSecondary,
+  );
+
+  /// Map attribution (A12.2): the only text below 13 px; the full
+  /// credit must fit on the smallest map card.
+  static const TextStyle mapAttribution = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w500,
+    fontSize: 11,
+    height: 1.25,
+    color: AppColors.textSecondary,
+  );
+
+  /// Round number inside a phone round box.
+  static const TextStyle roundBoxPhone = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 15,
+    color: AppColors.textSecondary,
+  );
+
+  /// Cost on the dock's hint button ("−500").
+  static const TextStyle dockHint = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 18,
+    color: AppColors.textPrimary,
+  );
+
+  /// Countdown in the yellow chip of the phone top row.
+  static const TextStyle phoneTime = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 23,
+    height: 1.0,
+    fontFeatures: [FontFeature.tabularFigures()],
+    color: AppColors.onAccent,
+  );
+
+  /// "Ne zaman?" / "Nerede?" phone tabs (colour set per state).
+  static const TextStyle phoneTab = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 23,
+    height: 1.0,
+    color: AppColors.onDock,
+  );
+
+  /// Era (MS / MÖ) next to the phone year.
+  static const TextStyle phoneEra = TextStyle(
+    fontFamily: fontFamilyDisplay,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 27,
+    height: 1.0,
+    color: AppColors.onDock,
+  );
+
+  /// Place text under the phone map card.
+  static const TextStyle phonePlace = TextStyle(
+    fontFamily: fontFamilyBody,
+    fontFamilyFallback: fontFamilyFallback,
+    fontWeight: FontWeight.w700,
+    fontSize: 15,
+    color: AppColors.textPrimary,
+  );
 }

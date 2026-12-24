@@ -256,7 +256,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get guessSubmit => 'Tahmini gönder';
+  String get guessSubmit => 'Tahmin et';
 
   @override
   String get guessSubmitting => 'Gönderiliyor…';
@@ -2863,4 +2863,48 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminFormDelete => 'Kalıcı olarak sil';
+
+  @override
+  String get guessFitAll => 'Tamamını gör';
+
+  @override
+  String get guessFitFill => 'Ekranı kapla';
+
+  @override
+  String get guessHintsPanelTitle => 'İpuçları';
+
+  @override
+  String get guessHintsCollapse => 'İpuçlarını daralt';
+
+  @override
+  String get guessHintsExpand => 'İpuçlarını aç';
+
+  @override
+  String get guessMapShrink => 'Haritayı küçült';
+
+  @override
+  String guessRoundBoxesSemantic(int current, int total) {
+    return 'Tur $current / $total';
+  }
+
+  @override
+  String get guessScoreShort => 'Puan';
+
+  @override
+  String get guessTimeShort => 'Süre';
+
+  @override
+  String guessScoreSemantic(String score) {
+    return 'Toplam puan $score';
+  }
+
+  @override
+  String guessHintAction(int points) {
+    return 'İpucu aç, $points puan';
+  }
+
+  @override
+  String guessYearFlapSemantic(String year) {
+    return 'Seçilen yıl $year';
+  }
 }

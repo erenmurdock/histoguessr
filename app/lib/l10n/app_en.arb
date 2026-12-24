@@ -116,7 +116,7 @@
       }
     }
   },
-  "guessSubmit": "Submit guess",
+  "guessSubmit": "Guess",
   "guessSubmitting": "Submitting…",
   "guessResultTimedOut": "Time is up",
   "guessResultTimedOutBody": "No guess was recorded for this round; 0 points.",
@@ -1485,17 +1485,29 @@
   "tourStepOf": "Step {current}/{total}",
   "@tourStepOf": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "tourStepSemantic": "Step {current}/{total}: {title}. {body}",
   "@tourStepSemantic": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"},
-      "body": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
     }
   },
   "tourNext": "Next",
@@ -1568,5 +1580,48 @@
   },
   "adminDeleteNone": "No draft could be deleted.",
   "adminDeleteBusy": "Deleting…",
-  "adminFormDelete": "Delete permanently"
+  "adminFormDelete": "Delete permanently",
+  "guessFitAll": "Show all",
+  "guessFitFill": "Fill screen",
+  "guessHintsPanelTitle": "Hints",
+  "guessHintsCollapse": "Collapse hints",
+  "guessHintsExpand": "Expand hints",
+  "guessMapShrink": "Shrink map",
+  "guessRoundBoxesSemantic": "Round {current} of {total}",
+  "@guessRoundBoxesSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreShort": "Score",
+  "guessTimeShort": "Time",
+  "guessScoreSemantic": "Total score {score}",
+  "@guessScoreSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessHintAction": "Reveal a hint, {points} points",
+  "@guessHintAction": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "guessYearFlapSemantic": "Chosen year {year}",
+  "@guessYearFlapSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
 }

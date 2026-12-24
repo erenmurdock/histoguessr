@@ -86,14 +86,12 @@ abstract final class AppSizes {
   static const Duration guessMapPanelAnimation = Duration(milliseconds: 200);
 
   /// Smallest height of the "Where?" card's map box (A5.4 fix): the box is
-  /// never squashed below this; a map narrower than
-  /// [mapCompactAttributionWidth] shows the short attribution.
+  /// never squashed below this.
   static const double whereMapMinHeight = 200;
 
   /// Card map height on very short windows (A5.4 density tiny); the enlarge
   /// panel gives the real working area.
   static const double whereMapTinyHeight = 160;
-  static const double mapCompactAttributionWidth = 320;
 
   /// Login screen (A7.1a): card width, text field height, backdrop blur.
   static const double loginCardMaxWidth = 440;
@@ -190,4 +188,129 @@ abstract final class AppSizes {
 
   /// Diameter of the "How to play?" button's attention dot.
   static const double tourHelpDot = 10;
+
+  // ---- guess screen (A12.2) -------------------------------------------------
+
+  /// Navy bottom bar of the desktop guess screen and its short-window height.
+  static const double dockHeight = 172;
+  static const double dockHeightCompact = 132;
+
+  /// Window height below which the dock is [dockHeightCompact].
+  static const double dockCompactBelowHeight = 760;
+
+  /// Window width below which the year uses the compact flaps and the hint
+  /// button shows only its icon.
+  static const double dockNarrowBelowWidth = 1200;
+
+  /// Window width below which the step buttons get narrower.
+  static const double dockTightBelowWidth = 1000;
+
+  /// White boxes over the photo (logo, rounds, score, help).
+  static const double overlayBoxHeight = 52;
+  static const double overlayInsetX = 28;
+  static const double overlayInsetY = 24;
+
+  /// Round boxes (desktop / phone).
+  static const double roundBoxWidth = 42;
+  static const double roundBoxHeight = 32;
+  static const double roundBoxPhoneWidth = 25;
+  static const double roundBoxPhoneHeight = 28;
+
+  /// Flip board leaves: large (dock year), compact (short or narrow window),
+  /// phone (equal columns), small (score and time over the photo) and phone
+  /// small (phone top row). Widths of the separator slots ('.' and ':').
+  static const double flapLargeWidth = 88;
+  static const double flapLargeHeight = 128;
+  static const double flapCompactWidth = 64;
+  static const double flapCompactHeight = 94;
+  static const double flapPhoneHeight = 114;
+  static const double flapPhoneCompactHeight = 84;
+  static const double flapPhoneTinyHeight = 52;
+  static const double flapSmallWidth = 26;
+  static const double flapSmallHeight = 36;
+  static const double flapSmallSeparatorWidth = 12;
+  static const double flapPhoneSmallWidth = 18;
+  static const double flapPhoneSmallHeight = 28;
+  static const double flapPhoneSmallSeparatorWidth = 8;
+  static const double flapLargeSeparatorWidth = 37;
+  static const double flapLargeGap = 7;
+  static const double flapSmallGap = 2;
+  static const double flapSplitLarge = 4;
+  static const double flapSplitPhone = 3;
+  static const double flapSplitSmall = 2;
+
+  /// Leaf turn: rotateX(-88deg) to 0.
+  static const Duration flapTurn = Duration(milliseconds: 220);
+  static const double flapStartAngleDegrees = -88;
+  static const double flapPerspective = 1 / 700;
+
+  /// Dock controls.
+  static const double dockActionHeight = 72;
+  static const double dockHintWidth = 112;
+  static const double dockSubmitWidth = 178;
+  static const double dockSubmitWidthCompact = 150;
+  static const double dockStepMinWidth = 58;
+  static const double dockStepMinWidthTight = 48;
+  static const double dockEraWidth = 36;
+  static const double dockIcon = 22;
+
+  /// Year slider on the dock.
+  static const double dockSliderTrack = 10;
+  static const double dockSliderThumbWidth = 24;
+  static const double dockSliderThumbWidthPhone = 28;
+  static const double dockSliderThumbHeight = 44;
+  static const double dockSliderThumbBorder = 4;
+  static const double dockSliderTickMajor = 12;
+  static const double dockSliderTickMinor = 6;
+  static const double dockSliderTickWidth = 1;
+  static const double dockSliderLabelRow = 18;
+
+  /// Photo controls (bottom left) and the hints panel.
+  static const double photoControlHeight = 48;
+  static const double photoControlIcon = 20;
+  static const double hintsPanelMaxWidth = 340;
+
+  /// Photo fit: below this visible share of a cover fit the photo starts in
+  /// contain.
+  static const double photoCoverMinVisibleShare = 0.6;
+
+  /// Focus point of a cover fit (x, y as alignment -1..1): 50 % / 62 %.
+  static const double photoCoverFocusY = 0.24;
+
+  /// Corner map card: base, hover/focus width, enlarged share of the photo
+  /// area, map aspect, inner padding, timings.
+  static const double cornerMapBaseWidth = 316;
+  static const double cornerMapHoverWidth = 520;
+  static const double cornerMapEnlargedShare = 0.65;
+  static const double cornerMapAspect = 1.6;
+  static const double cornerMapPadding = 9;
+  static const double cornerMapFooterHeight = 40;
+  static const Duration cornerMapResize = Duration(milliseconds: 280);
+  static const Duration cornerMapShrinkDelay = Duration(milliseconds: 400);
+
+  /// Phone guess screen.
+  static const double phoneTopBarHeight = 60;
+  static const double phonePhotoShare = 0.34;
+  static const double phonePhotoShareCompact = 0.30;
+  static const double phoneCompactBelowHeight = 780;
+  static const double phoneStepHeight = 48;
+  static const double phoneHintWidth = 66;
+  static const double phoneActionHeight = 62;
+  static const double phoneTabHeight = 44;
+  static const double phoneTabPadding = 5;
+  static const double phoneTopBarPaddingX = 14;
+  static const double phoneSideInset = 16;
+  static const double phoneEraWidth = 30;
+  static const double phoneMapCardPadding = 7;
+  static const double phoneHintBadge = 20;
+
+  /// Vertical rhythm of the phone body: normal / short window (h < 720).
+  static const double phoneTabsTop = 14;
+  static const double phoneTabsTopCompact = 10;
+  static const double phoneTabsTopLandscape = 8;
+  static const double phoneContentTop = 16;
+  static const double phoneContentTopCompact = 12;
+  static const double phoneActionBottom = 28;
+  static const double phoneActionBottomCompact = 16;
+  static const double phoneActionTop = 12;
 }

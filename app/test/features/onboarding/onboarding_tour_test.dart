@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/widgets/tour_help_button.dart';
@@ -342,7 +343,12 @@ void main() {
       await frames(tester);
       expect(card(), findsOneWidget);
       expect(env.ticker.running, isTrue);
-      expect(find.text('00:30'), findsOneWidget);
+      expect(
+        tester
+            .widget<FlapNumber>(find.byKey(const ValueKey('time-flaps')))
+            .text,
+        '0:30',
+      );
 
       // The server's clock runs on: time is up, the controller submits.
       env.api.guessResults.add(makeResult(timedOut: true));
@@ -365,8 +371,8 @@ void main() {
         warnIfMissed: false,
       );
       await frames(tester);
-      // No pin dropped: "Tahmini gönder" stays disabled.
-      expect(isEnabled(tester, 'Tahmini gönder'), isFalse);
+      // No pin dropped: "Tahmin et" stays disabled.
+      expect(isEnabled(tester, 'Tahmin et'), isFalse);
     });
   });
 
@@ -449,7 +455,28 @@ void main() {
       expect(o.dy, 600 - 16 - 150);
     });
 
-    test('big target = centred, never outside the margins', () {
+    test('beside the target when neither below nor above fits (A12.2)', () {
+      const wide = Size(1440, 900);
+      const right = Rect.fromLTWH(100, 100, 400, 700);
+      final o = tourCardOffset(viewport: wide, card: card, target: right);
+      expect(o.dx, 500 + 16);
+      final c = Offset(o.dx, o.dy) & card;
+      expect(c.overlaps(right), isFalse);
+      const left = Rect.fromLTWH(1000, 100, 400, 700);
+      final p = tourCardOffset(viewport: wide, card: card, target: left);
+      expect((p & card).overlaps(left), isFalse);
+      expect(p.dx, 1000 - 16 - 300);
+    });
+
+    test('full-width photo: card centred just above its bottom edge', () {
+      const wide = Size(1440, 900);
+      const photo = Rect.fromLTWH(0, 0, 1440, 728);
+      final o = tourCardOffset(viewport: wide, card: card, target: photo);
+      expect(o.dx, (1440 - 300) / 2);
+      expect(o.dy + 150, 728 - 16);
+    });
+
+    test('big target = never outside the margins', () {
       final o = tourCardOffset(
         viewport: view,
         card: card,

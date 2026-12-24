@@ -30,6 +30,7 @@ class GuessTestEnv {
     this.realTicker = false,
     this.placeRetries,
     this.share,
+    this.photoBytes,
     OnboardingStorage? onboarding,
   }) : onboarding = onboarding ?? FakeOnboardingStorage();
 
@@ -38,6 +39,9 @@ class GuessTestEnv {
 
   /// Replaces the outside-world actions (A11.2 story source link).
   final ShareActions? share;
+
+  /// Photo shown instead of the 1x1 stand-in (review images).
+  final Uint8List? photoBytes;
 
   /// Retries of the result place lookup (null = the tests' default 0).
   final int? placeRetries;
@@ -68,7 +72,7 @@ class GuessTestEnv {
       ),
       guessMapBuilderProvider.overrideWithValue(probe.build),
       guessImageProviderProvider.overrideWithValue(
-        (_) => MemoryImage(fakePhotoBytes),
+        (_) => MemoryImage(photoBytes ?? fakePhotoBytes),
       ),
       if (share != null) shareActionsProvider.overrideWithValue(share!),
     ],

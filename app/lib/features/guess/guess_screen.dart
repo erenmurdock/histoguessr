@@ -21,6 +21,7 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/theme/card_density.dart';
+import '../../core/game/game_rules.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/answer_caption.dart';
@@ -28,17 +29,22 @@ import '../../core/widgets/app_header.dart';
 import '../../core/widgets/auth_header_action.dart';
 import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/corner_map_card.dart';
+import '../../core/widgets/flap_number.dart';
+import '../../core/widgets/photo_overlay_box.dart';
+import '../../core/widgets/photo_stage.dart';
+import '../../core/widgets/round_boxes.dart';
 import '../../core/widgets/expanded_map_panel.dart';
 import '../../core/widgets/image_kind_badge.dart';
 import '../../core/widgets/info_pill.dart';
 import '../../core/widgets/mobile_top_bar.dart';
+import '../../core/widgets/phone_top_bar.dart';
 import '../../core/widgets/round_progress_dots.dart';
 import '../../core/widgets/round_result_cards.dart';
 import '../../core/widgets/story_card.dart';
 import '../../core/widgets/tour_help_button.dart';
 import '../../core/widgets/where_card.dart';
 import '../../core/widgets/where_map_box.dart';
-import '../../core/widgets/year_slider_card.dart';
 import '../../core/widgets/zoomable_photo.dart';
 import '../../core/year/timeline_layout.dart';
 import '../../core/year/year_scale.dart';
@@ -53,6 +59,9 @@ import '../onboarding/onboarding_steps.dart';
 import '../onboarding/onboarding_tour.dart';
 import '../game_over/game_over_view.dart';
 import '../game_over/open_story_source.dart';
+import 'desktop/desktop_metrics.dart';
+import 'desktop/guess_dock.dart';
+import 'desktop/hints_panel.dart';
 import 'guess_controller.dart';
 import 'guess_layout.dart';
 import 'guess_providers.dart';
@@ -64,6 +73,7 @@ import 'mobile/mobile_guess_view.dart';
 import 'mobile/mobile_hints_sheet.dart';
 import 'mobile/mobile_result_view.dart';
 
+part 'desktop/guess_screen_desktop.dart';
 part 'mobile/guess_screen_mobile.dart';
 
 /// Guess screen (`/oyun/:gameId`): photo, year slider, map, hints, countdown.
@@ -86,6 +96,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// Place text of the current pin, reported by the map card (read by the
   /// enlarged map panel's Semantics value).
   String? _place;
+  int _placeLookup = 0;
+
+  /// Desktop hints panel (A12.2) folded; back open on every new round.
+  bool _hintsCollapsed = false;
+  String? _hintsCollapsedRound;
 
   /// Room made for open hints (A5.5), sticky for the round: 0 = none, 1 = the
   /// year and map cards use the small (tiny) sizes, 2 = (windows that are
@@ -93,8 +108,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// are left out. Raised only when the hints list does not fit and lowered
   /// when the round changes or no hint is open. The photo and the page do
   /// not depend on it.
-  int _squeeze = 0;
-  String? _squeezeRound;
 
   /// Sizes derived from the window height (set in build).
   GuessLayout _layout = const GuessLayout.relaxed();
@@ -291,6 +304,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     AppLocalizations l,
     GuessState s, {
     bool compact = false,
+    bool overPhoto = false,
   }) {
     if (s.round == null ||
         (s.phase != GuessPhase.playing && s.phase != GuessPhase.submitting)) {
@@ -301,6 +315,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       onPressed: _openTour,
       focusNode: _helpFocus,
       compactHeight: compact,
+      overPhoto: overPhoto,
       highlight: ref.watch(onboardingSeenProvider) == false && !_tourOpen,
     );
   }
@@ -387,6 +402,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       if (next.phase == GuessPhase.result || next.phase == GuessPhase.loading) {
         _mapController.savedCamera = null;
       }
+      if (prev?.pin != next.pin || newRound) _resolvePinPlace(next.pin);
       if (_tourOpen && next.phase != GuessPhase.playing) _closeTour();
       _maybeAutoOpenTour();
       // A new round opens on the game's region (or the world), not where the
@@ -410,6 +426,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
             s.phase == GuessPhase.submitting ||
             s.phase == GuessPhase.result)) {
       return _withTour(l, _mobileScaffold(context, l, lang, s, form));
+    }
+    // Desktop guessing (A12.2): the photo fills the window above the dock.
+    if (s.round != null &&
+        (s.phase == GuessPhase.playing || s.phase == GuessPhase.submitting)) {
+      return _withTour(l, _desktopGuessing(context, l, lang, s));
     }
 
     // Same side padding as AppHeader on a phone-width screen.
@@ -589,6 +610,36 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   }
 
   static int _seconds(Duration d) => (d.inMilliseconds + 999) ~/ 1000;
+
+  void _toggleHintsPanel() =>
+      setState(() => _hintsCollapsed = !_hintsCollapsed);
+
+  /// "0:48" for the time flaps (A12.2).
+  static String _minuteText(Duration d) {
+    final total = _seconds(d);
+    return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// Place name of the guessing pin for the corner map card (A12.2; the
+  /// small "Where?" card's lookup, A5.2b).
+  Future<void> _resolvePinPlace(GeoPoint? pin) async {
+    final token = ++_placeLookup;
+    if (pin == null) {
+      if (_place != null) setState(() => _place = null);
+      return;
+    }
+    final lang = Localizations.localeOf(context).languageCode;
+    final wl = AppLocalizations.of(context).whereLabels;
+    final candidates = await _mapController.placesNear(pin);
+    if (!mounted || token != _placeLookup) return;
+    final place = pickNearestPlace(pin, candidates, languageCode: lang);
+    final text = place == null
+        ? null
+        : place.near
+        ? wl.nearPlace(place.name)
+        : wl.nearestPlace(place.name);
+    if (text != _place) setState(() => _place = text);
+  }
 
   static String _clockText(Duration d) {
     final total = _seconds(d);
@@ -824,12 +875,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   /// The hints list does not fit its area: give it room by shrinking the year
   /// and map cards; on the lowest windows also drop the step buttons and the
   /// pin info row. Long texts / low windows still scroll inside the list.
-  void _makeRoomForHints() {
-    if (!mounted) return;
-    final target = _layout.density.isTiny ? 2 : 1;
-    if (_squeeze < target) setState(() => _squeeze = target);
-  }
-
   Widget _leftColumn(
     AppLocalizations l,
     String lang,
@@ -915,18 +960,6 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
               onOpenSource: storySourceOpener(ref, result.story),
             ),
           ],
-        ] else ...[
-          // The tip goes on tight windows (it stays in the photo's Semantics).
-          if (!_layout.density.isTight) ...[
-            const SizedBox(height: AppSpacing.s12),
-            Text(
-              l.guessPhotoTip,
-              style: AppTextStyles.labelSmall.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
         ],
       ],
     );
@@ -978,111 +1011,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     String lang,
     GuessState s,
   ) {
-    if (s.phase == GuessPhase.result) return _resultColumn(l, lang, s);
-
-    final clock = ref.read(clockProvider);
-    final submitting = s.phase == GuessPhase.submitting;
-
-    final d = _layout.density;
-    if (_squeezeRound != s.round?.roundId || s.hints.isEmpty) {
-      _squeezeRound = s.round?.roundId;
-      _squeeze = 0;
-    }
-    final squeezed = _squeeze >= 1 && !d.isTiny;
-    final cardDensity = squeezed ? CardDensity.tiny : d;
-    final ultra = _squeeze >= 2 && d.isTiny;
-    final gap = SizedBox(height: cardDensity.sectionGap);
-    final buttonSize = cardDensity.isTiny
-        ? AppButtonSize.medium
-        : AppButtonSize.large;
-    final column = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        KeyedSubtree(
-          key: _tourYearKey,
-          child: YearSliderCard(
-            year: s.year,
-            maxYear: clock().year,
-            onChanged: _controller.setYear,
-            labels: l.yearSliderLabels,
-            density: cardDensity,
-            showSteps: !ultra,
-          ),
-        ),
-        gap,
-        WhereCard(
-          selected: s.pin,
-          onChanged: _controller.setPin,
-          labels: l.whereLabels,
-          languageCode: lang,
-          mapBuilder: ref.watch(guessMapBuilderProvider),
-          density: cardDensity,
-          showInfo: !ultra,
-          regionId: s.meta?.regionId,
-          controller: _mapController,
-          mapKey: _mapKey,
-          mapExpanded: _mapOpen && s.phase == GuessPhase.playing,
-          expandFocusNode: _expandFocus,
-          onExpand: s.phase == GuessPhase.playing ? _openMap : null,
-          onPlaceChanged: (text) {
-            if (mounted && text != _place) setState(() => _place = text);
-          },
-        ),
-        gap,
-        Row(
-          children: [
-            if (s.showHintButton) ...[
-              AppButton(
-                label: l.guessHintButton,
-                suffixLabel: l.guessHintCost,
-                variant: AppButtonVariant.ghost,
-                size: buttonSize,
-                leadingIcon: LucideIcons.lightbulb,
-                leadingIconColor: AppColors.accentText,
-                onPressed: s.canRevealHint ? _controller.revealHint : null,
-              ),
-              const SizedBox(width: AppSpacing.s10),
-            ],
-            Expanded(
-              child: KeyedSubtree(
-                key: _tourSubmitKey,
-                child: AppButton(
-                  label: submitting ? l.guessSubmitting : l.guessSubmit,
-                  size: buttonSize,
-                  fullWidth: true,
-                  trailingIcon: LucideIcons.arrowRight,
-                  onPressed: s.canSubmit ? () => _controller.submit() : null,
-                ),
-              ),
-            ),
-          ],
-        ),
-        if (s.actionError != null) ...[
-          const SizedBox(height: AppSpacing.s12),
-          _InlineError(error: s.actionError!),
-        ],
-        // Revealed hints (A5.5): under the buttons, in the height that is
-        // left, scrolling inside itself.
-        if (s.hints.isNotEmpty) ...[
-          gap,
-          Expanded(
-            child: GuessHintsList(
-              hints: _hintLines(l, lang, s),
-              semanticTitle: l.guessHintsTitle,
-              onOverflow: _makeRoomForHints,
-            ),
-          ),
-        ] else
-          const Spacer(),
-      ],
-    );
-    return SizedBox(
-      height: _layout.guessingColumnHeight(
-        hasError: s.actionError != null,
-        hasHints: s.hints.isNotEmpty,
-      ),
-      child: column,
-    );
+    // Only the round result still uses the column layout (A12.2 stage b
+    // replaces it); guessing has its own desktop view.
+    return _resultColumn(l, lang, s);
   }
 
   // ---- round result (A5.4) ------------------------------------------------

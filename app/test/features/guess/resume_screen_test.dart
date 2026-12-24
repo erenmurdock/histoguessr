@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/resume_models.dart';
 import 'package:histoguessr/core/theme/app_sizes.dart';
@@ -76,7 +77,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
       final submitted = _result(story: _story());
       before.api.guessResults.add(submitted);
-      await tester.tap(buttonLabeled('Tahmini gönder'));
+      await tester.tap(buttonLabeled('Tahmin et'));
       await _finish(tester);
       String headline() => tester
           .widget<Text>(find.byKey(const ValueKey('answer-headline')))
@@ -117,11 +118,16 @@ void main() {
         ),
       );
       await env.pump(tester);
-      expect(buttonLabeled('Tahmini gönder'), findsOneWidget);
+      expect(buttonLabeled('Tahmin et'), findsOneWidget);
       expect(find.text('DOĞRU CEVAP'), findsNothing);
       expect(find.byType(StoryCard), findsNothing);
       expect(find.byType(ResultHintsCard), findsNothing);
-      expect(find.text('00:40'), findsOneWidget);
+      expect(
+        tester
+            .widget<FlapNumber>(find.byKey(const ValueKey('time-flaps')))
+            .text,
+        '0:40',
+      );
       expect(env.api.calls, isNot(contains('startRound')));
     });
   });

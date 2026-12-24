@@ -545,7 +545,7 @@ abstract class AppLocalizations {
   /// No description provided for @guessSubmit.
   ///
   /// In tr, this message translates to:
-  /// **'Tahmini gönder'**
+  /// **'Tahmin et'**
   String get guessSubmit;
 
   /// No description provided for @guessSubmitting.
@@ -4863,6 +4863,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kalıcı olarak sil'**
   String get adminFormDelete;
+
+  /// No description provided for @guessFitAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamını gör'**
+  String get guessFitAll;
+
+  /// No description provided for @guessFitFill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kapla'**
+  String get guessFitFill;
+
+  /// No description provided for @guessHintsPanelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçları'**
+  String get guessHintsPanelTitle;
+
+  /// No description provided for @guessHintsCollapse.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçlarını daralt'**
+  String get guessHintsCollapse;
+
+  /// No description provided for @guessHintsExpand.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpuçlarını aç'**
+  String get guessHintsExpand;
+
+  /// No description provided for @guessMapShrink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı küçült'**
+  String get guessMapShrink;
+
+  /// No description provided for @guessRoundBoxesSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur {current} / {total}'**
+  String guessRoundBoxesSemantic(int current, int total);
+
+  /// No description provided for @guessScoreShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puan'**
+  String get guessScoreShort;
+
+  /// No description provided for @guessTimeShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get guessTimeShort;
+
+  /// No description provided for @guessScoreSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam puan {score}'**
+  String guessScoreSemantic(String score);
+
+  /// No description provided for @guessHintAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'İpucu aç, {points} puan'**
+  String guessHintAction(int points);
+
+  /// No description provided for @guessYearFlapSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen yıl {year}'**
+  String guessYearFlapSemantic(String year);
 }
 
 class _AppLocalizationsDelegate

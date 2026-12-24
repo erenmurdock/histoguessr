@@ -9,8 +9,10 @@ import 'package:histoguessr/core/layout/form_factor.dart';
 import 'package:histoguessr/core/layout/safe_insets.dart';
 import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
 import 'package:histoguessr/core/widgets/interactive_surface.dart';
-import 'package:histoguessr/core/widgets/mobile_tab_switch.dart';
-import 'package:histoguessr/core/widgets/year_slider_card.dart';
+import 'package:histoguessr/core/widgets/app_button.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
+import 'package:histoguessr/core/widgets/phone_action_row.dart';
+import 'package:histoguessr/core/widgets/phone_tabs.dart';
 import 'package:histoguessr/core/widgets/zoomable_photo.dart';
 import 'package:histoguessr/features/guess/guess_controller.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
@@ -88,7 +90,7 @@ void main() {
         game: makeGame(total: 12600, played: 2),
       ),
     );
-    await tester.tap(find.text('Tahmini gönder'));
+    await tester.tap(find.text('Tahmin et'));
     await settle(tester);
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 50));
@@ -100,13 +102,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  bool primaryEnabled(WidgetTester tester) =>
-      tester
-          .widget<InteractiveSurface>(
-            find.byKey(const ValueKey('mobile-submit')),
-          )
-          .onTap !=
-      null;
+  bool primaryEnabled(WidgetTester tester) {
+    final w = tester.widget(find.byKey(const ValueKey('mobile-submit')));
+    return w is AppButton
+        ? w.onPressed != null
+        : (w as InteractiveSurface).onTap != null;
+  }
+
+  String flapText(WidgetTester tester, String key) =>
+      tester.widget<FlapNumber>(find.byKey(ValueKey(key))).text;
 
   group('form factor rule', () {
     test('width < 900 is mobile portrait; height < 500 is landscape', () {
@@ -148,17 +152,20 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(MobileGuessView), findsOneWidget);
         // The submit row stays inside the window.
-        final submit = tester.getRect(find.byType(MobileActionBar));
+        final submit = tester.getRect(find.byType(PhoneActionRow));
         expect(submit.bottom, lessThanOrEqualTo(e.value.height + 0.01));
         expect(submit.left, greaterThanOrEqualTo(0));
         expect(submit.right, lessThanOrEqualTo(e.value.width + 0.01));
-        // Phones held upright: the whole year card fits, nothing scrolls.
-        if (e.value.width < 500) {
-          final card = tester.getRect(find.byType(YearSliderCard));
-          expect(card.bottom, lessThanOrEqualTo(submit.top + 0.01));
-        }
+        // The whole year group (leaves, slider, steps) fits, nothing
+        // scrolls (also sideways, A12.2).
+        final steps = tester.getRect(buttonLabeled('+10'));
+        expect(steps.bottom, lessThanOrEqualTo(submit.top + 0.01));
+        final year = tester.getRect(
+          find.byKey(const ValueKey('phone-year-flaps')),
+        );
+        expect(year.top, greaterThanOrEqualTo(0));
         // The year card is reachable on the first tab.
-        expect(find.text('Tahmini gönder'), findsOneWidget);
+        expect(find.text('Tahmin et'), findsOneWidget);
         // Map tab too.
         await tester.tap(find.text('Nerede?'));
         await settle(tester);
@@ -181,7 +188,7 @@ void main() {
         await openPlaying(tester, e.value);
         expect(tester.takeException(), isNull);
         expect(find.byType(MobileGuessView), findsNothing);
-        expect(find.byKey(const ValueKey('guess-columns')), findsOneWidget);
+        expect(find.byKey(const ValueKey('guess-dock')), findsOneWidget);
       });
     }
   });
@@ -215,25 +222,32 @@ void main() {
   });
 
   group('guess screen', () {
-    testWidgets('top bar, photo and tabs follow design 9', (tester) async {
+    testWidgets('top row, photo and tabs follow PastPinTelefon (A12.2)', (
+      tester,
+    ) async {
       await openPlaying(tester, const Size(390, 844));
-      expect(find.text('Tur 2 / 5'), findsOneWidget);
-      expect(find.text('Puan'), findsOneWidget);
-      expect(find.text('6.969'), findsOneWidget);
+      expect(find.bySemanticsLabel('Tur 2 / 5'), findsOneWidget);
+      expect(flapText(tester, 'phone-score-flaps'), '6.969');
       expect(find.text('Ne zaman?'), findsOneWidget);
       expect(find.text('Nerede?'), findsOneWidget);
-      expect(find.text('MS 1900'), findsOneWidget);
-      // 250 px photo on a 390x844 phone.
+      expect(find.text('MS'), findsOneWidget);
+      expect(flapText(tester, 'phone-year-flaps'), '1900');
+      // ~34 % photo on a 390x844 phone (design: 292).
       final photo = tester.getSize(find.byType(ZoomablePhoto));
-      expect(photo.height, closeTo(250, 1));
+      expect(photo.height, closeTo(844 * 0.34, 1));
       expect(photo.width, 390);
-      // Tab minimum height 52, submit 54.
-      final tabs = tester.getRect(find.byType(MobileTabSwitch));
-      expect(tabs.height, greaterThanOrEqualTo(52));
+      // Tabs: 44 px buttons in a 5 px tray; main button 62.
+      final tabs = tester.getRect(find.byType(PhoneTabs));
+      expect(tabs.height, 54);
       final submit = tester.getSize(
         find.byKey(const ValueKey('mobile-submit')),
       );
-      expect(submit.height, 54);
+      expect(submit.height, 62);
+      // 48 px year step buttons.
+      expect(tester.getSize(buttonLabeled('−10')).height, 48);
+      // "?" over the photo, full-screen button bottom right.
+      expect(find.byKey(const ValueKey('photo-fullscreen')), findsOneWidget);
+      expect(find.bySemanticsLabel('Nasıl oynanır?'), findsOneWidget);
     });
 
     testWidgets('tab switch keeps the single map instance', (tester) async {
@@ -255,16 +269,14 @@ void main() {
     testWidgets('submit needs a pin; pin shows in the tab', (tester) async {
       await openPlaying(tester, const Size(390, 844));
       expect(primaryEnabled(tester), isFalse);
-      expect(find.text('İğne bırak'), findsOneWidget);
       await tester.tap(find.text('Nerede?'));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('fake-map')));
       await settle(tester);
       expect(primaryEnabled(tester), isTrue);
-      expect(find.text('41.05° K, 29.01° D'), findsWidgets);
       expect(
-        find.textContaining('İki parmakla yakınlaştır, dokunarak iğne bırak'),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(const ValueKey('phone-place'))).data,
+        '41.05° K, 29.01° D',
       );
     });
 
@@ -283,10 +295,10 @@ void main() {
       await openPlaying(tester, const Size(390, 844));
       await tester.tap(find.bySemanticsLabel('10 yıl geri'));
       await settle(tester);
-      expect(find.text('MS 1890'), findsOneWidget);
+      expect(flapText(tester, 'phone-year-flaps'), '1890');
       await tester.tap(find.bySemanticsLabel('1 yıl ileri'));
       await settle(tester);
-      expect(find.text('MS 1891'), findsOneWidget);
+      expect(flapText(tester, 'phone-year-flaps'), '1891');
     });
 
     testWidgets('daily game: no hints button', (tester) async {
@@ -302,15 +314,17 @@ void main() {
       addTearDown(tester.view.resetViewPadding);
       addTearDown(tester.view.resetPadding);
       await openPlaying(tester, const Size(390, 844));
-      final bar = tester.getRect(find.byType(MobileActionBar));
+      final bar = tester.getRect(find.byType(PhoneActionRow));
       expect(bar.bottom, 844);
       final primary = tester.getRect(
         find.byKey(const ValueKey('mobile-submit')),
       );
-      // 24 px design padding + 34 px device inset below the button.
-      expect(844 - primary.bottom, closeTo(24 + 34, 0.5));
-      // The top bar starts below the notch inset.
-      final top = tester.getRect(find.text('Tur 2 / 5'));
+      // 28 px design padding + 34 px device inset below the button.
+      expect(844 - primary.bottom, closeTo(28 + 34, 0.5));
+      // The top row starts below the notch inset.
+      final top = tester.getRect(
+        find.byKey(const ValueKey('phone-round-boxes')),
+      );
       expect(top.top, greaterThanOrEqualTo(47));
     });
   });
@@ -461,7 +475,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('fake-map')));
       await settle(tester);
-      await tester.tap(find.text('Tahmini gönder'));
+      await tester.tap(find.text('Tahmin et'));
       await openSheet(tester);
       expect(find.text('Süre doldu'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -501,10 +515,10 @@ void main() {
       );
       navKey.currentState!.pushNamed('/game');
       await openSheet(tester);
-      expect(find.text('Tur 2 / 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Tur 2 / 5'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('10 yıl geri'));
       await settle(tester);
-      expect(find.text('MS 1890'), findsOneWidget);
+      expect(flapText(tester, 'phone-year-flaps'), '1890');
 
       navKey.currentState!.pop(); // browser back
       await openSheet(tester);
@@ -512,8 +526,8 @@ void main() {
       navKey.currentState!.pushNamed('/game'); // browser forward
       await openSheet(tester);
 
-      expect(find.text('Tur 2 / 5'), findsOneWidget);
-      expect(find.text('MS 1890'), findsOneWidget);
+      expect(find.bySemanticsLabel('Tur 2 / 5'), findsOneWidget);
+      expect(flapText(tester, 'phone-year-flaps'), '1890');
       expect(find.bySemanticsLabel(RegExp('^İpuçları')), findsOneWidget);
       expect(env.api.calls.where((c) => c == 'startRound').length, 1);
     });

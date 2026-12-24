@@ -130,7 +130,7 @@
       }
     }
   },
-  "guessSubmit": "Tahmini gönder",
+  "guessSubmit": "Tahmin et",
   "guessSubmitting": "Gönderiliyor…",
   "guessResultTimedOut": "Süre doldu",
   "guessResultTimedOutBody": "Bu tur için tahmin kaydedilmedi; 0 puan.",
@@ -1499,17 +1499,29 @@
   "tourStepOf": "Adım {current}/{total}",
   "@tourStepOf": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "tourStepSemantic": "Adım {current}/{total}: {title}. {body}",
   "@tourStepSemantic": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"},
-      "title": {"type": "String"},
-      "body": {"type": "String"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
     }
   },
   "tourNext": "İleri",
@@ -1582,5 +1594,48 @@
   },
   "adminDeleteNone": "Hiçbir taslak silinemedi.",
   "adminDeleteBusy": "Siliniyor…",
-  "adminFormDelete": "Kalıcı olarak sil"
+  "adminFormDelete": "Kalıcı olarak sil",
+  "guessFitAll": "Tamamını gör",
+  "guessFitFill": "Ekranı kapla",
+  "guessHintsPanelTitle": "İpuçları",
+  "guessHintsCollapse": "İpuçlarını daralt",
+  "guessHintsExpand": "İpuçlarını aç",
+  "guessMapShrink": "Haritayı küçült",
+  "guessRoundBoxesSemantic": "Tur {current} / {total}",
+  "@guessRoundBoxesSemantic": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guessScoreShort": "Puan",
+  "guessTimeShort": "Süre",
+  "guessScoreSemantic": "Toplam puan {score}",
+  "@guessScoreSemantic": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "guessHintAction": "İpucu aç, {points} puan",
+  "@guessHintAction": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "guessYearFlapSemantic": "Seçilen yıl {year}",
+  "@guessYearFlapSemantic": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
 }

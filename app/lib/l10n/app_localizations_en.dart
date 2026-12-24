@@ -257,7 +257,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get guessSubmit => 'Submit guess';
+  String get guessSubmit => 'Guess';
 
   @override
   String get guessSubmitting => 'Submitting…';
@@ -2895,4 +2895,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFormDelete => 'Delete permanently';
+
+  @override
+  String get guessFitAll => 'Show all';
+
+  @override
+  String get guessFitFill => 'Fill screen';
+
+  @override
+  String get guessHintsPanelTitle => 'Hints';
+
+  @override
+  String get guessHintsCollapse => 'Collapse hints';
+
+  @override
+  String get guessHintsExpand => 'Expand hints';
+
+  @override
+  String get guessMapShrink => 'Shrink map';
+
+  @override
+  String guessRoundBoxesSemantic(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String get guessScoreShort => 'Score';
+
+  @override
+  String get guessTimeShort => 'Time';
+
+  @override
+  String guessScoreSemantic(String score) {
+    return 'Total score $score';
+  }
+
+  @override
+  String guessHintAction(int points) {
+    return 'Reveal a hint, $points points';
+  }
+
+  @override
+  String guessYearFlapSemantic(String year) {
+    return 'Chosen year $year';
+  }
 }

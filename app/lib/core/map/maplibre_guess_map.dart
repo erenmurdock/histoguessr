@@ -146,6 +146,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
   @override
   void dispose() {
+    _map?.onMapMouseMove.remove(_onMouseMove);
     final camera = _map?.cameraPosition;
     if (_styleReady && camera != null) {
       widget.controller.savedCamera = GuessCameraSnapshot(
@@ -699,30 +700,27 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     widget.config.onTap(GeoPoint(latLng.latitude, latLng.longitude));
   }
 
-  /// Full attribution; a narrow map (small card) shows the short form, which
-  /// still names the required sources.
-  String _attribution({required bool compact}) {
-    if (_source == MapSource.openfreemap) {
-      return compact
-          ? '© OSM · OpenFreeMap'
-          : 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
-    }
-    return compact
-        ? '© OSM · Protomaps'
-        : '© OpenStreetMap contributors · Protomaps';
+  /// Full attribution at every size (A12.2: no short form); it wraps to a
+  /// second line on a narrow map instead of being cut.
+  String _attribution() => _source == MapSource.openfreemap
+      ? 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'
+      : '© OpenStreetMap contributors · Protomaps';
+
+  void _onMouseMove(math.Point<double> point, LatLng latLng) =>
+      widget.controller.reportActivity(GuessMapActivity.pointerMove);
+
+  void _onCameraMove(CameraPosition position) =>
+      widget.controller.reportActivity(GuessMapActivity.cameraMove);
+
+  void _onMapCreated(MapLibreMapController c) {
+    _map = c;
+    c.onMapMouseMove.add(_onMouseMove);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) => _buildMap(
-        context,
-        compactAttribution: box.maxWidth < AppSizes.mapCompactAttributionWidth,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _buildMap(context);
 
-  Widget _buildMap(BuildContext context, {required bool compactAttribution}) {
+  Widget _buildMap(BuildContext context) {
     return FutureBuilder<String>(
       future: _style,
       builder: (context, snap) {
@@ -749,7 +747,8 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
               // label below is the only one (maplibre_gl: attributionEnabled).
               attributionEnabled: false,
               trackCameraPosition: true,
-              onMapCreated: (c) => _map = c,
+              onMapCreated: _onMapCreated,
+              onCameraMove: _onCameraMove,
               onMapIdle: _onMapIdle,
               onStyleLoadedCallback: _onStyleLoaded,
               onMapClick: _onMapClick,
@@ -775,12 +774,11 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
                         horizontal: AppSpacing.s4,
                       ),
                       child: Text(
-                        _attribution(compact: compactAttribution),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.tiny.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                        _attribution(),
+                        key: const ValueKey('map-attribution'),
+                        maxLines: 2,
+                        softWrap: true,
+                        style: AppTextStyles.mapAttribution,
                       ),
                     ),
                   ),
