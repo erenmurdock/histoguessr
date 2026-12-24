@@ -21,20 +21,24 @@ Future<void> _loadFamily(String family, List<String> assets) async {
   await loader.load();
 }
 
-/// Loads Fraunces, Inter and the Lucide icon font so goldens render real
+/// Loads Barlow, Barlow Condensed, the Cyrillic + Greek fallback and the
+/// Lucide icon font so goldens render real
 /// glyphs instead of the test font's blocks. Safe to call many times.
 Future<void> loadGoldenFonts() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   if (_fontsLoaded) return;
 
-  await _loadFamily('Fraunces', [
-    'assets/fonts/fraunces/Fraunces_72pt-Bold.ttf',
+  await _loadFamily('Barlow Condensed', [
+    'assets/fonts/barlow/BarlowCondensed-SemiBold.ttf',
+    'assets/fonts/barlow/BarlowCondensed-Bold.ttf',
   ]);
-  await _loadFamily('Inter', [
-    'assets/fonts/inter/Inter_18pt-Regular.ttf',
-    'assets/fonts/inter/Inter_18pt-Medium.ttf',
-    'assets/fonts/inter/Inter_18pt-SemiBold.ttf',
-    'assets/fonts/inter/Inter_18pt-Bold.ttf',
+  await _loadFamily('Barlow', [
+    'assets/fonts/barlow/Barlow-Medium.ttf',
+    'assets/fonts/barlow/Barlow-SemiBold.ttf',
+    'assets/fonts/barlow/Barlow-Bold.ttf',
+  ]);
+  await _loadFamily('InterFallback', [
+    'assets/fonts/inter/Inter-500-cyrillic-greek.ttf',
   ]);
 
   // Family name and package come from the icon data itself, not guessed.
@@ -56,7 +60,7 @@ void useTraditionalFocusHighlight() {
   addTearDown(() => FocusManager.instance.highlightStrategy = previous);
 }
 
-/// Pumps [child] inside AppTheme.dark on the background color, at a fixed
+/// Pumps [child] inside AppTheme.light on the background color, at a fixed
 /// [size] with devicePixelRatio 1, and waits for animations to finish.
 Future<void> pumpGolden(
   WidgetTester tester,
@@ -74,7 +78,7 @@ Future<void> pumpGolden(
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: ColoredBox(
         color: AppColors.background,
         child: Align(

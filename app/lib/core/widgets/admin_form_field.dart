@@ -143,7 +143,7 @@ class AdminTextInput extends StatelessWidget {
 
   OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -165,10 +165,10 @@ class AdminTextInput extends StatelessWidget {
           textCapitalization: textCapitalization,
           maxLength: maxLength,
           scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-          cursorColor: AppColors.accent,
+          cursorColor: AppColors.accentText,
           style: AppTextStyles.body.copyWith(
             color: enabled ? AppColors.textPrimary : AppColors.textMuted,
-            fontSize: bold ? 15 : 14,
+            fontSize: bold ? 16 : 15,
             fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
           ),
           decoration: InputDecoration(
@@ -176,7 +176,7 @@ class AdminTextInput extends StatelessWidget {
             filled: true,
             // A closed (locked or busy) input looks the same everywhere:
             // muted text, surface fill, soft border.
-            fillColor: enabled ? AppColors.background : AppColors.surface,
+            fillColor: enabled ? AppColors.surface : AppColors.surfaceRaised,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.s12,
             ),
@@ -185,7 +185,7 @@ class AdminTextInput extends StatelessWidget {
             ),
             disabledBorder: _border(AppColors.border),
             focusedBorder: _border(
-              hasError ? AppColors.danger : AppColors.accent,
+              hasError ? AppColors.danger : AppColors.accentText,
               width: AppSizes.focusRingWidth,
             ),
           ),
@@ -236,13 +236,13 @@ class AdminSelect<T> extends StatelessWidget {
         height: AppSizes.adminFieldHeight,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s10),
         decoration: BoxDecoration(
-          color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          color: enabled ? AppColors.surface : AppColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(AppRadius.input),
         ),
         // Drawn on top so the border takes no room: the button inside gets the
         // full 44 px.
         foregroundDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          borderRadius: BorderRadius.circular(AppRadius.input),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: hasError
@@ -260,8 +260,12 @@ class AdminSelect<T> extends StatelessWidget {
               value: hasValue ? value : null,
               itemHeight: null,
               dropdownColor: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.r10),
+              borderRadius: BorderRadius.circular(AppRadius.input),
+              // Lucide only (CLAUDE.md): not Material's arrow_drop_down.
+              icon: const Icon(LucideIcons.chevronDown),
+              iconSize: AppSizes.icon18,
               iconEnabledColor: AppColors.textSecondary,
+              iconDisabledColor: AppColors.textMuted,
               focusColor: AppColors.surfaceRaised,
               style: AppTextStyles.body.copyWith(
                 color: AppColors.textPrimary,
@@ -320,7 +324,7 @@ class AdminTextArea extends StatelessWidget {
 
   OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -340,17 +344,17 @@ class AdminTextArea extends StatelessWidget {
         keyboardType: TextInputType.multiline,
         textInputAction: TextInputAction.newline,
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
-        cursorColor: AppColors.accent,
+        cursorColor: AppColors.accentText,
         style: AppTextStyles.body.copyWith(
           color: enabled ? AppColors.textPrimary : AppColors.textMuted,
-          fontSize: 14,
+          fontSize: 15,
           fontWeight: FontWeight.w500,
           height: 1.5,
         ),
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: enabled ? AppColors.background : AppColors.surface,
+          fillColor: enabled ? AppColors.surface : AppColors.surfaceRaised,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.s12,
             vertical: AppSpacing.s10,
@@ -360,7 +364,7 @@ class AdminTextArea extends StatelessWidget {
           ),
           disabledBorder: _border(AppColors.border),
           focusedBorder: _border(
-            hasError ? AppColors.danger : AppColors.accent,
+            hasError ? AppColors.danger : AppColors.accentText,
             width: AppSizes.focusRingWidth,
           ),
         ),
@@ -390,7 +394,7 @@ class AdminCheckbox extends StatelessWidget {
     return InteractiveSurface(
       semanticLabel: label,
       toggled: value,
-      radius: AppRadius.r8,
+      radius: AppRadius.small,
       onTap: onChanged == null ? null : () => onChanged!(!value),
       builder: (context, hovered) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
@@ -401,11 +405,11 @@ class AdminCheckbox extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: value ? AppColors.accent : AppColors.background,
-                borderRadius: BorderRadius.circular(AppRadius.r6),
+                color: value ? AppColors.accent : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.small),
                 border: Border.all(
                   color: value || hovered
-                      ? AppColors.accent
+                      ? AppColors.accentText
                       : AppColors.borderStrong,
                 ),
               ),
@@ -423,7 +427,7 @@ class AdminCheckbox extends StatelessWidget {
                 label,
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.textPrimary,
-                  fontSize: 14,
+                  fontSize: 15,
                 ),
               ),
             ),

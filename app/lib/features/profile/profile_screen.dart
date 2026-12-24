@@ -266,14 +266,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             header: true,
             child: Text(
               l.profileSettings,
-              style: AppTextStyles.title2.copyWith(fontSize: 20),
+              style: AppTextStyles.title2.copyWith(fontSize: 24),
             ),
           ),
           const SizedBox(height: AppSpacing.s16),
           Text(
             l.identitySectionTitle,
             style: AppTextStyles.label.copyWith(
-              fontSize: 13,
+              fontSize: 14,
               color: AppColors.textPrimary,
             ),
           ),
@@ -296,7 +296,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Text(
             l.profileLanguage,
             style: AppTextStyles.label.copyWith(
-              fontSize: 13,
+              fontSize: 14,
               color: AppColors.textPrimary,
             ),
           ),
@@ -475,7 +475,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             header: true,
             child: Text(
               l.profileEraTitle,
-              style: AppTextStyles.title2.copyWith(fontSize: 20),
+              style: AppTextStyles.title2.copyWith(fontSize: 24),
             ),
           ),
           const SizedBox(height: AppSpacing.s4),
@@ -529,7 +529,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             header: true,
             child: Text(
               l.profileRecentTitle,
-              style: AppTextStyles.title2.copyWith(fontSize: 20),
+              style: AppTextStyles.title2.copyWith(fontSize: 24),
             ),
           ),
           const SizedBox(height: AppSpacing.s8),

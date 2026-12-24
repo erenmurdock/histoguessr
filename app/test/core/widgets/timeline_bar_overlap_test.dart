@@ -23,7 +23,7 @@ Future<void> _pump(
   );
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: Scaffold(
         body: Center(
           child: SizedBox(

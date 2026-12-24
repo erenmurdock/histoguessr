@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
@@ -47,7 +46,7 @@ class MobileTabSwitch extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s4),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.r12),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.border,
@@ -72,7 +71,7 @@ class MobileTabSwitch extends StatelessWidget {
       semanticLabel: '${tab.label} ${tab.value}',
       selected: isSelected,
       semanticsRole: SemanticsRole.tab,
-      radius: AppRadius.r8,
+      radius: AppRadius.small,
       onTap: () => onChanged(index),
       builder: (context, hovered) => Container(
         width: double.infinity,
@@ -85,9 +84,12 @@ class MobileTabSwitch extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.surfaceRaised : null,
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           border: isSelected
-              ? Border.all(width: AppSizes.borderWidth, color: AppColors.accent)
+              ? Border.all(
+                  width: AppSizes.borderWidth,
+                  color: AppColors.accentText,
+                )
               : null,
         ),
         child: Column(
@@ -99,11 +101,11 @@ class MobileTabSwitch extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.tiny.copyWith(
                 fontWeight: FontWeight.w500,
-                color:
-                    (isSelected
-                            ? AppColors.textPrimary
-                            : AppColors.textSecondary)
-                        .withValues(alpha: AppOpacity.subLabel),
+                // Opaque tokens (A12.1): a translucent textSecondary fell
+                // to 4.47 on white.
+                color: isSelected
+                    ? AppColors.textSecondary
+                    : AppColors.textMuted,
               ),
             ),
             Text(

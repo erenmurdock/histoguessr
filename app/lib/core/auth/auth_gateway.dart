@@ -271,7 +271,9 @@ class SupabaseAuthGateway implements AuthGateway {
   Future<MfaEnrollment> enrollTotp() async {
     final r = await _auth.mfa.enroll(
       factorType: sb.FactorType.totp,
-      issuer: 'HistoGuessr',
+      // A12.1: new enrolments show the product name; the factor name stays
+      // as it was (existing factors keep it).
+      issuer: 'PastPin',
       friendlyName: 'HistoGuessr admin',
     );
     final totp = r.totp;

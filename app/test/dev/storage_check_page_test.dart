@@ -6,7 +6,7 @@ import 'package:histoguessr/dev/storage/storage_check_page.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget page) async {
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: page));
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: page));
   }
 
   testWidgets('shows the config error when the base address is missing', (

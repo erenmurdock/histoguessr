@@ -5,13 +5,13 @@ import 'package:histoguessr/features/game_over/share_text.dart';
 
 void main() {
   group('squareEmoji thresholds', () {
-    test('>= 4000 orange, >= 2500 yellow, >= 1000 brown, else black', () {
-      expect(squareEmoji(5000), '🟧');
-      expect(squareEmoji(4000), '🟧');
-      expect(squareEmoji(3999), '🟨');
-      expect(squareEmoji(2500), '🟨');
-      expect(squareEmoji(2499), '🟫');
-      expect(squareEmoji(1000), '🟫');
+    test('>= 4000 yellow, >= 2500 blue, >= 1000 purple, else black', () {
+      expect(squareEmoji(5000), '🟨');
+      expect(squareEmoji(4000), '🟨');
+      expect(squareEmoji(3999), '🟦');
+      expect(squareEmoji(2500), '🟦');
+      expect(squareEmoji(2499), '🟪');
+      expect(squareEmoji(1000), '🟪');
       expect(squareEmoji(999), '⬛');
       expect(squareEmoji(0), '⬛');
     });
@@ -31,23 +31,23 @@ void main() {
 
     test('free play', () {
       expect(
-        build(heading: 'HistoGuessr · Serbest oyun'),
-        'HistoGuessr · Serbest oyun\n'
+        build(heading: 'PastPin · Serbest oyun'),
+        'PastPin · Serbest oyun\n'
         '33.841 / 50.000\n'
-        'Yıl 🟧🟧🟫⬛🟧\n'
-        'Konum 🟧🟧🟧🟫🟨\n'
+        'Yıl 🟨🟨🟪⬛🟨\n'
+        'Konum 🟨🟨🟨🟪🟦\n'
         'histoguessr.com',
       );
     });
 
     test('daily: the date is in the heading', () {
-      final text = build(heading: 'HistoGuessr · Günlük · 17 Kasım');
-      expect(text.split('\n').first, 'HistoGuessr · Günlük · 17 Kasım');
+      final text = build(heading: 'PastPin · Günlük · 17 Kasım');
+      expect(text.split('\n').first, 'PastPin · Günlük · 17 Kasım');
       expect(text.split('\n'), hasLength(5));
     });
 
     test('has no answer: no raw scores', () {
-      final text = build(heading: 'HistoGuessr · Serbest oyun');
+      final text = build(heading: 'PastPin · Serbest oyun');
       expect(text, isNot(contains('4200')));
       expect(text, isNot(contains('1500')));
     });
@@ -95,9 +95,9 @@ void main() {
     });
 
     test('blank or unusable: the plain brand name', () {
-      expect(AppConfig.siteNameFrom(''), 'histoguessr');
-      expect(AppConfig.siteNameFrom('   '), 'histoguessr');
-      expect(AppConfig.siteNameFrom('https://'), 'histoguessr');
+      expect(AppConfig.siteNameFrom(''), 'pastpin');
+      expect(AppConfig.siteNameFrom('   '), 'pastpin');
+      expect(AppConfig.siteNameFrom('https://'), 'pastpin');
     });
   });
 }

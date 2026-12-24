@@ -25,7 +25,7 @@ void main() {
   testWidgets('overlay colors', (tester) async {
     await pumpApp(tester, _btn(onPressed: () {}));
     final d = boxDecoration(tester, root);
-    expect(d.color, AppColors.background.withValues(alpha: 0.85));
+    expect(d.color, AppColors.surface);
     expect(borderColorOf(d), AppColors.borderStrong);
     expect(tester.widget<Icon>(find.byType(Icon)).color, AppColors.textPrimary);
   });
@@ -43,10 +43,10 @@ void main() {
     expect(borderColorOf(d), AppColors.borderStrong);
   });
 
-  testWidgets('44 size: 44x44, radius 10', (tester) async {
+  testWidgets('44 size: 44x44, radius 8', (tester) async {
     await pumpApp(tester, _btn(onPressed: () {}));
     expect(tester.getSize(root), const Size(44, 44));
-    expect(boxDecoration(tester, root).borderRadius, BorderRadius.circular(10));
+    expect(boxDecoration(tester, root).borderRadius, BorderRadius.circular(8));
     expect(tester.widget<Icon>(find.byType(Icon)).size, 18);
   });
 

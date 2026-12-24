@@ -33,7 +33,7 @@ class WhereMapBox extends StatefulWidget {
     required this.onDropAtCenter,
     this.expandButton,
     this.focusRingInside = false,
-    this.borderRadius = AppRadius.r10,
+    this.borderRadius = AppRadius.card,
     this.zoomButtonSize = AppIconButtonSize.small36,
   });
 
@@ -213,7 +213,7 @@ class _WhereMapBoxState extends State<WhereMapBox> {
                             : focusRingRadius(radius),
                       ),
                       border: Border.all(
-                        color: AppColors.accentLight,
+                        color: AppColors.accentText,
                         width: AppSizes.focusRingWidth,
                       ),
                     ),

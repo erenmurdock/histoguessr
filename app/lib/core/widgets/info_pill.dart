@@ -44,7 +44,7 @@ class InfoPill extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: highlighted ? AppColors.surfaceRaised : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: BorderRadius.circular(AppRadius.small),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: highlighted ? AppColors.borderStrong : AppColors.border,
@@ -54,7 +54,7 @@ class InfoPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: AppSizes.icon16, color: AppColors.accent),
+              Icon(icon, size: AppSizes.icon16, color: AppColors.accentText),
               const SizedBox(width: AppSpacing.s8),
             ],
             if (label.isNotEmpty) ...[
@@ -62,7 +62,7 @@ class InfoPill extends StatelessWidget {
                 label,
                 maxLines: 1,
                 style: AppTextStyles.labelSmall.copyWith(
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textMuted,
                 ),
               ),
@@ -74,7 +74,7 @@ class InfoPill extends StatelessWidget {
               style: AppTextStyles.body.copyWith(
                 fontWeight: FontWeight.w700,
                 color: highlighted
-                    ? AppColors.accentLight
+                    ? AppColors.accentText
                     : AppColors.textPrimary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

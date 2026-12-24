@@ -58,7 +58,7 @@ void main() {
       gameApiProvider.overrideWithValue(api ?? _Api()),
       authGatewayProvider.overrideWithValue(_Auth()),
     ],
-    child: MaterialApp(theme: AppTheme.dark, home: child),
+    child: MaterialApp(theme: AppTheme.light, home: child),
   );
 
   testWidgets('shows the session and a count response', (tester) async {
@@ -84,7 +84,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: ApiBootstrap(init: () async => throw StateError('kötü ayar')),
       ),
     );

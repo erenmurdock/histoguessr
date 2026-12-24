@@ -380,6 +380,9 @@ void main() {
       final env = profileEnv();
       await env.open(tester, size: const Size(1440, 1000));
       expect(containerOf(tester).read(localeProvider).languageCode, 'tr');
+      // A12.1: the taller text pushes the setting below the fold.
+      await tester.ensureVisible(find.text('English'));
+      await tester.pump();
       await tester.tap(find.text('English'));
       await env.settle(tester);
       expect(containerOf(tester).read(localeProvider).languageCode, 'en');
@@ -418,7 +421,7 @@ void main() {
       await env.settle(tester);
       expect(env.share.files, hasLength(1));
       final f = env.share.files.single;
-      expect(f.name, 'histoguessr-verilerim-2026-11-17.json');
+      expect(f.name, 'pastpin-verilerim-2026-11-17.json');
       expect(f.mime, 'application/json');
       expect(jsonDecode(utf8.decode(f.bytes)), env.api.exportData);
       expect(find.text('Verilerin indirildi.'), findsOneWidget);

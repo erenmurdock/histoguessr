@@ -1,59 +1,65 @@
-/* HistoGuessr home page (A9.2). Static, no framework, no third-party request.
+/* PastPin home page (A9.2; A12.1 theme). Static, no framework, no third-party request.
    Colours and sizes follow the app's theme tokens (lib/core/theme). */
 
 @font-face {
-  font-family: "Fraunces";
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url("fonts/fraunces-700.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Inter";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("fonts/inter-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Inter";
+  font-family: "Barlow";
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url("fonts/inter-500.woff2") format("woff2");
+  src: url("fonts/barlow-500.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Inter";
+  font-family: "Barlow";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("fonts/inter-600.woff2") format("woff2");
+  src: url("fonts/barlow-600.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Inter";
+  font-family: "Barlow";
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: url("fonts/inter-700.woff2") format("woff2");
+  src: url("fonts/barlow-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/barlow-condensed-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/barlow-condensed-700.woff2") format("woff2");
 }
 
 :root {
-  --bg: #15120e;
-  --surface: #1f1a14;
-  --raised: #2a2116;
-  --border: #3a3127;
-  --border-strong: #5a4527;
-  --accent: #e3a945;
-  --accent-light: #f0c072;
-  --on-accent: #1a140c;
-  --text: #efe7d6;
-  --text-2: #cfc4ae;
-  --muted: #b5a88f;
-  --era-1: #3a2e20;
-  --era-2: #45372a;
-  --era-3: #574430;
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #e6ebf4;
+  --surface: #ffffff;
+  --raised: #f3f6fb;
+  --border: #d3dae8;
+  --border-strong: #717fa1;
+  --accent: #f6c445;
+  --accent-light: #f9d470;
+  --on-accent: #111d3f;
+  --accent-text: #172a5c;
+  --text: #111d3f;
+  --text-2: #475480;
+  --muted: #586385;
+  --dock: #172a5c;
+  --film: #0c1530;
+  --on-dock: #ffffff;
+  --on-dock-muted: #b9c6e4;
+  --film-border: rgba(255, 255, 255, 0.28);
+  --era-1: #f3f6fb;
+  --era-2: #dfe6f3;
+  --era-3: #a9c3e6;
+  --serif: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sans: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --gutter: 20px;
 }
 
@@ -73,7 +79,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.55;
   overflow-wrap: break-word;
 }
@@ -84,16 +90,16 @@ svg {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 a:hover {
-  color: var(--accent-light);
+  color: var(--text);
   text-decoration: underline;
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent-light);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -123,7 +129,7 @@ h3 {
   color: var(--on-accent);
   font-weight: 700;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .skip:focus {
   top: 8px;
@@ -165,9 +171,6 @@ h3 {
   display: inline-flex;
   align-items: center;
 }
-.logo span {
-  color: var(--accent);
-}
 .logo:hover {
   color: var(--text);
   text-decoration: none;
@@ -185,10 +188,10 @@ h3 {
   color: var(--text);
   font-weight: 500;
   font-size: 15px;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .nav a:hover {
-  color: var(--accent-light);
+  color: var(--accent-text);
   text-decoration: none;
 }
 .nav .nav-extra {
@@ -210,7 +213,7 @@ h3 {
   justify-content: center;
   gap: 10px;
   padding: 0 26px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-weight: 700;
   font-size: 17px;
   border: 1px solid transparent;
@@ -233,7 +236,8 @@ h3 {
   font-weight: 600;
 }
 .btn-secondary:hover {
-  color: var(--accent-light);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 /* ---- hero -------------------------------------------------------------- */
@@ -256,11 +260,11 @@ h3 {
 .pill {
   display: inline-block;
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: 5px;
   border: 1px solid var(--border-strong);
-  background: var(--raised);
-  color: var(--accent-light);
-  font-size: 13px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 14px;
   font-weight: 600;
 }
 .hero h1 {
@@ -291,41 +295,42 @@ h3 {
   position: relative;
   margin: 0; /* <figure> default; no inline style (A10.7 CSP: style-src 'self') */
   aspect-ratio: 3 / 2;
-  border-radius: 18px;
+  border-radius: 8px;
   border: 1px solid var(--border);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
   overflow: hidden;
-  /* Sepia stand-in until a real, cleared photo is chosen (A9.2 report). */
+  /* Navy stand-in until a real, cleared photo is chosen (A9.2 report). */
   background:
-    radial-gradient(120% 90% at 30% 20%, #6b5337 0%, #3a2c1c 55%, #1f1710 100%);
+    radial-gradient(120% 90% at 30% 20%, #2a407c 0%, #172a5c 55%, #0c1530 100%);
 }
 .hero-photo .tag,
 .hero-photo .box {
   position: absolute;
-  background: rgba(21, 18, 14, 0.85);
-  border: 1px solid var(--border-strong);
+  background: rgba(12, 21, 48, 0.85);
+  border: 1px solid var(--film-border);
+  color: var(--on-dock);
 }
 .hero-photo .tag {
   left: 16px;
   top: 16px;
   padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
+  border-radius: 5px;
+  font-size: 13px;
   font-weight: 600;
 }
 .hero-photo .guess {
   left: 16px;
   bottom: 16px;
   padding: 12px 16px;
-  border-radius: 12px;
-  background: rgba(21, 18, 14, 0.9);
-  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(12, 21, 48, 0.9);
+  border: 1px solid var(--film-border);
+  color: var(--on-dock);
   position: absolute;
 }
 .hero-photo .guess small {
   display: block;
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--on-dock-muted);
 }
 .hero-photo .guess strong {
   font-family: var(--serif);
@@ -336,9 +341,10 @@ h3 {
   right: 16px;
   bottom: 16px;
   padding: 12px 16px;
-  border-radius: 12px;
-  background: rgba(21, 18, 14, 0.9);
-  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: rgba(12, 21, 48, 0.9);
+  border: 1px solid var(--film-border);
+  color: var(--on-dock);
   position: absolute;
   display: flex;
   align-items: center;
@@ -354,12 +360,12 @@ h3 {
   position: absolute;
   right: 16px;
   top: 16px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
-  background: rgba(21, 18, 14, 0.7);
+  color: var(--on-dock-muted);
+  background: rgba(12, 21, 48, 0.75);
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 5px;
 }
 
 /* ---- sections ---------------------------------------------------------- */
@@ -380,7 +386,7 @@ h2 {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 8px;
   padding: 28px;
   display: flex;
   flex-direction: column;
@@ -399,7 +405,7 @@ h2 {
 .num {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--raised);
   border: 1px solid var(--border-strong);
   display: flex;
@@ -407,15 +413,15 @@ h2 {
   justify-content: center;
   font-family: var(--serif);
   font-weight: 700;
-  font-size: 20px;
-  color: var(--accent);
+  font-size: 22px;
+  color: var(--accent-text);
 }
 
 .mode {
   gap: 10px;
 }
 .mode .eyebrow {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -430,7 +436,7 @@ h2 {
   border-color: var(--border-strong);
 }
 .mode-daily .eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .mode-free .eyebrow {
   color: var(--muted);
@@ -450,6 +456,7 @@ h2 {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-weight: 600;
   margin-top: 4px;
 }
@@ -457,7 +464,7 @@ h2 {
 .era-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 8px;
   padding: 28px 20px;
   display: flex;
   flex-direction: column;
@@ -485,7 +492,7 @@ h2 {
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
 }
 .timeline li {
@@ -523,7 +530,7 @@ h2 {
   align-items: center;
   gap: 10px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 5px;
   font-size: 13px;
   font-weight: 600;
 }
@@ -542,7 +549,7 @@ h2 {
   flex: none;
 }
 .dot.fill {
-  background: var(--accent);
+  background: var(--accent-text);
 }
 .dot.ring {
   border: 2px solid var(--muted);
@@ -552,7 +559,7 @@ h2 {
 .cta-band {
   background: var(--raised);
   border: 1px solid var(--border-strong);
-  border-radius: 20px;
+  border-radius: 8px;
   padding: 32px 24px;
   display: flex;
   flex-direction: column;
@@ -685,10 +692,10 @@ h2 {
   margin: 20px 0;
   padding: 12px 16px;
   border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  background: var(--raised);
-  color: var(--accent-light);
-  font-size: 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-size: 15px;
   line-height: 1.5;
 }
 .legal {
@@ -718,7 +725,7 @@ h2 {
   font-size: 14px;
 }
 .legal a {
-  color: var(--accent-light);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -51,13 +51,13 @@ class SegmentedControl<T> extends StatelessWidget {
       semanticLabel: option.label,
       role: SurfaceRole.radio,
       selected: selected,
-      radius: AppRadius.r10,
+      radius: AppRadius.button,
       onTap: onChanged == null ? null : () => onChanged!(option.value),
       builder: (context, hovered) => ChoiceVisual(
         label: option.label,
         selected: selected,
         hovered: hovered,
-        radius: AppRadius.r10,
+        radius: AppRadius.button,
         expand: true,
       ),
     );

@@ -25,7 +25,7 @@ class AdminBreadcrumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = AppTextStyles.bodySmall.copyWith(
-      fontSize: 13,
+      fontSize: 14,
       color: AppColors.textMuted,
     );
     return Semantics(
@@ -50,9 +50,7 @@ class AdminBreadcrumb extends StatelessWidget {
                 builder: (context, hovered) => Text(
                   crumbs[i].label,
                   style: base.copyWith(
-                    color: hovered
-                        ? AppColors.accentLight
-                        : AppColors.textMuted,
+                    color: hovered ? AppColors.accentText : AppColors.textMuted,
                     decoration: TextDecoration.underline,
                   ),
                 ),

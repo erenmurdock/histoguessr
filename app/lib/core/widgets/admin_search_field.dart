@@ -34,7 +34,7 @@ class AdminSearchField extends StatelessWidget {
 
   OutlineInputBorder _border(Color color, {double width = 1}) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.input),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -53,7 +53,7 @@ class AdminSearchField extends StatelessWidget {
           inputFormatters: [
             if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
           ],
-          cursorColor: AppColors.accent,
+          cursorColor: AppColors.accentText,
           style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: hintText,
@@ -77,9 +77,9 @@ class AdminSearchField extends StatelessWidget {
               top: AppSpacing.s12,
               bottom: AppSpacing.s12,
             ),
-            enabledBorder: _border(AppColors.border),
+            enabledBorder: _border(AppColors.borderStrong),
             focusedBorder: _border(
-              AppColors.accent,
+              AppColors.accentText,
               width: AppSizes.focusRingWidth,
             ),
           ),

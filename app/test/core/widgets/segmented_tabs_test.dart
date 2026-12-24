@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/theme/app_radius.dart';
 import 'package:histoguessr/core/widgets/interactive_surface.dart';
 import 'package:histoguessr/core/widgets/segmented_control.dart';
 import 'package:histoguessr/core/widgets/segmented_tabs.dart';
@@ -23,7 +24,7 @@ Widget _tabs({String value = 'a', ValueChanged<String>? onChanged}) =>
 void main() {
   final root = find.byType(SegmentedTabs<String>);
 
-  testWidgets('container: padding 4, radius 12, surface, 1px border', (
+  testWidgets('container: padding 4, radius 8, surface, 1px border', (
     tester,
   ) async {
     await pumpApp(tester, _tabs(onChanged: (_) {}));
@@ -31,7 +32,7 @@ void main() {
     expect(c.padding, const EdgeInsets.symmetric(horizontal: 4));
     final d = c.decoration! as BoxDecoration;
     expect(d.color, AppColors.surface);
-    expect(d.borderRadius, BorderRadius.circular(12));
+    expect(d.borderRadius, BorderRadius.circular(8));
     expect(borderColorOf(d), AppColors.border);
     // 4 + 40 + 4 overall height.
     expect(tester.getSize(root).height, 50);
@@ -48,7 +49,7 @@ void main() {
         .first;
     expect(tester.getSize(visual).height, 40);
     final d = tester.widget<Container>(visual).decoration! as BoxDecoration;
-    expect(d.borderRadius, BorderRadius.circular(9));
+    expect(d.borderRadius, BorderRadius.circular(AppRadius.button));
     expect(
       tester.widget<Container>(visual).padding,
       const EdgeInsets.symmetric(horizontal: 18),

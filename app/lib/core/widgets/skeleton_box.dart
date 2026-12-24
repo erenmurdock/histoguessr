@@ -15,7 +15,7 @@ class SkeletonBox extends StatelessWidget {
       label: semanticLabel,
       container: semanticLabel != null,
       child: const ColoredBox(
-        color: AppColors.surfaceRaised,
+        color: AppColors.border,
         child: SizedBox.expand(),
       ),
     );

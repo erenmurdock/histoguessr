@@ -95,7 +95,7 @@ class _TourHelpButtonState extends State<TourHelpButton>
                               height: AppSizes.tourHelpDot * (1 + t),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.accent.withValues(
+                                color: AppColors.accentText.withValues(
                                   alpha: AppOpacity.halo * (1 - t),
                                 ),
                               ),
@@ -105,7 +105,7 @@ class _TourHelpButtonState extends State<TourHelpButton>
                             height: AppSizes.tourHelpDot,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.accent,
+                              color: AppColors.accentText,
                             ),
                           ),
                         ],

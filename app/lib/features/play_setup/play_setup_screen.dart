@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../app/app_router.dart';
 import '../../core/format/score_format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -146,7 +147,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             Text(
               l.playSubtitle,
               style: AppTextStyles.body.copyWith(
-                fontSize: 16,
+                fontSize: 17,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -377,7 +378,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
     final starting = s.busy == PlayBusy.free;
     return AppCard(
       variant: AppCardVariant.highlight,
-      radius: 16,
+      radius: AppRadius.card,
       padding: EdgeInsets.all(_tight ? AppSpacing.s20 : AppSpacing.s24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

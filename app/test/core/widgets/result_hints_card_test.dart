@@ -4,7 +4,7 @@ import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/answer_caption.dart';
 
 Widget _host(double width) => MaterialApp(
-  theme: AppTheme.dark,
+  theme: AppTheme.light,
   home: Scaffold(
     body: Align(
       alignment: Alignment.topLeft,

@@ -34,7 +34,7 @@ void main() {
     });
   }
 
-  testWidgets('dot size 8, gap 4, colors and halo', (tester) async {
+  testWidgets('dot size 8, gap 4, colors and current ring', (tester) async {
     await pumpApp(
       tester,
       const RoundProgressDots(total: 3, current: 2, semanticLabel: 'Round'),
@@ -43,12 +43,13 @@ void main() {
     final current = tester.widget<Container>(_dots('current'));
     final upcoming = tester.widget<Container>(_dots('upcoming'));
     BoxDecoration deco(Container c) => c.decoration! as BoxDecoration;
-    expect(deco(done).color, AppColors.accent);
-    expect(deco(done).boxShadow, isNull);
+    expect(deco(done).color, AppColors.accentText);
+    expect(deco(done).border, isNull);
     expect(deco(current).color, AppColors.accent);
-    final halo = deco(current).boxShadow!.single;
-    expect(halo.spreadRadius, 3);
-    expect(halo.color, AppColors.accent.withValues(alpha: 0.25));
+    expect(deco(current).boxShadow, isNull);
+    final ring = (deco(current).border! as Border).top;
+    expect(ring.width, 3);
+    expect(ring.color, AppColors.accentText);
     expect(deco(upcoming).color, AppColors.inactive);
     expect(tester.getSize(_dots('done')), const Size(8, 8));
     expect(

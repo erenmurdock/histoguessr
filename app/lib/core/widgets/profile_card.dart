@@ -46,7 +46,7 @@ class ProfileCard extends StatelessWidget {
                 color: AppColors.surfaceRaised,
                 border: Border.all(
                   width: AppSizes.borderWidth,
-                  color: AppColors.accent,
+                  color: AppColors.accentText,
                 ),
               ),
               padding: avatarId == null
@@ -56,7 +56,7 @@ class ProfileCard extends StatelessWidget {
                   ? Text(
                       initial,
                       style: AppTextStyles.title1.copyWith(
-                        color: AppColors.accentLight,
+                        color: AppColors.accentText,
                       ),
                     )
                   : AvatarImage(

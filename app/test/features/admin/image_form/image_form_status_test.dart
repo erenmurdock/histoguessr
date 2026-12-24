@@ -412,7 +412,11 @@ void main() {
         final field = tester.widget<TextField>(inputOf(label));
         expect(field.enabled, isFalse, reason: label);
         expect(field.style?.color, AppColors.textMuted, reason: label);
-        expect(field.decoration?.fillColor, AppColors.surface, reason: label);
+        expect(
+          field.decoration?.fillColor,
+          AppColors.surfaceRaised,
+          reason: label,
+        );
       }
       // The explanation shows once.
       expect(

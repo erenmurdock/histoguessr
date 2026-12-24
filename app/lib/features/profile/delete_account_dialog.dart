@@ -57,7 +57,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
       backgroundColor: AppColors.surface,
       insetPadding: const EdgeInsets.all(AppSpacing.s16),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: const BorderSide(
           width: AppSizes.borderWidth,
           color: AppColors.borderStrong,
@@ -75,7 +75,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                 header: true,
                 child: Text(
                   l.profileDeleteTitle,
-                  style: AppTextStyles.title1.copyWith(fontSize: 24),
+                  style: AppTextStyles.title1.copyWith(fontSize: 28),
                 ),
               ),
               const SizedBox(height: AppSpacing.s12),

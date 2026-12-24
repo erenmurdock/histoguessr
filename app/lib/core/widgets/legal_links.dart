@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../legal/legal_page.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'interactive_surface.dart';
@@ -49,7 +50,7 @@ class LegalLinks extends StatelessWidget {
       semanticLabel: '$text, ${labels.newTab}',
       onTap: () => onOpen(page),
       role: SurfaceRole.link,
-      radius: 4,
+      radius: AppRadius.small,
       focusRingInset: const EdgeInsets.symmetric(vertical: 10),
       builder: (context, hovered) => Padding(
         padding: const EdgeInsets.symmetric(
@@ -60,10 +61,10 @@ class LegalLinks extends StatelessWidget {
           text,
           style: AppTextStyles.bodySmall.copyWith(
             fontWeight: FontWeight.w600,
-            color: hovered ? AppColors.accentLight : AppColors.textSecondary,
+            color: hovered ? AppColors.accentText : AppColors.textSecondary,
             decoration: TextDecoration.underline,
             decorationColor: hovered
-                ? AppColors.accentLight
+                ? AppColors.accentText
                 : AppColors.textSecondary,
           ),
         ),

@@ -62,13 +62,13 @@ class _ShareButton extends StatelessWidget {
     return InteractiveSurface(
       semanticLabel: action.label,
       onTap: action.onPressed,
-      radius: AppRadius.r10,
+      radius: AppRadius.button,
       builder: (context, hovered) => Container(
         height: ShareButtons.height,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
         decoration: BoxDecoration(
           color: hovered ? AppColors.surfaceRaised : AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          borderRadius: BorderRadius.circular(AppRadius.button),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.borderStrong,
@@ -77,7 +77,11 @@ class _ShareButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(action.icon, size: AppSizes.icon16, color: AppColors.accent),
+            Icon(
+              action.icon,
+              size: AppSizes.icon16,
+              color: AppColors.accentText,
+            ),
             const SizedBox(width: AppSpacing.s8),
             Flexible(
               child: Text(

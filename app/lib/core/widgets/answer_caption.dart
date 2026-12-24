@@ -78,7 +78,7 @@ class AnswerCaption extends StatelessWidget {
             Text(
               headline,
               key: const ValueKey('answer-headline'),
-              style: AppTextStyles.title1,
+              style: AppTextStyles.title1.copyWith(color: AppColors.onDock),
             ),
             if (sourceLine != null) ...[
               const SizedBox(height: AppSpacing.s4),
@@ -86,7 +86,7 @@ class AnswerCaption extends StatelessWidget {
                 sourceLine!,
                 key: const ValueKey('answer-source'),
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.textMuted,
+                  color: AppColors.onDockMuted,
                 ),
               ),
             ],
@@ -271,7 +271,7 @@ class _HintItem extends StatelessWidget {
       padding: EdgeInsets.all(tight ? AppSpacing.s10 : AppSpacing.s12),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,

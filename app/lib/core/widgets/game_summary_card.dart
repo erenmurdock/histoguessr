@@ -33,7 +33,7 @@ class GameSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.s28),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r18),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -81,7 +81,7 @@ class GameSummaryCard extends StatelessWidget {
                   Text(
                     totalText,
                     style: AppTextStyles.scoreHero.copyWith(
-                      color: AppColors.accentLight,
+                      color: AppColors.accentText,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.s8),

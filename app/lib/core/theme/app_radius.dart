@@ -1,13 +1,33 @@
+/// Corner radii by role (A12.1, `docs/design/pastpin/TASARIM.md`): sharp-ish
+/// corners, flat buttons.
 abstract final class AppRadius {
-  static const double r6 = 6;
-  static const double r8 = 8;
-  static const double r10 = 10;
-  static const double r12 = 12;
-  static const double r14 = 14;
-  static const double r16 = 16;
-  static const double r18 = 18;
-  static const double r20 = 20;
+  /// Cards, panels, dialogs, photo and map frames.
+  static const double card = 8;
+
+  /// Buttons and icon buttons.
+  static const double button = 8;
+
+  /// Text inputs.
+  static const double input = 6;
+
+  /// Small boxes: chips, badges, pills, tags, check boxes, small tiles.
+  static const double small = 5;
+
+  /// Flip board digit (A12.2) and its small variant.
+  static const double flap = 5;
+  static const double flapSmall = 3;
+
+  /// Fully rounded: ONLY slider tracks, progress / score bars, scrollbar
+  /// thumbs, and circles (avatars, dots).
   static const double pill = 999;
 
-  static const List<double> all = [r6, r8, r10, r12, r14, r16, r18, r20, pill];
+  static const List<double> all = [
+    card,
+    button,
+    input,
+    small,
+    flap,
+    flapSmall,
+    pill,
+  ];
 }

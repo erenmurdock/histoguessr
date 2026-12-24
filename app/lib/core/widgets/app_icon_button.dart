@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import 'interactive_surface.dart';
@@ -35,7 +34,7 @@ class AppIconButton extends StatelessWidget {
 
   double get _side => size == AppIconButtonSize.small36 ? 36 : 44;
   double get _radius =>
-      size == AppIconButtonSize.small36 ? AppRadius.r8 : AppRadius.r10;
+      size == AppIconButtonSize.small36 ? AppRadius.button : AppRadius.button;
 
   @override
   Widget build(BuildContext context) {
@@ -50,16 +49,14 @@ class AppIconButton extends StatelessWidget {
         builder: (context, hovered) {
           final overlay = variant == AppIconButtonVariant.overlay;
           final borderColor = overlay
-              ? (hovered ? AppColors.accent : AppColors.borderStrong)
+              ? (hovered ? AppColors.accentText : AppColors.borderStrong)
               : (hovered ? AppColors.borderStrong : AppColors.border);
           return Container(
             width: _side,
             height: _side,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: overlay
-                  ? AppColors.background.withValues(alpha: AppOpacity.overlay)
-                  : null,
+              color: overlay ? AppColors.surface : null,
               borderRadius: BorderRadius.circular(_radius),
               border: Border.all(
                 width: AppSizes.borderWidth,

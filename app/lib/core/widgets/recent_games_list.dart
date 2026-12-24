@@ -70,7 +70,7 @@ class _Row extends StatelessWidget {
       semanticLabel:
           '$openLabel: ${entry.title}, ${entry.date}, ${entry.score}',
       onTap: entry.onTap,
-      radius: AppRadius.r10,
+      radius: AppRadius.card,
       builder: (context, hovered) => Container(
         padding: const EdgeInsets.symmetric(
           vertical: AppSpacing.s12,
@@ -78,7 +78,7 @@ class _Row extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: hovered ? AppColors.surfaceRaised : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.r10),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
           children: [
@@ -107,7 +107,7 @@ class _Row extends StatelessWidget {
             const SizedBox(width: AppSpacing.s12),
             Text(
               entry.score,
-              style: AppTextStyles.label.copyWith(color: AppColors.accentLight),
+              style: AppTextStyles.label.copyWith(color: AppColors.accentText),
             ),
             const SizedBox(width: AppSpacing.s8),
             const Icon(

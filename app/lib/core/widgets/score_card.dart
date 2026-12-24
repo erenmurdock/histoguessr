@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
-import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'brand_logo.dart';
@@ -32,7 +31,7 @@ class ScoreCardLabels {
   final String yearLabel;
   final String locationLabel;
 
-  /// "histoguessr.com · Sen de dene".
+  /// "pastpin.app · Sen de dene".
   final String footer;
 
   /// One label for the whole card.
@@ -77,12 +76,8 @@ class ScoreCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.s32),
             decoration: BoxDecoration(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.r18),
-              border: Border.all(
-                width: AppSizes.borderWidth,
-                color: AppColors.borderStrong,
-              ),
+              color: AppColors.scoreCardBackground,
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +90,7 @@ class ScoreCard extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
-                        child: BrandLogo(),
+                        child: BrandLogo(color: AppColors.onDock),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.s12),
@@ -106,8 +101,8 @@ class ScoreCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.label.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.onDockMuted,
                         ),
                       ),
                     ),
@@ -124,7 +119,7 @@ class ScoreCard extends StatelessWidget {
                         labels.totalText,
                         maxLines: 1,
                         style: AppTextStyles.yearDisplay.copyWith(
-                          color: AppColors.accentLight,
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -134,8 +129,8 @@ class ScoreCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.textMuted,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.onDockMuted,
                       ),
                     ),
                   ],
@@ -153,8 +148,8 @@ class ScoreCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelSmall.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.onDockMuted,
                   ),
                 ),
               ],
@@ -177,7 +172,9 @@ class ScoreCard extends StatelessWidget {
             child: Text(
               label,
               maxLines: 1,
-              style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.onDockMuted,
+              ),
             ),
           ),
           for (var i = 0; i < scores.length; i++) ...[

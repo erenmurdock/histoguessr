@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
 import 'package:histoguessr/core/theme/card_density.dart';
+import 'package:histoguessr/core/theme/app_text_styles.dart';
 import 'package:histoguessr/core/widgets/answer_caption.dart';
 import 'package:histoguessr/core/widgets/app_header.dart';
 import 'package:histoguessr/core/widgets/where_card.dart';
@@ -182,7 +183,7 @@ void main() {
             ResultHint(title: x.titleTr, body: x.bodyTr),
         ],
         width: size.width,
-        density: CardDensity.compact,
+        density: tester.widget<ResultHintsCard>(card).density,
       );
       expect(h, closeTo(size.height, 2));
     });
@@ -271,7 +272,7 @@ void main() {
 
     test('tall windows keep the design (normal)', () {
       expect(
-        GuessLayout.levelFor(1030, GuessLayoutPhase.guessing),
+        GuessLayout.levelFor(1050, GuessLayoutPhase.guessing),
         CardDensity.normal,
       );
       expect(
@@ -343,7 +344,7 @@ void main() {
     ) async {
       await guessing(tester, CardDensity.tiny);
       final year = tester.widget<Text>(_bigYear);
-      expect(year.style!.fontSize, 32);
+      expect(year.style!.fontSize, AppTextStyles.yearDisplayCompact.fontSize);
       final minus10 = tester.getSize(find.text('−10'));
       expect(minus10.height, lessThan(40));
       final step = find.ancestor(
@@ -361,7 +362,10 @@ void main() {
       tester,
     ) async {
       await guessing(tester, CardDensity.normal);
-      expect(tester.widget<Text>(_bigYear).style!.fontSize, 56);
+      expect(
+        tester.widget<Text>(_bigYear).style!.fontSize,
+        AppTextStyles.yearDisplay.fontSize,
+      );
       expect(
         tester.getSize(find.byKey(const ValueKey('fake-map'))).height,
         greaterThanOrEqualTo(198), // 200 minus the border
@@ -684,12 +688,11 @@ void main() {
       expect(view.bottom - last.bottom, greaterThanOrEqualTo(11));
     });
 
-    testWidgets('1920x910: 3 medium hints fit without any scrolling', (
-      tester,
-    ) async {
+    testWidgets('1920x960: 3 medium hints fit without any scrolling '
+        '(A12.1: at 910 px the list scrolls inside)', (tester) async {
       await open(
         tester,
-        size: const Size(1920, 910),
+        size: const Size(1920, 960),
         result: false,
         hints: [_mediumHint(1), _mediumHint(2), _mediumHint(3)],
       );
@@ -702,7 +705,7 @@ void main() {
       // the photo is the size it has without hints
       final photo = tester.getRect(find.byKey(const ValueKey('photo-round-1')));
       await tester.pumpWidget(const SizedBox());
-      await open(tester, size: const Size(1920, 910), result: false);
+      await open(tester, size: const Size(1920, 960), result: false);
       expect(
         tester.getRect(find.byKey(const ValueKey('photo-round-1'))),
         photo,

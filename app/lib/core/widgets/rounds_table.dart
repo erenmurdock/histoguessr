@@ -134,7 +134,7 @@ class _RoundsTableState extends State<RoundsTable> {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r18),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -375,7 +375,7 @@ class _StoryToggle extends StatelessWidget {
       child: InteractiveSurface(
         semanticLabel: label,
         onTap: onTap,
-        radius: 4,
+        radius: AppRadius.small,
         focusRingInset: const EdgeInsets.symmetric(vertical: 10),
         builder: (context, hovered) => Padding(
           padding: const EdgeInsets.symmetric(
@@ -386,7 +386,7 @@ class _StoryToggle extends StatelessWidget {
             label,
             style: AppTextStyles.bodySmall.copyWith(
               fontWeight: FontWeight.w600,
-              color: hovered ? AppColors.accentLight : AppColors.accent,
+              color: hovered ? AppColors.textPrimary : AppColors.accentText,
             ),
           ),
         ),
@@ -408,7 +408,7 @@ class _Thumb extends StatelessWidget {
       height: RoundsTable.thumbHeight,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.r8),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,

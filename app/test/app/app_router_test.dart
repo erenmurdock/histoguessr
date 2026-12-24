@@ -26,7 +26,7 @@ Widget _app(GuessTestEnv env, {required Widget Function(Widget) gate}) {
       ),
     ],
     child: MaterialApp.router(
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       locale: const Locale('tr'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

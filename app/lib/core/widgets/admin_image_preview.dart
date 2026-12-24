@@ -39,7 +39,7 @@ class AdminImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.r14);
+    final radius = BorderRadius.circular(AppRadius.card);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,7 +48,7 @@ class AdminImagePreview extends StatelessWidget {
           child: image == null
               ? DashedBorder(
                   color: AppColors.borderStrong,
-                  radius: AppRadius.r14,
+                  radius: AppRadius.card,
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.s16),
@@ -91,10 +91,10 @@ class AdminImagePreview extends StatelessWidget {
         InteractiveSurface(
           semanticLabel: buttonLabel,
           onTap: busy ? null : onPick,
-          radius: AppRadius.r10,
+          radius: AppRadius.button,
           builder: (context, hovered) => DashedBorder(
-            color: hovered ? AppColors.accent : AppColors.borderStrong,
-            radius: AppRadius.r10,
+            color: hovered ? AppColors.accentText : AppColors.borderStrong,
+            radius: AppRadius.button,
             child: SizedBox(
               height: AppSizes.buttonHeight48,
               child: Row(
@@ -106,7 +106,7 @@ class AdminImagePreview extends StatelessWidget {
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.accent,
+                        color: AppColors.accentText,
                       ),
                     )
                   else
@@ -121,7 +121,7 @@ class AdminImagePreview extends StatelessWidget {
                       busy ? (busyLabel ?? buttonLabel) : buttonLabel,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.label.copyWith(
-                        fontSize: 14,
+                        fontSize: 15,
                         color: AppColors.textPrimary,
                       ),
                     ),

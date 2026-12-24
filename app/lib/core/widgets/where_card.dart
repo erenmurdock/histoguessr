@@ -261,7 +261,9 @@ class _WhereCardState extends State<WhereCard> {
             children: [
               Text(
                 l.title,
-                style: d.isTiny ? AppTextStyles.title3 : AppTextStyles.title2,
+                style: d.isTiny
+                    ? AppTextStyles.title3Compact
+                    : AppTextStyles.title2,
               ),
               Text(
                 l.maxPoints,
@@ -341,7 +343,7 @@ class _WhereCardState extends State<WhereCard> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.borderStrong,
@@ -385,7 +387,7 @@ class _WhereCardState extends State<WhereCard> {
       ),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppRadius.r10),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -396,7 +398,7 @@ class _WhereCardState extends State<WhereCard> {
           const Icon(
             LucideIcons.mapPin,
             size: AppSizes.icon16,
-            color: AppColors.accent,
+            color: AppColors.accentText,
           ),
           const SizedBox(width: AppSpacing.s8),
           Expanded(

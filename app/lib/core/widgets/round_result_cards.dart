@@ -97,7 +97,7 @@ class RoundScoreCard extends StatelessWidget {
           Text(title, style: muted),
           const SizedBox(height: AppSpacing.s4),
           scoreText(
-            AppTextStyles.scoreHero.copyWith(color: AppColors.accentLight),
+            AppTextStyles.scoreHero.copyWith(color: AppColors.accentText),
           ),
           const SizedBox(height: AppSpacing.s4),
           Text(outOf, style: muted),
@@ -142,9 +142,16 @@ class ResultCardHeader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Semantics(
-              header: true,
-              child: Text(title, style: AppTextStyles.title3),
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: density.isTiny
+                      ? AppTextStyles.title3Compact
+                      : AppTextStyles.title3,
+                ),
+              ),
             ),
             Text(
               valueText,
@@ -207,8 +214,8 @@ class TimelineBar extends StatelessWidget {
   final TimelineTexts texts;
 
   static const double _captionTop = 0;
-  static const double _lineY = 20;
-  static const double _yearTop = 29;
+  static const double _lineY = 25; // A12.1: clears the taller Barlow captions
+  static const double _yearTop = 34;
   static const double _gap = 6;
   static const double _bandHeight = 6;
 
@@ -260,8 +267,8 @@ class TimelineBar extends StatelessWidget {
                 center: actualX,
                 caption: texts.actualCaption,
                 year: texts.actualYear,
-                captionStyle: _captionStyle(AppColors.accent),
-                yearStyle: _yearStyle(AppColors.accentLight),
+                captionStyle: _captionStyle(AppColors.accentText),
+                yearStyle: _yearStyle(AppColors.accentText),
               ),
             ]..sort((p, q) => p.center.compareTo(q.center));
 
@@ -323,7 +330,7 @@ class TimelineBar extends StatelessWidget {
                     height: _bandHeight,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.35),
+                        color: AppColors.marker.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                     ),
@@ -334,14 +341,14 @@ class TimelineBar extends StatelessWidget {
                   marker(
                     const ValueKey('timeline-guess'),
                     guessX,
-                    AppColors.background,
+                    AppColors.surface,
                     Border.all(width: 2, color: AppColors.textPrimary),
                   ),
                 marker(
                   const ValueKey('timeline-actual'),
                   actualX,
-                  AppColors.accent,
-                  null,
+                  AppColors.marker,
+                  Border.all(width: 1, color: AppColors.onMarker),
                 ),
                 for (var i = 0; i < entries.length; i++) ...[
                   Positioned(
@@ -539,7 +546,7 @@ class LocationResultCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.r10),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               border: Border.all(
                 width: AppSizes.borderWidth,
                 color: AppColors.borderStrong,

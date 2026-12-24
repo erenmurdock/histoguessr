@@ -91,7 +91,7 @@ void main() {
     final env = BulkEnv();
     await env.open(tester);
     await tapLabel(tester, buttonOf('Boş şablon CSV indir'));
-    expect(env.share.files.single.name, 'histoguessr-toplu-sablon.csv');
+    expect(env.share.files.single.name, 'pastpin-toplu-sablon.csv');
     expect(env.share.files.single.mime, 'text/csv');
   });
 
@@ -147,7 +147,7 @@ void main() {
     expect(find.text('3 eklendi, 0 başarısız.'), findsOneWidget);
     expect(buttonOf('Rapor CSV\'si indir'), findsOneWidget);
     await tapLabel(tester, buttonOf('Rapor CSV\'si indir'));
-    expect(env.share.files.last.name, startsWith('histoguessr-toplu-rapor-'));
+    expect(env.share.files.last.name, startsWith('pastpin-toplu-rapor-'));
   });
 
   testWidgets('a failed row shows its reason and the orphan note', (

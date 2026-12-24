@@ -37,7 +37,7 @@ Widget _card(int year) => Padding(
 // `flutter test --update-goldens test/goldens/year_slider_golden_test.dart`.
 void main() {
   group('year slider goldens', () {
-    const size = Size(570, 330);
+    const size = Size(570, 350);
 
     testWidgets('year_slider_ad', (tester) async {
       await expectGolden(

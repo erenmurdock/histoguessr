@@ -7,7 +7,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
 /// A form section of the admin image page (A8.3c): surface card, radius 14,
-/// padding 20, Fraunces title with an optional muted description on its right,
+/// padding 20, Barlow Condensed title with an optional muted description on its right,
 /// then an optional [note] (info line) and the [child].
 class AdminSectionCard extends StatelessWidget {
   const AdminSectionCard({
@@ -32,7 +32,7 @@ class AdminSectionCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.s20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -85,7 +85,7 @@ class _InfoNote extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       color: AppColors.background,
-      borderRadius: BorderRadius.circular(AppRadius.r10),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       border: Border.all(width: AppSizes.borderWidth, color: AppColors.border),
     ),
     child: Text(

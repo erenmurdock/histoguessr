@@ -25,14 +25,14 @@ class AdminProgressBar extends StatelessWidget {
       value: '${(v * 100).round()}%',
       child: ExcludeSemantics(
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.r6),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: Container(
             height: height,
             color: AppColors.surfaceRaised,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: v,
-              child: Container(color: AppColors.accent),
+              child: Container(color: AppColors.accentText),
             ),
           ),
         ),

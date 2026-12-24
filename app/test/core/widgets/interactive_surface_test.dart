@@ -66,7 +66,7 @@ void main() {
   });
 
   testWidgets(
-    'keyboard focus shows a 2px accentLight ring, 2px away from the visual',
+    'keyboard focus shows a 2px accentText ring, 2px away from the visual',
     (tester) async {
       await pumpApp(tester, _surface(onTap: () {}));
       expect(find.byKey(const ValueKey('focus-ring')), findsNothing);
@@ -77,7 +77,7 @@ void main() {
         find.descendant(of: ring, matching: find.byType(DecoratedBox)),
       );
       final border = (deco.decoration as BoxDecoration).border! as Border;
-      expect(border.top.color, AppColors.accentLight);
+      expect(border.top.color, AppColors.accentText);
       expect(border.top.width, 2);
       // Ring = visual + 2px gap + 2px ring on every side; layout unchanged.
       expect(tester.getSize(ring), const Size(18, 18));
@@ -198,7 +198,7 @@ void main() {
       expect(deco.color, isNull);
       expect(deco.gradient, isNull);
       expect(deco.boxShadow, isNull);
-      expect((deco.border! as Border).top.color, AppColors.accentLight);
+      expect((deco.border! as Border).top.color, AppColors.accentText);
     });
 
     testWidgets('pill stays a pill', (tester) async {

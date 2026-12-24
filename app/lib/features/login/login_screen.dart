@@ -109,14 +109,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               header: true,
               child: Text(
                 reauth ? l.loginReauthTitle : l.loginTitle,
-                style: AppTextStyles.title1.copyWith(fontSize: 30),
+                style: AppTextStyles.title1.copyWith(fontSize: 34),
               ),
             ),
             const SizedBox(height: AppSpacing.s18),
             Text(
               reauth ? l.loginReauthBody : l.loginSubtitle,
               style: AppTextStyles.body.copyWith(
-                fontSize: 15,
+                fontSize: 16,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -266,7 +266,7 @@ class _SentBox extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s18),
         decoration: BoxDecoration(
           color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(AppRadius.r12),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.borderStrong,

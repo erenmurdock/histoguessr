@@ -347,7 +347,7 @@ begin
     v_step := 'T4';
     -- every seed term as a whole name
     select count(*) into v_n from private.nickname_blocklist;
-    v_checks := v_checks || pg_temp.mk('T4.01', 'the 77 seed terms are present', v_n = 77, v_n::text);
+    v_checks := v_checks || pg_temp.mk('T4.01', 'the 77 seed terms are present (>= 77: later migrations add terms, e.g. A12.1)', v_n >= 77, v_n::text);
     select string_agg(b.term, ', ') into v_s from private.nickname_blocklist b
     where pg_temp.rule(b.term) <> 'nickname_reserved';
     v_checks := v_checks || pg_temp.mk('T4.02', 'every term on its own is refused', v_s is null, coalesce(v_s, ''));

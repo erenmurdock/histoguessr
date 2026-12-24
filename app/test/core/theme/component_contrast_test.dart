@@ -1,0 +1,578 @@
+// A12.1: reads the real text/icon colour and the real ground colour from the
+// rendered widget tree and checks WCAG contrast (text >= 4.5, icon >= 3).
+// Catches e.g. onAccent drawn on a navy fill (only accent may carry
+// onAccent). Disabled states (an Opacity < 1 above the text) are exempt.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/widgets/admin_check_cell.dart';
+import 'package:histoguessr/core/widgets/admin_form_field.dart';
+import 'package:histoguessr/core/widgets/admin_sidebar.dart';
+import 'package:histoguessr/core/widgets/admin_tag_chip.dart';
+import 'package:histoguessr/core/widgets/answer_caption.dart';
+import 'package:histoguessr/core/widgets/app_button.dart';
+import 'package:histoguessr/core/widgets/app_icon_button.dart';
+import 'package:histoguessr/core/widgets/auth_provider_button.dart';
+import 'package:histoguessr/core/widgets/avatar_button.dart';
+import 'package:histoguessr/core/widgets/avatar_picker.dart';
+import 'package:histoguessr/core/widgets/daily_slot_row.dart';
+import 'package:histoguessr/core/widgets/image_kind_badge.dart';
+import 'package:histoguessr/core/widgets/info_pill.dart';
+import 'package:histoguessr/core/widgets/mobile_action_bar.dart';
+import 'package:histoguessr/core/widgets/mobile_tab_switch.dart';
+import 'package:histoguessr/core/widgets/nav_link.dart';
+import 'package:histoguessr/core/widgets/photo_frame.dart';
+import 'package:histoguessr/core/widgets/pool_badge.dart';
+import 'package:histoguessr/core/widgets/segmented_control.dart';
+import 'package:histoguessr/core/widgets/segmented_tabs.dart';
+import 'package:histoguessr/core/widgets/select_chip.dart';
+import 'package:histoguessr/core/widgets/status_badge.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../widgets/test_helpers.dart';
+import 'contrast_test.dart' show contrast;
+
+const double _textMin = 4.5;
+const double _iconMin = 3;
+
+/// Composites [top] over [bottom] (both may be translucent; result opaque
+/// when [bottom] is).
+Color _over(Color top, Color bottom) {
+  final a = top.a;
+  return Color.from(
+    alpha: 1,
+    red: top.r * a + bottom.r * (1 - a),
+    green: top.g * a + bottom.g * (1 - a),
+    blue: top.b * a + bottom.b * (1 - a),
+  );
+}
+
+/// Fill colour a single ancestor widget paints behind its child, if any.
+Color? _fillOf(Widget w) {
+  if (w is DecoratedBox && w.position == DecorationPosition.background) {
+    final d = w.decoration;
+    if (d is BoxDecoration) {
+      // A gradient counts as its most opaque stop (worst case for text on
+      // a dark fade).
+      final g = d.gradient;
+      if (g != null) {
+        return g.colors.reduce((a, b) => a.a >= b.a ? a : b);
+      }
+      return d.color;
+    }
+    if (d is ShapeDecoration) return d.color;
+  }
+  if (w is ColoredBox) return w.color;
+  if (w is Material && w.type != MaterialType.transparency) return w.color;
+  return null;
+}
+
+class _Finding {
+  _Finding(this.what, this.fg, this.bg, this.ratio, this.min);
+  final String what;
+  final Color fg;
+  final Color bg;
+  final double ratio;
+  final double min;
+
+  @override
+  String toString() =>
+      '$what: ${fg.toARGB32().toRadixString(16)} on '
+      '${bg.toARGB32().toRadixString(16)} = ${ratio.toStringAsFixed(2)} '
+      '(needs $min)';
+}
+
+/// Checks every text and icon under [root]; returns how many were checked.
+int _expectReadable(WidgetTester tester, Finder root, String name) {
+  final failures = <_Finding>[];
+  var checked = 0;
+  final paragraphs = find.descendant(of: root, matching: find.byType(RichText));
+  for (final element in paragraphs.evaluate()) {
+    var disabled = false;
+    var isIcon = false;
+    final layers = <Color>[];
+    var opaque = false;
+    element.visitAncestorElements((a) {
+      final w = a.widget;
+      if (w is Opacity && w.opacity < 1) disabled = true;
+      if (w is Icon) isIcon = true;
+      if (!opaque) {
+        final fill = _fillOf(w);
+        if (fill != null && fill.a > 0) {
+          layers.add(fill);
+          if (fill.a >= 1) opaque = true;
+        }
+      }
+      return true;
+    });
+    if (disabled) continue;
+    var bg = AppColors.background;
+    for (final layer in layers.reversed) {
+      bg = _over(layer, bg);
+    }
+    final paragraph = element.renderObject! as RenderParagraph;
+    final colors = <Color>{};
+    void visit(InlineSpan span, Color? inherited) {
+      final c = span.style?.color ?? inherited;
+      if (span is TextSpan && (span.text?.trim().isNotEmpty ?? false)) {
+        if (c != null) colors.add(c);
+      }
+      if (span is TextSpan) {
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          visit(child, c);
+        }
+      }
+    }
+
+    visit(paragraph.text, null);
+    for (final fg in colors) {
+      final ink = _over(fg, bg);
+      final ratio = contrast(ink, bg);
+      final min = isIcon ? _iconMin : _textMin;
+      checked++;
+      if (ratio < min) {
+        failures.add(
+          _Finding(
+            '$name ${isIcon ? 'icon' : 'text "${paragraph.text.toPlainText()}"'}',
+            fg,
+            bg,
+            ratio,
+            min,
+          ),
+        );
+      }
+    }
+  }
+  expect(failures, isEmpty, reason: failures.join('\n'));
+  return checked;
+}
+
+Future<void> _check(
+  WidgetTester tester,
+  String name,
+  Widget child, {
+  bool hover = false,
+}) async {
+  await pumpApp(tester, child);
+  await tester.pump();
+  final root = find.byKey(const ValueKey('subject'));
+  if (hover) {
+    await hoverOver(tester, root);
+    await tester.pump();
+  }
+  final n = _expectReadable(tester, root, name);
+  expect(n, greaterThan(0), reason: '$name: nothing was checked');
+}
+
+Widget _subject(Widget child) =>
+    KeyedSubtree(key: const ValueKey('subject'), child: child);
+
+void main() {
+  test('compositing helper', () {
+    expect(
+      _over(const Color(0x80000000), const Color(0xFFFFFFFF)).r,
+      closeTo(0.5, 0.01),
+    );
+  });
+
+  group('buttons', () {
+    for (final v in AppButtonVariant.values) {
+      for (final hover in [false, true]) {
+        testWidgets('AppButton ${v.name}${hover ? ' (hover)' : ''}', (
+          tester,
+        ) async {
+          await _check(
+            tester,
+            'AppButton.${v.name}',
+            _subject(
+              AppButton(
+                label: 'Devam',
+                variant: v,
+                leadingIcon: LucideIcons.play,
+                trailingIcon: LucideIcons.arrowRight,
+                onPressed: () {},
+              ),
+            ),
+            hover: hover,
+          );
+        });
+      }
+    }
+
+    for (final hover in [false, true]) {
+      testWidgets('AuthProviderButton (Google)${hover ? ' (hover)' : ''}', (
+        tester,
+      ) async {
+        await _check(
+          tester,
+          'AuthProviderButton',
+          _subject(
+            SizedBox(
+              width: 360,
+              child: AuthProviderButton(
+                label: 'Google ile devam et',
+                icon: LucideIcons.logIn,
+                onPressed: () {},
+              ),
+            ),
+          ),
+          hover: hover,
+        );
+      });
+    }
+
+    for (final v in AppIconButtonVariant.values) {
+      testWidgets('AppIconButton ${v.name}', (tester) async {
+        await _check(
+          tester,
+          'AppIconButton.${v.name}',
+          _subject(
+            AppIconButton(
+              icon: LucideIcons.plus,
+              semanticLabel: 'Yakınlaştır',
+              variant: v,
+              onPressed: () {},
+            ),
+          ),
+        );
+      });
+    }
+
+    testWidgets('MobileActionBar (primary + hint count badge)', (tester) async {
+      await _check(
+        tester,
+        'MobileActionBar',
+        _subject(
+          SizedBox(
+            width: 390,
+            child: MobileActionBar(
+              primaryLabel: 'Tahmini gönder',
+              onPrimary: () {},
+              hintsLabel: 'İpuçları',
+              onHints: () {},
+              hintCount: 2,
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('chips, tabs and navigation', () {
+    for (final selected in [false, true]) {
+      testWidgets('SelectChip selected=$selected', (tester) async {
+        await _check(
+          tester,
+          'SelectChip',
+          _subject(
+            SelectChip(
+              label: 'Avrupa',
+              subLabel: '1500–1800',
+              selected: selected,
+              onTap: () {},
+            ),
+          ),
+        );
+      });
+    }
+
+    const options = [
+      SegmentedOption(value: 0, label: 'Serbest'),
+      SegmentedOption(value: 1, label: 'Günlük'),
+    ];
+    testWidgets('SegmentedTabs', (tester) async {
+      await _check(
+        tester,
+        'SegmentedTabs',
+        _subject(
+          SegmentedTabs<int>(
+            options: options,
+            value: 0,
+            onChanged: (_) {},
+            semanticLabel: 'Mod',
+          ),
+        ),
+      );
+    });
+    testWidgets('SegmentedControl', (tester) async {
+      await _check(
+        tester,
+        'SegmentedControl',
+        _subject(
+          SegmentedControl<int>(
+            options: options,
+            value: 1,
+            onChanged: (_) {},
+            semanticLabel: 'Mod',
+          ),
+        ),
+      );
+    });
+    testWidgets('MobileTabSwitch', (tester) async {
+      await _check(
+        tester,
+        'MobileTabSwitch',
+        _subject(
+          SizedBox(
+            width: 390,
+            child: MobileTabSwitch(
+              tabs: const [
+                MobileTabSpec(label: 'Ne zaman?', value: 'MS 1900'),
+                MobileTabSpec(label: 'Nerede?', value: 'İğne bırak'),
+              ],
+              selected: 0,
+              onChanged: (_) {},
+              semanticLabel: 'Sekmeler',
+            ),
+          ),
+        ),
+      );
+    });
+    for (final active in [false, true]) {
+      testWidgets('NavLink active=$active', (tester) async {
+        await _check(
+          tester,
+          'NavLink',
+          _subject(NavLink(label: 'Günlük', active: active, onTap: () {})),
+        );
+      });
+    }
+    testWidgets('AdminTagChip', (tester) async {
+      await _check(
+        tester,
+        'AdminTagChip',
+        _subject(
+          AdminTagChip(tag: 'kopru', removeLabel: 'Kaldır', onRemove: () {}),
+        ),
+      );
+    });
+    testWidgets('AdminSidebar (active item + count badge)', (tester) async {
+      await _check(
+        tester,
+        'AdminSidebar',
+        _subject(
+          SizedBox(
+            height: 600,
+            child: AdminSidebar(
+              items: [
+                AdminNavItem(
+                  icon: LucideIcons.image,
+                  label: 'Görsel havuzu',
+                  active: true,
+                  onTap: () {},
+                ),
+                AdminNavItem(
+                  icon: LucideIcons.flag,
+                  label: 'Bildirilen hatalar',
+                  badgeCount: 3,
+                  onTap: () {},
+                ),
+              ],
+              brandTag: 'Yönetici',
+              backLabel: 'Oyuna dön',
+              onBack: () {},
+              menuLabel: 'Menü',
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('badges', () {
+    for (final v in StatusBadgeVariant.values) {
+      testWidgets('StatusBadge ${v.name}', (tester) async {
+        await _check(
+          tester,
+          'StatusBadge.${v.name}',
+          _subject(StatusBadge(label: 'Yayında', variant: v)),
+        );
+      });
+    }
+    final pool = <String, Widget>{
+      'kindReal': const PoolBadge.kindReal(label: 'Gerçek'),
+      'kindAi': const PoolBadge.kindAi(label: 'AI'),
+      'published': const PoolBadge.published(label: 'Yayında'),
+      'review': const PoolBadge.review(label: 'Kontrolde'),
+      'draft': const PoolBadge.draft(label: 'Taslak'),
+    };
+    for (final e in pool.entries) {
+      testWidgets('PoolBadge ${e.key}', (tester) async {
+        await _check(tester, 'PoolBadge.${e.key}', _subject(e.value));
+      });
+    }
+    for (final kind in ImageKind.values) {
+      testWidgets('ImageKindBadge ${kind.name}', (tester) async {
+        await _check(
+          tester,
+          'ImageKindBadge.${kind.name}',
+          _subject(ImageKindBadge(kind: kind, label: 'Gerçek arşiv')),
+        );
+      });
+    }
+    testWidgets('InfoPill (icon, highlighted, delta)', (tester) async {
+      await _check(
+        tester,
+        'InfoPill',
+        _subject(
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InfoPill(label: 'Puan', value: '12.600', delta: '+5.969'),
+              InfoPill(
+                label: '',
+                value: '01:24',
+                icon: LucideIcons.clock,
+                highlighted: true,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+    testWidgets('DailySlotRow done check', (tester) async {
+      await _check(
+        tester,
+        'DailySlotRow',
+        _subject(
+          SizedBox(
+            width: 700,
+            child: DailySlotRow(
+              count: 5,
+              done: 2,
+              slotLabel: (n) => 'Kare $n',
+              doneLabel: (n) => 'Kare $n tamam',
+            ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('avatars and check boxes', () {
+    for (final active in [false, true]) {
+      testWidgets('AvatarButton initials active=$active', (tester) async {
+        await _check(
+          tester,
+          'AvatarButton',
+          _subject(
+            AvatarButton(
+              initials: 'EM',
+              semanticLabel: 'Hesap',
+              active: active,
+              onTap: () {},
+            ),
+          ),
+        );
+      });
+    }
+    testWidgets('AvatarPicker selected check badge', (tester) async {
+      await _check(
+        tester,
+        'AvatarPicker',
+        _subject(
+          SizedBox(
+            width: 600,
+            child: AvatarPicker(
+              selected: 3,
+              onChanged: (_) {},
+              groupLabel: 'Avatar',
+              itemLabel: (id) => 'Avatar $id',
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const ValueKey('avatar-check')), findsOneWidget);
+    });
+    for (final value in [false, true]) {
+      testWidgets('AdminCheckCell value=$value', (tester) async {
+        await pumpApp(
+          tester,
+          _subject(AdminCheckCell(value: value, onTap: () {}, label: 'Seç')),
+        );
+        final root = find.byKey(const ValueKey('subject'));
+        // An unchecked box has no icon: nothing to read, which is fine.
+        final n = _expectReadable(tester, root, 'AdminCheckCell');
+        expect(n, value ? greaterThan(0) : 0);
+      });
+      testWidgets('AdminCheckbox value=$value', (tester) async {
+        await _check(
+          tester,
+          'AdminCheckbox',
+          _subject(
+            AdminCheckbox(label: 'Kıyafet', value: value, onChanged: (_) {}),
+          ),
+        );
+      });
+    }
+  });
+
+  group('on the dark photo (film) with its caption fade', () {
+    Widget caption(AppButtonVariant v) => _subject(
+      SizedBox(
+        width: 900,
+        child: ColoredBox(
+          color: AppColors.film,
+          child: PhotoFrame(
+            caption: AnswerCaption(
+              eyebrow: 'DOĞRU CEVAP',
+              title: 'Galata Köprüsü',
+              yearText: 'MS 1905',
+              sourceLine: 'Kaynak: Ara Güler · CC BY-SA 4.0',
+              trailing: AppButton(
+                label: 'Hikâye',
+                size: AppButtonSize.small,
+                variant: v,
+                leadingIcon: LucideIcons.bookOpen,
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('answer caption + tonal "Story" button (as in the app)', (
+      tester,
+    ) async {
+      await _check(tester, 'AnswerCaption', caption(AppButtonVariant.tonal));
+    });
+
+    testWidgets('an unfilled (secondary) button there is caught', (
+      tester,
+    ) async {
+      await pumpApp(tester, caption(AppButtonVariant.secondary));
+      expect(
+        () => _expectReadable(
+          tester,
+          find.byKey(const ValueKey('subject')),
+          'probe',
+        ),
+        throwsA(isA<TestFailure>()),
+      );
+    });
+  });
+
+  testWidgets('the check itself catches onAccent on a navy fill', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      _subject(
+        Container(
+          color: AppColors.accentText,
+          child: const Icon(LucideIcons.check, color: AppColors.onAccent),
+        ),
+      ),
+    );
+    expect(
+      () => _expectReadable(
+        tester,
+        find.byKey(const ValueKey('subject')),
+        'probe',
+      ),
+      throwsA(isA<TestFailure>()),
+    );
+  });
+}

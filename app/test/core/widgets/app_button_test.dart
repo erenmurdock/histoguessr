@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_text_styles.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -73,10 +74,10 @@ void main() {
           ),
           AppButtonVariant.text: (
             bg: null,
-            fg: AppColors.accent,
+            fg: AppColors.accentText,
             border: null,
             hoverBg: null,
-            hoverFg: AppColors.accentLight,
+            hoverFg: AppColors.textPrimary,
             hoverBorder: null,
           ),
           AppButtonVariant.dangerText: (
@@ -108,10 +109,10 @@ void main() {
 
   group('sizes', () {
     final cases = <AppButtonSize, (double, double, FontWeight, double, double)>{
-      AppButtonSize.small: (44, 10, FontWeight.w600, 14, 16),
-      AppButtonSize.medium: (48, 10, FontWeight.w600, 15, 20),
-      AppButtonSize.large: (52, 12, FontWeight.w700, 16, 24),
-      AppButtonSize.xlarge: (56, 12, FontWeight.w700, 17, 26),
+      AppButtonSize.small: (44, 8, FontWeight.w700, 17, 16),
+      AppButtonSize.medium: (48, 8, FontWeight.w700, 19, 20),
+      AppButtonSize.large: (52, 8, FontWeight.w700, 20, 24),
+      AppButtonSize.xlarge: (56, 8, FontWeight.w700, 22, 26),
     };
     cases.forEach((size, c) {
       testWidgets('${size.name}: height, radius, font, padding', (
@@ -125,6 +126,8 @@ void main() {
         final style = textStyleOf(tester, 'Go');
         expect(style.fontWeight, c.$3);
         expect(style.fontSize, c.$4);
+        // A12.1: buttons use the display face (Barlow Condensed).
+        expect(style.fontFamily, AppTextStyles.fontFamilyDisplay);
         expect(container.padding, EdgeInsets.symmetric(horizontal: c.$5));
         expectMinTouchTarget(tester, root);
       });

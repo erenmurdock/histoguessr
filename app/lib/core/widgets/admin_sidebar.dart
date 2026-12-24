@@ -165,7 +165,7 @@ class _AdminNavTile extends StatelessWidget {
       semanticLabel: semanticLabel,
       onTap: item.onTap,
       selected: item.active,
-      radius: AppRadius.r10,
+      radius: AppRadius.button,
       builder: (context, hovered) {
         final active = item.active;
         final color = active
@@ -179,7 +179,7 @@ class _AdminNavTile extends StatelessWidget {
             color: active
                 ? AppColors.surfaceRaised
                 : (hovered ? AppColors.surface : Colors.transparent),
-            borderRadius: BorderRadius.circular(AppRadius.r10),
+            borderRadius: BorderRadius.circular(AppRadius.button),
             border: Border.all(
               width: AppSizes.borderWidth,
               color: active ? AppColors.borderStrong : Colors.transparent,
@@ -191,7 +191,7 @@ class _AdminNavTile extends StatelessWidget {
               Icon(
                 item.icon,
                 size: AppSizes.adminNavIcon,
-                color: active ? AppColors.accent : color,
+                color: active ? AppColors.accentText : color,
               ),
               const SizedBox(width: AppSpacing.s10),
               if (expand)

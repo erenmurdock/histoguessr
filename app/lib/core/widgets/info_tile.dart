@@ -23,7 +23,7 @@ class InfoTile extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.s16),
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(AppRadius.r12),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             width: AppSizes.borderWidth,
             color: AppColors.border,
@@ -36,7 +36,7 @@ class InfoTile extends StatelessWidget {
             Text(
               title,
               style: AppTextStyles.body.copyWith(
-                fontSize: 15,
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),

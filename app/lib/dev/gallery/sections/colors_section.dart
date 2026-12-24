@@ -51,7 +51,7 @@ class ColorsSection extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: e.value,
-                  borderRadius: BorderRadius.circular(AppRadius.r8),
+                  borderRadius: BorderRadius.circular(AppRadius.small),
                   border: Border.all(color: AppColors.borderStrong),
                 ),
               ),

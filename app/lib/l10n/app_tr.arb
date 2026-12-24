@@ -400,7 +400,7 @@
       }
     }
   },
-  "gameOverShareHeadingDaily": "HistoGuessr · Günlük · {date}",
+  "gameOverShareHeadingDaily": "PastPin · Günlük · {date}",
   "@gameOverShareHeadingDaily": {
     "placeholders": {
       "date": {
@@ -408,7 +408,7 @@
       }
     }
   },
-  "gameOverShareHeadingFree": "HistoGuessr · Serbest oyun",
+  "gameOverShareHeadingFree": "PastPin · Serbest oyun",
   "gameOverCardSubtitle": "/ {max} · {mode}",
   "@gameOverCardSubtitle": {
     "placeholders": {
@@ -638,7 +638,7 @@
   "loginAlreadySignedIn": "Zaten giriş yaptın.",
   "authCallbackWorking": "Giriş tamamlanıyor…",
   "authConflictTitle": "Bu Google hesabı zaten kayıtlı",
-  "authConflictBody": "Bu Google hesabı başka bir HistoGuessr hesabına bağlı. İstersen o hesapla giriş yapabilirsin.",
+  "authConflictBody": "Bu Google hesabı başka bir PastPin hesabına bağlı. İstersen o hesapla giriş yapabilirsin.",
   "authConflictWarning": "Misafir oyunların bu hesaba aktarılacak.",
   "authConflictSignIn": "Bu hesapla giriş yap",
   "authConflictCancel": "Vazgeç",

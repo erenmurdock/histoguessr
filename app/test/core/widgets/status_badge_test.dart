@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/theme/app_text_styles.dart';
 import 'package:histoguessr/core/widgets/dashed_border.dart';
 import 'package:histoguessr/core/widgets/status_badge.dart';
 
@@ -19,8 +20,8 @@ void main() {
         ),
         StatusBadgeVariant.outline: (
           null,
-          AppColors.accentLight,
-          AppColors.accent,
+          AppColors.accentText,
+          AppColors.accentText,
           false,
         ),
         StatusBadgeVariant.neutral: (
@@ -38,12 +39,12 @@ void main() {
       final d = boxDecoration(tester, root);
       expect(d.color, c.$1);
       expect(borderColorOf(d), c.$3);
-      expect(d.borderRadius, BorderRadius.circular(999));
+      expect(d.borderRadius, BorderRadius.circular(5));
       final s = textStyleOf(tester, 'New');
       expect(s.color, c.$2);
       expect(s.fontWeight, FontWeight.w700);
-      expect(s.fontSize, 12);
-      expect(s.fontFamily, 'Inter');
+      expect(s.fontSize, 13);
+      expect(s.fontFamily, AppTextStyles.fontFamilyBody);
       expect(find.byType(DashedBorder), c.$4 ? findsOneWidget : findsNothing);
       expect(tester.getSize(root).height, 26);
       expect(

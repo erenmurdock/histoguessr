@@ -4,7 +4,7 @@ abstract final class AppConfig {
   /// card and in the share text). Empty = the plain brand name is used.
   static const String publicUrlEnv = String.fromEnvironment('APP_PUBLIC_URL');
 
-  static const String fallbackSiteName = 'histoguessr';
+  static const String fallbackSiteName = 'pastpin';
 
   /// Name shown to people: the host of [publicUrlEnv].
   static String get siteName => siteNameFrom(publicUrlEnv);

@@ -361,7 +361,7 @@ class AdminImagesTable extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -395,7 +395,7 @@ class _Thumb extends StatelessWidget {
       height: AppSizes.adminThumbHeight,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.r6),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,

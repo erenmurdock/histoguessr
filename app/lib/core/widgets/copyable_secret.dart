@@ -63,7 +63,7 @@ class CopyableSecret extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.circular(AppRadius.r10),
+            borderRadius: BorderRadius.circular(AppRadius.input),
             border: Border.all(
               width: AppSizes.borderWidth,
               color: AppColors.border,

@@ -8,7 +8,7 @@ import '../theme/app_text_styles.dart';
 import 'app_card.dart';
 
 /// One counter above the admin image list (A8.2b): small label, big number
-/// (Fraunces 28) with an optional smaller [suffix] ("/ 300") and an optional
+/// (Barlow Condensed) with an optional smaller [suffix] ("/ 300") and an optional
 /// [progress] bar (6 px, fully rounded). The [highlighted] card is the pool
 /// target; the others are plain cards. A null [value] shows a dash (loading
 /// or failed read).
@@ -112,7 +112,7 @@ class _ProgressBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: fraction.clamp(0.0, 1.0).toDouble(),
                 heightFactor: 1,
-                child: const ColoredBox(color: AppColors.accent),
+                child: const ColoredBox(color: AppColors.accentText),
               ),
             ),
           ],

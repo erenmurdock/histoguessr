@@ -27,24 +27,24 @@ class AuthProviderButton extends StatelessWidget {
     return InteractiveSurface(
       semanticLabel: label,
       onTap: onPressed,
-      radius: AppRadius.r12,
+      radius: AppRadius.button,
       builder: (context, hovered) {
         return Container(
           height: AppSizes.buttonHeight52,
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20),
           decoration: BoxDecoration(
-            color: hovered ? AppColors.textSecondary : AppColors.textPrimary,
-            borderRadius: BorderRadius.circular(AppRadius.r12),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.button),
             border: Border.all(
               width: AppSizes.borderWidth,
-              color: AppColors.borderStrong,
+              color: hovered ? AppColors.accentText : AppColors.borderStrong,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: AppSizes.icon18, color: AppColors.onAccent),
+              Icon(icon, size: AppSizes.icon18, color: AppColors.textPrimary),
               const SizedBox(width: AppSpacing.s10),
               Flexible(
                 child: Text(
@@ -52,8 +52,8 @@ class AuthProviderButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.button.copyWith(
-                    fontSize: 15,
-                    color: AppColors.onAccent,
+                    fontSize: 19,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),

@@ -85,20 +85,26 @@ flutter:
   generate: true
 
   fonts:
-    - family: Fraunces
+    - family: Barlow Condensed
       fonts:
-        - asset: assets/fonts/fraunces/Fraunces_72pt-Bold.ttf
-          weight: 700
-    - family: Inter
-      fonts:
-        - asset: assets/fonts/inter/Inter_18pt-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/inter/Inter_18pt-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/inter/Inter_18pt-SemiBold.ttf
+        - asset: assets/fonts/barlow/BarlowCondensed-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/inter/Inter_18pt-Bold.ttf
+        - asset: assets/fonts/barlow/BarlowCondensed-Bold.ttf
           weight: 700
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/barlow/Barlow-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/barlow/Barlow-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/barlow/Barlow-Bold.ttf
+          weight: 700
+    # Cyrillic + Greek only (A12.1): Barlow has no such letters. Built by
+    # content/tools/site/make_fallback_font.py; Latin never reaches it.
+    - family: InterFallback
+      fonts:
+        - asset: assets/fonts/inter/Inter-500-cyrillic-greek.ttf
+          weight: 500
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -285,6 +285,25 @@ Notlar:
 - Eşzamanlılık: aynı kullanıcının iki `set_profile` çağrısı profil satırı kilidinde sıraya girer. Tek oturumlu betikte yarıştırılamaz; elle deneme (yalnız dev, kalıcı bir test hesabıyla, 2 değişikliği kullanılmışken): 1. sekme `begin; select set_config('request.jwt.claims', '{"sub":"<KULLANICI>","role":"authenticated"}', true); set local role authenticated; select public.set_profile('Ad Üç');` (açık bırak), 2. sekme aynı ayarlarla `select public.set_profile('Ad Dört');` → bekler; 1. sekmede `commit;` → 2. sekme `nickname_rate_limited` alır.
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `149 passed, 0 failed`, şema kontrolü `0 problem(s) in 69 checks`; dolu veriyle (50 misafir + eski adlı kalıcı hesap, `updated_at` 40 gün önce) backfill 50 satıra ad verdi, hiçbir `updated_at` değişmedi. Regresyonlar: `a10_6` 86, `a11_1` 114, `a7_3` 96, `a2_2` 91 (+1 atlanan, önceden de), `a3_1` 80, `a3_2` 210, `a3_2` ölçek 81, `a3_3` 99, `a5_5` 45, `a7_2` 54, `a8_3` 346. Testlerin yakaladığı altı bozuk varyantla doğrulandı (leet yok, sınır 4, sütun yetkisi kalmış, backfill'de tetikleyici açık, parça adayı yok, yazım değişikliği sayılıyor). Kilit davranışı iki oturumla denendi (2. çağrı 1.'nin commit'ini bekledi ve `nickname_rate_limited` aldı; sayılan değişiklik 3'te kaldı).
 
+## A12.1 kuru deneme ve test sırası (PastPin adının ayrılması)
+
+Ön koşul: A11.0a dev'e gönderilmiş olmalı (blok listesi). Yeni migration: `20261223100000_a12_1_reserve_pastpin.sql` (yalnız `private.nickname_blocklist`'e `pastpin` [reserved, contains] ekler + içinde assert; yeni fonksiyon/tablo/yetki yok, RPC sayısı 28 kalır).
+
+Önce (salt okunur): adında "pastpin" geçen mevcut takma adların sayısı. Migration bunları DEĞİŞTİRMEZ; yalnız bundan sonra seçilen adlar reddedilir.
+```sql
+select count(*) from public.profiles where private.nickname_filter_key(display_name) like '%pastpin%';
+```
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261223100000_a12_1_reserve_pastpin.sql` içeriği, `a12_1_reserve_pastpin_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A12.1 reserve pastpin tests: 17 passed, 0 failed. (Intentional error: everything is rolled back.)`; Messages'da önce `A12.1 assertion passed.` görünür. Başka bir hata (`A12.1 needs the A11.0a migrations first…`, `A12.1 assertion failed: …`) ya da `FAIL` satırı görülürse push yapılmaz.
+4. Rollback kontrolü (ayrı çalıştırma): `select count(*) from private.nickname_blocklist where term = 'pastpin';` → 0.
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a12_1_reserve_pastpin_tests.sql` → regresyon `a11_0a_profile_identity_tests.sql` (T4.01 artık "en az 77 terim" der; A12.1 ile 78 olur) ve `a11_0a_schema_check.sql` (zaten `>= 77`).
+
+Not: bu migration yerel PostgreSQL'de çalıştırılmadı; yalnız A11.0a fonksiyonlarına göre elle karşılaştırıldı.
+
 ## A8.5 kuru deneme ve test sırası (taslak görsel silme)
 
 Ön koşul: A11.0a dev'e gönderilmiş olmalı (assert 25 + 3 = 28 RPC bekler). Yeni migration'lar: `20261128100000_a8_5_draft_delete.sql`, `20261128100100_a8_5_security_assert.sql`.

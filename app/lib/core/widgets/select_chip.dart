@@ -36,13 +36,13 @@ class SelectChip extends StatelessWidget {
       role: role,
       selected: multi ? null : selected,
       toggled: multi ? selected : null,
-      radius: AppRadius.pill,
+      radius: AppRadius.small,
       builder: (context, hovered) => ChoiceVisual(
         label: label,
         subLabel: subLabel,
         selected: selected,
         hovered: hovered,
-        radius: AppRadius.pill,
+        radius: AppRadius.small,
       ),
     );
   }

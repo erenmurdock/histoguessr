@@ -140,7 +140,7 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
   void _openFullscreen() {
     showDialog<void>(
       context: context,
-      barrierColor: AppColors.background,
+      barrierColor: AppColors.film,
       builder: (context) => _FullscreenPhoto(
         image: widget.image,
         labels: widget.labels,
@@ -327,7 +327,7 @@ class _FullscreenPhotoState extends State<_FullscreenPhoto> {
     final labels = widget.labels;
     final semanticLabel = widget.semanticLabel;
     return Dialog.fullscreen(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.film,
       child: Stack(
         fit: StackFit.expand,
         children: [

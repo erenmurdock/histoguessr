@@ -50,7 +50,7 @@ class AdminFileChecksCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.r14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
           width: AppSizes.borderWidth,
           color: AppColors.border,
@@ -64,7 +64,7 @@ class AdminFileChecksCard extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.body.copyWith(
-                fontSize: 15,
+                fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -95,7 +95,7 @@ class AdminFileChecksCard extends StatelessWidget {
                         checks[i].ok ? LucideIcons.check : LucideIcons.x,
                         size: 16,
                         color: checks[i].ok
-                            ? AppColors.accent
+                            ? AppColors.accentText
                             : AppColors.textMuted,
                       ),
                     ),
@@ -120,7 +120,7 @@ class AdminFileChecksCard extends StatelessWidget {
               note!,
               style: AppTextStyles.bodySmall.copyWith(
                 color: AppColors.textMuted,
-                fontSize: 12,
+                fontSize: 13,
               ),
             ),
           ],

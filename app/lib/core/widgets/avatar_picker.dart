@@ -182,7 +182,7 @@ class _AvatarChoice extends StatelessWidget {
       radius: size / 2,
       builder: (context, hovered) {
         final borderColor = selected
-            ? AppColors.accent
+            ? AppColors.accentText
             : hovered
             ? AppColors.borderStrong
             : AppColors.border;
@@ -216,7 +216,7 @@ class _AvatarChoice extends StatelessWidget {
                     height: badge,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: AppColors.accent,
+                      color: AppColors.accentText,
                       border: Border.all(
                         color: AppColors.surface,
                         width: AppSizes.borderWidth * 2,
@@ -226,7 +226,7 @@ class _AvatarChoice extends StatelessWidget {
                     child: const Icon(
                       LucideIcons.check,
                       size: AppSizes.avatarCheckIcon,
-                      color: AppColors.onAccent,
+                      color: AppColors.onDock,
                     ),
                   ),
                 ),

@@ -40,7 +40,7 @@ Future<bool> showAdminConfirmDialog(
     builder: (dialogContext) => Dialog(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.r14),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: const BorderSide(
           width: AppSizes.borderWidth,
           color: AppColors.borderStrong,
@@ -58,7 +58,7 @@ Future<bool> showAdminConfirmDialog(
                 header: true,
                 child: Text(
                   title,
-                  style: AppTextStyles.title1.copyWith(fontSize: 22),
+                  style: AppTextStyles.title1.copyWith(fontSize: 26),
                 ),
               ),
               const SizedBox(height: AppSpacing.s12),

@@ -187,10 +187,10 @@ void main() {
         final text = env.share.copied.single;
         expect(
           text,
-          startsWith('HistoGuessr · Günlük · 18 Kasım\n31.050 / 50.000'),
+          startsWith('PastPin · Günlük · 18 Kasım\n31.050 / 50.000'),
         );
-        expect(text, contains('Yıl 🟧🟧🟫⬛🟧'));
-        expect(text, contains('Konum 🟧🟧🟨⬛🟨'));
+        expect(text, contains('Yıl 🟨🟨🟪⬛🟨'));
+        expect(text, contains('Konum 🟨🟨🟦⬛🟦'));
         expect(text, endsWith('histoguessr.test'));
         expect(find.text('Metin kopyalandı'), findsOneWidget);
       },
@@ -307,7 +307,7 @@ void main() {
 
     testWidgets('the logo stays on /gunluk', (tester) async {
       await openWith(tester, makeDailyStatus());
-      await tester.tap(find.bySemanticsLabel('HistoGuessr'));
+      await tester.tap(find.bySemanticsLabel('PastPin'));
       await env.settle(tester);
       expect(env.path, AppRoutes.daily);
     });

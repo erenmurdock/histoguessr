@@ -122,21 +122,24 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
             if (o.correct != null)
               const Align(
                 alignment: Alignment(0.3, -0.2),
-                child: Icon(
-                  LucideIcons.mapPin,
+                child: _FakePin(
                   key: ValueKey('fake-correct'),
-                  color: AppColors.success,
-                  size: 28,
+                  fill: AppColors.marker,
+                  outline: AppColors.onMarker,
                 ),
               ),
             if (o.guess != null)
-              const Align(
-                alignment: Alignment(-0.2, 0.1),
-                child: Icon(
-                  LucideIcons.mapPin,
-                  key: ValueKey('fake-guess'),
-                  color: AppColors.accent,
-                  size: 28,
+              Align(
+                alignment: const Alignment(-0.2, 0.1),
+                // Same colours as the real map (pin_image.dart): yellow with
+                // a navy edge while guessing, white with a navy edge in the
+                // result.
+                child: _FakePin(
+                  key: const ValueKey('fake-guess'),
+                  fill: o.correct != null
+                      ? AppColors.surface
+                      : AppColors.accent,
+                  outline: AppColors.onAccent,
                 ),
               ),
           ],
@@ -144,4 +147,28 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
       ),
     );
   }
+}
+
+/// A pin icon with a 1 px outline (drawn with four offset shadows).
+class _FakePin extends StatelessWidget {
+  const _FakePin({super.key, required this.fill, required this.outline});
+
+  final Color fill;
+  final Color outline;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    LucideIcons.mapPin,
+    color: fill,
+    size: 28,
+    shadows: [
+      for (final o in const [
+        Offset(1, 0),
+        Offset(-1, 0),
+        Offset(0, 1),
+        Offset(0, -1),
+      ])
+        Shadow(color: outline, offset: o),
+    ],
+  );
 }

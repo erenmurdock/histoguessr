@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_spacing.dart';
 
 class ScoreSquare extends StatelessWidget {
   const ScoreSquare({
@@ -25,8 +26,34 @@ class ScoreSquare extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: AppColors.scoreLevelColor(score),
-          borderRadius: BorderRadius.circular(AppRadius.r8),
+          borderRadius: BorderRadius.circular(AppRadius.small),
         ),
+      ),
+    );
+  }
+}
+
+/// Navy ground the score squares are designed for (A12.1): the square colours
+/// read on [AppColors.scoreCardBackground], not on a white card. Text inside
+/// uses [AppColors.onDock] / [AppColors.onDockMuted].
+class ScoreSquareGround extends StatelessWidget {
+  const ScoreSquareGround({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.scoreCardBackground,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s12,
+          vertical: AppSpacing.s12,
+        ),
+        child: child,
       ),
     );
   }

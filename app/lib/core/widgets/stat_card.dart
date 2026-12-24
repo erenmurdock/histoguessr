@@ -36,9 +36,7 @@ class StatCard extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.labelSmall.copyWith(
-                color: highlighted
-                    ? AppColors.accentLight
-                    : AppColors.textMuted,
+                color: highlighted ? AppColors.accentText : AppColors.textMuted,
               ),
             ),
             Text(
@@ -46,7 +44,9 @@ class StatCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.title1.copyWith(
-                color: highlighted ? AppColors.accent : AppColors.textPrimary,
+                color: highlighted
+                    ? AppColors.accentText
+                    : AppColors.textPrimary,
               ),
             ),
           ],

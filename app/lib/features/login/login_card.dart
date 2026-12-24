@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_opacity.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -46,19 +45,11 @@ class LoginCardShell extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(AppRadius.r20),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(
                         width: AppSizes.borderWidth,
                         color: AppColors.border,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.shadow.withValues(
-                            alpha: AppOpacity.panelShadow,
-                          ),
-                          blurRadius: AppSizes.guessMapPanelShadowBlur,
-                        ),
-                      ],
                     ),
                     child: Stack(
                       children: [

@@ -48,8 +48,8 @@ class PoolBadge extends StatelessWidget {
     : this._(
         key: key,
         label: label,
-        foreground: AppColors.accentLight,
-        border: AppColors.accent,
+        foreground: AppColors.accentText,
+        border: AppColors.accentText,
       );
 
   const PoolBadge.draft({Key? key, required String label})
@@ -74,7 +74,7 @@ class PoolBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s10),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: BorderRadius.circular(AppRadius.small),
         border: border == null
             ? null
             : Border.all(width: AppSizes.borderWidth, color: border!),
@@ -101,7 +101,7 @@ class PoolBadge extends StatelessWidget {
     if (dashed) {
       badge = DashedBorder(
         color: AppColors.textMuted,
-        radius: AppRadius.pill,
+        radius: AppRadius.small,
         child: badge,
       );
     }

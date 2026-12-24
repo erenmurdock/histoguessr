@@ -32,10 +32,10 @@ Future<void> showMobileHintsSheet(
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: AppColors.surface,
-    barrierColor: AppColors.background.withValues(alpha: 0.7),
+    barrierColor: AppColors.scrim.withValues(alpha: 0.6),
     constraints: const BoxConstraints(maxWidth: AppSizes.mobileContentMaxWidth),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.r18)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
     builder: (sheetContext) {
       onBuilt(sheetContext);
@@ -158,7 +158,7 @@ class MobileHintsSheet extends ConsumerWidget {
                 size: AppButtonSize.large,
                 fullWidth: true,
                 leadingIcon: LucideIcons.lightbulb,
-                leadingIconColor: AppColors.accent,
+                leadingIconColor: AppColors.accentText,
                 onPressed: s.canRevealHint ? controller.revealHint : null,
               ),
             ],

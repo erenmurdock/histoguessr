@@ -30,7 +30,7 @@ Widget host(
   double width = 360,
   WrapAlignment alignment = WrapAlignment.center,
 }) => MaterialApp(
-  theme: AppTheme.dark,
+  theme: AppTheme.light,
   home: Scaffold(
     body: Center(
       child: SizedBox(
@@ -63,8 +63,8 @@ void main() {
   test('link colours reach contrast 4.5 on the page and card backgrounds', () {
     for (final fg in [
       AppColors.textSecondary,
-      AppColors.accentLight,
-      AppColors.accent,
+      AppColors.accentText,
+      AppColors.textPrimary,
       AppColors.textMuted,
     ]) {
       for (final bg in [AppColors.background, AppColors.surface]) {

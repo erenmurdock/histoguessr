@@ -20,7 +20,7 @@ final _long = List.filled(
 ).join(' ');
 
 Widget _app(Widget child, {double width = 480}) => MaterialApp(
-  theme: AppTheme.dark,
+  theme: AppTheme.light,
   home: Scaffold(
     body: Center(
       child: SizedBox(width: width, child: child),

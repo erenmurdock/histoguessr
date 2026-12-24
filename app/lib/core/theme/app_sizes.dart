@@ -7,6 +7,11 @@ abstract final class AppSizes {
   static const double focusRingWidth = 2;
   static const double focusRingGap = 2;
 
+  /// Underline under the active [NavLink] (A12.1); drawn inside the
+  /// link's bottom padding so it takes no space.
+  static const double navActiveUnderline = 3;
+  static const double navActiveUnderlineGap = 4;
+
   static const double icon14 = 14;
   static const double icon16 = 16;
   static const double icon18 = 18;
@@ -79,7 +84,6 @@ abstract final class AppSizes {
   static const int guessMapPanelDefaultLevel = 1;
   static const double guessMapPanelInset = 12;
   static const Duration guessMapPanelAnimation = Duration(milliseconds: 200);
-  static const double guessMapPanelShadowBlur = 24;
 
   /// Smallest height of the "Where?" card's map box (A5.4 fix): the box is
   /// never squashed below this; a map narrower than
@@ -94,7 +98,6 @@ abstract final class AppSizes {
   /// Login screen (A7.1a): card width, text field height, backdrop blur.
   static const double loginCardMaxWidth = 440;
   static const double textFieldHeight = 50;
-  static const double loginBackdropBlur = 40;
 
   /// Story of a closed round (A11.2): width of the "Read more" dialog.
   static const double storyDialogMaxWidth = 560;

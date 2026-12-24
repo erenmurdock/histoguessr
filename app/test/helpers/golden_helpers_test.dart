@@ -41,8 +41,11 @@ void main() {
     });
   });
 
-  testWidgets('golden fonts load (Fraunces, Inter, Lucide)', (tester) async {
-    await loadGoldenFonts();
-    await loadGoldenFonts(); // idempotent
-  });
+  testWidgets(
+    'golden fonts load (Barlow, Barlow Condensed, InterFallback, Lucide)',
+    (tester) async {
+      await loadGoldenFonts();
+      await loadGoldenFonts(); // idempotent
+    },
+  );
 }

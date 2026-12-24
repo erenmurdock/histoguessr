@@ -123,7 +123,7 @@ class PlayEnv {
     overrides: overrides,
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
