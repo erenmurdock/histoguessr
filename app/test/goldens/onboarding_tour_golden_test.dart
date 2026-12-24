@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_motion.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
 
@@ -38,6 +39,8 @@ void main() {
       );
     });
     await tester.pump();
+    // A12.3: let the photo finish developing.
+    await tester.pump(AppMotion.develop);
     for (var s = 0; s < step; s++) {
       await tester.tap(find.byKey(const ValueKey('tour-next')));
       await tester.pump(const Duration(milliseconds: 400));

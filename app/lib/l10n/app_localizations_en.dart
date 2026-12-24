@@ -56,6 +56,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereMapSemanticHint => 'Drop the pin at the map centre';
 
   @override
+  String get whereMapLoading => 'Loading the map';
+
+  @override
+  String get whereMapFailed => 'The map could not be loaded';
+
+  @override
+  String get whereMapRetry => 'Try again';
+
+  @override
   String get whereZoomIn => 'Zoom in';
 
   @override

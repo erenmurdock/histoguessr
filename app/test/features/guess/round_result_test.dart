@@ -116,6 +116,22 @@ void main() {
       expect(controls.top, lessThan(photo.top + 100));
     });
 
+    testWidgets('a title that ends with the year: the year shows once', (
+      tester,
+    ) async {
+      await reachResult(
+        tester,
+        makeResult(
+          titleTr: "Rio de Janeiro'da açık tramvay, 1962",
+          yearMin: 1962,
+          yearMax: 1962,
+          guessYear: 1960,
+        ),
+      );
+      await finishAnimation(tester);
+      expect(_answerTitle(tester), "Rio de Janeiro'da açık tramvay · 1962");
+    });
+
     testWidgets('status card: total score, the round box done, no time', (
       tester,
     ) async {
@@ -338,13 +354,14 @@ void main() {
       expect(env.probe.lineProgress, lessThan(0.2));
       expect(env.probe.revealProgress, 0);
 
-      await tester.pump(const Duration(milliseconds: 500));
+      // A12.3 sequence: line 700–1250 ms, answer pin 1250–1550 ms.
+      await tester.pump(const Duration(milliseconds: 900));
       expect(env.probe.lineProgress, inExclusiveRange(0, 1));
       expect(env.probe.revealProgress, 0);
 
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 450));
       expect(env.probe.lineProgress, closeTo(1, 1e-9));
-      expect(env.probe.revealProgress, lessThan(1));
+      expect(env.probe.revealProgress, inExclusiveRange(0, 1));
 
       await finishAnimation(tester);
       expect(env.probe.lineProgress, 1);

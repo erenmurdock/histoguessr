@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:histoguessr/core/map/geo_point.dart';
 import 'package:histoguessr/core/map/guess_map.dart';
@@ -6,13 +8,47 @@ import 'package:histoguessr/core/map/nearest_place.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+/// When a fake map reports that its style is loaded (A12.3).
+enum FakeMapReady {
+  /// While it is built (like a map whose style is cached).
+  immediate,
+
+  /// Only when the test calls [FakeMapProbe.makeReady].
+  manual,
+}
+
 /// Records what the card asks of the map and answers for it.
 class FakeMapProbe implements GuessMapDelegate {
   FakeMapProbe({
     this.tapPoint = const GeoPoint(41.05, 29.01),
     this.centerPoint = const GeoPoint(39.0, 35.0),
     this.candidates = const [],
+    this.ready = FakeMapReady.immediate,
   });
+
+  /// When maps of this probe report ready (A12.3).
+  FakeMapReady ready;
+
+  /// Reports the live map as ready ([FakeMapReady.manual]).
+  void makeReady() {
+    final c = controller;
+    if (c != null) c.reportReady(this);
+  }
+
+  /// Holds [settled] back while not null and not completed (A12.3: the
+  /// new-round cover waits for it).
+  Completer<void>? settleGate;
+  int settleCalls = 0;
+
+  @override
+  Future<void> settled() {
+    settleCalls++;
+    return settleGate?.future ?? Future<void>.value();
+  }
+
+  // The state of the newest fake map (a rebuilt map attaches before the old
+  // one is disposed; both use this probe as delegate).
+  Object? _liveState;
 
   /// Where a click on the fake map "lands".
   GeoPoint tapPoint;
@@ -108,10 +144,19 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
     widget.controller.attach(widget.probe);
     widget.probe.controller = widget.controller;
     widget.probe.instances++;
+    widget.probe._liveState = this;
+    if (widget.probe.ready == FakeMapReady.immediate) {
+      widget.controller.reportReady(widget.probe);
+    }
   }
 
   @override
   void dispose() {
+    if (!identical(widget.probe._liveState, this)) {
+      super.dispose();
+      return;
+    }
+    widget.probe._liveState = null;
     widget.controller.detach(widget.probe);
     if (identical(widget.probe.controller, widget.controller)) {
       widget.probe.controller = null;

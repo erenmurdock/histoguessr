@@ -70,6 +70,7 @@ class GuessController extends Notifier<GuessState> {
       phase: GuessPhase.loading,
       error: null,
       actionError: null,
+      advancing: false,
     );
     try {
       await ref.read(sessionProvider.future);
@@ -137,6 +138,7 @@ class GuessController extends Notifier<GuessState> {
       _stopTick();
       state = state.copyWith(
         phase: GuessPhase.finished,
+        advancing: false,
         round: null,
         game: start.game,
         result: null,
@@ -164,6 +166,8 @@ class GuessController extends Notifier<GuessState> {
       result: null,
       actionError: null,
       revealingHint: false,
+      advancing: false,
+      resultRestored: false,
     );
     _stopTick();
     if (round.deadlineAt != null) {
@@ -195,6 +199,8 @@ class GuessController extends Notifier<GuessState> {
       remaining: round.deadlineAt != null ? Duration.zero : null,
       actionError: null,
       revealingHint: false,
+      advancing: false,
+      resultRestored: true,
     );
   }
 
@@ -297,6 +303,7 @@ class GuessController extends Notifier<GuessState> {
         game: result.game,
         remaining: state.isTimed ? Duration.zero : null,
         actionError: null,
+        resultRestored: false,
       );
     } on Object catch (raw) {
       if (state.round?.roundId != round.roundId) return;
@@ -386,9 +393,11 @@ class GuessController extends Notifier<GuessState> {
 
   // ---- moving on ----------------------------------------------------------
 
-  /// "Next round" / "Finish game".
+  /// "Next round" / "Finish game". While `start_round` is in flight the
+  /// phase stays [GuessPhase.result] with [GuessState.advancing] (A12.3: the
+  /// film slides meanwhile); a second press does nothing.
   Future<void> nextRound() async {
-    if (state.phase != GuessPhase.result) return;
+    if (state.phase != GuessPhase.result || state.advancing) return;
     final pending = _pendingNext;
     if (pending != null) {
       _pendingNext = null;
@@ -402,13 +411,13 @@ class GuessController extends Notifier<GuessState> {
       return;
     }
     final token = ++_loadToken;
-    state = state.copyWith(phase: GuessPhase.loading, actionError: null);
+    state = state.copyWith(advancing: true, actionError: null);
     try {
       final start = await _api.startRound(gameId);
-      if (token != _loadToken) return;
+      if (!ref.mounted || token != _loadToken) return;
       _apply(start);
     } on Object catch (raw) {
-      if (token != _loadToken) return;
+      if (!ref.mounted || token != _loadToken) return;
       final e = GameError.fromException(raw);
       if (e is GameFinished) {
         // Not an error for the player: the game is over.
@@ -416,13 +425,18 @@ class GuessController extends Notifier<GuessState> {
         return;
       }
       // Keep the result on screen; the button can be pressed again.
-      state = state.copyWith(phase: GuessPhase.result, actionError: e);
+      state = state.copyWith(
+        phase: GuessPhase.result,
+        advancing: false,
+        actionError: e,
+      );
     }
   }
 
   void _showFinished(GameSummary? game) {
     _stopTick();
     state = state.copyWith(
+      advancing: false,
       phase: GuessPhase.finished,
       round: null,
       game: game,

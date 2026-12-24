@@ -108,6 +108,27 @@ void main() {
       expect(find.text('−1.500'), findsOneWidget);
     });
 
+    testWidgets('a title ending with its year: table and sentence once', (
+      tester,
+    ) async {
+      env.api.summary = makeFinishedGame(
+        rounds: [
+          for (var i = 1; i <= 5; i++)
+            makeFinishedRound(
+              number: i,
+              titleTr: 'Açık tramvay $i, 1962',
+              yearMin: 1962,
+              yearMax: 1962,
+            ),
+        ],
+      );
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('En iyi turun: Açık tramvay 1.'), findsOneWidget);
+      expect(_placeYear('Açık tramvay 1', '1962'), findsOneWidget);
+      expect(find.textContaining(', 1962', findRichText: true), findsNothing);
+    });
+
     testWidgets('all rounds equal: only the best part of the sentence', (
       tester,
     ) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
@@ -200,7 +201,11 @@ class ResultPartHeader extends StatelessWidget {
     this.small = false,
     this.note,
     this.noteKey,
+    this.fill,
   });
+
+  /// Bar fill growing in (A12.3 result sequence).
+  final Animation<double>? fill;
 
   final String title;
   final String valueText;
@@ -264,6 +269,7 @@ class ResultPartHeader extends StatelessWidget {
           value: score,
           height: AppSizes.resultBarHeight,
           semanticLabel: barSemanticLabel,
+          fill: fill,
         ),
       ],
     );
@@ -302,7 +308,15 @@ class GuessStatusCard extends StatelessWidget {
     required this.height,
     required this.horizontalPadding,
     this.timeText,
+    this.timeUrgent = false,
+    this.animateScore = true,
   });
+
+  /// Last seconds of the round (A12.3): marker-coloured, pulsing chip.
+  final bool timeUrgent;
+
+  /// false: a new total shows at once (skipped / restored result).
+  final bool animateScore;
 
   final int round;
   final int roundCount;
@@ -394,6 +408,7 @@ class GuessStatusCard extends StatelessWidget {
           size: flaps,
           separatorColor: AppColors.textPrimary,
           semanticLabel: labels.scoreSemantic,
+          animate: animateScore,
         ),
         if (timed) ...[
           const SizedBox(width: _groupGap),
@@ -401,6 +416,7 @@ class GuessStatusCard extends StatelessWidget {
             key: const ValueKey('time-chip'),
             text: timeText!,
             semanticLabel: labels.timeSemantic,
+            urgent: timeUrgent,
           ),
         ],
       ],
@@ -458,7 +474,11 @@ class YearPanel extends StatelessWidget {
     required this.gap,
     this.showTitle = true,
     this.showPoints = true,
+    this.fastFlaps = false,
   });
+
+  /// The board runs through years (A12.3 next round): short leaf turns.
+  final bool fastFlaps;
 
   final int year;
   final int maxYear;
@@ -534,6 +554,9 @@ class YearPanel extends StatelessWidget {
                   size: FlapSize.panel,
                   leafHeight: flapHeight,
                   semanticLabel: labels.flapSemantic(l.format(y)),
+                  turnDuration: fastFlaps
+                      ? AppMotion.flapTurnFast
+                      : AppMotion.flapTurn,
                 ),
               ),
             ],
@@ -573,6 +596,7 @@ class DockScoreBar extends StatelessWidget {
     required this.value,
     required this.semanticLabel,
     this.max = 5000,
+    this.fill,
   });
 
   final String label;
@@ -580,6 +604,9 @@ class DockScoreBar extends StatelessWidget {
   final num value;
   final num max;
   final String semanticLabel;
+
+  /// Bar fill growing in (A12.3 result sequence).
+  final Animation<double>? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -624,11 +651,14 @@ class DockScoreBar extends StatelessWidget {
             child: FractionallySizedBox(
               widthFactor: r,
               heightFactor: 1,
-              child: DecoratedBox(
-                key: const ValueKey('dock-score-bar-fill'),
-                decoration: BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+              child: ProgressClip(
+                progress: fill,
+                child: DecoratedBox(
+                  key: const ValueKey('dock-score-bar-fill'),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
                 ),
               ),
             ),
@@ -651,7 +681,14 @@ class RoundScorePanel extends StatelessWidget {
     this.penaltyText,
     this.below = false,
     this.minSlots = 4,
+    this.blank = false,
+    this.animate = true,
   });
+
+  /// Result sequence (A12.3): the leaves are empty until the score turns
+  /// in, left to right; [animate] false = at once.
+  final bool blank;
+  final bool animate;
 
   final String scoreText;
   final String semanticLabel;
@@ -681,6 +718,9 @@ class RoundScorePanel extends StatelessWidget {
         size: FlapSize.panel,
         leafHeight: flapHeight,
         semanticLabel: semanticLabel,
+        blank: blank,
+        animate: animate,
+        stagger: AppMotion.flapStagger,
       ),
     );
     final texts = Column(

@@ -18,6 +18,7 @@ import '../../core/layout/form_factor.dart';
 import '../../core/map/nearest_place.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
@@ -32,11 +33,17 @@ import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/answer_card.dart';
 import '../../core/widgets/enlarged_map_frame.dart';
+import '../../core/storage/image_variant.dart';
+import '../../core/year/answer_title.dart';
+import '../../core/widgets/developing_photo.dart';
+import '../../core/widgets/fade_slide_in.dart';
 import '../../core/widgets/film_frame.dart';
+import '../../core/widgets/film_slide.dart';
 import '../../core/widgets/guess_side_panel.dart';
 import '../../core/map/map_fit.dart';
 import '../../core/widgets/photo_overlay_box.dart';
 import '../../core/widgets/photo_stage.dart';
+import '../../core/widgets/score_gain_badge.dart';
 import '../../core/widgets/image_kind_badge.dart';
 import '../../core/widgets/phone_action_row.dart';
 import '../../core/widgets/phone_top_bar.dart';
@@ -90,7 +97,7 @@ class GuessScreen extends ConsumerStatefulWidget {
 }
 
 class _GuessScreenState extends ConsumerState<GuessScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Place text of the current pin, reported by the map card (read by the
   /// enlarged map panel's Semantics value).
   String? _place;
@@ -113,17 +120,76 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   final GlobalKey _pageKey = GlobalKey(debugLabel: 'desktop-page');
   final GlobalKey _mapSlotKey = GlobalKey(debugLabel: 'map-slot');
   final GlobalKey _mapKey = GlobalKey(debugLabel: 'where-map');
+
+  /// Phone map key, one per round: within a round the map moves between the
+  /// tabs and the result view as one instance; a new round builds a new map
+  /// (moving the map from the result view straight into the hidden
+  /// [Offstage] "Where?" tab trips the framework's semantics geometry
+  /// assertion; before A12.3 the loading page rebuilt it every round too).
+  final Map<String, GlobalKey> _phoneMapKeys = {};
+
+  GlobalKey _phoneMapKey(String roundId) {
+    final key = _phoneMapKeys[roundId];
+    if (key != null) return key;
+    _phoneMapKeys
+      ..clear()
+      ..[roundId] = GlobalKey(debugLabel: 'phone-map-$roundId');
+    return _phoneMapKeys[roundId]!;
+  }
+
   final GuessMapController _mapController = GuessMapController();
   final FocusNode _expandFocus = FocusNode(debugLabel: 'expand-map');
 
-  // Round result (A5.4): one animation drives the score count, the bars and
-  // the map (line, answer pin, captions); place names for the two pin captions
-  // are looked up on the map once the animation is done.
+  // Round result (A5.4, A12.3): one animation drives the sequence (cards,
+  // score leaves, bars, line, answer pin, total); place names for the two
+  // pin captions are looked up on the map once it is done.
   late final ResultAnimation _resultAnim = ResultAnimation(this);
   final FocusNode _nextFocus = FocusNode(debugLabel: 'next-round');
   String? _guessPlace;
   String? _correctPlace;
   int _placeToken = 0;
+
+  /// Steps of the result sequence that change widgets (set by the
+  /// animation's listener, a rebuild only when one flips).
+  bool _scoreTurned = true;
+  bool _totalTurned = true;
+
+  /// "+945" beside the total (A12.3).
+  bool _gainShown = false;
+
+  /// Set while a Space/Enter that skipped the sequence is still being
+  /// delivered: the focused "Next round" must not take the same key press.
+  bool _skipKeyPending = false;
+
+  // Next round (A12.3): the film slides while `start_round` is in flight.
+  late final AnimationController _slide = AnimationController(
+    vsync: this,
+    duration: AppMotion.filmSlide,
+  );
+  late final CurvedAnimation _slideCurve = CurvedAnimation(
+    parent: _slide,
+    curve: AppMotion.filmSlideCurve,
+  );
+
+  /// The result the strip is leaving; null = no slide.
+  GuessState? _slideFrom;
+
+  /// The frame is sliding back after a failed `start_round`: only this
+  /// "dismissed" ends the slide.
+  bool _slideBack = false;
+
+  /// The round that came in by a slide: its cards fade in, a cover fades
+  /// off the map.
+  String? _enteredRound;
+
+  /// The round whose map still shows the previous result until the map has
+  /// cleared it (A12.3: with or without the slide).
+  String? _coverRound;
+
+  /// Year shown while the year board runs to the new round's start year
+  /// (null = the controller's year).
+  final ValueNotifier<int?> _spinYear = ValueNotifier<int?>(null);
+  Timer? _spinTimer;
 
   // Mobile hints sheet (A9.1a): the sheet's own context, kept so the screen
   // can close exactly this sheet when the round moves on.
@@ -155,12 +221,20 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     super.initState();
     _resultAnim.controller
       ..addListener(_pushResultProgress)
+      ..addListener(_onResultTick)
       ..addStatusListener(_onResultStatus);
+    _slide.addStatusListener(_onSlideStatus);
+    HardwareKeyboard.instance.addHandler(_onHardwareKey);
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAutoOpenTour());
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    _stopSpin();
+    _spinYear.dispose();
+    _slideCurve.dispose();
+    _slide.dispose();
     _placeToken++;
     _resultAnim.dispose();
     _nextFocus.dispose();
@@ -187,19 +261,28 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     }
   }
 
-  /// The result view appeared: start the animation (or show the end state at
-  /// once with reduced motion) and move the focus to "Next round".
+  /// The result view appeared: start the sequence (or show the end state at
+  /// once: reduced motion, the time-up view, a result restored by a page
+  /// reload) and move the focus to "Next round".
   void _onResultShown(GuessState next) {
     _placeToken++;
+    final play =
+        next.result != null &&
+        !next.resultRestored &&
+        !AppMotion.reduce(context);
     setState(() {
       _guessPlace = null;
       _correctPlace = null;
+      _gainShown = false;
+      _scoreTurned = !play;
+      _totalTurned = !play;
     });
-    if (next.result == null) {
+    if (!play) {
+      _mapController.setResultProgress(line: 1, reveal: 1);
       _resultAnim.finish();
     } else {
       _mapController.setResultProgress(line: 0, reveal: 0);
-      _resultAnim.start(reduceMotion: MediaQuery.disableAnimationsOf(context));
+      _resultAnim.start(reduceMotion: false);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _nextFocus.requestFocus();
@@ -210,11 +293,237 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     _placeToken++;
     _resultAnim.finish();
     _mapController.setResultProgress(line: 1, reveal: 1);
-    if (_guessPlace != null || _correctPlace != null) {
-      setState(() {
-        _guessPlace = null;
-        _correctPlace = null;
-      });
+    setState(() {
+      _guessPlace = null;
+      _correctPlace = null;
+      _gainShown = false;
+      _scoreTurned = true;
+      _totalTurned = true;
+    });
+  }
+
+  // ---- result sequence (A12.3) ----------------------------------------------
+
+  void _onResultTick() {
+    if (!mounted) return;
+    final score = _resultAnim.scoreTurned;
+    final total = _resultAnim.totalTurned;
+    if (score == _scoreTurned && total == _totalTurned) return;
+    final s = _state;
+    final gain =
+        total &&
+        !_totalTurned &&
+        !_resultAnim.instant &&
+        s.phase == GuessPhase.result &&
+        !s.resultRestored &&
+        (s.result?.score.roundScore ?? 0) > 0;
+    setState(() {
+      _scoreTurned = score;
+      _totalTurned = total;
+      if (gain) _gainShown = true;
+      if (_resultAnim.instant) _gainShown = false;
+    });
+  }
+
+  /// A tap, Space or Enter during the sequence: everything at its end at
+  /// once, "+945" goes.
+  void _skipResult() {
+    if (!_resultAnim.running) return;
+    _resultAnim.finish();
+    setState(() {
+      _scoreTurned = true;
+      _totalTurned = true;
+      _gainShown = false;
+    });
+  }
+
+  /// Space/Enter skips the sequence only when the result screen itself is in
+  /// front (no dialog, sheet, enlarged map or tour) and no text field or
+  /// other button holds the focus (D6).
+  bool _onHardwareKey(KeyEvent event) {
+    if (event is! KeyDownEvent) return false;
+    final key = event.logicalKey;
+    if (key != LogicalKeyboardKey.space &&
+        key != LogicalKeyboardKey.enter &&
+        key != LogicalKeyboardKey.numpadEnter) {
+      return false;
+    }
+    if (!mounted || !_resultAnim.running) return false;
+    if (_mapOpen || _tourOpen || _sheetContext != null) return false;
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return false;
+    final focus = FocusManager.instance.primaryFocus;
+    final free =
+        focus == null ||
+        identical(focus, _nextFocus) ||
+        focus is FocusScopeNode;
+    if (!free) return false;
+    _skipResult();
+    // The focus system still gets this key after the keyboard handlers;
+    // the button it may activate ignores it (the next press moves on).
+    _skipKeyPending = true;
+    scheduleMicrotask(() => _skipKeyPending = false);
+    return true;
+  }
+
+  /// Total score on the boards: during the sequence of a live result the
+  /// previous total, until the total turns (a restored result never shows
+  /// the old one, not even for a frame).
+  int _shownTotal(GuessState s) {
+    final total = s.game?.totalScore ?? 0;
+    final r = s.result;
+    if (s.phase != GuessPhase.result ||
+        r == null ||
+        s.resultRestored ||
+        _totalTurned) {
+      return total;
+    }
+    return math.max(0, total - r.score.roundScore);
+  }
+
+  /// Last seconds of a timed round (A12.3).
+  bool _urgent(Duration? remaining) =>
+      remaining != null &&
+      _GuessScreenState._seconds(remaining) <= AppMotion.urgentSeconds;
+
+  /// A result card fades and rises in with the sequence (A12.3; at once
+  /// when it is skipped or restored).
+  Widget _resultCardIn(Widget child) => FadeTransition(
+    opacity: _resultAnim.cards,
+    child: AnimatedBuilder(
+      animation: _resultAnim.cards,
+      child: child,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(
+          0,
+          (1 - _resultAnim.cards.value) * AppMotion.cardsInRise,
+        ),
+        child: child,
+      ),
+    ),
+  );
+
+  void _hideGain() {
+    if (mounted && _gainShown) setState(() => _gainShown = false);
+  }
+
+  /// "+945" for the badge.
+  String _gainText(String lang, GuessState s) =>
+      '+${formatScore(s.result?.score.roundScore ?? 0, lang)}';
+
+  // ---- next round: film slide (A12.3) ----------------------------------------
+
+  /// "Next round" / "See results": skips a running sequence; the film starts
+  /// sliding at once while `start_round` goes out (neither waits).
+  void _onNextPressed() {
+    if (_skipKeyPending) {
+      _skipKeyPending = false;
+      return;
+    }
+    final s = _state;
+    if (s.phase != GuessPhase.result || s.advancing) return;
+    if (_resultAnim.running) _skipResult();
+    final slides =
+        s.round != null &&
+        !s.isLastRound &&
+        s.game?.status != 'completed' &&
+        !AppMotion.reduce(context);
+    if (slides) {
+      // Back to 0 BEFORE the slide is marked: after a finished transition
+      // the controller is "completed", and resetting it reports "dismissed",
+      // which [_onSlideStatus] would read as "went back" and drop the slide
+      // (it then played only from round 1 to 2).
+      _slideBack = false;
+      _slide.value = 0;
+      setState(() => _slideFrom = s);
+      _slide.forward();
+    }
+    unawaited(_controller.nextRound());
+  }
+
+  void _onSlideStatus(AnimationStatus status) {
+    if (!mounted || _slideFrom == null) return;
+    if (status == AnimationStatus.dismissed && _slideBack) {
+      _slideBack = false;
+      setState(() => _slideFrom = null); // went back after an error
+    } else if (status == AnimationStatus.completed &&
+        _state.round?.roundId != _slideFrom!.round?.roundId) {
+      setState(() => _slideFrom = null); // the new round is in place
+    }
+  }
+
+  void _endSlide() {
+    _slideBack = false;
+    _slide.stop();
+    _slide.value = 0;
+    _slideFrom = null;
+  }
+
+  /// Year board of the new round: from the last guess to the start year in a
+  /// few quick steps; any touch of the year controls ends it.
+  void _startSpin(int from, int to) {
+    _stopSpin();
+    if (from == to || AppMotion.reduce(context)) return;
+    final steps = [
+      for (var k = 1; k <= AppMotion.yearSpinSteps; k++)
+        (from + (to - from) * k / AppMotion.yearSpinSteps).round(),
+    ];
+    var i = 0;
+    _spinYear.value = from;
+    _spinTimer = Timer.periodic(AppMotion.yearSpinStep, (t) {
+      if (!mounted || i >= steps.length) {
+        _stopSpin();
+        return;
+      }
+      _spinYear.value = steps[i++];
+      if (i >= steps.length) _stopSpin();
+    });
+  }
+
+  void _stopSpin() {
+    _spinTimer?.cancel();
+    _spinTimer = null;
+    if (_spinYear.value != null) _spinYear.value = null;
+  }
+
+  void _onRoundChange(GuessState? prev, GuessState next) {
+    final newRound =
+        next.round != null && prev?.round?.roundId != next.round?.roundId;
+    final from = _slideFrom;
+    if (newRound) {
+      _coverRound = prev?.phase == GuessPhase.result
+          ? next.round!.roundId
+          : null;
+    }
+    if (newRound && from != null) {
+      _enteredRound = next.round!.roundId;
+      _startSpin(from.result?.guess?.year ?? from.year, next.year);
+      if (_slide.isCompleted) setState(() => _slideFrom = null);
+    } else if (newRound) {
+      _enteredRound = null;
+      _stopSpin();
+    }
+    // start_round failed during the slide: the frame goes back.
+    if (from != null &&
+        prev?.advancing == true &&
+        !next.advancing &&
+        next.phase == GuessPhase.result) {
+      if (AppMotion.reduce(context)) {
+        setState(_endSlide);
+      } else {
+        _slideBack = true;
+        _slide.animateBack(0, duration: AppMotion.filmSlideBack);
+      }
+    }
+    if (from != null &&
+        next.phase != GuessPhase.result &&
+        next.phase != GuessPhase.playing &&
+        next.phase != GuessPhase.submitting) {
+      setState(_endSlide);
+    }
+    if (_spinYear.value != null &&
+        (prev?.year != next.year && !newRound ||
+            next.phase != GuessPhase.playing)) {
+      _stopSpin();
     }
   }
 
@@ -430,6 +739,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
         _mapController.savedCamera = null;
       }
       if (prev?.pin != next.pin || newRound) _resolvePinPlace(next.pin);
+      _onRoundChange(prev, next);
       if (_tourOpen && next.phase != GuessPhase.playing) _closeTour();
       _maybeAutoOpenTour();
       // A new round opens on the game's region (or the world), not where the
@@ -640,6 +950,14 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   String _yearText(AppLocalizations l, int year) =>
       formatYear(year, bcLabel: l.eraBc, adLabel: l.eraAd);
 
+  /// The answer's title without a trailing year that the card shows anyway
+  /// (A12.3: "…tramvay, 1962 · 1962" → "…tramvay · 1962").
+  String _answerTitle(String lang, RoundAnswer a) => stripAnswerYear(
+    (lang == 'tr' ? a.resultTitleTr : a.resultTitleEn) ?? '',
+    a.yearMin,
+    a.yearMax,
+  );
+
   String _answerYears(AppLocalizations l, RoundAnswer a) =>
       formatYearRange(a.yearMin, a.yearMax, bcLabel: l.eraBc, adLabel: l.eraAd);
 
@@ -681,6 +999,7 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     GuessState s,
     GuessResult r, {
     bool large = false,
+    bool zoomButtons = true,
   }) {
     final result = _whereResult(l, lang, r, large: large);
     return buildWhereMapConfig(
@@ -697,10 +1016,15 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
           ?result.correctLabel,
           ?result.distanceLabel,
         ],
-        controlsWidth: AppSizes.minTouchTarget + AppSpacing.s8,
+        // A12.3: the small desktop result map has no +/- column.
+        controlsWidth: zoomButtons
+            ? AppSizes.minTouchTarget + AppSpacing.s8
+            : 0,
         attributionHeight: AppSizes.mapAttributionReserve,
       ),
-      captionReserve: MapReservedAreas.result,
+      captionReserve: zoomButtons
+          ? MapReservedAreas.result
+          : MapReservedAreas.resultNoZoom,
     );
   }
 }

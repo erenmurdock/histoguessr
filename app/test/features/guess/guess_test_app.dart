@@ -31,6 +31,7 @@ class GuessTestEnv {
     this.placeRetries,
     this.share,
     this.photoBytes,
+    this.image,
     OnboardingStorage? onboarding,
   }) : onboarding = onboarding ?? FakeOnboardingStorage();
 
@@ -42,6 +43,9 @@ class GuessTestEnv {
 
   /// Photo shown instead of the 1x1 stand-in (review images).
   final Uint8List? photoBytes;
+
+  /// Replaces the photo provider altogether (a late photo, A12.3).
+  final ImageProvider Function(Uri)? image;
 
   /// Retries of the result place lookup (null = the tests' default 0).
   final int? placeRetries;
@@ -72,7 +76,7 @@ class GuessTestEnv {
       ),
       guessMapBuilderProvider.overrideWithValue(probe.build),
       guessImageProviderProvider.overrideWithValue(
-        (_) => MemoryImage(photoBytes ?? fakePhotoBytes),
+        image ?? (_) => MemoryImage(photoBytes ?? fakePhotoBytes),
       ),
       if (share != null) shareActionsProvider.overrideWithValue(share!),
     ],

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/fade_slide_in.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/dock_year_slider.dart';
 import '../../../core/widgets/flap_number.dart';
@@ -28,6 +30,8 @@ class MobileGuessView extends StatefulWidget {
     super.key,
     required this.topBar,
     required this.photo,
+    this.fastYearFlaps = false,
+    this.entering = false,
     required this.mapBox,
     required this.year,
     required this.maxYear,
@@ -57,6 +61,13 @@ class MobileGuessView extends StatefulWidget {
 
   /// The mobile [ZoomablePhoto].
   final Widget photo;
+
+  /// The year board runs through years (A12.3 next round).
+  final bool fastYearFlaps;
+
+  /// The round came in by a slide (A12.3): the tabs and the action row fade
+  /// in (never the map, a platform view).
+  final bool entering;
 
   /// The screen's single map widget.
   final Widget mapBox;
@@ -158,6 +169,9 @@ class _MobileGuessViewState extends State<MobileGuessView> {
                 minSlots: 4,
                 size: m.yearFlaps,
                 semanticLabel: widget.yearFlapSemantic(l.format(y)),
+                turnDuration: widget.fastYearFlaps
+                    ? AppMotion.flapTurnFast
+                    : AppMotion.flapTurn,
               ),
             ),
           ],
@@ -256,10 +270,17 @@ class _MobileGuessViewState extends State<MobileGuessView> {
           ),
         );
 
+  Widget _enter(Widget child) =>
+      FadeSlideIn(enabled: widget.entering, child: child);
+
   Widget _actions(
     PhoneGuessMetrics m, {
     double side = AppSizes.phoneSideInset,
   }) {
+    return _enter(_actionRow(m, side: side));
+  }
+
+  Widget _actionRow(PhoneGuessMetrics m, {required double side}) {
     return PhoneActionRow(
       primaryLabel: widget.submitLabel,
       onPrimary: widget.onSubmit,
@@ -298,7 +319,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
                 children: [
                   Padding(
                     padding: EdgeInsets.fromLTRB(side, m.tabsTop, side, 0),
-                    child: _tabs(),
+                    child: _enter(_tabs()),
                   ),
                   Expanded(
                     child: Padding(
@@ -357,7 +378,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
                             side,
                             0,
                           ),
-                          child: _tabs(),
+                          child: _enter(_tabs()),
                         ),
                         Expanded(
                           child: Padding(

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
@@ -244,7 +245,27 @@ class FlapNumber extends StatefulWidget {
     this.minSlots = 0,
     this.separatorColor = AppColors.onDock,
     this.leafHeight,
+    this.turnDuration = AppMotion.flapTurn,
+    this.stagger = Duration.zero,
+    this.blank = false,
+    this.animate = true,
   });
+
+  /// Length of one leaf turn; [AppMotion.flapTurnFast] for a board that runs
+  /// through values quickly (A12.3 year spin): every turn ends before the
+  /// next value comes, so no leaf jumps.
+  final Duration turnDuration;
+
+  /// > 0: changed leaves start one after another, left to right (A12.3
+  /// round score).
+  final Duration stagger;
+
+  /// Every slot shows an empty leaf (separators hidden); turning [blank]
+  /// off turns the leaves to [text].
+  final bool blank;
+
+  /// false: changes show at once (a skipped sequence, a restored result).
+  final bool animate;
 
   /// Overrides the leaf height of an equal-column role ([FlapSize.panel],
   /// the phone roles); the digits follow it.
@@ -267,6 +288,11 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
   late List<String> _slots;
   final List<AnimationController> _turns = [];
 
+  /// What the leaves show: [_slots], or empty leaves while [FlapNumber.blank].
+  List<String> get _shown => widget.blank
+      ? [for (final c in _slots) isFlapSeparator(c) ? ' ' : '']
+      : _slots;
+
   @override
   void initState() {
     super.initState();
@@ -277,37 +303,71 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
   void _syncControllers() {
     while (_turns.length < _slots.length) {
       _turns.add(
-        AnimationController(vsync: this, duration: AppSizes.flapTurn, value: 1),
+        AnimationController(
+          vsync: this,
+          duration: widget.turnDuration,
+          value: 1,
+        ),
       );
     }
     while (_turns.length > _slots.length) {
       _turns.removeLast().dispose();
+    }
+    for (final t in _turns) {
+      t.duration = widget.turnDuration;
     }
   }
 
   @override
   void didUpdateWidget(FlapNumber oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final next = flapSlots(widget.text, widget.minSlots);
-    if (_listEquals(next, _slots)) return;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    // Leaves are matched from the right (units under units).
-    final previous = _slots;
-    _slots = next;
+    final previous = oldWidget.blank
+        ? [for (final c in _slots) isFlapSeparator(c) ? ' ' : '']
+        : _slots;
+    _slots = flapSlots(widget.text, widget.minSlots);
     _syncControllers();
+    final next = _shown;
+    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final instant = reduce || !widget.animate;
+    if (instant) {
+      // A skipped or restored board: every leaf at rest on its value.
+      for (final t in _turns) {
+        t.stop();
+        t.value = 1;
+      }
+    }
+    if (_listEquals(next, previous)) return;
+    if (instant) return;
+    // Leaves are matched from the right (units under units).
+    var order = 0;
     for (var i = 0; i < next.length; i++) {
       final fromRight = next.length - 1 - i;
       final oldIndex = previous.length - 1 - fromRight;
       final before = oldIndex >= 0 ? previous[oldIndex] : '';
-      if (before == next[i] || isFlapSeparator(next[i])) continue;
+      if (before == next[i] || isFlapSeparator(next[i]) || next[i] == ' ') {
+        continue;
+      }
       final turn = _turns[i];
-      if (reduce || turn.isAnimating) {
+      if (turn.isAnimating) {
         // Fast changes do not pile up: the leaf shows the newest value.
         turn.stop();
         turn.value = 1;
+      } else if (widget.stagger > Duration.zero && order > 0) {
+        // Waits edge-on (invisible) for its turn: the wait is the start of
+        // the leaf's own animation, so the turn ends on time even when
+        // frames are sparse.
+        final wait = widget.stagger * order;
+        final total = wait + widget.turnDuration;
+        turn.value = 0;
+        turn.animateTo(
+          1,
+          duration: total,
+          curve: Interval(wait.inMicroseconds / total.inMicroseconds, 1),
+        );
       } else {
         turn.forward(from: 0);
       }
+      order++;
     }
   }
 
@@ -336,9 +396,15 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
     );
     final shift = flapDigitShift(spec.textStyle.fontSize!);
     final children = <Widget>[];
+    final shown = _shown;
     for (var i = 0; i < _slots.length; i++) {
       if (i > 0) children.add(SizedBox(width: spec.gap));
-      final char = _slots[i];
+      final char = shown[i];
+      if (char == ' ') {
+        // A separator slot of a blank board: same room, nothing drawn.
+        children.add(SizedBox(width: spec.separatorWidth));
+        continue;
+      }
       if (isFlapSeparator(char)) {
         children.add(
           SizedBox(

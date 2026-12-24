@@ -237,6 +237,10 @@ abstract final class AppSizes {
   /// the camera fits the pins and their captions.
   static const double mapAttributionReserve = 34;
 
+  /// Spinner of the map's loading cover (A12.3).
+  static const double mapLoadingSpinner = 24;
+  static const double mapLoadingSpinnerStroke = 2.5;
+
   /// Phone round result (A12.2, `PastPinTelefonSonuc`): photo share of the
   /// window (390 x 844 -> 196), how far the answer card hangs below the
   /// photo, round score leaves, the map's smallest height (below it the
@@ -284,7 +288,6 @@ abstract final class AppSizes {
 
   /// Enlarged map: share of the photo area (width and height).
   static const double mapEnlargedShare = 0.65;
-  static const Duration mapEnlargeDuration = Duration(milliseconds: 220);
 
   /// Navy bottom bar of the desktop guess screen and its short-window height.
   static const double dockHeightCompact = 132;
@@ -317,8 +320,7 @@ abstract final class AppSizes {
   static const double flapSplitPhone = 3;
   static const double flapSplitSmall = 2;
 
-  /// Leaf turn: rotateX(-88deg) to 0.
-  static const Duration flapTurn = Duration(milliseconds: 220);
+  /// Leaf turn: rotateX(-88deg) to 0 (durations: AppMotion).
   static const double flapStartAngleDegrees = -88;
   static const double flapPerspective = 1 / 700;
 

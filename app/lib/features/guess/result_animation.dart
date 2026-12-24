@@ -1,54 +1,83 @@
 import 'package:flutter/animation.dart';
 
-/// Timeline of the round result animation (A5.4), one controller:
+import '../../core/theme/app_motion.dart';
+
+/// Timeline of the round result sequence (A12.3, <= 1.8 s, one controller;
+/// all spans in [AppMotion]):
 ///
-/// * 0–600 ms: score counts up, progress bars fill ([score]);
-/// * 300–1100 ms: the dashed line grows from the guess to the answer
-///   ([line], easeOutCubic, 800 ms; the camera fit starts at the beginning);
-/// * 1100–1350 ms: the answer pin drops in, captions and the distance label
-///   fade in ([reveal]).
+/// * cards fade in ([cards]);
+/// * the round score leaves turn left to right from
+///   [AppMotion.resultScoreAt] ([scoreTurned]) while the bars fill ([bars]);
+/// * the line grows ([line]);
+/// * the answer pin falls in and bounces ([reveal] > 0), captions appear;
+/// * the total turns to its new value at [AppMotion.resultTotalAt]
+///   ([totalTurned]) and "+945" shows beside it.
 ///
-/// With reduced motion everything jumps to its final value at once.
+/// [skip] (a tap, Space/Enter) and reduced motion jump to the end and mark
+/// the sequence [instant]: flip boards then change without turning.
 class ResultAnimation {
   ResultAnimation(TickerProvider vsync)
     : controller = AnimationController(vsync: vsync, duration: total);
 
-  static const Duration total = Duration(milliseconds: 1350);
-  static const double _ms = 1350;
+  static const Duration total = AppMotion.result;
 
   final AnimationController controller;
 
-  late final CurvedAnimation score = CurvedAnimation(
+  /// true when the end state was reached without playing (skip, reduced
+  /// motion, a restored result).
+  bool instant = true;
+
+  late final CurvedAnimation cards = CurvedAnimation(
     parent: controller,
-    curve: const Interval(0, 600 / _ms, curve: Curves.easeOutCubic),
+    curve: AppMotion.resultCards,
+  );
+
+  late final CurvedAnimation bars = CurvedAnimation(
+    parent: controller,
+    curve: AppMotion.resultBars,
   );
 
   late final CurvedAnimation line = CurvedAnimation(
     parent: controller,
-    curve: const Interval(300 / _ms, 1100 / _ms, curve: Curves.easeOutCubic),
+    curve: AppMotion.resultLine,
   );
 
   late final CurvedAnimation reveal = CurvedAnimation(
     parent: controller,
-    curve: const Interval(1100 / _ms, 1, curve: Curves.easeOutCubic),
+    curve: AppMotion.resultReveal,
   );
+
+  static double _share(Duration d) => d.inMicroseconds / total.inMicroseconds;
+
+  bool get scoreTurned => controller.value >= _share(AppMotion.resultScoreAt);
+
+  bool get totalTurned => controller.value >= _share(AppMotion.resultTotalAt);
+
+  /// The sequence is playing (a skip still has something to do).
+  bool get running => controller.isAnimating;
 
   bool get isDone => controller.isCompleted;
 
   /// Plays from the start, or jumps to the end when [reduceMotion].
   void start({required bool reduceMotion}) {
     if (reduceMotion) {
-      controller.value = 1;
+      finish();
     } else {
+      instant = false;
       controller.forward(from: 0);
     }
   }
 
-  /// Stops and shows the finished state (used outside the result phase).
-  void finish() => controller.value = 1;
+  /// Jumps to the end state at once (skip, reduced motion, outside the
+  /// result phase, a restored result).
+  void finish() {
+    instant = true;
+    controller.value = 1;
+  }
 
   void dispose() {
-    score.dispose();
+    cards.dispose();
+    bars.dispose();
     line.dispose();
     reveal.dispose();
     controller.dispose();

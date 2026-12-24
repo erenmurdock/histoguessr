@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -463,6 +465,57 @@ void main() {
       expect(find.byKey(const ValueKey('fake-guess')), findsOneWidget);
       expect(find.byKey(const ValueKey('fake-correct')), findsOneWidget);
       expect(find.text('Sonraki tur'), findsOneWidget);
+    });
+
+    testWidgets('next round: the photo slides, no film holes (A12.3)', (
+      tester,
+    ) async {
+      await openPlaying(tester, const Size(390, 844));
+      await toResult(tester);
+      await tester.pump(const Duration(seconds: 1));
+      final maps = env.probe.instances;
+      double x(String id) => tester
+          .getTopLeft(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey('phone-frame-$id')),
+                  matching: find.byType(RepaintBoundary),
+                )
+                .first,
+          )
+          .dx;
+      final x0 = x('round-1');
+      env.api.startRoundGate = Completer<void>();
+      env.api.startRounds.add(
+        makeStart(
+          makeRound(id: 'round-9', number: 3),
+          game: makeGame(total: 12600, played: 2),
+        ),
+      );
+      await tester.tap(find.text('Sonraki tur'));
+      await tester.pump();
+      expect(env.api.calls.where((c) => c == 'startRound').length, 2);
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(x('round-1'), lessThan(x0));
+      expect(find.byKey(const ValueKey('phone-frame-dark')), findsOneWidget);
+      expect(find.byKey(const ValueKey('film-frame')), findsNothing);
+
+      env.api.startRoundGate!.complete();
+      for (var i = 0; i < 70; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.byKey(const ValueKey('phone-frame-round-9')), findsOneWidget);
+      expect(find.byKey(const ValueKey('phone-frame-round-1')), findsNothing);
+      expect(find.text('Tahmin et'), findsOneWidget);
+      // The phone builds the map of a new round anew (one at a time).
+      expect(env.probe.instances, maps + 1);
+      expect(
+        find.byKey(const ValueKey('fake-map'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('no hint opened: no bulb, no penalty row', (tester) async {

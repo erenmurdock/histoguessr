@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:histoguessr/core/theme/app_motion.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
 
@@ -34,6 +35,8 @@ void main() {
       );
     });
     await tester.pump();
+    // A12.3: let the photo finish developing.
+    await tester.pump(AppMotion.develop);
   }
 
   testWidgets('guess_screen_desktop: timed round, one hint, pin dropped', (
@@ -74,7 +77,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     // A5.4: the finished state of the result animation.
-    await tester.pump(const Duration(seconds: 2));
+    // A12.3: the result sequence and the score badge, frame by frame (one
+    // long pump would be a single frame).
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     await tester.pump(const Duration(milliseconds: 50));
 
     await expectLater(

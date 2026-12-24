@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_sizes.dart';
 
 /// The enlarged map of the desktop guess screen (A12.2): it opens from the
@@ -45,7 +46,7 @@ class _EnlargedMapFrameState extends State<EnlargedMapFrame>
     with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: AppSizes.mapEnlargeDuration,
+    duration: AppMotion.mapEnlarge,
   );
 
   @override

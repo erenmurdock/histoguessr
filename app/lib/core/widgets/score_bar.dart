@@ -10,7 +10,11 @@ class ScoreBar extends StatelessWidget {
     required this.semanticLabel,
     this.max = 5000,
     this.height = 8,
+    this.fill,
   });
+
+  /// Grows the fill from 0 to its value (A12.3 result); paint only.
+  final Animation<double>? fill;
 
   final num value;
   final num max;
@@ -43,15 +47,62 @@ class ScoreBar extends StatelessWidget {
         child: FractionallySizedBox(
           widthFactor: r,
           heightFactor: 1,
-          child: DecoratedBox(
-            key: const ValueKey('score-bar-fill'),
-            decoration: BoxDecoration(
-              color: AppColors.accentText,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: ProgressClip(
+            progress: fill,
+            child: DecoratedBox(
+              key: const ValueKey('score-bar-fill'),
+              decoration: BoxDecoration(
+                color: AppColors.accentText,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Shows the left [progress] share of [child] (null = all of it). A clip
+/// only: no layout per frame.
+class ProgressClip extends StatelessWidget {
+  const ProgressClip({super.key, required this.progress, required this.child});
+
+  final Animation<double>? progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = progress;
+    if (p == null) return child;
+    // A full bar paints unclipped (a clip layer changes its edge pixels);
+    // the ClipRect itself stays, so the child keeps its element.
+    return AnimatedBuilder(
+      animation: p,
+      child: child,
+      builder: (context, child) => ClipRect(
+        clipper: _LeftShare(p),
+        clipBehavior: p.value >= 1 ? Clip.none : Clip.hardEdge,
+        child: child,
+      ),
+    );
+  }
+}
+
+class _LeftShare extends CustomClipper<Rect> {
+  _LeftShare(this.progress) : super(reclip: progress);
+
+  final Animation<double> progress;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(
+    0,
+    0,
+    size.width * progress.value.clamp(0.0, 1.0),
+    size.height,
+  );
+
+  @override
+  bool shouldReclip(_LeftShare oldClipper) =>
+      !identical(oldClipper.progress, progress);
 }

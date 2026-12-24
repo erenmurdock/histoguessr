@@ -26,6 +26,9 @@ final labels = WhereLabels(
   noPin: 'Henüz iğne bırakılmadı',
   nearPlace: (n) => '$n civarı',
   nearestPlace: (n) => 'En yakın: $n',
+  mapLoading: 'Loading the map',
+  mapFailed: 'The map could not be loaded',
+  mapRetry: 'Try again',
   coordinates: const CoordinateLabels(
     north: 'K',
     south: 'G',

@@ -56,6 +56,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get whereMapSemanticHint => 'İğneyi harita merkezine bırak';
 
   @override
+  String get whereMapLoading => 'Harita yükleniyor';
+
+  @override
+  String get whereMapFailed => 'Harita yüklenemedi';
+
+  @override
+  String get whereMapRetry => 'Tekrar dene';
+
+  @override
   String get whereZoomIn => 'Yakınlaştır';
 
   @override

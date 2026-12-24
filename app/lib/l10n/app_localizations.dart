@@ -188,6 +188,24 @@ abstract class AppLocalizations {
   /// **'İğneyi harita merkezine bırak'**
   String get whereMapSemanticHint;
 
+  /// Opaque cover over the map until its style and place-name language are ready (A12.3).
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita yükleniyor'**
+  String get whereMapLoading;
+
+  /// The map did not load after one automatic retry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita yüklenemedi'**
+  String get whereMapFailed;
+
+  /// Button: build the map again.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get whereMapRetry;
+
   /// No description provided for @whereZoomIn.
   ///
   /// In tr, this message translates to:

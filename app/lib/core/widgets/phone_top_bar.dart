@@ -20,7 +20,15 @@ class PhoneTopBar extends StatelessWidget {
     required this.scoreSemantic,
     this.timeText,
     this.timeSemantic,
+    this.timeUrgent = false,
+    this.animateScore = true,
   });
+
+  /// Last seconds (A12.3): marker-coloured, pulsing chip.
+  final bool timeUrgent;
+
+  /// false: a new total shows at once.
+  final bool animateScore;
 
   final int round;
   final int roundCount;
@@ -64,6 +72,7 @@ class PhoneTopBar extends StatelessWidget {
                 size: FlapSize.phoneSmall,
                 separatorColor: AppColors.textPrimary,
                 semanticLabel: scoreSemantic,
+                animate: animateScore,
               ),
               if (timeText != null) ...[
                 const Spacer(),
@@ -71,6 +80,7 @@ class PhoneTopBar extends StatelessWidget {
                   key: const ValueKey('phone-time'),
                   text: timeText!,
                   semanticLabel: timeSemantic,
+                  urgent: timeUrgent,
                 ),
               ] else
                 const Spacer(),
