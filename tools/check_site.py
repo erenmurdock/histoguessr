@@ -10,6 +10,11 @@
   `Disallow`: that would advertise app paths), sitemap <-> noindex consistency
   (the sitemap lists only static pages, never a noindex one), the app page
   (`app.html`) is noindex and the home page is not.
+* Static page scripts (A12.4a): only the analytics beacon and our own scripts
+  listed in STATIC_SCRIPTS (the home page's `home.js`), each `defer` and free of
+  network / storage / eval APIs (FORBIDDEN_JS); srcset candidates count as
+  requests; every local resource a static page loads must exist; root-level
+  .css / .js files are no-cache.
 * Headers (A10.7): each request is answered the way Cloudflare Pages does
   (`render_headers.pages_response`, measured with `wrangler pages dev`: rules
   match the requested path, every matching rule applies and same-name values
@@ -61,6 +66,17 @@ SITE_PLACEHOLDER = "https://[ALAN ADI]"
 # may load, and only with a well-formed token. Never in the app page.
 BEACON_URL = "https://static.cloudflareinsights.com/beacon.min.js"
 BEACON_TOKEN = re.compile(r'"token"\s*:\s*"[0-9a-f]{32}"')
+# A12.4a: our own scripts a static page may load (page file -> script files,
+# site-relative). Each must be `defer` and must not touch the network or
+# storage (FORBIDDEN_JS). Every other <script src> on a static page is an error.
+STATIC_SCRIPTS = {"index.html": frozenset({"home.js"})}
+FORBIDDEN_JS = re.compile(
+    r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource"
+    r"|document\.cookie|localStorage|sessionStorage|indexedDB|caches\."
+    r"|\beval\s*\(|new\s+Function\b|\bFunction\s*\(|innerHTML|outerHTML"
+    r"|insertAdjacentHTML|document\.write|importScripts|\bimport\s*\("
+    r"|serviceWorker|postMessage|window\.open\s*\("
+)
 
 # [UPPERCASE WORDS] (also Turkish capitals); JSON arrays and Markdown-ish
 # brackets with lowercase / digits do not match.
@@ -167,6 +183,7 @@ class _Page(HTMLParser):
         self.jsonld: list[str] = []
         self._in_jsonld = False
         self.beacons: list[str] = []  # data-cf-beacon values of beacon scripts
+        self.scripts: list[tuple[str, bool]] = []  # (src, defer) of our scripts
         # A10.7: what a strict CSP (no 'unsafe-inline') would block.
         self.inline_styles = 0  # style="..." attributes and <style> elements
         self.inline_scripts = 0  # executable <script> without src
@@ -216,12 +233,18 @@ class _Page(HTMLParser):
                 self.beacons.append(a.get("data-cf-beacon", ""))
             elif a.get("src"):
                 self.refs.append(("script", a["src"]))
+                self.scripts.append((a["src"], "defer" in a))
             self._in_jsonld = a.get("type") == "application/ld+json"
             if self._in_jsonld:
                 self.jsonld.append("")
         elif tag in ("img", "source", "iframe", "video", "audio"):
             if a.get("src"):
                 self.refs.append((tag, a["src"]))
+            # A12.4a: every srcset candidate is a request too.
+            for candidate in a.get("srcset", "").split(","):
+                url = candidate.strip().split(" ")[0] if candidate.strip() else ""
+                if url:
+                    self.refs.append((tag, url))
             if tag == "img" and "alt" not in a:
                 self.img_without_alt += 1
 
@@ -339,6 +362,16 @@ def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
         if url.startswith("//") or (host and not host.startswith("[")):
             r.error(f"{rel}: third-party {tag} request: {url}")
 
+    # A12.4a: only our own allowed scripts (deferred, network-free), and every
+    # local resource must exist in the site.
+    _check_static_scripts(rel, page, site, r)
+    for tag, url in page.refs:
+        parsed = urlparse(url)
+        if parsed.scheme or parsed.netloc or url.startswith(("//", "#")):
+            continue
+        if not (site / parsed.path.lstrip("/")).is_file():
+            r.error(f"{rel}: {tag} resource missing from the site: {url}")
+
     # Internal links.
     known = {p.name for p in pages}
     for href in page.links:
@@ -360,6 +393,24 @@ def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
         name = path_part.strip("/") + ".html"
         if name not in known and not (site / path_part.strip("/")).exists():
             r.error(f"{rel}: link to a page that does not exist: {href}")
+
+
+def _check_static_scripts(rel: str, page: _Page, site: Path, r: Report) -> None:
+    allowed = STATIC_SCRIPTS.get(rel, frozenset())
+    for src, deferred in page.scripts:
+        parsed = urlparse(src)
+        name = parsed.path.lstrip("/")
+        if parsed.scheme or parsed.netloc or src.startswith("//"):
+            continue  # reported as a third-party request
+        if name not in allowed:
+            r.error(f"{rel}: script {src} is not allowed on this page")
+            continue
+        if not deferred:
+            r.error(f"{rel}: script {src} must be loaded with defer")
+        path = site / name
+        if path.is_file():
+            for m in sorted(set(FORBIDDEN_JS.findall(path.read_text("utf-8")))):
+                r.error(f"{name}: forbidden API in a static page script: {m}")
 
 
 def _check_robots_and_sitemap(site: Path, pages: list[Path], r: Report) -> None:
@@ -670,6 +721,10 @@ def _check_headers(site: Path, production: bool, r: Report) -> None:
             cache != "no-cache"
         ):
             r.error(f"{where}: Flutter file without a hash must be no-cache")
+        # A12.4a: the static pages' own style and script files have no version
+        # in their name: revalidate on every load so they never lag the HTML.
+        if "/" not in rel and rel.endswith((".css", ".js")) and cache != "no-cache":
+            r.error(f"{where}: unversioned style/script must be no-cache")
         if rel.endswith(".mjs") and not (
             h.get("content-type", [""])[0].startswith("text/javascript")
         ):

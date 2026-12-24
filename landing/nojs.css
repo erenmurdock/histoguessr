@@ -1,0 +1,24 @@
+/* Loaded only when JavaScript is off (<noscript> in index.html, A12.4a):
+   the mini game's slider and year board are hidden, the panel's button leads
+   to the real game (the form's action, /oyna). */
+
+.needs-js {
+  display: none !important;
+}
+.no-js-only {
+  display: block;
+}
+span.no-js-only {
+  display: inline;
+}
+/* The result is not reserved without JavaScript; "Oyna" sits right under
+   the text and the panel is only as tall as its content. */
+.play-stage > [hidden] {
+  display: none !important;
+}
+.play-stage {
+  flex: none;
+}
+.play-panel {
+  align-self: flex-start;
+}

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PastPin – Tarih ve coğrafya tahmin oyunu</title>
-  <meta name="description" content="Tarihi bir fotoğrafa bak, yılı ve yeri tahmin et. Her gün yeni 5 kare, ücretsiz ve hesap açmadan. PastPin: tarih ve coğrafya tahmin oyunu.">
-  <meta name="theme-color" content="#E6EBF4">
+  <title>PastPin – Bu fotoğraf hangi yıl çekildi?</title>
+  <meta name="description" content="Tarihi bir fotoğrafa bak, yılı ve yeri tahmin et. Hemen dene, üye olman gerekmez. Her gün yeni 5 kare. PastPin: tarih ve coğrafya tahmin oyunu.">
+  <meta name="theme-color" content="#0C1530">
   <link rel="canonical" href="https://[ALAN ADI]/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="PastPin">
-  <meta property="og:title" content="PastPin – Bu fotoğraf ne zaman, nerede çekildi?">
+  <meta property="og:title" content="PastPin – Bu fotoğraf hangi yıl çekildi?">
   <meta property="og:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
   <meta property="og:url" content="https://[ALAN ADI]/">
   <meta property="og:image" content="https://[ALAN ADI]/og-image.png">
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PastPin: Bu fotoğraf ne zaman, nerede çekildi?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PastPin – Bu fotoğraf ne zaman, nerede çekildi?">
+  <meta name="twitter:title" content="PastPin – Bu fotoğraf hangi yıl çekildi?">
   <meta name="twitter:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
   <meta name="twitter:image" content="https://[ALAN ADI]/og-image.png">
 
@@ -31,6 +31,8 @@
   <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <noscript><link rel="stylesheet" href="nojs.css"></noscript>
+  <script src="home.js" defer></script>
 
   <script type="application/ld+json">
   {
@@ -60,141 +62,208 @@
   }
   </script>
 </head>
-<body>
+<body class="home">
   <a class="skip" href="#icerik">İçeriğe atla</a>
 
-  <header class="site-header">
+  <header class="home-header dark">
     <div class="wrap">
-      <a class="logo" href="/" aria-label="PastPin, ana sayfa">PastPin</a>
-      <nav class="nav" aria-label="Ana menü">
+      <a class="home-logo" href="/" aria-label="PastPin, ana sayfa">PastPin</a>
+      <nav class="home-nav" aria-label="Ana menü">
         <a href="/oyna">Oyna</a>
-        <a class="nav-extra" href="/gunluk">Günlük</a>
-        <a class="nav-extra" href="#nasil">Nasıl oynanır</a>
-        <a class="login" href="/giris">Giriş yap</a>
+        <a href="/gunluk">Günlük</a>
+        <a class="nav-extra" href="#ipucu">Nasıl oynanır?</a>
+        <a class="home-login" href="/giris">Giriş yap</a>
       </nav>
     </div>
   </header>
 
   <main id="icerik">
-    <section class="hero" aria-labelledby="baslik">
-      <div class="wrap">
-        <div class="hero-copy">
-          <span class="pill">Tarih ve coğrafya tahmin oyunu</span>
-          <h1 id="baslik">Bu fotoğraf ne zaman, nerede çekildi?</h1>
-          <p class="lead">Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="/gunluk">Günün oyununu oyna
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a class="btn btn-secondary" href="/oyna">Serbest oyun</a>
-          </div>
-          <p class="note">Hesap açmadan oynayabilirsin.</p>
-        </div>
-
-        <!-- PLACEHOLDER:HERO -->
-        <figure class="hero-photo" role="img" aria-label="Oyundan örnek ekran: gerçek arşiv fotoğrafı, tahmin yılı 1909, konum İstanbul civarı">
-          <span class="tag">Gerçek arşiv fotoğrafı</span>
-          <span class="sample">Örnek</span>
-          <div class="guess"><small>Senin tahminin</small><strong>1909</strong></div>
-          <div class="place">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-            İstanbul civarı
-          </div>
+    <!-- 1. Mini game: guess the year of one photo, entirely in the browser
+         (home.js; no request, no cookie, no storage). Without JavaScript the
+         form simply leads to the real game (/oyna, no query). -->
+    <section class="play dark" aria-labelledby="play-title">
+      <div class="wrap play-intro">
+        <h1 id="play-title">Bu fotoğraf hangi yıl çekildi?</h1>
+        <p class="play-tagline">Hemen dene, üye olman gerekmez.</p>
+      </div>
+      <div class="film-holes" aria-hidden="true"></div>
+      <div class="wrap play-row">
+        <figure class="play-photo">
+          <picture>
+            <source id="play-source" media="(max-width: 899px)" srcset="home/ny-800.webp">
+            <img id="play-img" src="home/ny-1600.webp" width="1600" height="1059" fetchpriority="high" decoding="async" alt="Kalabalık bir caddede sarı taksi ve motosikletli polis">
+          </picture>
+          <figcaption class="answer-card" id="answer-card" hidden>
+            <span class="answer-label">Doğru cevap</span>
+            <span class="answer-title" id="answer-title"></span>
+            <span class="answer-credit" id="answer-credit"></span>
+          </figcaption>
         </figure>
-      </div>
-    </section>
 
-    <section id="nasil" aria-labelledby="nasil-baslik">
-      <div class="wrap">
-        <h2 id="nasil-baslik">Nasıl oynanır?</h2>
-        <div class="grid grid-3">
-          <article class="card">
-            <div class="num" aria-hidden="true">1</div>
-            <h3>Kareyi incele</h3>
-            <p>Kıyafetler, binalar, araçlar, tabelalar ve fotoğrafın dokusu sana ipucu verir. Yakınlaştırıp ayrıntılara bak.</p>
-          </article>
-          <article class="card">
-            <div class="num" aria-hidden="true">2</div>
-            <h3>Yılı ve yeri tahmin et</h3>
-            <p>Kaydırıcıyla MÖ 3000 ile bugün arasında bir yıl seç, sonra dünya haritasına iğneni bırak.</p>
-          </article>
-          <article class="card">
-            <div class="num" aria-hidden="true">3</div>
-            <h3>Puanını gör, öğren</h3>
-            <p>Her tur en fazla 10.000 puan. Doğru cevabı ve kaynağını görürsün.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="modlar-baslik">
-      <div class="wrap">
-        <h2 id="modlar-baslik">Modlar</h2>
-        <div class="grid grid-modes">
-          <article class="card mode mode-daily">
-            <span class="eyebrow">Her gün yeni</span>
-            <h3>Günlük Meydan Okuma</h3>
-            <p>Herkese aynı 5 kare. Skorunu arkadaşlarınla paylaş, kim daha yakın görsün.</p>
-            <a class="more" href="/gunluk">Günlük oyuna git <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          </article>
-          <article class="card mode mode-free">
-            <span class="eyebrow">Sınırsız</span>
-            <h3>Serbest Oyun</h3>
-            <p>Dönemi ve bölgeyi sen seç: Antik çağlardan 1950'ye, Türkiye'den dünyaya.</p>
-            <a class="more" href="/oyna">Serbest oyna <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          </article>
-          <article class="card mode mode-soon">
-            <span class="eyebrow">Yakında</span>
-            <h3>Anakronizm Avcısı</h3>
-            <p>Karede zamanına ait olmayan detayı bul. Roma lejyonerinin kolunda saat gibi.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="zaman-baslik">
-      <div class="wrap">
-        <div class="era-card">
-          <div class="era-head">
-            <h2 id="zaman-baslik">MÖ 3000'den bugüne</h2>
-            <p>Fotoğraf öncesi dönemler yapay zekâ ile canlandırılır ve her zaman etiketlenir. Fotoğraf çağı gerçek arşiv kareleriyle oynanır.</p>
+        <form class="play-panel" id="play-form" action="/oyna" method="get">
+          <div class="panel-head">
+            <p class="panel-title" id="panel-title">Tahminin</p>
+            <p class="panel-side" id="panel-side">Ne zaman?</p>
           </div>
-          <ol class="timeline" aria-label="Dönemler">
-            <li class="e1">Antik · MÖ 3000–500</li>
-            <li class="e2">Orta Çağ · 500–1500</li>
-            <li class="e3">Erken modern ve 19. yüzyıl · 1500–1900</li>
-            <li class="e4">Fotoğraf çağı · 1900–bugün</li>
+          <div class="flaps flaps-year needs-js" id="year-flaps" role="img" aria-label="Tahminin: 1950">
+            <span class="flap"><span>1</span></span><span class="flap"><span>9</span></span><span class="flap"><span>5</span></span><span class="flap"><span>0</span></span>
+          </div>
+
+          <!-- The guess and the result share one cell: the panel and the flaps
+               keep their size when the result replaces the guess. -->
+          <div class="play-stage">
+          <div class="play-guess" id="play-guess">
+            <div class="needs-js">
+              <input class="year-range" id="year-input" type="range" min="1900" max="2026" step="1" value="1950" aria-label="Yıl tahmini" aria-valuetext="1950">
+              <div class="year-ruler" aria-hidden="true"><span>1900</span><span>1960</span><span>2026</span></div>
+              <p class="play-help"><span class="help-hint" id="play-hint">Arabalara, kıyafetlere, tabelalara bak. </span>Yılı kaydır, tahminini gönder.</p>
+            </div>
+            <p class="play-help no-js-only">Bu deneme turu tarayıcında çalışmıyor. Gerçek oyunda her fotoğrafın yılını ve yerini tahmin edersin.</p>
+            <button class="btn-big btn-yellow play-submit" type="submit"><span class="needs-js">Tahmin et</span><span class="no-js-only">Oyna</span></button>
+          </div>
+
+          <div class="play-result" id="play-result" hidden>
+            <h2 class="result-verdict" id="result-verdict" tabindex="-1"></h2>
+            <p class="result-line"><span id="result-diff"></span><span id="result-score"></span></p>
+            <div class="score-bar" aria-hidden="true"><span class="score-bar-fill" id="score-bar"></span></div>
+            <p class="result-error" id="result-error" hidden>Fotoğraf yüklenemedi.</p>
+            <div class="result-actions">
+              <a class="btn-big btn-yellow" id="play-real" href="/oyna">Gerçek oyuna geç</a>
+              <button class="btn-mid btn-navy" id="play-more" type="button">Bir fotoğraf daha</button>
+            </div>
+          </div>
+          </div>
+          <p class="sr-only" id="play-status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="film-holes" aria-hidden="true"></div>
+      <p class="wrap play-note">Oyunda bir de yerini haritada buluyorsun. Bir oyun 5 fotoğraf, en çok 50.000 puan.</p>
+    </section>
+
+    <!-- 2. Clues. The three home page photos never enter the game pool. -->
+    <section class="clues light" id="ipucu" aria-labelledby="clues-title">
+      <div class="wrap split">
+        <div class="clues-photo">
+          <div class="clues-frame">
+            <picture>
+              <source media="(max-width: 899px)" srcset="home/berlin-800.webp">
+              <img src="home/berlin-1600.webp" width="1600" height="1053" loading="lazy" decoding="async" alt="Yazılarla kaplı bir duvar, arkasında sütunlu ve heykelli bir kapı">
+            </picture>
+            <span class="clue-mark clue-mark-1" aria-hidden="true">1</span>
+            <span class="clue-mark clue-mark-2" aria-hidden="true">2</span>
+            <span class="clue-mark clue-mark-3" aria-hidden="true">3</span>
+          </div>
+          <p class="photo-credit">Fotoğraf: Aad van der Drift (avddrift) · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · kırpıldı, işaretler eklendi · <a href="/kaynaklar#ana-sayfa">Kaynak</a></p>
+        </div>
+        <div class="clues-text">
+          <h2 id="clues-title">Her fotoğraf kendini ele verir</h2>
+          <ol class="clue-list">
+            <li><span class="clue-num" aria-hidden="true">1</span><div><h3>Duvardaki yazı</h3><p>Aynı cümle üç dilde yazılmış ve içinde bir şehrin adı geçiyor.</p></div></li>
+            <li><span class="clue-num" aria-hidden="true">2</span><div><h3>Çatıdaki heykel</h3><p>Dört atlı bir araba. Dünyada bu kapıyı tanıyan çok kişi var.</p></div></li>
+            <li><span class="clue-num" aria-hidden="true">3</span><div><h3>Bayraklar</h3><p>Kırmızı bayraklar hangi ülkeyi, hangi yılları düşündürüyor?</p></div></li>
           </ol>
-          <ul class="legend" aria-label="Görsel türleri">
-            <li class="real"><span class="dot fill" aria-hidden="true"></span>Gerçek arşiv fotoğrafı</li>
-            <li class="ai"><span class="dot ring" aria-hidden="true"></span>AI canlandırma</li>
-          </ul>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="cagri-baslik">
-      <div class="wrap">
-        <div class="cta-band">
-          <div>
-            <h2 id="cagri-baslik">Bugünün 5 karesi seni bekliyor</h2>
-            <p>Her tur en çok 2 dakika.</p>
+    <!-- 3. Pin and distance (a sample, not interactive). -->
+    <section class="distance" aria-labelledby="distance-title">
+      <div class="wrap split">
+        <div class="distance-text">
+          <h2 id="distance-title">İğneni bırak, mesafeni gör</h2>
+          <p class="section-lead">Yıl ve yer ayrı ayrı puan getirir. Her turun sonunda doğru cevap ve fotoğrafın hikâyesi açılır.</p>
+          <div class="score-sample dark" role="img" aria-label="Örnek tur puanı 6.878 / 10.000">
+            <span class="flaps flaps-sample" aria-hidden="true"><span class="flap"><span>6</span></span><span class="flap-sep">.</span><span class="flap"><span>8</span></span><span class="flap"><span>7</span></span><span class="flap"><span>8</span></span></span>
+            <span class="score-sample-max" aria-hidden="true">/ 10.000 puan</span>
           </div>
-          <a class="btn btn-primary" href="/gunluk">Hemen oyna</a>
+        </div>
+        <div class="map-box" role="img" aria-label="Haritada tahmin Viyana'da, doğru yer Berlin'de, aradaki uzaklık 524 kilometre">
+          <img class="map-img" src="home/map.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="">
+          <svg class="map-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M39.28 21.3L49.8 59.3" stroke="#FFFFFF" stroke-width="5" vector-effect="non-scaling-stroke" fill="none"/>
+            <path d="M39.28 21.3L49.8 59.3" stroke="#0C1530" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke" fill="none"/>
+          </svg>
+          <span class="map-pin map-pin-real" aria-hidden="true"><svg viewBox="0 0 30 40" focusable="false"><path d="M15 38C6 26 2 21 2 14a13 13 0 0 1 26 0c0 7-4 12-13 24z" fill="#E4573D" stroke="#111D3F" stroke-width="2.5"/><circle cx="15" cy="14" r="4.5" fill="#111D3F"/></svg></span>
+          <span class="map-pin map-pin-guess" aria-hidden="true"><svg viewBox="0 0 30 40" focusable="false"><path d="M15 38C6 26 2 21 2 14a13 13 0 0 1 26 0c0 7-4 12-13 24z" fill="#FFFFFF" stroke="#111D3F" stroke-width="2.5"/><circle cx="15" cy="14" r="4.5" fill="#111D3F"/></svg></span>
+          <span class="map-label map-label-real" aria-hidden="true">Gerçek · Berlin</span>
+          <span class="map-label map-label-guess" aria-hidden="true">Tahminin · Viyana</span>
+          <span class="map-label map-label-km" aria-hidden="true">524 km</span>
         </div>
       </div>
+    </section>
+
+    <!-- 4. Modes. The countdown is real: time to the next 00:00 in Istanbul. -->
+    <section class="modes dark" id="gunluk" aria-labelledby="modes-title">
+      <div class="wrap">
+        <h2 id="modes-title">Nasıl oynamak istersin?</h2>
+        <div class="mode-cards">
+          <article class="mode-card mode-daily">
+            <h3>Günlük oyun</h3>
+            <p>Her gün 5 yeni kare, herkese aynısı. Günde tek hakkın var.</p>
+            <p class="countdown-label">Sonraki oyuna kalan süre</p>
+            <div class="countdown" id="countdown" role="img" aria-label="Sonraki oyun Türkiye saatiyle gece 00:00'da başlar">
+              <span class="flaps flaps-count" aria-hidden="true"><span class="flap"><span></span></span><span class="flap"><span></span></span><span class="flap-sep">:</span><span class="flap"><span></span></span><span class="flap"><span></span></span><span class="flap-sep">:</span><span class="flap"><span></span></span><span class="flap"><span></span></span></span>
+            </div>
+            <p class="countdown-fallback">Yeni oyun her gece 00:00'da (Türkiye saati).</p>
+            <a class="btn-card btn-yellow" href="/gunluk">Bugünün oyunu</a>
+          </article>
+          <article class="mode-card mode-free light">
+            <h3>Serbest oyun</h3>
+            <p>Dönemini ve bölgeni kendin seç, istediğin kadar oyna.</p>
+            <ul class="chips" aria-label="Örnek seçim: 1900–1950 ve Avrupa">
+              <li>Antik</li>
+              <li>Orta Çağ</li>
+              <li>19. yüzyıl</li>
+              <li class="chip-on">1900–1950</li>
+              <li class="chip-on">Avrupa</li>
+              <li>Türkiye</li>
+              <li>Asya</li>
+              <li>Süresiz</li>
+            </ul>
+            <a class="btn-card btn-navy-solid" href="/oyna">Oyununu kur</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Share card (a sample). -->
+    <section class="share light" aria-labelledby="share-title">
+      <div class="wrap split split-between">
+        <div class="share-text">
+          <h2 id="share-title">Sonucunu at, cevabı ele verme</h2>
+          <p class="section-lead">Skor kartında yalnız renkler ve puan var. Arkadaşın aynı fotoğrafları bozulmadan oynayabilir.</p>
+        </div>
+        <div class="share-card dark" role="img" aria-label="Örnek skor kartı, 36.844 puan">
+          <div class="share-card-head" aria-hidden="true"><span class="share-card-brand">PastPin</span><span class="share-card-note">Örnek sonuç</span></div>
+          <span class="flaps flaps-card" aria-hidden="true"><span class="flap"><span>3</span></span><span class="flap"><span>6</span></span><span class="flap-sep">.</span><span class="flap"><span>8</span></span><span class="flap"><span>4</span></span><span class="flap"><span>4</span></span></span>
+          <div class="share-grid" aria-hidden="true">
+            <span>Yıl</span><span class="squares"><i class="sq sq-4"></i><i class="sq sq-3"></i><i class="sq sq-4"></i><i class="sq sq-4"></i><i class="sq sq-2"></i></span>
+            <span>Yer</span><span class="squares"><i class="sq sq-4"></i><i class="sq sq-4"></i><i class="sq sq-3"></i><i class="sq sq-4"></i><i class="sq sq-1"></i></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Call to action. -->
+    <section class="final dark" aria-labelledby="final-title">
+      <div class="film-holes" aria-hidden="true"></div>
+      <div class="wrap final-row">
+        <h2 id="final-title">İlk kare seni bekliyor</h2>
+        <a class="btn-final btn-yellow" href="/oyna">Oynamaya başla</a>
+      </div>
+      <div class="film-holes" aria-hidden="true"></div>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="home-footer dark">
     <div class="wrap">
-      <span>© 2026 PastPin</span>
+      <span class="home-footer-logo">PastPin</span>
       <nav aria-label="Alt bilgi">
         <ul>
-          <li><a href="/kaynaklar">Görsel kaynakları</a></li>
-          <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
-          <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
-          <li><a href="/kosullar">Kullanım koşulları</a></li>
+          <li><a href="/kosullar">Koşullar</a></li>
+          <li><a href="/gizlilik">Gizlilik</a></li>
+          <li><a href="/kvkk">KVKK</a></li>
+          <li><a href="/kaynaklar">Kaynaklar</a></li>
           <li><a href="/iletisim">İletişim</a></li>
         </ul>
       </nav>

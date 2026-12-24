@@ -127,11 +127,4 @@ Aynı iskelet ve film karesi.
 
 ## Ana sayfa
 
-Bölümler: lacivert tanıtım (başlık, "Oynamaya başla", dönen yıl) → kayan film şeridi (3 fotoğraf) → "Bir tur nasıl geçer?" → "Her gün 5 yeni kare" → alt bilgi.
-Fotoğraflar `fotolar/` içinde, 1800 px. Yanlarına yer ve yıl YAZILMAZ. Kaynakları "Kaynaklar" sayfasında yer alır:
-
-| Dosya | Eser | Lisans |
-|---|---|---|
-| berlin.jpg | Berlin Duvarı, 28 Aralık 1989, Aad van der Drift | CC BY 2.0 (yayından önce dosya sayfasından doğrulanacak) |
-| sidney.jpg | Sidney vapurları ve köprü, 1 Ekim 1930 | yayından önce doğrulanacak |
-| ny.jpg | 6. Cadde ve 32. Sokak, New York, Nisan 1973, Dan McCoy (EPA / NARA 554293) | yayından önce doğrulanacak |
+Geçerli tasarım `ana_sayfa/ANA_SAYFA.md` (A12.4a, oynanan ana sayfa); fotoğrafların lisansları doğrulandı, atıflar `landing/kaynaklar.html` "Ana sayfadaki fotoğraflar" bölümünde.
