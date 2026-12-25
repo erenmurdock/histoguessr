@@ -24,8 +24,8 @@
 
   -Beta (A10.3a, closed beta at pastpin.app) is checked like -Production, except
   that the draft legal pages (their [..] placeholders other than [ALAN ADI], their
-  TASLAK banner) and the PLACEHOLDER:HERO/OG/ICONS images only WARN. The domain,
-  the CSP sources and the footer link markers are still errors. -Beta and
+  TASLAK banner) only WARN. The domain, the CSP sources and every PLACEHOLDER:*
+  marker are still errors (the icons and the share image are real since A12.5). -Beta and
   -Production are exclusive; both need -SiteUrl and -DefineFile, and both first
   run tools/check_prod_config.py on the define file (live project, live keys,
   https, no secret; it prints key names only). A failing check stops the build

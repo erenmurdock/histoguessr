@@ -29,14 +29,37 @@
   <meta name="description" content="PastPin: tarih ve coğrafya tahmin oyunu.">
   <meta name="theme-color" content="#E6EBF4">
 
-  <!-- iOS meta tags & icons -->
+  <!-- A12.5: link previews of /oyna, /gunluk, /oyun/... (every app route is
+       this page). No og:url: each route keeps its own address. The domain is
+       filled in by tools/build_site.ps1 -SiteUrl. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="PastPin">
+  <meta property="og:title" content="PastPin – Bu fotoğraf nerede, hangi yıl çekildi?">
+  <meta property="og:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
+  <meta property="og:image" content="https://[ALAN ADI]/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PastPin: Bu fotoğraf nerede, hangi yıl çekildi? Sarı taksili eski bir cadde ve 19?? yazan yıl tabelası.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PastPin – Bu fotoğraf nerede, hangi yıl çekildi?">
+  <meta name="twitter:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
+  <meta name="twitter:image" content="https://[ALAN ADI]/og-image.jpg">
+  <meta name="twitter:image:alt" content="PastPin: Bu fotoğraf nerede, hangi yıl çekildi? Sarı taksili eski bir cadde ve 19?? yazan yıl tabelası.">
+
+  <!-- iOS meta tags -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="PastPin">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <!-- Icons: same files as landing/ (docs/design/pastpin/simge) -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
   <title>PastPin</title>
   <!-- pmtiles.js is no longer loaded here (A9.2): the default map (OpenFreeMap)

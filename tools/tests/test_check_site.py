@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_site  # noqa: E402
 import render_headers  # noqa: E402
 from PIL import Image  # noqa: E402
+from PIL.PngImagePlugin import PngInfo  # noqa: E402
 
 SITE_URL = "https://histoguessr.example"
 # The public fields of a --dart-define-from-file JSON (A10.7 CSP sources).
@@ -36,23 +37,24 @@ LEGAL = ("kaynaklar", "kvkk", "gizlilik", "kosullar", "iletisim")
 
 def make_site(dest: Path) -> Path:
     """A copy of landing/ plus what build_site.ps1 adds: the Flutter app page
-    (noindex) and its icons (the placeholder icons of app/web)."""
+    (noindex, share tags, icon links) and the icons of app/web. The page's
+    script tags come with add_flutter_build."""
     site = dest / "site"
     shutil.copytree(ROOT / "landing", site, ignore=shutil.ignore_patterns("tests"))
-    (site / "app.html").write_text(
-        '<!DOCTYPE html><html><head><meta name="robots" content="noindex">'
-        "</head><body></body></html>",
-        encoding="utf-8",
-    )
+    html = (ROOT / "app" / "web" / "index.html").read_text(encoding="utf-8")
+    html = re.sub(r"<script\b[^>]*></script>", "", html)
+    (site / "app.html").write_text(html, encoding="utf-8")
     shutil.copytree(ROOT / "app" / "web" / "icons", site / "icons")
     return site
 
 
-def clean_png(path: Path) -> None:
-    """Replaces a placeholder PNG by a marker-free one ("real artwork")."""
+def mark_png(path: Path, marker: str) -> None:
+    """Turns a PNG back into a marked placeholder (text chunk)."""
+    info = PngInfo()
+    info.add_text("Comment", marker)
     with Image.open(path) as img:
         pixels = img.convert("RGB")
-    pixels.save(path)  # re-saved without the text chunks
+    pixels.save(path, pnginfo=info)
 
 
 LEGAL_PLACEHOLDERS = (
@@ -76,26 +78,16 @@ def finish_legal_page(path: Path) -> None:
     bracketed placeholder replaced by a value."""
     html = path.read_text(encoding="utf-8")
     html = re.sub(r'<div class="draft-banner".*?</div>\n?', "", html, flags=re.S)
-    html = check_site.BRACKET_PLACEHOLDER.sub("Deger", html)
+    # The domain stays: --site-url fills it in.
+    html = check_site.BRACKET_PLACEHOLDER.sub(
+        lambda m: m.group(0) if m.group(0) == "[ALAN ADI]" else "Deger", html
+    )
     path.write_text(html, encoding="utf-8")
 
 
 def make_clean_site(dest: Path) -> Path:
     """A site without any placeholder, as a finished build would be."""
     site = make_site(dest)
-    pngs = [
-        site / "og-image.png",
-        site / "favicon.png",
-        site / "apple-touch-icon.png",
-        *(site / "icons").glob("*.png"),
-    ]
-    for png in pngs:
-        clean_png(png)
-    svg = site / "favicon.svg"
-    svg.write_text(
-        svg.read_text(encoding="utf-8").replace("<!-- PLACEHOLDER:ICONS -->\n", ""),
-        encoding="utf-8",
-    )
     index = site / "index.html"
     html = index.read_text(encoding="utf-8")
     html = re.sub(r'href="#PLACEHOLDER:LEGAL-(\w+)"', r'href="/\1"', html)
@@ -230,6 +222,93 @@ class StaticScripts(Base):
         self.assertNotIn("sidney", html)
 
 
+class ShareImageAndIcons(Base):
+    """A12.5: one link preview image and one icon set on every page."""
+
+    PAGES = ("index.html", "nasil-oynanir.html", "kvkk.html", "app.html")
+
+    def test_built_pages_carry_the_full_address(self):
+        site = make_clean_site(self.tmp)
+        self.assertEqual(self.prod(site).errors, [])
+        for path in [*check_site.static_pages(site), site / "app.html"]:
+            with self.subTest(path.name):
+                meta = check_site._parse(path).meta
+                for key in ("og:image", "twitter:image"):
+                    self.assertEqual(meta[key], f"{SITE_URL}/og-image.jpg")
+
+    def test_wrong_share_tags_are_errors(self):
+        url = "https://[ALAN ADI]/og-image.jpg"
+        changes = (
+            ("og:image", f'"og:image" content="{url}"', '"og:image" content="/og-image.jpg"'),
+            ("twitter:image", f'"twitter:image" content="{url}"', '"twitter:image" content="og-image.jpg"'),
+            ("og:image:type", 'content="image/jpeg"', 'content="image/png"'),
+            ("og:image:width", 'content="1200"', 'content="1201"'),
+            ("og:image:height", 'content="630"', 'content="631"'),
+        )
+        # Every error names its page and tag, so one site carries them all.
+        site = make_clean_site(self.tmp)
+        for page in self.PAGES:
+            for _, old, new in changes:
+                edit(site / page, old, new)
+        errors = self.joined(self.prod(site).errors)
+        for page in self.PAGES:
+            for key, _, _ in changes:
+                with self.subTest(page=page, key=key):
+                    self.assertIn(f"{page}: meta {key} must be", errors)
+
+    def test_missing_alt_text_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        path = site / "app.html"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(
+            re.sub(r'<meta property="og:image:alt"[^>]*>', "", text), encoding="utf-8"
+        )
+        self.assertIn("app.html: og:image:alt", self.joined(self.prod(site).errors))
+
+    def test_share_image_must_exist_with_its_size(self):
+        site = make_clean_site(self.tmp)
+        image = site / "og-image.jpg"
+        self.assertEqual(check_site.jpeg_size(image.read_bytes()), (1200, 630))
+        Image.new("RGB", (600, 315)).save(image)
+        self.assertIn("not a 1200x630 JPEG", self.joined(self.prod(site).errors))
+        image.unlink()
+        self.assertIn("og-image.jpg is missing", self.joined(self.prod(site).errors))
+
+    def test_share_address_must_be_https(self):
+        errors = self.prod(make_clean_site(self.tmp), url="http://a.example").errors
+        self.assertIn("needs an https address", self.joined(errors))
+
+    def test_app_page_is_shared_as_pastpin_without_one_address(self):
+        site = make_clean_site(self.tmp)
+        edit(
+            site / "app.html",
+            '<meta property="og:title" content="PastPin',
+            '<meta property="og:url" content="https://x/oyna">'
+            '<meta property="og:title" content="Oyun',
+        )
+        errors = self.joined(self.prod(site).errors)
+        self.assertIn("og:title must start with PastPin", errors)
+        self.assertIn("app.html: no og:url", errors)
+
+    def test_every_page_links_the_icons(self):
+        site = make_clean_site(self.tmp)
+        pages = (*self.PAGES, "404.html")
+        for page in pages:
+            edit(site / page, 'favicon-32.png"', 'eski.png"')
+        errors = self.joined(self.prod(site).errors)
+        for page in pages:
+            with self.subTest(page):
+                self.assertIn(f"{page}: icon links differ", errors)
+
+    def test_missing_icon_file_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        (site / "favicon-16.png").unlink()
+        self.assertIn(
+            "app.html: icon file missing from the site: favicon-16.png",
+            self.joined(self.prod(site).errors),
+        )
+
+
 class DevelopmentBuild(Base):
     def test_landing_only_warns_about_leftovers(self):
         report = check_site.check_site(make_site(self.tmp))
@@ -237,12 +316,12 @@ class DevelopmentBuild(Base):
         text = self.joined(report.warnings)
         for needle in (
             "[ALAN ADI]",
-            "PLACEHOLDER:OG",
-            "PLACEHOLDER:ICONS",
             "[E-POSTA SAĞLAYICISI]",
             "TASLAK (draft) banner",
         ):
             self.assertIn(needle, text)
+        # A12.5: the icons and the share image are real.
+        self.assertNotIn("PLACEHOLDER:", text)
 
 
 class ProductionGuard(Base):
@@ -253,8 +332,6 @@ class ProductionGuard(Base):
         self.assertFalse(report.ok)
         text = self.joined(report.errors)
         for needle in (
-            "PLACEHOLDER:OG",
-            "PLACEHOLDER:ICONS",
             "[VERİ SORUMLUSU ADI]",
             "TASLAK (draft) banner",
         ):
@@ -297,9 +374,10 @@ class ProductionGuard(Base):
 
     def test_share_image_placeholder_fails(self):
         site = make_clean_site(self.tmp)
-        shutil.copyfile(ROOT / "landing" / "og-image.png", site / "og-image.png")
+        with (site / "og-image.jpg").open("ab") as f:
+            f.write(b"PLACEHOLDER:OG")
         errors = self.joined(self.prod(site).errors)
-        self.assertIn("og-image.png: marker PLACEHOLDER:OG", errors)
+        self.assertIn("og-image.jpg: marker PLACEHOLDER:OG", errors)
 
     def test_each_app_icon_placeholder_fails(self):
         for name in (
@@ -310,9 +388,7 @@ class ProductionGuard(Base):
         ):
             with self.subTest(name):
                 site = self.fresh()
-                shutil.copyfile(
-                    ROOT / "app" / "web" / "icons" / name, site / "icons" / name
-                )
+                mark_png(site / "icons" / name, "PLACEHOLDER:ICONS")
                 self.assertIn(
                     f"icons/{name}: marker PLACEHOLDER:ICONS",
                     self.joined(self.prod(site).errors),
@@ -322,7 +398,7 @@ class ProductionGuard(Base):
         for name in ("favicon.png", "apple-touch-icon.png"):
             with self.subTest(name):
                 site = self.fresh()
-                shutil.copyfile(ROOT / "landing" / name, site / name)
+                mark_png(site / name, "PLACEHOLDER:ICONS")
                 self.assertIn(
                     f"{name}: marker PLACEHOLDER:ICONS",
                     self.joined(self.prod(site).errors),
@@ -330,7 +406,8 @@ class ProductionGuard(Base):
 
     def test_svg_favicon_placeholder_fails(self):
         site = make_clean_site(self.tmp)
-        shutil.copyfile(ROOT / "landing" / "favicon.svg", site / "favicon.svg")
+        with (site / "favicon.svg").open("a", encoding="utf-8") as f:
+            f.write("<!-- PLACEHOLDER:ICONS -->")
         errors = self.joined(self.prod(site).errors)
         self.assertIn("favicon.svg: marker PLACEHOLDER:ICONS", errors)
 
@@ -421,7 +498,7 @@ class SiteRules(Base):
 
     def test_the_app_page_must_be_noindex(self):
         site = make_clean_site(self.tmp)
-        (site / "app.html").write_text("<html><head></head></html>", encoding="utf-8")
+        edit(site / "app.html", '<meta name="robots" content="noindex">', "")
         self.assertIn("app.html must carry", self.joined(self.prod(site).errors))
 
     def test_the_home_page_must_not_be_noindex(self):
@@ -803,21 +880,20 @@ class SentrySelfHost(Base):
 
 
 class Beta(Base):
-    """A10.3a: a closed beta may carry the draft legal pages and the
-    placeholder images (warnings); everything else is checked like
-    production."""
+    """A10.3a: a closed beta may carry the draft legal pages (warnings);
+    everything else is checked like production."""
 
     def beta(self, site: Path, url: str | None = SITE_URL) -> check_site.Report:
         return check_site.check_site(site, beta=True, site_url=url)
 
     def beta_site(self) -> Path:
-        """landing/ as it is today (draft legal pages, placeholder images),
+        """landing/ as it is today (draft legal pages),
         with the _headers template rendered (build_site.ps1 -DefineFile)."""
         site = make_site(self.tmp)
         render_site_headers(site)
         return site
 
-    def test_draft_legal_pages_and_placeholder_images_only_warn(self):
+    def test_draft_legal_pages_only_warn(self):
         report = self.beta(self.beta_site())
         self.assertEqual(report.errors, [], self.joined(report.errors))
         text = self.joined(report.warnings)
@@ -826,15 +902,21 @@ class Beta(Base):
             "kosullar.html: placeholder [YAŞ SINIRI]",
             "kaynaklar.html: placeholder [KURUM LİSTESİ]",
             "kvkk.html: TASLAK (draft) banner",
-            "og-image.png: marker PLACEHOLDER:OG",
-            "favicon.svg: marker PLACEHOLDER:ICONS",
         ):
             self.assertIn(needle, text)
+
+    def test_placeholder_images_are_errors(self):
+        site = self.beta_site()
+        mark_png(site / "favicon.png", "PLACEHOLDER:ICONS")
+        self.assertIn(
+            "favicon.png: marker PLACEHOLDER:ICONS",
+            self.joined(self.beta(site).errors),
+        )
 
     def test_the_same_site_fails_a_production_build(self):
         report = self.prod(self.beta_site())
         text = self.joined(report.errors)
-        for needle in ("[VERİ SORUMLUSU ADI]", "TASLAK", "PLACEHOLDER:OG"):
+        for needle in ("[VERİ SORUMLUSU ADI]", "TASLAK"):
             self.assertIn(needle, text)
 
     def test_site_url_is_required(self):

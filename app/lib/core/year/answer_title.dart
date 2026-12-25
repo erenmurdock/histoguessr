@@ -4,7 +4,9 @@
 /// screens show the year beside the title in their own format, so the year
 /// at the end of the title is dropped (with the comma before it) when it is
 /// the answer's year or range. A year in the middle of a title, or a year
-/// that is not the answer's, stays.
+/// that is not the answer's, stays. When the title itself names the answer's
+/// year ("1889 Paris Dünya Fuarı'nda Eyfel Kulesi"), the screens do not write
+/// it a second time ([titleNamesAnswerYear], A12.5).
 library;
 
 /// [title] without a trailing `, 1962` / `, 1870–1879` / ` (1962)` that
@@ -28,10 +30,26 @@ String stripAnswerYear(String title, int yearMin, int yearMax) {
   return title;
 }
 
-/// true when [title] still ends with exactly the answer's year or range
-/// after [stripAnswerYear] ("Bastille Günü, 14 Temmuz 1944"): the year is
-/// part of the wording, so it stays there and is not written a second time.
-bool titleEndsWithAnswerYear(String title, int yearMin, int yearMax) {
+/// true when [title] (after [stripAnswerYear]) already names the answer's
+/// year, so the screens do not write it a second time:
+///
+/// * it ends with exactly the answer's year or range ("Bastille Günü, 14
+///   Temmuz 1944", "Paris 1870–1879"), or
+/// * a single-year answer from 1000 on stands anywhere in it as a number of
+///   its own ("1889 Paris Dünya Fuarı", "1889'da Paris"; not "18890", not one
+///   end of a range, not "MÖ 1889"). Smaller numbers are more often a day or
+///   a count than a year, so they only count at the end.
+bool titleNamesAnswerYear(String title, int yearMin, int yearMax) {
+  if (_endsWithAnswerYear(title, yearMin, yearMax)) return true;
+  if (yearMin != yearMax || yearMin < 1000) return false;
+  return RegExp(
+    '(?<!\\d)(?<!\\d$_dash)(?<!$_bcBefore)$yearMin'
+    '(?!\\d)(?!$_dash\\d)(?!$_bcAfter)',
+    unicode: true,
+  ).hasMatch(title);
+}
+
+bool _endsWithAnswerYear(String title, int yearMin, int yearMax) {
   final m = _plainTail.firstMatch(title.trimRight());
   if (m == null) return false;
   final span = _parseSpan(m.group(1)!);
@@ -39,6 +57,8 @@ bool titleEndsWithAnswerYear(String title, int yearMin, int yearMax) {
 }
 
 const String _era = r'(?:M\.?\s?Ö\.?|M\.?\s?S\.?|BCE|BC|AD|CE)';
+const String _bcBefore = r'(?:M\.?\s?Ö\.?|BCE|BC)\s*';
+const String _bcAfter = r'\s*(?:M\.?\s?Ö\.?|BCE|BC)';
 const String _year = '(?:$_era\\s*)?\\d{1,4}(?:\\s*$_era)?';
 const String _dash = r'\s*[-–—]\s*';
 const String _span = '($_year(?:$_dash$_year)?)';

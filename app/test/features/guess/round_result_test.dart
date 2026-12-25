@@ -132,6 +132,24 @@ void main() {
       expect(_answerTitle(tester), "Rio de Janeiro'da açık tramvay · 1962");
     });
 
+    testWidgets('a title that names the year anywhere: the year shows once', (
+      tester,
+    ) async {
+      const title = "1889 Paris Dünya Fuarı'nda Eyfel Kulesi";
+      await reachResult(
+        tester,
+        makeResult(
+          titleTr: title,
+          yearMin: 1889,
+          yearMax: 1889,
+          guessYear: 1900,
+        ),
+      );
+      await finishAnimation(tester);
+      expect(find.text(title), findsOneWidget);
+      expect(find.byKey(const ValueKey('answer-years')), findsNothing);
+    });
+
     testWidgets('status card: total score, the round box done, no time', (
       tester,
     ) async {

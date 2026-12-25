@@ -1,6 +1,6 @@
 # A10.3 – Canlı ortam kurulumu (kapalı beta, pastpin.app)
 
-Bu belge canlı ortamı (alan adı **pastpin.app**, ürün adı HistoGuessr) adım adım kurmak içindir. Her adımı sen uygularsın; Claude deploy, push ve panel işlemi yapmaz. Her adımın sonunda **Nasıl doğrularım** satırı var: o satır tutmuyorsa sonraki adıma geçme.
+Bu belge canlı ortamı (alan adı **pastpin.app**, ürün adı PastPin) adım adım kurmak içindir. Her adımı sen uygularsın; Claude deploy, push ve panel işlemi yapmaz. Her adımın sonunda **Nasıl doğrularım** satırı var: o satır tutmuyorsa sonraki adıma geçme.
 
 Komutlar PowerShell'de, proje kökünde (`c:\dev\histoguessr`) çalıştırılır.
 
@@ -236,7 +236,7 @@ Get-ChildItem $dir | Select-Object Name, Length
 2. Resend'in verdiği DNS kayıtlarını Cloudflare → pastpin.app → **DNS**'e ekle (MX ve SPF TXT `send` altında, DKIM TXT `resend._domainkey.send`); bu kayıtlar **DNS only** (gri bulut) olmalı.
 3. DMARC: `_dmarc.pastpin.app` TXT `v=DMARC1; p=none; rua=mailto:<rapor adresi>` (önce `p=none`, teslimat oturunca `quarantine`).
 4. Resend'de alan **Verified** olunca bir API anahtarı oluştur (izin: **Sending access**, yalnız bu alan). Anahtar YALNIZ Supabase paneline girer.
-5. Supabase → **Authentication → Emails → SMTP Settings**: Enable custom SMTP; host `smtp.resend.com`, port `465`, kullanıcı `resend`, şifre = API anahtarı; gönderen `giris@send.pastpin.app`, ad `HistoGuessr`.
+5. Supabase → **Authentication → Emails → SMTP Settings**: Enable custom SMTP; host `smtp.resend.com`, port `465`, kullanıcı `resend`, şifre = API anahtarı; gönderen `giris@send.pastpin.app`, ad `PastPin`.
 6. **Authentication → Rate Limits**: özel SMTP ile e-posta sınırı ayarlanabilir; kapalı beta için saatte 30 yeterli (istemcide ayrıca 60 sn kilit var).
 7. **Email OTP expiration**: `900` sn (Authentication → Providers → Email).
 8. **Email Templates**: Magic Link, Confirm signup ve Change Email Address şablonlarında bağlantı `{{ .ConfirmationURL }}` olmalı (dev ile aynı metin).
@@ -250,7 +250,7 @@ Get-ChildItem $dir | Select-Object Name, Length
 1. Google Cloud Console → **APIs & Services → Credentials → Create OAuth client ID** (Web), ad `histoguessr-prod` (dev istemcisinden ayrı):
    - Authorized JavaScript origins: `https://pastpin.app`
    - Authorized redirect URIs: `https://<PROD_REF>.supabase.co/auth/v1/callback`
-2. **OAuth consent screen**: uygulama adı HistoGuessr, destek e-postası, alan adı `pastpin.app`, gizlilik/koşullar bağlantıları (`https://pastpin.app/gizlilik`, `/kosullar`). Kapalı betada yayın durumu **Testing**: yalnız **Test users** listesindeki Google hesapları girebilir (en çok 100); beta kullanıcılarını buraya ekle.
+2. **OAuth consent screen**: uygulama adı PastPin, destek e-postası, alan adı `pastpin.app`, gizlilik/koşullar bağlantıları (`https://pastpin.app/gizlilik`, `/kosullar`). Kapalı betada yayın durumu **Testing**: yalnız **Test users** listesindeki Google hesapları girebilir (en çok 100); beta kullanıcılarını buraya ekle.
 3. Supabase → **Authentication → Providers → Google**: aç, Client ID ve Client Secret'ı gir (sır yalnız burada).
 4. **Authentication → Sign In / Providers → Allow manual linking**: açık (misafir → Google aynı kimlik, A7.1a).
 
@@ -412,7 +412,7 @@ tools\build_site.ps1 -Beta -SiteUrl https://pastpin.app -DefineFile app\config\p
 ```
 Önce aynı denetimi yapar (hata → Flutter hiç çalışmaz), sonra derler, `_headers`'ı canlı kaynaklarla doldurur ve `check_site.py --beta` çalıştırır.
 
-**`-Beta` neye izin verir:** yasal sayfalardaki köşeli yer tutucular (`[ALAN ADI]` hariç), yasal sayfalardaki TASLAK bandı ve `PLACEHOLDER:HERO|OG|ICONS` görselleri yalnız UYARI. **Hata kalanlar:** `[ALAN ADI]` artığı (`-SiteUrl` doldurur), yasal sayfa dışındaki her yer tutucu ve TASLAK bandı, `PLACEHOLDER:LEGAL-*`, eksik CSP kaynağı, eksik `-SiteUrl`/`-DefineFile`, `check_prod_config` hataları ve `check_site`'ın tüm yapı/başlık/CSP kuralları.
+**`-Beta` neye izin verir:** yasal sayfalardaki köşeli yer tutucular (`[ALAN ADI]` hariç) ve yasal sayfalardaki TASLAK bandı yalnız UYARI. **Hata kalanlar:** `[ALAN ADI]` artığı (`-SiteUrl` doldurur), yasal sayfa dışındaki her yer tutucu ve TASLAK bandı, her `PLACEHOLDER:*` işareti (A12.5: simgeler ve paylaşım görseli artık gerçek), eksik CSP kaynağı, eksik `-SiteUrl`/`-DefineFile`, `check_prod_config` hataları ve `check_site`'ın tüm yapı/başlık/CSP kuralları.
 
 **Halka açılıştan önce kapanması gerekenler** (`-Production` yeşil olmalı): avukat onaylı yasal metinler (tüm `[...]` değerleri, TASLAK bantları kalkar; `[KURUM LİSTESİ]` DB'den), gerçek hero görseli, paylaşım görseli ve uygulama simgeleri (işaretsiz PNG/SVG), Google OAuth "In production" (doğrulama), Pro plan kararı (4b), Cloudflare Web Analytics token'ı (isteğe bağlı).
 

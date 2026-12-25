@@ -236,7 +236,11 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
       child: OptionGrid(
         semanticLabel: l.playRegionTitle,
         fill: !phone,
-        columns: phone || narrow ? 4 : 8,
+        columns: phone && _window.width < AppPageSizes.playSmallPhone
+            ? 3
+            : phone || narrow
+            ? 4
+            : 8,
         children: options == null
             ? skeletons(8)
             : [
@@ -251,6 +255,28 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
               ],
       ),
     );
+    final kindTiles = [
+      for (final k in PlayKind.values)
+        OptionTile(
+          label: l.kindName(k),
+          selected: setup.kind == k,
+          minHeight: rowHeight,
+          fontSize: small,
+          onTap: () => _ctrl.selectKind(k),
+        ),
+    ];
+    final timeTiles = [
+      for (final t in PlayTime.values)
+        OptionTile(
+          label: l.timeName(t),
+          selected: setup.time == t,
+          minHeight: rowHeight,
+          fontSize: small,
+          onTap: () => _ctrl.selectTime(t),
+        ),
+    ];
+    // Wide windows show both questions on one line.
+    final oneLine = !phone && !narrow;
     final kind = _Question(
       title: l.playKindTitle,
       phone: phone,
@@ -259,18 +285,8 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
         semanticLabel: l.playKindTitle,
         fill: !phone,
         columns: 3,
-        children: !s.ready
-            ? skeletons(3)
-            : [
-                for (final k in PlayKind.values)
-                  OptionTile(
-                    label: l.kindName(k),
-                    selected: setup.kind == k,
-                    minHeight: rowHeight,
-                    fontSize: small,
-                    onTap: () => _ctrl.selectKind(k),
-                  ),
-              ],
+        beside: oneLine ? timeTiles : const [],
+        children: !s.ready ? skeletons(3) : kindTiles,
       ),
     );
     final time = _Question(
@@ -281,18 +297,8 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
         semanticLabel: l.playTimeTitle,
         fill: !phone,
         columns: 4,
-        children: !s.ready
-            ? skeletons(4)
-            : [
-                for (final t in PlayTime.values)
-                  OptionTile(
-                    label: l.timeName(t),
-                    selected: setup.time == t,
-                    minHeight: rowHeight,
-                    fontSize: small,
-                    onTap: () => _ctrl.selectTime(t),
-                  ),
-              ],
+        beside: oneLine ? kindTiles : const [],
+        children: !s.ready ? skeletons(4) : timeTiles,
       ),
     );
 

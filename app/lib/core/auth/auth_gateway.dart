@@ -274,7 +274,7 @@ class SupabaseAuthGateway implements AuthGateway {
       // A12.1: new enrolments show the product name; the factor name stays
       // as it was (existing factors keep it).
       issuer: 'PastPin',
-      friendlyName: 'HistoGuessr admin',
+      friendlyName: 'PastPin admin',
     );
     final totp = r.totp;
     if (totp == null) throw const AuthFailure('no totp enrolment data');

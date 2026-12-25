@@ -141,6 +141,28 @@ void main() {
       expect(_sentence(tester), '50.000 üzerinden · En iyi karen Aynı 1');
     });
 
+    testWidgets('a title that names the year anywhere: written once', (
+      tester,
+    ) async {
+      const title = "1889 Paris Dünya Fuarı'nda Eyfel Kulesi";
+      env.api.summary = makeFinishedGame(
+        rounds: [
+          for (var i = 1; i <= 5; i++)
+            makeFinishedRound(
+              number: i,
+              titleTr: i == 5 ? '18890 kişilik fuar' : title,
+              yearMin: 1889,
+              yearMax: 1889,
+              yearError: 0,
+            ),
+        ],
+      );
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text(title), findsNWidgets(4));
+      expect(find.text('1889'), findsOneWidget); // round 5
+    });
+
     testWidgets('a title that ends with the year keeps it, once', (
       tester,
     ) async {

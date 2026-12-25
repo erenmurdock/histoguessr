@@ -154,10 +154,19 @@
 
 # Static page assets (names not versioned: short lifetimes).
 
-/og-image.png
+/og-image.jpg
   Cache-Control: public, max-age=86400
 
 /favicon.png
+  Cache-Control: public, max-age=86400
+
+/favicon-16.png
+  Cache-Control: public, max-age=86400
+
+/favicon-32.png
+  Cache-Control: public, max-age=86400
+
+/favicon-48.png
   Cache-Control: public, max-age=86400
 
 /favicon.svg
