@@ -597,6 +597,14 @@ Tasarım: `docs/design/pastpin/kalan_ekranlar/` (EKRANLAR.md + `ekranlar/` 01–
   - Şerit: 8 × 3 `.fh-cell`; her hücre kendi deliklerini taşır (`background-repeat: round`), döngü `translateX(-100% / 8)`: boyuta bağlı değil. `srcset` 800/1600.
   - `AvatarPicker.columns` (genişliği dolduran eşit satırlar) yalnız profil penceresinde: 6, telefonda 4. Profil ayar düğmeleri ≤ 72 px (`profileActionMax`), artan yükseklik gruplar arasında eşit. Alçak telefonda yıl kartı ile tutamak arası 6 px (`phoneContentCompact` 184).
   - Test: `landing/tests/test_home_layout.py` + `home_layout.cjs` (başsız Chrome, 12 boyut: şerit altı, hizalar, taşma, dikiş, yeniden boyutlama; node ya da Chrome yoksa atlanır).
+- A12.4d (telefon denemesinden düzeltmeler):
+  - Telefon haritası bölgesiz oyunda `core/map/opening_camera.dart` (`phoneOpeningCamera`: merkez 42 K 22 D, zoom harita yüksekliğinden) ile açılır; `GuessMapConfig.worldCamera` yalnız telefonda verilir. Eski neden: masaüstünün sabit (20, 0) z1,5 kamerası. Yeni turda eski haritanın kapanırken bıraktığı `savedCamera` bir kare sonra silinir.
+  - Cevabın yeri: `RoundAnswer/FinishedRound.locationLabelFor(dil)`; sonuçta "Doğru cevap · <yer>" (tek satır), oyun sonu kartında başlık altında ayrı satır (`round-location`) ve Semantics'te.
+  - Puan panolarında boş yaprak YOK. Toplam dönerken yer `FlapNumber.reserve` (son değerin metni, binlik noktası dahil) ile baştan ayrılır; `minSlots: 4` yalnız yıl panosunda.
+  - "+544" rozeti telefonda fotoğrafın üst katmanında, tam ekran düğmesinin solunda (`PhoneResultView.gainBadge`).
+  - Tam ekran haritada iğne varken "Tamam" (`phone-map-done`, `MobileGuessView.mapDoneLabel`): yalnız küçültür, tahmini göndermez.
+  - Kural: her `Scrollbar` kendi `controller`'ını alır (test `scrollbar_controller_test.dart`); yoksa masaüstü tarayıcıda boş `PrimaryScrollController` yüzünden hata verir.
+  - Testler: `test/features/guess/a12_4d_test.dart`, `opening_camera_test.dart`, `story_scrollbar_test.dart`, `game_over_location_test.dart`.
 
 ## Yasal sayfalar (A9.3, TASLAK)
 
@@ -845,6 +853,7 @@ Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşlet
 - A12.4a – Oynanan statik ana sayfa yazıldı (dal: a12-4-ana-sayfa): bkz. "Ana sayfa (A12.4a)". Python + Node testleri temiz, `build_site.ps1` (geliştirme) 0 hata; başsız Chrome'da 8 boyut, çift tıklama, Sidney hata yolu, JS kapalı, home.js engelli denendi; son rötuş (genişlik 1680, panel boşlukları ≤ 32, zıplamasız sonuç, bölümler) aynı boyutlarda yeniden ölçüldü. Dart'a dokunulmadı. Gerçek telefon, Lighthouse/axe ve Cloudflare'da denenmedi.
 - A12.4b (dal: a12-4-ana-sayfa) – Kalan ekranlar onaylı tasarıma göre yapıldı: bkz. "Kalan ekranlar (A12.4b)". Kapsam içi golden'lar güncellendi; masaüstü oyun, yönetici, MFA, kimlik ve galeri golden'ları değişmedi. Statik sayfalar başsız Chrome'da 9 boyutta denendi; Flutter ekranları yalnız test ortamında görüntülendi, tarayıcıda ve telefonda denenmedi.
 - A12.4c (dal: a12-4-ana-sayfa) – Ana sayfa ilk ekrana sığıyor (şerit kalan yüksekliği doldurur), avatar penceresi, telefon yıl kaydırıcısı ve profil düğmeleri rötuşlandı: bkz. "Kalan ekranlar (A12.4b)" son madde. Golden: yalnız `profile_filled`, `profile_empty`. Gerçek telefonda denenmedi.
+- A12.4d (dal: a12-4-ana-sayfa) – Telefon denemesinden çıkan 6 düzeltme: bkz. "Kalan ekranlar (A12.4b)" son madde. Küçük/tam ekran harita ve yeni tur açılışı gerçek MapLibre ile başsız Chrome'da (sahte oyun verisi) denendi; gerçek telefonda denenmedi. 18 golden güncellendi.
 - Sıradaki parça: A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
 
 ## Bilinen eksikler ve açık sorular

@@ -305,7 +305,7 @@ void main() {
       await env.open(tester);
       // one summary sentence per round
       expect(
-        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, 1905\.')),
+        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, İstanbul, 1905\.')),
         findsOneWidget,
       );
       await tester.tap(find.text('İndir'));

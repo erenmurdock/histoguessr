@@ -2859,6 +2859,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guessMapShrink => 'Shrink map';
 
   @override
+  String get guessMapDone => 'Done';
+
+  @override
   String guessRoundBoxesSemantic(int current, int total) {
     return 'Round $current of $total';
   }

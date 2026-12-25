@@ -66,6 +66,7 @@ class MobileGuessView extends StatefulWidget {
     this.closeMapLabel = '',
     this.onOpenMap,
     this.onCloseMap,
+    this.mapDoneLabel,
     this.openMapFocus,
   });
 
@@ -77,6 +78,10 @@ class MobileGuessView extends StatefulWidget {
 
   /// The shrink button or Esc.
   final VoidCallback? onCloseMap;
+
+  /// "Tamam" under the full-screen map (A12.4d): shrinks it like the shrink
+  /// button, never submits. null = no pin yet, no button.
+  final String? mapDoneLabel;
   final FocusNode? openMapFocus;
 
   final Widget topBar;
@@ -241,6 +246,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
 
   Widget _mapWithFooter({required bool expanded}) {
     final bottom = expanded ? MediaQuery.paddingOf(context).bottom : 0.0;
+    final done = widget.mapDoneLabel;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -249,12 +255,32 @@ class _MobileGuessViewState extends State<MobileGuessView> {
           left: AppSpacing.s8,
           right: AppSpacing.s8,
           bottom: AppSpacing.s8 + bottom,
-          child: _PhoneMapFooter(
-            placeText: widget.placeText,
-            expanded: expanded,
-            buttonLabel: expanded ? widget.closeMapLabel : widget.openMapLabel,
-            focusNode: expanded ? null : widget.openMapFocus,
-            onPressed: expanded ? widget.onCloseMap : widget.onOpenMap,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PhoneMapFooter(
+                placeText: widget.placeText,
+                expanded: expanded,
+                buttonLabel: expanded
+                    ? widget.closeMapLabel
+                    : widget.openMapLabel,
+                focusNode: expanded ? null : widget.openMapFocus,
+                onPressed: expanded ? widget.onCloseMap : widget.onOpenMap,
+              ),
+              if (expanded && done != null) ...[
+                const SizedBox(height: AppSpacing.s8),
+                PointerInterceptor(
+                  child: AppButton(
+                    key: const ValueKey('phone-map-done'),
+                    label: done,
+                    size: AppButtonSize.heroPhone,
+                    fullWidth: true,
+                    onPressed: widget.onCloseMap,
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
       ],

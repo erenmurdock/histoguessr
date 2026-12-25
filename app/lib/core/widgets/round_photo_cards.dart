@@ -22,6 +22,7 @@ class RoundPhoto {
     required this.placeScore,
     required this.placeText,
     required this.semanticLabel,
+    this.location,
     this.tag,
     this.onStory,
   });
@@ -32,6 +33,9 @@ class RoundPhoto {
 
   /// null when [title] already ends with the year.
   final String? years;
+
+  /// "Cezayir", a small line of its own under the title.
+  final String? location;
 
   /// "Sen 1968 dedin · 5 yıl", "118 km uzakta", "İpucu −500".
   final List<String> lines;
@@ -264,6 +268,19 @@ class RoundPhotoCards extends StatelessWidget {
           years: r.years,
           style: AppPageText.display(24),
         ),
+        if (r.location case final location?)
+          Text(
+            location,
+            key: const ValueKey('round-location'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppPageText.body(
+              14,
+              weight: FontWeight.w600,
+              color: AppColors.textMuted,
+              height: 1.3,
+            ),
+          ),
         const SizedBox(height: AppSpacing.s4),
         for (final line in r.lines)
           Text(

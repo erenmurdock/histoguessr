@@ -524,7 +524,7 @@ void main() {
     testWidgets('shows answer, score, breakdown and the map', (tester) async {
       await openPlaying(tester, const Size(390, 844), hints: [hintCard(1)]);
       await toResult(tester, hintPenalty: 500);
-      expect(find.text('Doğru cevap'), findsOneWidget);
+      expect(find.text('Doğru cevap · İstanbul'), findsOneWidget);
       expect(find.textContaining('Galata Köprüsü'), findsOneWidget);
       expect(find.textContaining('Ara Güler'), findsOneWidget);
       expect(

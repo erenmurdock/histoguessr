@@ -822,6 +822,8 @@ GuessResult makeResult({
   GameSummary? game,
   List<HintCard> allHints = const [],
   RoundStory? story,
+  String? locationTr = 'İstanbul',
+  String? locationEn = 'Istanbul',
 }) {
   final year = timedOut ? 0 : yearScore;
   final location = timedOut ? 0 : locationScore;
@@ -845,8 +847,8 @@ GuessResult makeResult({
       yearMax: yearMax,
       point: answerPoint,
       acceptanceRadiusKm: acceptanceRadiusKm,
-      locationLabelTr: 'İstanbul',
-      locationLabelEn: 'Istanbul',
+      locationLabelTr: locationTr,
+      locationLabelEn: locationEn,
       resultTitleTr: titleTr,
       resultTitleEn: titleEn,
       sourceUrl: null,
@@ -917,6 +919,8 @@ FinishedRound makeFinishedRound({
   String kind = 'real',
   String storageKey = fakeKey,
   RoundStory? story,
+  String? locationTr = 'İstanbul',
+  String? locationEn = 'Istanbul',
 }) {
   final timedOut = guessYear == null;
   final round = timedOut
@@ -929,8 +933,8 @@ FinishedRound makeFinishedRound({
     yearMin: yearMin,
     yearMax: yearMax,
     answerPoint: const GeoPoint(41, 29),
-    locationLabelTr: 'İstanbul',
-    locationLabelEn: 'Istanbul',
+    locationLabelTr: locationTr,
+    locationLabelEn: locationEn,
     titleTr: titleTr,
     titleEn: titleEn,
     guess: timedOut ? null : GuessEcho(year: guessYear, point: guessPoint!),

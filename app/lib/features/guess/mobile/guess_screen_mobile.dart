@@ -44,13 +44,14 @@ extension _MobileGuess on _GuessScreenState {
     final total = game?.roundCount ?? 5;
     final remaining = inResult ? null : s.remaining;
     final score = formatScore(_shownTotal(s), lang);
-    final bar = PhoneTopBar(
+    return PhoneTopBar(
       timeUrgent: _urgent(remaining),
       animateScore: !_resultAnim.instant,
       round: round.roundNumber,
       roundCount: total,
       roundsSemantic: l.guessRoundBoxesSemantic(round.roundNumber, total),
       scoreText: score,
+      finalScoreText: _finalTotalText(s, lang),
       scoreSemantic: l.guessScoreSemantic(score),
       timeText: remaining == null
           ? null
@@ -61,20 +62,6 @@ extension _MobileGuess on _GuessScreenState {
               _GuessScreenState._seconds(remaining) ~/ 60,
               _GuessScreenState._seconds(remaining) % 60,
             ),
-    );
-    if (!inResult) return bar;
-    // "+945" under the total (A12.3).
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        bar,
-        if (_gainShown)
-          Positioned(
-            right: AppSizes.phoneSideInset,
-            bottom: -AppSpacing.s12,
-            child: ScoreGainBadge(text: _gainText(lang, s), onDone: _hideGain),
-          ),
-      ],
     );
   }
 
@@ -224,6 +211,7 @@ extension _MobileGuess on _GuessScreenState {
               attributionRightInset: expanded
                   ? AppSizes.mapAttributionTopInset
                   : 0,
+              worldCamera: phoneOpeningCamera,
             ),
       mapBuilder: ref.watch(guessMapBuilderProvider),
       controller: _mapController,
@@ -271,6 +259,7 @@ extension _MobileGuess on _GuessScreenState {
         closeMapLabel: l.guessMapShrink,
         onOpenMap: _openPhoneMap,
         onCloseMap: _closePhoneMap,
+        mapDoneLabel: pin == null ? null : l.guessMapDone,
         openMapFocus: _expandFocus,
         year: spin ?? s.year,
         maxYear: ref.read(clockProvider)().year,
@@ -316,7 +305,7 @@ extension _MobileGuess on _GuessScreenState {
       if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
     ].join(' · ');
     return AnswerCard(
-      eyebrow: l.guessCorrectAnswer,
+      eyebrow: _answerEyebrow(l, lang, a),
       place: title,
       years: _cardYears(l, lang, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
@@ -532,6 +521,9 @@ extension _MobileGuess on _GuessScreenState {
       key: ValueKey('phone-result-${s.round!.roundId}'),
       landscape: landscape,
       semanticSummary: semantic,
+      gainBadge: _gainShown
+          ? ScoreGainBadge(text: _gainText(lang, s), onDone: _hideGain)
+          : null,
       topBar: _phoneTopBar(l, lang, s, inResult: true),
       photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s, result: r)),
       answer: _phoneAnswerCard(l, lang, s),
@@ -593,7 +585,6 @@ extension _MobileGuess on _GuessScreenState {
       score: PhoneScoreCard(
         key: const ValueKey('timed-out-card'),
         scoreText: '0',
-        minSlots: 1,
         scoreSemantic: l.guessResultTimedOut,
         time: null,
         place: null,

@@ -419,9 +419,11 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
     final placeText = formatScore(r.locationScore, lang);
     final total = formatScore(r.roundScore, lang);
     final story = r.story;
+    final location = r.locationLabelFor(lang);
     return RoundPhoto(
       image: _thumb(r),
       title: title,
+      location: location,
       years: named ? null : years,
       lines: lines,
       scoreText: total,
@@ -432,7 +434,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
       tag: r.isAi ? l.gameOverKindAi : null,
       semanticLabel: l.gameOverRowSemantic(
         r.roundNumber,
-        title,
+        location == null ? title : '$title, $location',
         years,
         '${lines.join('. ')}.',
         yearText,

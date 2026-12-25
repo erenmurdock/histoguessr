@@ -90,7 +90,7 @@ void main() {
       await reachResult(tester, makeResult());
       await finishAnimation(tester);
 
-      expect(find.text('Doğru cevap'), findsOneWidget);
+      expect(find.text('Doğru cevap · İstanbul'), findsOneWidget);
       expect(_answerTitle(tester), 'Galata Köprüsü · 1905');
       expect(_scoreText(tester), '7.000');
       expect(find.text('/ 10.000 puan'), findsOneWidget);
@@ -265,7 +265,7 @@ void main() {
       env = GuessTestEnv(locale: const Locale('en'));
       await reachResult(tester, makeResult(guessYear: 1904, yearMin: 1905));
       await finishAnimation(tester);
-      expect(find.text('Correct answer'), findsOneWidget);
+      expect(find.text('Correct answer · Istanbul'), findsOneWidget);
       expect(buttonLabeled('Next round'), findsOneWidget);
       expect(find.text('4,000 / 5,000'), findsOneWidget);
       expect(_keyText(tester, 'year-verdict'), startsWith('1 year off'));

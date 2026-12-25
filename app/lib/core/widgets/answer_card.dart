@@ -35,7 +35,7 @@ class AnswerCard extends StatelessWidget {
   /// Phone result (A12.4b): tight paddings, small eyebrow and source.
   final bool phone;
 
-  /// "Doğru cevap"
+  /// "Doğru cevap · Cezayir": one line, cut with an ellipsis.
   final String eyebrow;
 
   /// "Boğaz kıyısı, İstanbul"; null/empty = only the years.
@@ -102,6 +102,9 @@ class AnswerCard extends StatelessWidget {
           children: [
             Text(
               eyebrow,
+              key: const ValueKey('answer-eyebrow'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.answerEyebrow.copyWith(
                 fontSize: phone ? AppSizes.answerSmallText : null,
               ),

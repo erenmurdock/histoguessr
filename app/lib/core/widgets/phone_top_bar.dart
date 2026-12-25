@@ -18,6 +18,7 @@ class PhoneTopBar extends StatelessWidget {
     required this.roundsSemantic,
     required this.scoreText,
     required this.scoreSemantic,
+    this.finalScoreText = '',
     this.timeText,
     this.timeSemantic,
     this.timeUrgent = false,
@@ -37,6 +38,10 @@ class PhoneTopBar extends StatelessWidget {
   /// "6.969" (grouped).
   final String scoreText;
   final String scoreSemantic;
+
+  /// The total the board is about to turn to: it keeps that room, so the row
+  /// does not move while the total turns.
+  final String finalScoreText;
 
   /// "0:48"; null = no chip.
   final String? timeText;
@@ -68,7 +73,7 @@ class PhoneTopBar extends StatelessWidget {
               FlapNumber(
                 key: const ValueKey('phone-score-flaps'),
                 text: scoreText,
-                minSlots: 4,
+                reserve: finalScoreText,
                 size: FlapSize.phoneSmall,
                 separatorColor: AppColors.textPrimary,
                 semanticLabel: scoreSemantic,

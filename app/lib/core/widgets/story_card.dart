@@ -271,7 +271,43 @@ Future<void> showStoryDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
+    builder: (_) =>
+        _StoryDialog(labels: labels, text: text, onOpenSource: onOpenSource),
+  );
+}
+
+class _StoryDialog extends StatefulWidget {
+  const _StoryDialog({
+    required this.labels,
+    required this.text,
+    required this.onOpenSource,
+  });
+
+  final StoryLabels labels;
+  final String text;
+  final VoidCallback? onOpenSource;
+
+  @override
+  State<_StoryDialog> createState() => _StoryDialogState();
+}
+
+class _StoryDialogState extends State<_StoryDialog> {
+  /// Shared by the scrollbar and its scroll view (A12.4d). Without it the
+  /// scrollbar uses the route's primary controller, which a scroll view does
+  /// not attach to on desktop browsers.
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = widget.labels;
+    final onOpenSource = widget.onOpenSource;
+    return Dialog(
       key: const ValueKey('story-dialog'),
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -301,15 +337,22 @@ Future<void> showStoryDialog(
               const SizedBox(height: AppSpacing.s12),
               Flexible(
                 child: Scrollbar(
+                  controller: _scroll,
                   thumbVisibility: true,
-                  child: SingleChildScrollView(
-                    key: const ValueKey('story-dialog-scroll'),
-                    padding: const EdgeInsets.only(right: AppSpacing.s12),
-                    child: Text(
-                      text,
-                      key: const ValueKey('story-dialog-text'),
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.textSecondary,
+                  // Only this scrollbar, not the platform's own on top.
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: SingleChildScrollView(
+                      key: const ValueKey('story-dialog-scroll'),
+                      controller: _scroll,
+                      padding: const EdgeInsets.only(right: AppSpacing.s12),
+                      child: Text(
+                        widget.text,
+                        key: const ValueKey('story-dialog-text'),
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
@@ -332,7 +375,7 @@ Future<void> showStoryDialog(
                   AppButton(
                     key: const ValueKey('story-dialog-close'),
                     label: labels.close,
-                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
@@ -340,6 +383,6 @@ Future<void> showStoryDialog(
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

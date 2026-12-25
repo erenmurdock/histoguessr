@@ -4804,6 +4804,12 @@ abstract class AppLocalizations {
   /// **'Haritayı küçült'**
   String get guessMapShrink;
 
+  /// No description provided for @guessMapDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get guessMapDone;
+
   /// No description provided for @guessRoundBoxesSemantic.
   ///
   /// In tr, this message translates to:

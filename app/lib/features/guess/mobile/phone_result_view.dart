@@ -32,7 +32,11 @@ class PhoneResultView extends StatelessWidget {
     this.extra,
     this.error,
     this.semanticSummary,
+    this.gainBadge,
   });
+
+  /// "+544" (A12.3): drawn over the photo, left of its full-screen button.
+  final Widget? gainBadge;
 
   final Widget topBar;
   final Widget photo;
@@ -82,6 +86,13 @@ class PhoneResultView extends StatelessWidget {
               // A very long answer on a very low photo scrolls in place.
               child: SingleChildScrollView(child: answer),
             ),
+          ),
+        if (gainBadge != null)
+          Positioned(
+            top: AppSpacing.s12,
+            // The button's inset and size, and a gap.
+            right: AppSpacing.s12 + AppSizes.minTouchTarget + AppSpacing.s8,
+            child: gainBadge!,
           ),
       ],
     );
@@ -213,7 +224,6 @@ class PhoneScoreCard extends StatelessWidget {
     required this.time,
     required this.place,
     this.penaltyText,
-    this.minSlots = 4,
     this.blank = false,
     this.animate = true,
     this.boardShare = 0.5,
@@ -230,8 +240,6 @@ class PhoneScoreCard extends StatelessWidget {
   final bool blank;
   final bool animate;
 
-  /// Leaf slots the board keeps; 1 for the timed-out "0".
-  final int minSlots;
   final InlineScoreBar? time;
   final InlineScoreBar? place;
   final String? penaltyText;
@@ -246,7 +254,6 @@ class PhoneScoreCard extends StatelessWidget {
       scoreText,
       leafHeight: flap,
       leafAspect: AppSizes.phoneResultLeafAspect,
-      minSlots: minSlots,
       size: FlapSize.board,
     );
     final penalty = penaltyText;
@@ -269,7 +276,6 @@ class PhoneScoreCard extends StatelessWidget {
               child: FlapNumber(
                 key: const ValueKey('round-score-flaps'),
                 text: scoreText,
-                minSlots: minSlots,
                 size: FlapSize.board,
                 leafHeight: flap,
                 semanticLabel: scoreSemantic,

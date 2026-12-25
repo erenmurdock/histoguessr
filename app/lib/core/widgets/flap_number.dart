@@ -212,16 +212,18 @@ double flapDigitShift(double fontSize) =>
     (0.5 - (AppTextStyles.flapBaselineShare - AppTextStyles.flapCapShare / 2));
 
 /// Width of a fixed-leaf board ([FlapSize.small], [FlapSize.phoneSmall])
-/// showing [text] padded to [minSlots] leaves; null for equal-column roles.
-double? flapBoardWidth(String text, FlapSize size, {int minSlots = 0}) {
+/// showing [text] with the room of [reserve]; null for equal-column roles.
+double? flapBoardWidth(String text, FlapSize size, {String reserve = ''}) {
   final spec = FlapSpec.of(size);
   final leafWidth = spec.leafWidth;
   if (leafWidth == null) return null;
-  final slots = flapSlots(text, minSlots);
+  final slots = flapSlots(text, 0, reserve: reserve);
   var width = 0.0;
   for (var i = 0; i < slots.length; i++) {
     if (i > 0) width += spec.gap;
-    width += isFlapSeparator(slots[i]) ? spec.separatorWidth : leafWidth;
+    width += isFlapSeparator(slots[i]) || slots[i] == ' '
+        ? spec.separatorWidth
+        : leafWidth;
   }
   return width;
 }
@@ -251,9 +253,19 @@ double flapPanelBoardWidth(
 bool isFlapSeparator(String char) => char == '.' || char == ':' || char == ',';
 
 /// Pads [text] on the left with blank leaves ('' entries) up to [minSlots]
-/// leaf slots (separators do not count).
-List<String> flapSlots(String text, int minSlots) {
+/// leaf slots (separators do not count), or to the room of [reserve], a
+/// longer value the board is about to turn to: its separators become ' '
+/// slots, so "7" and "2.522" on one board are equally wide.
+List<String> flapSlots(String text, int minSlots, {String reserve = ''}) {
   final chars = text.characters.toList();
+  final wanted = reserve.characters.toList();
+  if (wanted.length > chars.length) {
+    return [
+      for (final c in wanted.take(wanted.length - chars.length))
+        isFlapSeparator(c) ? ' ' : '',
+      ...chars,
+    ];
+  }
   final leaves = chars.where((c) => !isFlapSeparator(c)).length;
   final pad = math.max(0, minSlots - leaves);
   return [for (var i = 0; i < pad; i++) '', ...chars];
@@ -271,6 +283,7 @@ class FlapNumber extends StatefulWidget {
     required this.semanticLabel,
     this.size = FlapSize.panel,
     this.minSlots = 0,
+    this.reserve = '',
     this.separatorColor = AppColors.onDock,
     this.leafHeight,
     this.turnDuration = AppMotion.flapTurn,
@@ -304,6 +317,10 @@ class FlapNumber extends StatefulWidget {
 
   /// Leaves shown even when [text] is shorter (blank on the left).
   final int minSlots;
+
+  /// The value the board ends on: it keeps that value's room from the start,
+  /// so nothing moves while it turns ([flapSlots], A12.4d).
+  final String reserve;
   final FlapSize size;
   final String semanticLabel;
   final Color separatorColor;
@@ -324,7 +341,7 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _slots = flapSlots(widget.text, widget.minSlots);
+    _slots = flapSlots(widget.text, widget.minSlots, reserve: widget.reserve);
     _syncControllers();
   }
 
@@ -352,7 +369,7 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
     final previous = oldWidget.blank
         ? [for (final c in _slots) isFlapSeparator(c) ? ' ' : '']
         : _slots;
-    _slots = flapSlots(widget.text, widget.minSlots);
+    _slots = flapSlots(widget.text, widget.minSlots, reserve: widget.reserve);
     _syncControllers();
     final next = _shown;
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

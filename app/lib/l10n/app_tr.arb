@@ -1573,6 +1573,7 @@
   "guessHintsCollapse": "İpuçlarını daralt",
   "guessHintsExpand": "İpuçlarını aç",
   "guessMapShrink": "Haritayı küçült",
+  "guessMapDone": "Tamam",
   "guessRoundBoxesSemantic": "Tur {current} / {total}",
   "@guessRoundBoxesSemantic": {
     "placeholders": {

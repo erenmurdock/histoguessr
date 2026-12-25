@@ -19,6 +19,7 @@ import '../../core/map/map_overlay.dart';
 import '../../core/layout/form_factor.dart';
 import '../../core/map/mercator_line.dart';
 import '../../core/map/nearest_place.dart';
+import '../../core/map/opening_camera.dart';
 import '../../core/map/result_camera.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -415,6 +416,11 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     return math.max(0, total - r.score.roundScore);
   }
 
+  /// The total the board ends on: its room is kept from the start, so
+  /// nothing moves while it turns (A12.4d).
+  String _finalTotalText(GuessState s, String lang) =>
+      formatScore(s.game?.totalScore ?? 0, lang);
+
   /// Last seconds of a timed round (A12.3).
   bool _urgent(Duration? remaining) =>
       remaining != null &&
@@ -593,13 +599,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
     }
 
     final guessPoint = r.guess?.point;
-    final serverLabel = lang == 'tr'
-        ? r.answer.locationLabelTr
-        : r.answer.locationLabelEn;
-    final hasServerLabel = serverLabel != null && serverLabel.trim().isNotEmpty;
-    final correctName = hasServerLabel
-        ? serverLabel
-        : await nameAt(r.answer.point);
+    final correctName =
+        r.answer.locationLabelFor(lang) ?? await nameAt(r.answer.point);
     if (!mounted || token != _placeToken) return;
     if (correctName != _correctPlace) {
       setState(() => _correctPlace = correctName);
@@ -610,6 +611,10 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       setState(() => _guessPlace = guessName);
     }
   }
+
+  /// "Doğru cevap · Cezayir" (A12.4d); only a submitted round has an answer.
+  String _answerEyebrow(AppLocalizations l, String lang, RoundAnswer a) =>
+      [l.guessCorrectAnswer, ?a.locationLabelFor(lang)].join(' · ');
 
   // ---- first-game tour (A11.0b) ---------------------------------------------
 
@@ -782,7 +787,15 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       _maybeAutoOpenTour();
       // A new round opens on the game's region (or the world), not where the
       // previous round's map was left (the one map instance lives on).
-      if (newRound) _mapController.resetCamera();
+      if (newRound) {
+        _mapController.resetCamera();
+        // On the phone the new round has a new map; the old one stores its
+        // result camera as it goes away, after this. The new map must not
+        // open there (A12.4d).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _mapController.savedCamera = null;
+        });
+      }
       if (next.phase == GuessPhase.result && prev?.phase != GuessPhase.result) {
         _onResultShown(next);
       } else if (prev?.phase == GuessPhase.result &&

@@ -91,6 +91,7 @@ GuessMapConfig buildWhereMapConfig({
   MapReservedAreas? captionReserve,
   bool attributionTop = false,
   double attributionRightInset = 0,
+  GuessCameraSnapshot Function(Size map)? worldCamera,
 }) {
   return GuessMapConfig(
     fitPadding: fitPadding,
@@ -98,6 +99,7 @@ GuessMapConfig buildWhereMapConfig({
     attributionTop: attributionTop,
     attributionRightInset: attributionRightInset,
     initialBounds: boundsForRegion(regionId),
+    worldCamera: worldCamera,
     overlay: buildMapOverlay(selected: selected, result: result),
     tapEnabled: result == null,
     languageCode: languageCode,

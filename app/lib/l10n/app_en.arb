@@ -1550,6 +1550,7 @@
   "guessHintsCollapse": "Collapse hints",
   "guessHintsExpand": "Expand hints",
   "guessMapShrink": "Shrink map",
+  "guessMapDone": "Done",
   "guessRoundBoxesSemantic": "Round {current} of {total}",
   "@guessRoundBoxesSemantic": {
     "placeholders": {
