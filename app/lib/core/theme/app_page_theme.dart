@@ -167,8 +167,11 @@ abstract final class AppPageSizes {
   static const double profileNarrow = 1200;
   static const double profileSettingsNarrow = 250;
   static const double profileAction = 52;
+  static const double profileActionMax = 72;
   static const double profileTile = 46;
   static const double profileDialog = 620;
+  static const int profileAvatarColumns = 6;
+  static const int profileAvatarColumnsPhone = 4;
   static const int profileRecent = 5;
 
   // ---- sign in (06) ----------------------------------------------------------------

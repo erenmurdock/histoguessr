@@ -26,6 +26,7 @@ class IdentityFormView extends ConsumerStatefulWidget {
     required this.onSaved,
     this.confirmName = false,
     this.showPreview = true,
+    this.avatarColumns,
     this.showChanges = true,
     this.showSavedMessage = false,
     this.actionSize = AppButtonSize.medium,
@@ -42,6 +43,9 @@ class IdentityFormView extends ConsumerStatefulWidget {
   /// Setup screen: the name is always sent (confirms the automatic one).
   final bool confirmName;
   final bool showPreview;
+
+  /// Equal avatar rows that fill the width (the profile dialog).
+  final int? avatarColumns;
 
   /// "You can change your nickname N more times…" line.
   final bool showChanges;
@@ -187,6 +191,7 @@ class _IdentityFormViewState extends ConsumerState<IdentityFormView> {
       avatarId: s.avatar,
       onAvatarChanged: s.saving ? null : _form.avatarChosen,
       showPreview: widget.showPreview,
+      avatarColumns: widget.avatarColumns,
       labels: ProfileIdentityLabels(
         avatarGroup: l.identityAvatarLabel,
         avatarItem: (id) => l.identityAvatarItem(id, avatarCount),

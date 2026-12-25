@@ -213,7 +213,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _card(List<Widget> children) => Container(
+  Widget _card(List<Widget> children, {double? spacing}) => Container(
     padding: EdgeInsets.symmetric(
       horizontal: _phone || _narrow ? AppSpacing.s16 : AppSpacing.s22,
       vertical: _phone ? AppSpacing.s16 : AppSpacing.s18,
@@ -224,6 +224,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ),
     child: Column(
       mainAxisSize: _phone ? MainAxisSize.min : MainAxisSize.max,
+      // Free height goes between the groups in equal parts.
+      mainAxisAlignment: spacing == null
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.spaceBetween,
+      spacing: spacing ?? 0,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: children,
     ),
@@ -345,6 +350,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 actionSize: AppButtonSize.large,
                 actionFullWidth: true,
                 showPreview: false,
+                avatarColumns: isPhonePage(dialogContext)
+                    ? AppPageSizes.profileAvatarColumnsPhone
+                    : AppPageSizes.profileAvatarColumns,
                 onSaved: (identity) {
                   _ctrl.identitySaved(identity);
                   close(true);
@@ -593,6 +601,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ]);
   }
 
+  /// Groups with an equal gap. On a desktop the buttons take the height of
+  /// the row up to [AppPageSizes.profileActionMax]; what is left goes to the
+  /// gaps between the groups, in equal parts.
   Widget _settings(ProfileState s) {
     final l = _l;
     final phone = _phone;
@@ -621,69 +632,91 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         fill: !phone,
         onPressed: onPressed,
       );
-      return phone ? button : Expanded(flex: 3, child: button);
+      return phone
+          ? button
+          : Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxHeight: AppPageSizes.profileActionMax,
+                ),
+                child: SizedBox(height: double.infinity, child: button),
+              ),
+            );
     }
 
-    const gap = SizedBox(height: AppSpacing.s10);
-    return _card([
-      _heading(l.profileSettings),
-      const SizedBox(height: AppSpacing.s4),
-      Text(
-        l.profileLanguage,
-        style: AppPageText.body(16, weight: FontWeight.w700),
-      ),
-      const SizedBox(height: AppSpacing.s6),
-      OptionGrid(
-        columns: 2,
-        semanticLabel: l.profileLanguage,
-        children: [
-          for (final (code, name) in [
-            ('tr', l.profileLanguageTr),
-            ('en', l.profileLanguageEn),
-          ])
-            OptionTile(
-              label: name,
-              selected: current == code,
-              fontSize: 17,
-              minHeight: AppPageSizes.profileTile,
-              onTap: () => _chooseLanguage(code),
+    final message = exportMessage != null || s.exportDone
+        ? Semantics(
+            liveRegion: true,
+            child: Text(
+              exportMessage ?? l.profileExported,
+              style: AppPageText.body(
+                15,
+                color: exportMessage == null
+                    ? AppColors.success
+                    : AppColors.danger,
+              ),
             ),
+          )
+        : null;
+    final delete = action(l.profileDelete, _confirmDelete, danger: true);
+    final legal = LegalLinks(
+      labels: l.legalLabels(short: true),
+      alignment: WrapAlignment.start,
+      onOpen: (page) => openLegalPage(ref, page),
+    );
+    final groups = <Widget>[
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _heading(l.profileSettings),
+          const SizedBox(height: AppSpacing.s4),
+          Text(
+            l.profileLanguage,
+            style: AppPageText.body(16, weight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.s6),
+          OptionGrid(
+            columns: 2,
+            semanticLabel: l.profileLanguage,
+            children: [
+              for (final (code, name) in [
+                ('tr', l.profileLanguageTr),
+                ('en', l.profileLanguageEn),
+              ])
+                OptionTile(
+                  label: name,
+                  selected: current == code,
+                  fontSize: 17,
+                  minHeight: AppPageSizes.profileTile,
+                  onTap: () => _chooseLanguage(code),
+                ),
+            ],
+          ),
         ],
       ),
-      gap,
       action(
         s.exporting ? l.profileExporting : l.profileExport,
         s.exporting ? null : _ctrl.exportData,
       ),
-      if (exportMessage != null || s.exportDone) ...[
-        const SizedBox(height: AppSpacing.s6),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            exportMessage ?? l.profileExported,
-            style: AppPageText.body(
-              15,
-              color: exportMessage == null
-                  ? AppColors.success
-                  : AppColors.danger,
-            ),
-          ),
-        ),
-      ],
-      gap,
-      if (isAdmin) ...[
-        action(l.adminPanelMenu, () => context.go(AppRoutes.admin)),
-        gap,
-      ],
+      ?message,
+      if (isAdmin) action(l.adminPanelMenu, () => context.go(AppRoutes.admin)),
       action(l.authSignOut, () => signOutToGuest(context)),
-      gap,
-      action(l.profileDelete, _confirmDelete, danger: true),
-      if (phone) const SizedBox(height: AppSpacing.s8) else const Spacer(),
-      LegalLinks(
-        labels: l.legalLabels(short: true),
-        alignment: WrapAlignment.start,
-        onOpen: (page) => openLegalPage(ref, page),
-      ),
-    ]);
+      if (phone)
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            delete,
+            const SizedBox(height: AppSpacing.s8),
+            legal,
+          ],
+        )
+      else ...[
+        delete,
+        legal,
+      ],
+    ];
+    return _card(spacing: AppSpacing.s10, groups);
   }
 }

@@ -238,8 +238,12 @@ class FilmHome(unittest.TestCase):
     def test_strip_is_decoration_and_images_are_sized(self):
         strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
         self.assertTrue(strip.startswith('class="fh-film" aria-hidden="true"'))
-        self.assertEqual(strip.count("<img "), 12)
-        self.assertEqual(strip.count('alt=""'), 12)
+        self.assertEqual(strip.count("<img "), 24)
+        self.assertEqual(strip.count('alt=""'), 24)
+        # Large screens get the 1600 px file, so the photo stays sharp.
+        for name in ("sidney", "ny", "berlin"):
+            self.assertEqual(strip.count(f"home/{name}-1600.webp 1600w"), 8)
+        self.assertEqual(strip.count(" sizes="), 24)
         for tag in re.findall(r"<img\b[^>]*>", HOME):
             self.assertRegex(tag, r'width="\d+" height="\d+"')
             self.assertIn("alt=", tag)
@@ -253,12 +257,14 @@ class FilmHome(unittest.TestCase):
         self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
         self.assertIn("prefers-reduced-motion: reduce", js)
 
-    def test_loop_is_seamless(self):
-        # Three photos with their gaps are a whole number of holes.
-        for photo, gap, pitch in ((285, 12, 33), (450, 20, 47)):
-            for name, value in (("photo-w", photo), ("gap", gap), ("pitch", pitch)):
-                self.assertIn(f"--{name}: {value}px", FILM_CSS)
-            self.assertEqual(3 * (photo + gap) % pitch, 0)
+    def test_loop_is_one_set_of_photos(self):
+        # Eight equal sets; every cell holds a whole number of holes ("round").
+        # The browser test (test_home_layout.py) measures the seam itself.
+        strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
+        names = re.findall(r'src="home/(\w+)-800\.webp"', strip)
+        self.assertEqual(names, ["sidney", "ny", "berlin"] * 8)
+        self.assertIn("translateX(calc(-100% / 8))", FILM_CSS)
+        self.assertRegex(FILM_CSS, r"hole\.svg[^;]*\bround;")
 
     def test_reduced_motion_stops_the_strip(self):
         block = FILM_CSS[FILM_CSS.index("prefers-reduced-motion: reduce") :]

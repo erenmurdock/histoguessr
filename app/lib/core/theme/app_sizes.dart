@@ -364,7 +364,7 @@ abstract final class AppSizes {
 
   /// Height of the "When?" / "Where?" area under the tabs.
   static const double phoneContent = 226;
-  static const double phoneContentCompact = 178;
+  static const double phoneContentCompact = 184;
   static const double phoneYearFlap = 92;
   static const double phoneYearFlapCompact = 66;
 

@@ -150,6 +150,21 @@ void main() {
       '1920x910': Size(1920, 910),
     };
 
+    testWidgets('a low phone (390x664): the gap costs the photo little', (
+      tester,
+    ) async {
+      await openPlaying(tester, const Size(390, 664));
+      final year = tester.getRect(
+        find.byKey(const ValueKey('phone-year-flaps')),
+      );
+      final thumb = tester.getRect(
+        find.byKey(const ValueKey('dock-year-slider-paint')),
+      );
+      expect(thumb.top - year.bottom, greaterThanOrEqualTo(6));
+      // 276 px before A12.4c.
+      expect(tester.getSize(find.byType(PhonePhoto)).height, 270);
+    });
+
     for (final e in mobileSizes.entries) {
       testWidgets('guessing at ${e.key}', (tester) async {
         await openPlaying(tester, e.value, hints: [hintCard(1)]);
@@ -168,6 +183,11 @@ void main() {
           find.byKey(const ValueKey('phone-year-flaps')),
         );
         expect(year.top, greaterThanOrEqualTo(0));
+        // The slider thumb (as tall as the slider) never touches the leaves.
+        final thumb = tester.getRect(
+          find.byKey(const ValueKey('dock-year-slider-paint')),
+        );
+        expect(thumb.top - year.bottom, greaterThanOrEqualTo(6));
         // The year card is reachable on the first tab.
         expect(find.text('Tahmin et'), findsOneWidget);
         // Map tab too.

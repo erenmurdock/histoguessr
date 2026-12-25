@@ -38,6 +38,7 @@ class ProfileIdentityEditor extends StatelessWidget {
     required this.labels,
     this.footer,
     this.showPreview = true,
+    this.avatarColumns,
   });
 
   final int avatarId;
@@ -53,6 +54,9 @@ class ProfileIdentityEditor extends StatelessWidget {
   /// The large full-body preview (off where the page already shows the
   /// avatar, e.g. the profile card).
   final bool showPreview;
+
+  /// Equal avatar rows that fill the width (see [AvatarPicker.columns]).
+  final int? avatarColumns;
 
   static const double _sideBySide = 520;
 
@@ -108,6 +112,7 @@ class ProfileIdentityEditor extends StatelessWidget {
               groupLabel: labels.avatarGroup,
               itemLabel: labels.avatarItem,
               itemSize: itemSize,
+              columns: avatarColumns,
             ),
             if (footer != null) ...[
               const SizedBox(height: AppSpacing.s16),

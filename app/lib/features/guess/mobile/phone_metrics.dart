@@ -41,7 +41,8 @@ class PhoneGuessMetrics {
           ? AppSizes.phoneYearFlapCompact
           : AppSizes.phoneYearFlap,
       stepHeight: compact ? AppSizes.buttonHeight44 : AppSizes.buttonHeight48,
-      gapAboveSlider: compact ? 0 : AppSpacing.s12,
+      // The thumb is as tall as the slider: this is the gap to the leaves.
+      gapAboveSlider: compact ? AppSpacing.s6 : AppSpacing.s12,
       gapBelowSlider: compact ? AppSpacing.s6 : AppSpacing.s10,
     );
   }

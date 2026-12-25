@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
+import 'package:histoguessr/core/theme/app_page_theme.dart';
+import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/daily_frame.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/inline_score_bar.dart';
@@ -373,6 +375,25 @@ void main() {
           expect(room(tester), 0);
         });
       }
+    }
+
+    for (final size in const [Size(390, 664), Size(360, 740)]) {
+      testWidgets('completed at ${size.width.toInt()}x${size.height.toInt()}: '
+          'both buttons are whole above the countdown', (tester) async {
+        await openWith(tester, completed(), size: size);
+        // The countdown bar: its flaps are centred in it.
+        final bar =
+            tester
+                .getRect(find.byKey(const ValueKey('daily-countdown')))
+                .center
+                .dy -
+            AppPageSizes.dailyBarPhone / 2;
+        for (final label in ['Sonucu paylaş', 'Cevapları gör']) {
+          final button = tester.getRect(find.widgetWithText(AppButton, label));
+          expect(button.bottom, lessThanOrEqualTo(bar), reason: label);
+          expect(button.height, greaterThanOrEqualTo(44), reason: label);
+        }
+      });
     }
 
     testWidgets('a low landscape phone scrolls, no overflow', (tester) async {

@@ -78,39 +78,52 @@
   </header>
 
   <main id="icerik">
-    <section class="fh-hero" aria-labelledby="hero-title">
-      <div class="fh-wrap">
-        <h1 id="hero-title">Bu fotoğraf nerede, <br>hangi yıl çekildi?</h1>
-        <!-- years.js turns the board to the next year; without it the board
-             stands still. -->
-        <div class="flaps fh-years" id="years" role="img" aria-label="Dönen yıl tabelası"><span class="flap"><span>1</span></span><span class="flap"><span>9</span></span><span class="flap"><span>3</span></span><span class="flap"><span>0</span></span></div>
-        <div class="fh-start">
-          <a class="fh-btn fh-btn-yellow" href="/oyna">Oynamaya başla</a>
-          <p>Üye olmadan oynayabilirsin.</p>
+    <!-- The first screen: the strip fills what the title leaves. -->
+    <div class="fh-first">
+      <section class="fh-hero" aria-labelledby="hero-title">
+        <div class="fh-wrap">
+          <h1 id="hero-title">Bu fotoğraf nerede, <br>hangi yıl çekildi?</h1>
+          <!-- years.js turns the board to the next year; without it the board
+               stands still. -->
+          <div class="flaps fh-years" id="years" role="img" aria-label="Dönen yıl tabelası"><span class="flap"><span>1</span></span><span class="flap"><span>9</span></span><span class="flap"><span>3</span></span><span class="flap"><span>0</span></span></div>
+          <div class="fh-start">
+            <a class="fh-btn fh-btn-yellow" href="/oyna">Oynamaya başla</a>
+            <p>Üye olmadan oynayabilirsin.</p>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Decoration. Moves by CSS only; the three home page photos never enter
-         the game pool. Credits: /kaynaklar#ana-sayfa. -->
-    <div class="fh-film" aria-hidden="true">
-      <div class="fh-strip">
-        <div class="fh-holes"></div>
-        <div class="fh-frames">
-          <img src="home/sidney-800.webp" width="800" height="533" decoding="async" alt="">
-          <img src="home/ny-800.webp" width="800" height="529" decoding="async" alt="">
-          <img src="home/berlin-800.webp" width="800" height="527" decoding="async" alt="">
-          <img src="home/sidney-800.webp" width="800" height="533" decoding="async" alt="">
-          <img src="home/ny-800.webp" width="800" height="529" decoding="async" alt="">
-          <img src="home/berlin-800.webp" width="800" height="527" decoding="async" alt="">
-          <img src="home/sidney-800.webp" width="800" height="533" decoding="async" alt="">
-          <img src="home/ny-800.webp" width="800" height="529" decoding="async" alt="">
-          <img src="home/berlin-800.webp" width="800" height="527" decoding="async" alt="">
-          <img src="home/sidney-800.webp" width="800" height="533" decoding="async" alt="">
-          <img src="home/ny-800.webp" width="800" height="529" decoding="async" alt="">
-          <img src="home/berlin-800.webp" width="800" height="527" decoding="async" alt="">
+      <!-- Decoration. Moves by CSS only; one loop is one set of three photos,
+           and the strip holds eight sets for wide, low windows. The three home
+           page photos never enter the game pool. Credits:
+           /kaynaklar#ana-sayfa. -->
+      <div class="fh-film" aria-hidden="true">
+        <div class="fh-strip">
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
         </div>
-        <div class="fh-holes"></div>
       </div>
     </div>
 

@@ -12,6 +12,7 @@ import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/core/widgets/avatar_image.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
+import 'package:histoguessr/core/widgets/legal_links.dart';
 import 'package:histoguessr/features/profile/delete_account_dialog.dart';
 import 'package:histoguessr/features/profile/profile_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -436,6 +437,68 @@ void main() {
         expect(c.read(localeProvider).languageCode, 'tr');
       },
     );
+  });
+
+  group('A12.4c touches', () {
+    for (final (size, columns) in const [
+      (Size(1536, 730), 6),
+      (Size(390, 844), 4),
+      (Size(360, 740), 4),
+    ]) {
+      testWidgets('avatar dialog at ${size.width.toInt()}: rows of $columns '
+          'fill the width', (tester) async {
+        final env = profileEnv();
+        await env.open(tester, size: size);
+        await tester.ensureVisible(find.byKey(const ValueKey('edit-identity')));
+        await openIdentity(tester, env);
+        final items = [
+          for (var id = 1; id <= 12; id++)
+            tester.getRect(find.byKey(ValueKey('avatar-choice-$id'))),
+        ];
+        final rows = <double, int>{};
+        for (final r in items) {
+          rows.update(r.top, (n) => n + 1, ifAbsent: () => 1);
+          expect(r.width, greaterThanOrEqualTo(44));
+          expect(r.height, moreOrLessEquals(r.width, epsilon: 0.1));
+        }
+        expect(rows.values, everyElement(columns));
+        expect(rows.length, 12 ~/ columns);
+        // As wide as the button under it.
+        final save = tester.getRect(
+          find.byKey(const ValueKey('identity-save')),
+        );
+        expect(items.first.left, moreOrLessEquals(save.left, epsilon: 0.5));
+        expect(
+          items[columns - 1].right,
+          moreOrLessEquals(save.right, epsilon: 0.5),
+        );
+      });
+    }
+
+    for (final size in const [Size(1920, 910), Size(1536, 730)]) {
+      testWidgets('settings at ${size.width.toInt()}: buttons at most 72 px, '
+          'equal gaps', (tester) async {
+        final env = profileEnv();
+        await env.open(tester, size: size);
+        final rects = [
+          for (final b in ['Verilerimi indir', 'Çıkış yap', 'Hesabımı sil'])
+            tester.getRect(find.widgetWithText(AppButton, b)),
+        ];
+        for (final r in rects) {
+          expect(r.height, inInclusiveRange(52, 72));
+        }
+        final gap = rects[1].top - rects[0].bottom;
+        expect(gap, greaterThanOrEqualTo(10));
+        expect(
+          rects[2].top - rects[1].bottom,
+          moreOrLessEquals(gap, epsilon: 0.5),
+        );
+        expect(
+          tester.getRect(find.byType(LegalLinks)).top - rects[2].bottom,
+          moreOrLessEquals(gap, epsilon: 0.5),
+        );
+      });
+    }
   });
 
   group('data download', () {
