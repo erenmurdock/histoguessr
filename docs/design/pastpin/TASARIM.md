@@ -112,8 +112,9 @@ Aynı iskelet ve film karesi.
 ## Telefon (390×844)
 
 - Üst satır 60 px beyaz: tur kutuları, puan tabelası, süre (yalnız tahminde).
-- Tahmin: fotoğraf ≈ %34 (390×844'te ≈ 290). Altında "Ne zaman? / Nerede?" sekmesi, sonra içerik. Tabelalar 114 px yüksek, −10/−1/+1/+10 48 px. Altta ipucu (66×62) ve "Tahmin et".
-- Sonuç (referans `ekranlar/04_telefon_sonuc.png`): fotoğraf ≈ %23 (en az 140) + alt kenarından 12 px taşan beyaz cevap kartı ("Doğru cevap", yer · yıl, kaynak); lacivert puan kartı (yapraklar 50×70, kısa ekranda 52; "puan bu tur", varsa "İpucu −500"; Zaman ve Yer çubukları yan yana); harita kartı (en az 170, sığmazsa orta bölüm kayar); eylem satırı sabit: "Hikâye" (hikâye yoksa ampul "İpuçları") + sarı "Sonraki tur". Yatayda fotoğraf solda, kartlar sağda; puan kartı kompakt (tek satır: yapraklar ve ipucu cezası solda, Zaman/Yer çubukları sağda), harita kaydırmadan tam görünür (844×390).
+- A12.4b: geçerli referans `kalan_ekranlar/ekranlar/07_*.png`; fotoğraf denetimlerden kalan yüksekliğin tamamını alır, kırpılan kısım parmakla kaydırılır, harita düğmesi aynı haritayı tam ekran açar. Aşağıdaki ölçüler bununla değişti.
+- Tahmin: (eski A12.2) fotoğraf ≈ %34 (390×844'te ≈ 290). Altında "Ne zaman? / Nerede?" sekmesi, sonra içerik. Tabelalar 114 px yüksek, −10/−1/+1/+10 48 px. Altta ipucu (66×62) ve "Tahmin et".
+- Sonuç (A12.4b): cevap kartı fotoğrafın İÇİNDE sol altta, tek satır puan kartı, 212 px harita; etiketler ve km haritada, sığmazsa km "Yer" çubuğunda. Eski A12.2 hâli (referans `ekranlar/04_telefon_sonuc.png`): fotoğraf ≈ %23 (en az 140) + alt kenarından 12 px taşan beyaz cevap kartı ("Doğru cevap", yer · yıl, kaynak); lacivert puan kartı (yapraklar 50×70, kısa ekranda 52; "puan bu tur", varsa "İpucu −500"; Zaman ve Yer çubukları yan yana); harita kartı (en az 170, sığmazsa orta bölüm kayar); eylem satırı sabit: "Hikâye" (hikâye yoksa ampul "İpuçları") + sarı "Sonraki tur". Yatayda fotoğraf solda, kartlar sağda; puan kartı kompakt (tek satır: yapraklar ve ipucu cezası solda, Zaman/Yer çubukları sağda), harita kaydırmadan tam görünür (844×390).
 - Süre telefonda ve masaüstünde aynı sarı kutu.
 
 ## Hareketler
@@ -127,11 +128,4 @@ Aynı iskelet ve film karesi.
 
 ## Ana sayfa
 
-Bölümler: lacivert tanıtım (başlık, "Oynamaya başla", dönen yıl) → kayan film şeridi (3 fotoğraf) → "Bir tur nasıl geçer?" → "Her gün 5 yeni kare" → alt bilgi.
-Fotoğraflar `fotolar/` içinde, 1800 px. Yanlarına yer ve yıl YAZILMAZ. Kaynakları "Kaynaklar" sayfasında yer alır:
-
-| Dosya | Eser | Lisans |
-|---|---|---|
-| berlin.jpg | Berlin Duvarı, 28 Aralık 1989, Aad van der Drift | CC BY 2.0 (yayından önce dosya sayfasından doğrulanacak) |
-| sidney.jpg | Sidney vapurları ve köprü, 1 Ekim 1930 | yayından önce doğrulanacak |
-| ny.jpg | 6. Cadde ve 32. Sokak, New York, Nisan 1973, Dan McCoy (EPA / NARA 554293) | yayından önce doğrulanacak |
+`/` için geçerli tasarım `kalan_ekranlar/` 08 (A12.4b, film şeridi); `/nasil-oynanir` için `ana_sayfa/ANA_SAYFA.md` (A12.4a, oynanan sayfa); fotoğrafların lisansları doğrulandı, atıflar `landing/kaynaklar.html` "Ana sayfadaki fotoğraflar" bölümünde.

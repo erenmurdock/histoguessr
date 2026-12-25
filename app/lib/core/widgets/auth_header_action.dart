@@ -23,7 +23,10 @@ import 'avatar_button.dart';
 /// (the profile page) the avatar is filled with the accent colour.
 /// Shows nothing until the session is known or when there is no router.
 class AuthHeaderAction extends ConsumerStatefulWidget {
-  const AuthHeaderAction({super.key, this.active = false});
+  const AuthHeaderAction({super.key, this.active = false, this.onDark = false});
+
+  /// On the film top bar (A12.4b).
+  final bool onDark;
 
   final bool active;
 
@@ -95,19 +98,31 @@ class _AuthHeaderActionState extends ConsumerState<AuthHeaderAction> {
     if (snap.isAnonymous) {
       return AppButton(
         label: l.authSignIn,
-        variant: AppButtonVariant.secondary,
-        size: AppButtonSize.small,
+        variant: widget.onDark
+            ? AppButtonVariant.outlineDark
+            : AppButtonVariant.secondary,
+        size: widget.onDark ? AppButtonSize.nav : AppButtonSize.small,
         onPressed: () => router.go(
           loginLocation(router.routeInformationProvider.value.uri.path),
         ),
       );
     }
-    return _AccountMenu(initial: snap.initial, active: widget.active);
+    return _AccountMenu(
+      initial: snap.initial,
+      active: widget.active,
+      onDark: widget.onDark,
+    );
   }
 }
 
 class _AccountMenu extends ConsumerWidget {
-  const _AccountMenu({required this.initial, required this.active});
+  const _AccountMenu({
+    required this.initial,
+    required this.active,
+    required this.onDark,
+  });
+
+  final bool onDark;
 
   final String initial;
   final bool active;
@@ -170,6 +185,7 @@ class _AccountMenu extends ConsumerWidget {
         avatarId: avatarId,
         semanticLabel: l.authMenuLabel,
         active: active || controller.isOpen,
+        onDark: onDark,
         onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );

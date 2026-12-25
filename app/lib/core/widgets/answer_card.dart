@@ -29,9 +29,13 @@ class AnswerCard extends StatelessWidget {
     this.onHints,
     this.hintsOpen = false,
     this.compact = false,
+    this.phone = false,
   });
 
-  /// "Doğru cevap"
+  /// Phone result (A12.4b): tight paddings, small eyebrow and source.
+  final bool phone;
+
+  /// "Doğru cevap · Cezayir": one line, cut with an ellipsis.
   final String eyebrow;
 
   /// "Boğaz kıyısı, İstanbul"; null/empty = only the years.
@@ -39,7 +43,8 @@ class AnswerCard extends StatelessWidget {
 
   /// "1907", "1870–1879", "MÖ 20 – MS 15": kept whole, moves down to the
   /// next line when it does not fit after the place ([PlaceYearText]).
-  final String years;
+  /// null when the place already ends with the year.
+  final String? years;
   final String? sourceLine;
   final String? story;
   final StoryLabels? storyLabels;
@@ -78,7 +83,12 @@ class AnswerCard extends StatelessWidget {
     return Container(
       key: const ValueKey('answer-card'),
       constraints: const BoxConstraints(maxWidth: AppSizes.answerCardMaxWidth),
-      padding: EdgeInsets.all(compact ? AppSpacing.s12 : AppSpacing.s16),
+      padding: phone
+          ? const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s14,
+              vertical: AppSpacing.s8,
+            )
+          : EdgeInsets.all(compact ? AppSpacing.s12 : AppSpacing.s16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -90,8 +100,16 @@ class AnswerCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(eyebrow, style: AppTextStyles.answerEyebrow),
-            const SizedBox(height: AppSpacing.s4),
+            Text(
+              eyebrow,
+              key: const ValueKey('answer-eyebrow'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.answerEyebrow.copyWith(
+                fontSize: phone ? AppSizes.answerSmallText : null,
+              ),
+            ),
+            SizedBox(height: phone ? AppSizes.hairGap : AppSpacing.s4),
             Semantics(
               header: true,
               child: PlaceYearText(
@@ -99,16 +117,18 @@ class AnswerCard extends StatelessWidget {
                 yearsKey: const ValueKey('answer-years'),
                 place: place,
                 years: years,
-                style: compact
+                style: compact || phone
                     ? AppTextStyles.answerTitleSmall
                     : AppTextStyles.answerTitle,
               ),
             ),
             if (sourceLine != null) ...[
-              const SizedBox(height: AppSpacing.s4),
+              SizedBox(height: phone ? AppSizes.hairGap : AppSpacing.s4),
               Text(
                 sourceLine!,
-                style: AppTextStyles.answerBody,
+                style: AppTextStyles.answerBody.copyWith(
+                  fontSize: phone ? AppSizes.answerSmallText : null,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

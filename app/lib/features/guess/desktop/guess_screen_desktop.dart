@@ -305,9 +305,9 @@ extension _DesktopGuess on _GuessScreenState {
     ].join(' · ');
     final story = result.story;
     return AnswerCard(
-      eyebrow: l.guessCorrectAnswer,
+      eyebrow: _answerEyebrow(l, lang, a),
       place: title,
-      years: _answerYears(l, a),
+      years: _cardYears(l, lang, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       story: story?.textFor(lang),
       storyLabels: l.storyLabels,
@@ -357,6 +357,7 @@ extension _DesktopGuess on _GuessScreenState {
       round: round.roundNumber,
       roundCount: total,
       scoreText: score,
+      finalScoreText: _finalTotalText(s, lang),
       timeText: remaining == null
           ? null
           : _GuessScreenState._minuteText(remaining),
@@ -675,7 +676,6 @@ extension _DesktopGuess on _GuessScreenState {
             padding: EdgeInsets.all(t.darkPadding),
             child: RoundScorePanel(
               scoreText: '0',
-              minSlots: 1,
               semanticLabel: l.guessResultTimedOut,
               outOf: l.guessResultOutOf,
               flapHeight: m.flapHeight,
@@ -752,6 +752,7 @@ extension _DesktopGuess on _GuessScreenState {
       guessYear: guess?.year,
       answerMin: a.yearMin,
       answerMax: a.yearMax,
+      maxYear: ref.read(clockProvider)().year,
     );
     final km = guess == null
         ? null

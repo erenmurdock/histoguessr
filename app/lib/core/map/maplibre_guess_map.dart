@@ -520,8 +520,17 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     bool forceWorld = false,
   }) async {
     final b = widget.config.initialBounds;
+    final world = widget.config.worldCamera;
     if (b != null) {
       await _fit(b, animate: animate);
+    } else if (world != null) {
+      final size = (context.findRenderObject() as RenderBox?)?.size;
+      final camera = world(size ?? Size.zero);
+      final update = CameraUpdate.newLatLngZoom(
+        _latLng(camera.center),
+        camera.zoom,
+      );
+      await (animate ? _map?.animateCamera(update) : _map?.moveCamera(update));
     } else if (!animate && !forceWorld) {
       return; // world view comes from initialCameraPosition
     } else if (!animate) {
@@ -1048,15 +1057,20 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         if (!snap.hasData) {
           return const ColoredBox(color: AppColors.mapSea);
         }
+        // Only the first frame: the exact zoom follows once the style is in
+        // (_moveToInitial), under the loading cover.
+        final opening = widget.config.worldCamera?.call(Size.zero);
         return Stack(
           fit: StackFit.expand,
           children: [
             MapLibreMap(
               styleString: snap.data!,
-              initialCameraPosition: const CameraPosition(
-                target: LatLng(20, 0),
-                zoom: 1.5,
-              ),
+              initialCameraPosition: opening == null
+                  ? const CameraPosition(target: LatLng(20, 0), zoom: 1.5)
+                  : CameraPosition(
+                      target: _latLng(opening.center),
+                      zoom: opening.zoom,
+                    ),
               // A result map may zoom out below 0 (A12.3, result_camera).
               minMaxZoomPreference: MinMaxZoomPreference(
                 widget.config.overlay.isResult ? resultMinZoom : 0,
@@ -1079,8 +1093,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
             // the only attribution shown (the map's own control is off).
             Positioned(
               left: AppSpacing.s8,
-              right: AppSpacing.s8,
-              bottom: AppSpacing.s4,
+              right: AppSpacing.s8 + widget.config.attributionRightInset,
+              top: widget.config.attributionTop ? AppSpacing.s4 : null,
+              bottom: widget.config.attributionTop ? null : AppSpacing.s4,
               child: IgnorePointer(
                 child: Align(
                   alignment: Alignment.centerLeft,

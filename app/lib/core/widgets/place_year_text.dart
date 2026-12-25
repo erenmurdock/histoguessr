@@ -16,7 +16,9 @@ class PlaceYearText extends StatelessWidget {
   });
 
   final String? place;
-  final String years;
+
+  /// null = the place already names the year (A12.4b).
+  final String? years;
   final TextStyle style;
   final int? maxLines;
   final TextOverflow? overflow;
@@ -25,24 +27,33 @@ class PlaceYearText extends StatelessWidget {
   final Key? yearsKey;
 
   /// Plain text of the whole line ("place · years"), for Semantics.
-  static String plain(String? place, String years) =>
-      place == null || place.isEmpty ? years : '$place · $years';
+  static String plain(String? place, String? years) =>
+      [if (place != null && place.isNotEmpty) place, ?years].join(' · ');
 
   @override
   Widget build(BuildContext context) {
     final p = place;
+    final y = years;
+    if (y == null) {
+      return Text(
+        p ?? '',
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+      );
+    }
     final yearsText = Text(
-      years,
+      y,
       key: yearsKey,
       style: style,
       maxLines: 1,
       softWrap: false,
     );
     if (p == null || p.isEmpty) {
-      return Semantics(label: years, excludeSemantics: true, child: yearsText);
+      return Semantics(label: y, excludeSemantics: true, child: yearsText);
     }
     return Semantics(
-      label: plain(p, years),
+      label: plain(p, y),
       excludeSemantics: true,
       child: Text.rich(
         TextSpan(

@@ -82,6 +82,7 @@ flutter:
     - assets/map/style.json
     # A11.0a avatars (WebP, built by tools/make_avatars.py)
     - assets/avatars/
+    - assets/photos/
   generate: true
 
   fonts:

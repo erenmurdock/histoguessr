@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Text, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/models/guess_models.dart';
-import 'package:histoguessr/core/widgets/story_card.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
-import '../../helpers/tap_target_audit.dart';
 import 'game_over_test_env.dart';
 
-/// A11.2: the Game Over table opens each round's story on demand.
+/// A11.2: the game-over cards open each round's story on demand.
 void main() {
   setUpAll(loadGoldenFonts);
 
@@ -40,73 +38,42 @@ void main() {
 
   setUp(() => env = GameOverEnv());
 
-  testWidgets('a toggle only for rounds with a story; opens and closes', (
-    tester,
-  ) async {
-    withStories();
-    await env.open(tester);
-
-    expect(find.byKey(const ValueKey('story-toggle-0')), findsOneWidget);
-    expect(find.byKey(const ValueKey('story-toggle-1')), findsNothing);
-    expect(find.byKey(const ValueKey('story-toggle-2')), findsOneWidget);
-    expect(find.byType(StoryCard), findsNothing, reason: 'closed at first');
-
-    await tester.tap(find.byKey(const ValueKey('story-toggle-0')));
-    await tester.pump();
-    expect(find.byKey(const ValueKey('rounds-story-0')), findsOneWidget);
-    final text = tester.widget<Text>(find.byKey(const ValueKey('story-text')));
-    // the whole story, as plain text (markup is not interpreted)
-    expect(text.data, story.tr);
-    expect(text.maxLines, isNull);
-    expect(find.byKey(const ValueKey('story-read-more')), findsNothing);
-    expect(find.text('Hikâyeyi gizle'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('story-source')));
-    await tester.pump();
-    expect(env.share.opened, [Uri.parse('https://example.org/bridge')]);
-
-    await tester.tap(find.byKey(const ValueKey('story-toggle-0')));
-    await tester.pump();
-    expect(find.byKey(const ValueKey('rounds-story-0')), findsNothing);
-    expect(find.text('Hikâyeyi göster'), findsNWidgets(2));
-  });
-
-  testWidgets('the toggle reports its expanded state and is 44 px', (
+  testWidgets('a link only for rounds with a story; opens the dialog', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
     withStories();
     await env.open(tester);
-    final toggle = find.byKey(const ValueKey('story-toggle-0'));
-    expect(tester.getSize(toggle).height, greaterThanOrEqualTo(44));
-    expect(tester.getSemantics(toggle), isSemantics(isExpanded: false));
-    await tester.tap(toggle);
+
+    expect(find.text('Hikâyesi'), findsNWidgets(2));
+    final link = find.bySemanticsLabel('Birinci: hikâyesi');
+    expect(tester.getSize(link).height, greaterThanOrEqualTo(44));
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    final text = tester.widget<Text>(
+      find.byKey(const ValueKey('story-dialog-text')),
+    );
+    // the whole story, as plain text (markup is not interpreted)
+    expect(text.data, story.tr);
+    expect(text.maxLines, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('story-dialog-source')));
     await tester.pump();
-    expect(tester.getSemantics(toggle), isSemantics(isExpanded: true));
-    expect(smallTapTargets(tester), isEmpty);
+    expect(env.share.opened, [Uri.parse('https://example.org/bridge')]);
+
+    await tester.tap(find.byKey(const ValueKey('story-dialog-close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('story-dialog')), findsNothing);
     handle.dispose();
   });
 
   testWidgets('a story without a source: no source link', (tester) async {
     withStories();
     await env.open(tester);
-    await tester.tap(find.byKey(const ValueKey('story-toggle-2')));
-    await tester.pump();
+    await tester.tap(find.text('Hikâyesi').last);
+    await tester.pumpAndSettle();
     expect(find.text('Yalnız Türkçe hikâye.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('story-source')), findsNothing);
-  });
-
-  testWidgets('narrow screens: no overflow with an open story', (tester) async {
-    for (final size in const [Size(360, 740), Size(390, 844), Size(800, 900)]) {
-      env = GameOverEnv();
-      withStories();
-      await tester.pumpWidget(const SizedBox());
-      await env.open(tester, size: size);
-      await tester.ensureVisible(find.byKey(const ValueKey('story-toggle-0')));
-      await tester.tap(find.byKey(const ValueKey('story-toggle-0')));
-      await tester.pump();
-      expect(tester.takeException(), isNull, reason: '$size');
-    }
+    expect(find.byKey(const ValueKey('story-dialog-source')), findsNothing);
   });
 
   testWidgets('spoiler rule: the share text carries no story and no answer', (
@@ -114,7 +81,7 @@ void main() {
   ) async {
     withStories();
     await env.open(tester);
-    await tester.tap(find.text('Metni kopyala'));
+    await tester.tap(find.text('Kopyala'));
     await tester.pump();
     final shared = env.share.copied.single;
     for (final secret in [

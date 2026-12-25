@@ -84,6 +84,10 @@ class RoundAnswer {
   final double acceptanceRadiusKm;
   final String? locationLabelTr;
   final String? locationLabelEn;
+
+  /// Place of the answer in the app language; null when there is none.
+  String? locationLabelFor(String languageCode) =>
+      placeLabel(languageCode == 'tr' ? locationLabelTr : locationLabelEn);
   final String? resultTitleTr;
   final String? resultTitleEn;
   final String? sourceUrl;
@@ -179,4 +183,10 @@ class GuessResult {
 
   /// A11.2: null when the image has no story.
   final RoundStory? story;
+}
+
+/// [label] trimmed; null when it is missing or blank.
+String? placeLabel(String? label) {
+  final text = label?.trim() ?? '';
+  return text.isEmpty ? null : text;
 }

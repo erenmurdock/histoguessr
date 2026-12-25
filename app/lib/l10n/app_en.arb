@@ -56,17 +56,6 @@
   "errorNetworkError": "Could not connect. Check your internet connection and try again.",
   "errorParseError": "The server sent an unexpected response.",
   "errorUnknownGameError": "An unexpected error occurred.",
-  "guessSubtitleFree": "Free play",
-  "guessSubtitleDaily": "Daily challenge · {date}",
-  "@guessSubtitleDaily": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "d MMMM",
-        "isCustomDateFormat": "true"
-      }
-    }
-  },
   "guessRoundLabel": "Round",
   "guessRoundValue": "{current} / {total}",
   "@guessRoundValue": {
@@ -287,33 +276,6 @@
   },
   "guessResultMapSemantic": "Result map: your guess and the correct location",
   "gameOverTitle": "Game over",
-  "gameOverSummaryBest": "Your best round: {best}.",
-  "@gameOverSummaryBest": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      }
-    }
-  },
-  "gameOverSummaryBestHardest": "Your best round: {best}. Your toughest: {hardest}.",
-  "@gameOverSummaryBestHardest": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      },
-      "hardest": {
-        "type": "String"
-      }
-    }
-  },
-  "gameOverOutOf": "/ {max}",
-  "@gameOverOutOf": {
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
-  },
   "gameOverRoundN": "Round {n}",
   "@gameOverRoundN": {
     "placeholders": {
@@ -322,14 +284,6 @@
       }
     }
   },
-  "gameOverRoundsTitle": "Rounds",
-  "gameOverColPhoto": "PHOTO",
-  "gameOverColAnswer": "CORRECT ANSWER",
-  "gameOverColGuess": "YOUR GUESS",
-  "gameOverColYear": "YEAR",
-  "gameOverColLocation": "LOCATION",
-  "gameOverColTotal": "TOTAL",
-  "gameOverKindReal": "Real photo",
   "gameOverKindAi": "AI recreation",
   "gameOverNoGuess": "No guess",
   "gameOverYearsOff": "{count, plural, =1{1 year} other{{count} years}}",
@@ -385,9 +339,7 @@
       }
     }
   },
-  "gameOverPlayFree": "Play free play",
   "gameOverLoading": "Loading game summary",
-  "gameOverScoreCardTitle": "Your score card",
   "gameOverModeDaily": "Daily Challenge",
   "gameOverModeFree": "Free play",
   "gameOverDateLong": "{date}",
@@ -459,7 +411,7 @@
   },
   "gameOverLabelYear": "Year",
   "gameOverLabelLocation": "Location",
-  "gameOverCopyText": "Copy text",
+  "gameOverCopyText": "Copy",
   "gameOverDownload": "Download image",
   "gameOverWhatsapp": "WhatsApp",
   "gameOverX": "X",
@@ -468,37 +420,38 @@
   "gameOverDownloadFailed": "Could not download the image",
   "gameOverShareOpenFailed": "Could not open the share page",
   "gameOverShareNote": "The card shows no answers; your friends can still play the same photos unspoiled.",
-  "playTitle": "Free Play",
-  "playSubtitle": "Pick the era, region and image type. Every game is 5 rounds.",
-  "playTabDaily": "Daily",
-  "playTabFree": "Free",
-  "playTabsSemantic": "Game mode",
+  "playTitle": "Set up your game",
+  "playSubtitle": "5 photos, up to {max} points",
+  "@playSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "playNavPlay": "Play",
   "playNavDaily": "Daily",
   "playEraTitle": "Era",
   "playEraHint": "You can pick more than one",
   "playEraAll": "All eras",
   "playRegionTitle": "Region",
-  "playRegionHint": "Picking a region zooms the map there and narrows the scoring scale",
+  "playRegionHint": "Pick one and the map zooms there",
   "playRegionWorld": "World",
-  "playKindTitle": "Image type",
+  "playKindTitle": "Photo type",
   "playKindAll": "All",
-  "playKindReal": "Real only",
-  "playKindAi": "AI only",
-  "playKindNote": "AI recreations are always labelled in the game.",
+  "playKindReal": "Real",
+  "playKindAi": "AI recreation",
   "playTimeTitle": "Round time",
   "playTimeNone": "Untimed",
-  "playTime2m": "2 minutes",
-  "playTime1m": "1 minute",
-  "playTime30s": "30 seconds",
-  "playSummaryTitle": "Game summary",
-  "playRowRounds": "Rounds",
+  "playTime2m": "2 min",
+  "playTime1m": "1 min",
+  "playTime30s": "30 s",
+  "playSummaryTitle": "Matching your choice",
   "playRowEra": "Era",
   "playRowRegion": "Region",
-  "playRowKind": "Image type",
+  "playRowKind": "Type",
   "playRowTime": "Time",
-  "playRowMax": "Top score",
-  "playPoolCount": "There are {count} images in the pool for these filters.",
+  "playPoolCount": "{count} photos match your choice.",
   "@playPoolCount": {
     "placeholders": {
       "count": {
@@ -506,9 +459,9 @@
       }
     }
   },
-  "playPoolLoading": "Counting images",
-  "playPoolNotEnough": "Not enough images for a game with these filters. Widen the filters.",
-  "playPoolError": "Could not count the images. Change a filter and try again.",
+  "playPoolLoading": "Counting photos",
+  "playPoolNotEnough": "Not enough photos for this choice. Widen it.",
+  "playPoolError": "Could not count the photos. Change your choice and try again.",
   "playStart": "Start game",
   "playStarting": "Preparing game",
   "playOptionsError": "Could not load the filter list.",
@@ -535,15 +488,15 @@
     "placeholders": {
       "date": {
         "type": "DateTime",
-        "format": "EEEE · d MMMM y",
+        "format": "EEEE, d MMMM",
         "isCustomDateFormat": "true"
       }
     }
   },
-  "dailyTitle": "Daily Challenge",
-  "dailySubtitle": "The same 5 photos for everyone. Playable once a day.",
-  "dailyTileRoundsTitle": "5 rounds",
-  "dailyTileRoundsBody": "Up to {max} points",
+  "dailyTitle": "Daily game",
+  "dailySubtitle": "The same 5 photos for everyone. One try a day.",
+  "dailyTileRoundsTitle": "5 photos",
+  "dailyTileRoundsBody": "up to {max} points",
   "@dailyTileRoundsBody": {
     "placeholders": {
       "max": {
@@ -551,13 +504,13 @@
       }
     }
   },
-  "dailyTileTimeTitle": "2 minutes per round",
-  "dailyTileTimeBody": "Your guess is sent when time runs out",
+  "dailyTileTimeTitle": "2 minutes",
+  "dailyTileTimeBody": "for each photo",
   "dailyTileHintsTitle": "No hints",
-  "dailyTileHintsBody": "Everyone plays on equal terms",
+  "dailyTileHintsBody": "equal for everyone",
   "dailyStart": "Start",
   "dailyContinue": "Continue",
-  "dailyProgress": "{done} / {total} rounds completed",
+  "dailyProgress": "{done} of {total} photos done",
   "@dailyProgress": {
     "placeholders": {
       "done": {
@@ -568,7 +521,7 @@
       }
     }
   },
-  "dailySlotSemantic": "Round {n}",
+  "dailySlotSemantic": "Photo {n}",
   "@dailySlotSemantic": {
     "placeholders": {
       "n": {
@@ -576,7 +529,7 @@
       }
     }
   },
-  "dailySlotDoneSemantic": "Round {n} completed",
+  "dailySlotDoneSemantic": "Photo {n} done",
   "@dailySlotDoneSemantic": {
     "placeholders": {
       "n": {
@@ -585,18 +538,10 @@
     }
   },
   "dailyYourScore": "Your score today",
-  "dailyOutOf": "/ {max} points",
-  "@dailyOutOf": {
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
-  },
   "dailyShare": "Share result",
   "dailyViewAnswers": "See the answers",
-  "dailyNextIn": "Next challenge in",
-  "dailyCountdownSemantic": "{time} until the next daily",
+  "dailyNextIn": "Next game in",
+  "dailyCountdownSemantic": "{time} left",
   "@dailyCountdownSemantic": {
     "placeholders": {
       "time": {
@@ -609,7 +554,7 @@
   "dailyLoading": "Loading today's status",
   "dailyBackToDaily": "Back to the Daily page",
   "loginTitle": "Save your score",
-  "loginSubtitle": "Sign in and your games, your daily streak and your results by era build up in your profile.",
+  "loginSubtitle": "Your scores, daily streak and era results build up on your profile.",
   "loginGoogle": "Continue with Google",
   "loginOr": "or",
   "loginEmailLabel": "Your e-mail address",
@@ -625,8 +570,8 @@
       }
     }
   },
-  "loginNoPassword": "No password. A one-time sign-in link arrives in your e-mail.",
-  "loginGuestEmailNote": "If this address already belongs to an account, your guest games will move to it.",
+  "loginNoPassword": "No password: we e-mail you a one-time link.",
+  "loginGuestEmailNote": "If the address belongs to an account, your guest games move there.",
   "loginSentTitle": "Link sent",
   "loginSentBody": "We sent a sign-in link to {email}. The link is valid for 15 minutes.",
   "@loginSentBody": {
@@ -666,7 +611,6 @@
   "authSignIn": "Sign in",
   "authMenuLabel": "Account menu",
   "authSignOut": "Sign out",
-  "authSavePrompt": "Sign in to save your score",
   "sessionErrorMessage": "Could not connect. Try again in a moment.",
   "sessionRetry": "Try again",
   "sessionLoading": "Connecting",
@@ -788,24 +732,13 @@
       }
     }
   },
-  "profileStatNone": "—",
+  "profileStatNone": "–",
   "profileEraTitle": "Your results by era",
-  "profileEraSubtitle": "Average score per round (max 10,000)",
-  "profileEraNoData": "—",
-  "profileEraBestWorst": "Your strongest era is {best} and your weakest is {worst}. A few games from the weak era will lift your average.",
-  "@profileEraBestWorst": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      },
-      "worst": {
-        "type": "String"
-      }
-    }
-  },
+  "profileEraSubtitle": "Average per frame, at most 10,000",
+  "profileEraNoData": "–",
   "profileEraGeneric": "Play games from different eras and your strengths and weaknesses show up here.",
   "profileRecentTitle": "Recent games",
-  "profileRecentDaily": "Daily Challenge",
+  "profileRecentDaily": "Daily game",
   "profileRecentFree": "Free Play · {filters}",
   "@profileRecentFree": {
     "placeholders": {
@@ -1511,8 +1444,6 @@
   "resultStoryReadMore": "Read more",
   "resultStoryClose": "Close",
   "resultStorySource": "Source",
-  "gameOverStoryShow": "Show story",
-  "gameOverStoryHide": "Hide story",
   "tourHelpButton": "How to play?",
   "tourStepOf": "Step {current}/{total}",
   "@tourStepOf": {
@@ -1619,6 +1550,7 @@
   "guessHintsCollapse": "Collapse hints",
   "guessHintsExpand": "Expand hints",
   "guessMapShrink": "Shrink map",
+  "guessMapDone": "Done",
   "guessRoundBoxesSemantic": "Round {current} of {total}",
   "@guessRoundBoxesSemantic": {
     "placeholders": {
@@ -1657,5 +1589,34 @@
   },
   "guessMapHintClick": "Click the map to drop your pin",
   "guessMapHintTap": "Tap the map to drop your pin",
-  "guessResultHintPenaltyShort": "Hint −{penalty}"
+  "guessResultHintPenaltyShort": "Hint −{penalty}",
+  "guessMobileMapExpand": "Open the map full screen",
+  "playPoolCaption": "photos match",
+  "playPhotosLink": "Photos",
+  "dailyTodayLeft": "Time left for today's game",
+  "dailyPlayFree": "Play free",
+  "dailyDoneTitle": "That is it for today",
+  "dailyFrame": "Photo {n}",
+  "dailyBestFrame": "Your best was photo {n}: {score} points.",
+  "dailyTomorrow": "5 new photos tomorrow.",
+  "gameOverOutOf": "Out of {max}",
+  "gameOverSummaryBest": "Out of {max} · Best frame {best}",
+  "gameOverSummaryBestHardest": "Out of {max} · Best frame {best}, hardest {hardest}",
+  "gameOverPlayAgain": "Play again",
+  "gameOverSaveScore": "Save your score",
+  "gameOverYouSaid": "You said {year} · {detail}",
+  "gameOverSpotOn": "spot on",
+  "gameOverStory": "Its story",
+  "gameOverStorySemantic": "{title}: its story",
+  "gameOverDownloadShort": "Download",
+  "gameOverScoreCardTitle": "Your score card",
+  "gameOverFramesSemantic": "The frames you played",
+  "profileEraBest": "Your strongest era: {best}.",
+  "profileEraWorst": "A few games from {worst} would raise your average.",
+  "profileEditIdentity": "Change your name and avatar",
+  "profileClose": "Close",
+  "legalTermsShort": "Terms",
+  "legalPrivacyShort": "Privacy",
+  "legalKvkkShort": "KVKK",
+  "loginFilmTitle": "Don't lose your games"
 }

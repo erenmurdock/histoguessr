@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PastPin – Tarih ve coğrafya tahmin oyunu</title>
-  <meta name="description" content="Tarihi bir fotoğrafa bak, yılı ve yeri tahmin et. Her gün yeni 5 kare, ücretsiz ve hesap açmadan. PastPin: tarih ve coğrafya tahmin oyunu.">
-  <meta name="theme-color" content="#E6EBF4">
+  <title>PastPin – Bu fotoğraf nerede, hangi yıl çekildi?</title>
+  <meta name="description" content="Tarihi bir fotoğrafa bak, yılı ve yeri tahmin et. Üye olmadan oynayabilirsin. Her gün yeni 5 kare. PastPin: tarih ve coğrafya tahmin oyunu.">
+  <meta name="theme-color" content="#0C1530">
   <link rel="canonical" href="https://[ALAN ADI]/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="PastPin">
-  <meta property="og:title" content="PastPin – Bu fotoğraf ne zaman, nerede çekildi?">
+  <meta property="og:title" content="PastPin – Bu fotoğraf nerede, hangi yıl çekildi?">
   <meta property="og:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
   <meta property="og:url" content="https://[ALAN ADI]/">
   <meta property="og:image" content="https://[ALAN ADI]/og-image.png">
@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PastPin: Bu fotoğraf ne zaman, nerede çekildi?">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PastPin – Bu fotoğraf ne zaman, nerede çekildi?">
+  <meta name="twitter:title" content="PastPin – Bu fotoğraf nerede, hangi yıl çekildi?">
   <meta name="twitter:description" content="Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.">
   <meta name="twitter:image" content="https://[ALAN ADI]/og-image.png">
 
@@ -31,6 +31,8 @@
   <link rel="preload" href="fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="film.css">
+  <script src="years.js" defer></script>
 
   <script type="application/ld+json">
   {
@@ -60,143 +62,124 @@
   }
   </script>
 </head>
-<body>
+<body class="film-home">
   <a class="skip" href="#icerik">İçeriğe atla</a>
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/" aria-label="PastPin, ana sayfa">PastPin</a>
-      <nav class="nav" aria-label="Ana menü">
+  <header class="fh-header">
+    <div class="fh-wrap">
+      <a class="fh-logo" href="/" aria-label="PastPin, ana sayfa">PastPin</a>
+      <nav class="fh-nav" aria-label="Ana menü">
         <a href="/oyna">Oyna</a>
-        <a class="nav-extra" href="/gunluk">Günlük</a>
-        <a class="nav-extra" href="#nasil">Nasıl oynanır</a>
-        <a class="login" href="/giris">Giriş yap</a>
+        <a href="/gunluk">Günlük</a>
+        <a class="fh-wide" href="/nasil-oynanir">Nasıl oynanır?</a>
+        <a class="fh-login" href="/giris">Giriş yap</a>
       </nav>
     </div>
   </header>
 
   <main id="icerik">
-    <section class="hero" aria-labelledby="baslik">
-      <div class="wrap">
-        <div class="hero-copy">
-          <span class="pill">Tarih ve coğrafya tahmin oyunu</span>
-          <h1 id="baslik">Bu fotoğraf ne zaman, nerede çekildi?</h1>
-          <p class="lead">Tarihi bir kareye bak, yılı seç, haritaya iğneni bırak. Ne kadar yaklaşırsan o kadar çok puan alırsın.</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="/gunluk">Günün oyununu oyna
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a class="btn btn-secondary" href="/oyna">Serbest oyun</a>
+    <!-- The first screen: the strip fills what the title leaves. -->
+    <div class="fh-first">
+      <section class="fh-hero" aria-labelledby="hero-title">
+        <div class="fh-wrap">
+          <h1 id="hero-title">Bu fotoğraf nerede, <br>hangi yıl çekildi?</h1>
+          <!-- years.js turns the board to the next year; without it the board
+               stands still. -->
+          <div class="flaps fh-years" id="years" role="img" aria-label="Dönen yıl tabelası"><span class="flap"><span>1</span></span><span class="flap"><span>9</span></span><span class="flap"><span>3</span></span><span class="flap"><span>0</span></span></div>
+          <div class="fh-start">
+            <a class="fh-btn fh-btn-yellow" href="/oyna">Oynamaya başla</a>
+            <p>Üye olmadan oynayabilirsin.</p>
           </div>
-          <p class="note">Hesap açmadan oynayabilirsin.</p>
         </div>
+      </section>
 
-        <!-- PLACEHOLDER:HERO -->
-        <figure class="hero-photo" role="img" aria-label="Oyundan örnek ekran: gerçek arşiv fotoğrafı, tahmin yılı 1909, konum İstanbul civarı">
-          <span class="tag">Gerçek arşiv fotoğrafı</span>
-          <span class="sample">Örnek</span>
-          <div class="guess"><small>Senin tahminin</small><strong>1909</strong></div>
-          <div class="place">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
-            İstanbul civarı
-          </div>
-        </figure>
+      <!-- Decoration. Moves by CSS only; one loop is one set of three photos,
+           and the strip holds eight sets for wide, low windows. The three home
+           page photos never enter the game pool. Credits:
+           /kaynaklar#ana-sayfa. -->
+      <div class="fh-film" aria-hidden="true">
+        <div class="fh-strip">
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
+          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="fh-steps" aria-labelledby="steps-title">
+      <div class="fh-wrap">
+        <h2 id="steps-title">Bir tur nasıl geçer?</h2>
+        <ol>
+          <li>
+            <div class="fh-visual"><img src="home/berlin-800.webp" width="800" height="527" decoding="async" alt="Yazılarla kaplı bir duvar, arkasında sütunlu ve heykelli bir kapı" loading="lazy"></div>
+            <h3>Fotoğrafa bak</h3>
+            <p>Kıyafetler, tabelalar, arabalar. Takılırsan ipucu açabilirsin.</p>
+          </li>
+          <li>
+            <div class="fh-visual"><span class="flaps fh-pick" role="img" aria-label="Seçilen yıl: 1987"><span class="flap"><span>1</span></span><span class="flap"><span>9</span></span><span class="flap"><span>8</span></span><span class="flap"><span>7</span></span></span></div>
+            <h3>Yılı seç</h3>
+            <p>MÖ 3000'den bugüne kadar. Ne kadar yaklaşırsan o kadar puan.</p>
+          </li>
+          <li>
+            <div class="fh-visual fh-map">
+              <img src="home/map.svg" width="1600" height="1000" loading="lazy" decoding="async" alt="Üzerine iğne bırakılmış Avrupa haritası">
+              <svg class="fh-pin" viewBox="0 0 20 26" aria-hidden="true" focusable="false"><path d="M10 25C10 25 1.5 15.5 1.5 9.5a8.5 8.5 0 0 1 17 0C18.5 15.5 10 25 10 25z" fill="#E4573D" stroke="#FFFFFF" stroke-width="2"/><circle cx="10" cy="9.5" r="3" fill="#FFFFFF"/></svg>
+            </div>
+            <h3>İğneyi bırak</h3>
+            <p>Haritada yerini işaretle. Yıl ve yer birlikte 10.000 puan eder.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section id="nasil" aria-labelledby="nasil-baslik">
-      <div class="wrap">
-        <h2 id="nasil-baslik">Nasıl oynanır?</h2>
-        <div class="grid grid-3">
-          <article class="card">
-            <div class="num" aria-hidden="true">1</div>
-            <h3>Kareyi incele</h3>
-            <p>Kıyafetler, binalar, araçlar, tabelalar ve fotoğrafın dokusu sana ipucu verir. Yakınlaştırıp ayrıntılara bak.</p>
-          </article>
-          <article class="card">
-            <div class="num" aria-hidden="true">2</div>
-            <h3>Yılı ve yeri tahmin et</h3>
-            <p>Kaydırıcıyla MÖ 3000 ile bugün arasında bir yıl seç, sonra dünya haritasına iğneni bırak.</p>
-          </article>
-          <article class="card">
-            <div class="num" aria-hidden="true">3</div>
-            <h3>Puanını gör, öğren</h3>
-            <p>Her tur en fazla 10.000 puan. Doğru cevabı ve kaynağını görürsün.</p>
-          </article>
+    <section class="fh-daily" id="gunluk" aria-labelledby="daily-title">
+      <div class="fh-wrap">
+        <div class="fh-daily-text">
+          <h2 id="daily-title">Her gün 5 yeni kare, <br>herkese aynısı</h2>
+          <p>Günde tek hakkın var. Bitirince sonucunu arkadaşlarına at, cevaplar görünmez.</p>
+          <a class="fh-btn fh-btn-navy" href="/gunluk">Bugünün oyunu</a>
         </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="modlar-baslik">
-      <div class="wrap">
-        <h2 id="modlar-baslik">Modlar</h2>
-        <div class="grid grid-modes">
-          <article class="card mode mode-daily">
-            <span class="eyebrow">Her gün yeni</span>
-            <h3>Günlük Meydan Okuma</h3>
-            <p>Herkese aynı 5 kare. Skorunu arkadaşlarınla paylaş, kim daha yakın görsün.</p>
-            <a class="more" href="/gunluk">Günlük oyuna git <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          </article>
-          <article class="card mode mode-free">
-            <span class="eyebrow">Sınırsız</span>
-            <h3>Serbest Oyun</h3>
-            <p>Dönemi ve bölgeyi sen seç: Antik çağlardan 1950'ye, Türkiye'den dünyaya.</p>
-            <a class="more" href="/oyna">Serbest oyna <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          </article>
-          <article class="card mode mode-soon">
-            <span class="eyebrow">Yakında</span>
-            <h3>Anakronizm Avcısı</h3>
-            <p>Karede zamanına ait olmayan detayı bul. Roma lejyonerinin kolunda saat gibi.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="zaman-baslik">
-      <div class="wrap">
-        <div class="era-card">
-          <div class="era-head">
-            <h2 id="zaman-baslik">MÖ 3000'den bugüne</h2>
-            <p>Fotoğraf öncesi dönemler yapay zekâ ile canlandırılır ve her zaman etiketlenir. Fotoğraf çağı gerçek arşiv kareleriyle oynanır.</p>
-          </div>
-          <ol class="timeline" aria-label="Dönemler">
-            <li class="e1">Antik · MÖ 3000–500</li>
-            <li class="e2">Orta Çağ · 500–1500</li>
-            <li class="e3">Erken modern ve 19. yüzyıl · 1500–1900</li>
-            <li class="e4">Fotoğraf çağı · 1900–bugün</li>
-          </ol>
-          <ul class="legend" aria-label="Görsel türleri">
-            <li class="real"><span class="dot fill" aria-hidden="true"></span>Gerçek arşiv fotoğrafı</li>
-            <li class="ai"><span class="dot ring" aria-hidden="true"></span>AI canlandırma</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="cagri-baslik">
-      <div class="wrap">
-        <div class="cta-band">
-          <div>
-            <h2 id="cagri-baslik">Bugünün 5 karesi seni bekliyor</h2>
-            <p>Her tur en çok 2 dakika.</p>
-          </div>
-          <a class="btn btn-primary" href="/gunluk">Hemen oyna</a>
+        <div class="fh-card" role="img" aria-label="Örnek sonuç kartı, 36.844 puan">
+          <p class="fh-card-title">Günlük oyun · örnek sonuç</p>
+          <div class="flaps fh-score"><span class="flap"><span>3</span></span><span class="flap"><span>6</span></span><span class="flap flap-dot"><span>.</span></span><span class="flap"><span>8</span></span><span class="flap"><span>4</span></span><span class="flap"><span>4</span></span></div>
+          <div class="fh-squares"><span>Yıl</span><i class="sq sq-4"></i><i class="sq sq-3"></i><i class="sq sq-4"></i><i class="sq sq-4"></i><i class="sq sq-2"></i></div>
+          <div class="fh-squares"><span>Yer</span><i class="sq sq-4"></i><i class="sq sq-4"></i><i class="sq sq-3"></i><i class="sq sq-4"></i><i class="sq sq-1"></i></div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <span>© 2026 PastPin</span>
+  <footer class="fh-footer">
+    <div class="fh-wrap">
+      <span class="fh-footer-logo">PastPin</span>
       <nav aria-label="Alt bilgi">
-        <ul>
-          <li><a href="/kaynaklar">Görsel kaynakları</a></li>
-          <li><a href="/kvkk">KVKK aydınlatma metni</a></li>
-          <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
-          <li><a href="/kosullar">Kullanım koşulları</a></li>
-          <li><a href="/iletisim">İletişim</a></li>
-        </ul>
+        <a class="fh-narrow" href="/nasil-oynanir">Nasıl oynanır?</a>
+        <a href="/kosullar">Koşullar</a>
+        <a href="/gizlilik">Gizlilik</a>
+        <a href="/kvkk">KVKK</a>
+        <a href="/kaynaklar#ana-sayfa">Kaynaklar</a>
+        <a href="/iletisim">İletişim</a>
       </nav>
     </div>
   </footer>

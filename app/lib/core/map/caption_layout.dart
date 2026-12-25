@@ -16,7 +16,28 @@ class MapReservedAreas {
     this.topLeft = Size.zero,
     this.topRight = Size.zero,
     this.bottom = 0,
+    this.attribution = false,
   });
+
+  /// The attribution label stands at the bottom left: pins keep off it
+  /// (A12.4b, `fitResultCamera`).
+  final bool attribution;
+
+  /// Where the attribution label is in a map of [map] size.
+  Rect? attributionIn(Size map) {
+    if (!attribution) return null;
+    final room = map.width - 2 * AppSpacing.s8;
+    final oneLine = room >= AppSizes.mapAttributionWidth;
+    final height = oneLine
+        ? AppSizes.mapAttributionLine
+        : AppSizes.mapAttributionReserve;
+    return Rect.fromLTWH(
+      AppSpacing.s8,
+      map.height - height,
+      math.min(room, AppSizes.mapAttributionWidth),
+      height,
+    );
+  }
 
   final Size topLeft;
   final Size topRight;
@@ -35,6 +56,7 @@ class MapReservedAreas {
           AppSpacing.s4,
     ),
     bottom: AppSizes.mapAttributionReserve,
+    attribution: true,
   );
 
   /// The small desktop result map (A12.3): no +/- column, only the enlarge
@@ -42,6 +64,13 @@ class MapReservedAreas {
   static const resultNoZoom = MapReservedAreas(
     topLeft: Size(_corner, _corner),
     bottom: AppSizes.mapAttributionReserve,
+    attribution: true,
+  );
+
+  /// The phone's result map (A12.4b): no buttons at all.
+  static const resultPhone = MapReservedAreas(
+    bottom: AppSizes.mapAttributionReserve,
+    attribution: true,
   );
 
   static const double _corner =

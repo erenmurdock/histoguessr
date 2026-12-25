@@ -27,6 +27,7 @@ class AvatarPicker extends StatefulWidget {
     required this.groupLabel,
     required this.itemLabel,
     this.itemSize = AppSizes.avatarPickerItem,
+    this.columns,
   });
 
   /// 1-12.
@@ -42,6 +43,10 @@ class AvatarPicker extends StatefulWidget {
   final String Function(int id) itemLabel;
 
   final double itemSize;
+
+  /// Fixed number of columns: the avatars grow or shrink to fill the width
+  /// ([itemSize] is not used). Null = as many of [itemSize] as fit.
+  final int? columns;
 
   @override
   State<AvatarPicker> createState() => _AvatarPickerState();
@@ -101,7 +106,6 @@ class _AvatarPickerState extends State<AvatarPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final size = widget.itemSize;
     const gap = AppSpacing.s12;
     final selectedIndex = avatarIds.indexOf(widget.selected);
     // Roving tab stop: only the selected avatar (or the first) is in the
@@ -119,10 +123,17 @@ class _AvatarPickerState extends State<AvatarPicker> {
         onKeyEvent: _onKey,
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final fixed = widget.columns;
             final width = constraints.maxWidth.isFinite
                 ? constraints.maxWidth
-                : (size + gap) * avatarCount;
-            _columns = math.max(1, ((width + gap) / (size + gap)).floor());
+                : (widget.itemSize + gap) * (fixed ?? avatarCount) - gap;
+            // A hair less than the exact share, so rounding never pushes an
+            // item to a new row.
+            final size = fixed == null
+                ? widget.itemSize
+                : (width + gap) / fixed - gap - 0.01;
+            _columns =
+                fixed ?? math.max(1, ((width + gap) / (size + gap)).floor());
             return Wrap(
               spacing: gap,
               runSpacing: gap,

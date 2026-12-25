@@ -70,4 +70,30 @@ void main() {
       expect(stripAnswerYear('', 1905, 1905), '');
     });
   });
+
+  group('titleEndsWithAnswerYear (A12.4b)', () {
+    test('a date without a comma before the year: not written twice', () {
+      const title = 'Bastille Günü, 14 Temmuz 1944';
+      expect(stripAnswerYear(title, 1944, 1944), title);
+      expect(titleEndsWithAnswerYear(title, 1944, 1944), isTrue);
+      expect(titleEndsWithAnswerYear('Paris 1900', 1900, 1900), isTrue);
+    });
+
+    test('a range counts only when it is the whole answer', () {
+      expect(titleEndsWithAnswerYear('Paris 1870–1879', 1870, 1879), isTrue);
+      expect(titleEndsWithAnswerYear('Paris 1875', 1870, 1879), isFalse);
+    });
+
+    test('another year, a year in the middle, no year: still written', () {
+      expect(titleEndsWithAnswerYear('Paris 1900', 1901, 1901), isFalse);
+      expect(titleEndsWithAnswerYear('1900 Paris Fuarı', 1900, 1900), isFalse);
+      expect(titleEndsWithAnswerYear('Galata Köprüsü', 1905, 1905), isFalse);
+    });
+
+    test('after the comma rule removed the year it is written once', () {
+      final title = stripAnswerYear('Açık tramvay, 1962', 1962, 1962);
+      expect(title, 'Açık tramvay');
+      expect(titleEndsWithAnswerYear(title, 1962, 1962), isFalse);
+    });
+  });
 }

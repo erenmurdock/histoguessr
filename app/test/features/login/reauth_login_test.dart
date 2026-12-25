@@ -61,7 +61,7 @@ void main() {
         await env.open(tester);
         expect(find.text('Misafir olarak devam et'), findsNothing);
         expect(find.textContaining('misafir oyunların'), findsNothing);
-        await tester.tap(find.byTooltip('Kapat').first);
+        await tester.tap(find.text('Kapat'));
         await env.settle(tester);
         expect(env.path, '/profil');
       },

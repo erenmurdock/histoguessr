@@ -98,7 +98,6 @@ def make_clean_site(dest: Path) -> Path:
     )
     index = site / "index.html"
     html = index.read_text(encoding="utf-8")
-    html = html.replace("<!-- PLACEHOLDER:HERO -->\n", "")
     html = re.sub(r'href="#PLACEHOLDER:LEGAL-(\w+)"', r'href="/\1"', html)
     index.write_text(html, encoding="utf-8")
     for name in LEGAL:
@@ -143,6 +142,94 @@ class Base(unittest.TestCase):
         return make_clean_site(Path(tmp.name))
 
 
+class StaticScripts(Base):
+    """A12.4a: the home page's own script, srcset requests, local files."""
+
+    def test_clean_site_has_the_home_script(self):
+        site = make_clean_site(self.tmp)
+        html = (site / "nasil-oynanir.html").read_text(encoding="utf-8")
+        self.assertIn('<script src="home.js" defer></script>', html)
+        self.assertNotIn("PLACEHOLDER:HERO", html)
+        self.assertEqual(self.prod(site).errors, [])
+
+    def test_unlisted_script_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        (site / "extra.js").write_text("1;\n", encoding="utf-8")
+        edit(site / "nasil-oynanir.html", "</body>", '<script src="extra.js" defer></script></body>')
+        self.assertIn("extra.js is not allowed", self.joined(self.prod(site).errors))
+
+    def test_home_script_on_another_page_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        edit(site / "kvkk.html", "</body>", '<script src="home.js" defer></script></body>')
+        self.assertIn(
+            "kvkk.html: script home.js is not allowed",
+            self.joined(self.prod(site).errors),
+        )
+
+    def test_script_must_be_deferred(self):
+        site = make_clean_site(self.tmp)
+        edit(site / "nasil-oynanir.html", '<script src="home.js" defer>', '<script src="home.js">')
+        self.assertIn("must be loaded with defer", self.joined(self.prod(site).errors))
+
+    def test_forbidden_apis_in_the_script_are_errors(self):
+        for snippet in (
+            "fetch('/x')",
+            "new XMLHttpRequest()",
+            "navigator.sendBeacon('/x')",
+            "document.cookie = 'a=1'",
+            "localStorage.setItem('a', 1)",
+            "sessionStorage.a = 1",
+            "eval('1')",
+            "new Function('return 1')",
+            "el.innerHTML = 'x'",
+            "new WebSocket('wss://x')",
+            "import('./x.js')",
+        ):
+            with self.subTest(snippet):
+                site = self.fresh()
+                with (site / "home.js").open("a", encoding="utf-8") as f:
+                    f.write(f"\n{snippet};\n")
+                self.assertIn(
+                    "home.js: forbidden API",
+                    self.joined(self.prod(site).errors),
+                )
+
+    def test_third_party_srcset_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        edit(site / "nasil-oynanir.html", 'srcset="home/ny-800.webp', 'srcset="https://cdn.example/ny.webp 800w, home/ny-800.webp')
+        self.assertIn(
+            "third-party source request: https://cdn.example/ny.webp",
+            self.joined(self.prod(site).errors),
+        )
+
+    def test_missing_local_resource_is_an_error(self):
+        site = make_clean_site(self.tmp)
+        (site / "home" / "berlin-800.webp").unlink()
+        self.assertIn(
+            "resource missing from the site: home/berlin-800.webp",
+            self.joined(self.prod(site).errors),
+        )
+
+    def test_style_and_script_must_be_no_cache(self):
+        for name in ("styles.css", "film.css", "years.js", "home.js", "nojs.css"):
+            with self.subTest(name):
+                site = self.fresh()
+                edit(
+                    site / "_headers",
+                    f"/{name}\n  Cache-Control: no-cache",
+                    f"/{name}\n  Cache-Control: public, max-age=3600",
+                )
+                self.assertIn(
+                    f"/{name}: unversioned style/script must be no-cache",
+                    self.joined(self.prod(site).errors),
+                )
+
+    def test_sidney_photo_is_not_requested_by_the_page(self):
+        # Only the "one more photo" button loads it (home.js).
+        html = (ROOT / "landing" / "nasil-oynanir.html").read_text(encoding="utf-8")
+        self.assertNotIn("sidney", html)
+
+
 class DevelopmentBuild(Base):
     def test_landing_only_warns_about_leftovers(self):
         report = check_site.check_site(make_site(self.tmp))
@@ -150,7 +237,6 @@ class DevelopmentBuild(Base):
         text = self.joined(report.warnings)
         for needle in (
             "[ALAN ADI]",
-            "PLACEHOLDER:HERO",
             "PLACEHOLDER:OG",
             "PLACEHOLDER:ICONS",
             "[E-POSTA SAĞLAYICISI]",
@@ -167,7 +253,6 @@ class ProductionGuard(Base):
         self.assertFalse(report.ok)
         text = self.joined(report.errors)
         for needle in (
-            "PLACEHOLDER:HERO",
             "PLACEHOLDER:OG",
             "PLACEHOLDER:ICONS",
             "[VERİ SORUMLUSU ADI]",
@@ -741,7 +826,6 @@ class Beta(Base):
             "kosullar.html: placeholder [YAŞ SINIRI]",
             "kaynaklar.html: placeholder [KURUM LİSTESİ]",
             "kvkk.html: TASLAK (draft) banner",
-            "index.html: marker PLACEHOLDER:HERO",
             "og-image.png: marker PLACEHOLDER:OG",
             "favicon.svg: marker PLACEHOLDER:ICONS",
         ):
@@ -750,7 +834,7 @@ class Beta(Base):
     def test_the_same_site_fails_a_production_build(self):
         report = self.prod(self.beta_site())
         text = self.joined(report.errors)
-        for needle in ("[VERİ SORUMLUSU ADI]", "TASLAK", "PLACEHOLDER:HERO"):
+        for needle in ("[VERİ SORUMLUSU ADI]", "TASLAK", "PLACEHOLDER:OG"):
             self.assertIn(needle, text)
 
     def test_site_url_is_required(self):

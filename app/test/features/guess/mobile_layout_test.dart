@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/api/models/round_models.dart';
@@ -13,14 +15,15 @@ import 'package:histoguessr/core/widgets/phone_action_row.dart';
 import 'package:histoguessr/core/widgets/interactive_surface.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
+import 'package:histoguessr/core/widgets/phone_photo.dart';
 import 'package:histoguessr/core/widgets/phone_tabs.dart';
-import 'package:histoguessr/core/widgets/zoomable_photo.dart';
 import 'package:histoguessr/features/guess/guess_controller.dart';
 import 'package:histoguessr/features/guess/guess_screen.dart';
 import 'package:histoguessr/features/guess/mobile/mobile_guess_view.dart';
 import 'package:histoguessr/features/guess/mobile/mobile_hints_sheet.dart';
 import 'package:histoguessr/features/guess/mobile/phone_result_view.dart';
 
+import '../play_setup/play_setup_test_env.dart';
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../../helpers/tap_target_audit.dart';
@@ -147,6 +150,21 @@ void main() {
       '1920x910': Size(1920, 910),
     };
 
+    testWidgets('a low phone (390x664): the gap costs the photo little', (
+      tester,
+    ) async {
+      await openPlaying(tester, const Size(390, 664));
+      final year = tester.getRect(
+        find.byKey(const ValueKey('phone-year-flaps')),
+      );
+      final thumb = tester.getRect(
+        find.byKey(const ValueKey('dock-year-slider-paint')),
+      );
+      expect(thumb.top - year.bottom, greaterThanOrEqualTo(6));
+      // 276 px before A12.4c.
+      expect(tester.getSize(find.byType(PhonePhoto)).height, 270);
+    });
+
     for (final e in mobileSizes.entries) {
       testWidgets('guessing at ${e.key}', (tester) async {
         await openPlaying(tester, e.value, hints: [hintCard(1)]);
@@ -165,6 +183,11 @@ void main() {
           find.byKey(const ValueKey('phone-year-flaps')),
         );
         expect(year.top, greaterThanOrEqualTo(0));
+        // The slider thumb (as tall as the slider) never touches the leaves.
+        final thumb = tester.getRect(
+          find.byKey(const ValueKey('dock-year-slider-paint')),
+        );
+        expect(thumb.top - year.bottom, greaterThanOrEqualTo(6));
         // The year card is reachable on the first tab.
         expect(find.text('Tahmin et'), findsOneWidget);
         // Map tab too.
@@ -223,7 +246,7 @@ void main() {
   });
 
   group('guess screen', () {
-    testWidgets('top row, photo and tabs follow PastPinTelefon (A12.2)', (
+    testWidgets('the photo gets the height, controls are small (A12.4b)', (
       tester,
     ) async {
       await openPlaying(tester, const Size(390, 844));
@@ -233,19 +256,22 @@ void main() {
       expect(find.text('Nerede?'), findsOneWidget);
       expect(find.text('MS'), findsOneWidget);
       expect(flapText(tester, 'phone-year-flaps'), '1900');
-      // ~34 % photo on a 390x844 phone (design: 292).
-      final photo = tester.getSize(find.byType(ZoomablePhoto));
-      expect(photo.height, closeTo(844 * 0.34, 1));
+      // Almost half of a 390x844 phone (it was 250 px), edge to edge.
+      final photo = tester.getRect(find.byType(PhonePhoto));
+      expect(photo.height, greaterThan(844 * 0.47));
       expect(photo.width, 390);
-      // Tabs: 44 px buttons in a 5 px tray; main button 62.
+      // The photo ends where the tabs start: no dead area between them.
       final tabs = tester.getRect(find.byType(PhoneTabs));
-      expect(tabs.height, 54);
+      expect(tabs.top - photo.bottom, inInclusiveRange(0, 12));
+      expect(tabs.height, lessThanOrEqualTo(54));
       final submit = tester.getSize(
         find.byKey(const ValueKey('mobile-submit')),
       );
-      expect(submit.height, 62);
-      // 48 px year step buttons.
-      expect(tester.getSize(buttonLabeled('−10')).height, 48);
+      expect(submit.height, 56);
+      expect(
+        tester.getSize(buttonLabeled('−10')).height,
+        greaterThanOrEqualTo(44),
+      );
       // "?" over the photo, full-screen button bottom right.
       expect(find.byKey(const ValueKey('photo-fullscreen')), findsOneWidget);
       expect(find.bySemanticsLabel('Nasıl oynanır?'), findsOneWidget);
@@ -281,15 +307,72 @@ void main() {
       );
     });
 
-    testWidgets('no "enlarge map" button on a phone', (tester) async {
+    testWidgets('the map button opens the SAME map full screen', (
+      tester,
+    ) async {
       await openPlaying(tester, const Size(390, 844));
       await tester.tap(find.text('Nerede?'));
       await settle(tester);
-      expect(find.bySemanticsLabel('Haritayı büyüt'), findsNothing);
+      final map = find.byKey(const ValueKey('fake-map'));
+      final before = tester.element(map);
+      final small = tester.getSize(map);
+      // No +/- on the small map (pinch).
+      expect(find.bySemanticsLabel('Yakınlaştır'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('phone-map-open')));
+      await settle(tester);
+      expect(identical(tester.element(map), before), isTrue);
+      expect(tester.getSize(map).height, greaterThan(small.height * 2));
+      expect(env.probe.instances, 1);
+      // The pin can be placed there, and the clock stays on top.
+      await tester.tap(map);
+      await settle(tester);
+      expect(find.byKey(const ValueKey('phone-score-flaps')), findsOneWidget);
       // +/- buttons are 44 px touch targets.
       final plus = find.bySemanticsLabel('Yakınlaştır');
       expect(plus, findsWidgets);
       expect(tester.getSize(plus.first).shortestSide, greaterThanOrEqualTo(44));
+      await tester.tap(find.byKey(const ValueKey('phone-map-shrink')));
+      await settle(tester);
+      expect(identical(tester.element(map), before), isTrue);
+      expect(tester.getSize(map), small);
+      expect(primaryEnabled(tester), isTrue);
+    });
+
+    testWidgets('Esc shrinks the full-screen map', (tester) async {
+      await openPlaying(tester, const Size(390, 844));
+      await tester.tap(find.text('Nerede?'));
+      await settle(tester);
+      final full = find.byKey(const ValueKey('phone-map-shrink'));
+      await tester.tap(find.byKey(const ValueKey('phone-map-open')));
+      await settle(tester);
+      expect(full, findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(full, findsNothing);
+    });
+
+    testWidgets('the browser back key shrinks the map, the game stays', (
+      tester,
+    ) async {
+      final env = PlayEnv(initialLocation: AppRoutes.game('g1'));
+      env.api.startRounds.add(makeStart(makeRound()));
+      await env.open(tester, size: const Size(390, 844));
+      await tester.tap(find.text('Nerede?'));
+      await env.settle(tester);
+      await tester.tap(find.byKey(const ValueKey('phone-map-open')));
+      await env.settle(tester);
+      final full = find.byKey(const ValueKey('phone-map-shrink'));
+      expect(full, findsOneWidget);
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.toString(),
+        AppRoutes.gameMap('g1'),
+      );
+      final screen = tester.state(find.byType(GuessScreen));
+      // What the browser does on "back": the previous address again.
+      env.router.go(AppRoutes.game('g1'));
+      await env.settle(tester);
+      expect(full, findsNothing);
+      expect(tester.state(find.byType(GuessScreen)), same(screen));
     });
 
     testWidgets('year step buttons move the year', (tester) async {
@@ -320,8 +403,8 @@ void main() {
       final primary = tester.getRect(
         find.byKey(const ValueKey('mobile-submit')),
       );
-      // 28 px design padding + 34 px device inset below the button.
-      expect(844 - primary.bottom, closeTo(28 + 34, 0.5));
+      // 18 px design padding + 34 px device inset below the button.
+      expect(844 - primary.bottom, closeTo(18 + 34, 0.5));
       // The top row starts below the notch inset.
       final top = tester.getRect(
         find.byKey(const ValueKey('phone-round-boxes')),
@@ -441,7 +524,7 @@ void main() {
     testWidgets('shows answer, score, breakdown and the map', (tester) async {
       await openPlaying(tester, const Size(390, 844), hints: [hintCard(1)]);
       await toResult(tester, hintPenalty: 500);
-      expect(find.text('Doğru cevap'), findsOneWidget);
+      expect(find.text('Doğru cevap · İstanbul'), findsOneWidget);
       expect(find.textContaining('Galata Köprüsü'), findsOneWidget);
       expect(find.textContaining('Ara Güler'), findsOneWidget);
       expect(
@@ -450,13 +533,17 @@ void main() {
             .text,
         '6.469', // 2954 + 4015 − 500
       );
-      expect(find.text('puan bu tur'), findsOneWidget);
       expect(find.text('Zaman'), findsOneWidget);
-      // A12.3: the distance is in the "Yer" bar label.
-      expect(
-        find.textContaining(RegExp(r'^Yer · [0-9.]+ km$')),
-        findsOneWidget,
-      );
+      // The distance stands on the map; when it does not fit there it is
+      // in the bar label (A12.4b).
+      final overlay = env.probe.lastConfig!.overlay;
+      final inBar = find.textContaining(RegExp(r'^Yer · [0-9.]+ km$'));
+      if (overlay.distanceLabel == null) {
+        expect(inBar, findsOneWidget);
+      } else {
+        expect(inBar, findsNothing);
+        expect(find.text('Yer'), findsOneWidget);
+      }
       expect(find.text('2.954'), findsOneWidget);
       expect(find.text('4.015'), findsOneWidget);
       expect(find.byKey(const ValueKey('round-hint-penalty')), findsOneWidget);

@@ -77,6 +77,10 @@ class FakeMapProbe implements GuessMapDelegate {
     progressCalls++;
   }
 
+  /// Camera a map leaves in the controller as it goes away, like the real
+  /// map does; null = none.
+  GuessCameraSnapshot? cameraOnDispose;
+
   /// How often the card sent the camera back to its opening view.
   int cameraResets = 0;
 
@@ -152,6 +156,8 @@ class _FakeGuessMapState extends State<FakeGuessMap> {
 
   @override
   void dispose() {
+    final camera = widget.probe.cameraOnDispose;
+    if (camera != null) widget.controller.savedCamera = camera;
     if (!identical(widget.probe._liveState, this)) {
       super.dispose();
       return;

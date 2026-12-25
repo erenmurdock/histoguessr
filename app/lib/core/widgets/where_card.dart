@@ -89,11 +89,17 @@ GuessMapConfig buildWhereMapConfig({
   required ValueChanged<GeoPoint> onChanged,
   EdgeInsets? fitPadding,
   MapReservedAreas? captionReserve,
+  bool attributionTop = false,
+  double attributionRightInset = 0,
+  GuessCameraSnapshot Function(Size map)? worldCamera,
 }) {
   return GuessMapConfig(
     fitPadding: fitPadding,
     captionReserve: captionReserve,
+    attributionTop: attributionTop,
+    attributionRightInset: attributionRightInset,
     initialBounds: boundsForRegion(regionId),
+    worldCamera: worldCamera,
     overlay: buildMapOverlay(selected: selected, result: result),
     tapEnabled: result == null,
     languageCode: languageCode,

@@ -15,10 +15,12 @@ import 'package:histoguessr/core/widgets/admin_sidebar.dart';
 import 'package:histoguessr/core/widgets/admin_tag_chip.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/app_icon_button.dart';
-import 'package:histoguessr/core/widgets/auth_provider_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
 import 'package:histoguessr/core/widgets/avatar_picker.dart';
-import 'package:histoguessr/core/widgets/daily_slot_row.dart';
+import 'package:histoguessr/core/widgets/daily_frame.dart';
+import 'package:histoguessr/core/widgets/inline_score_bar.dart';
+import 'package:histoguessr/core/widgets/option_grid.dart';
+import 'package:histoguessr/core/widgets/text_link.dart';
 import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/image_kind_badge.dart';
 import 'package:histoguessr/core/widgets/info_pill.dart';
@@ -190,12 +192,18 @@ void main() {
             tester,
             'AppButton.${v.name}',
             _subject(
-              AppButton(
-                label: 'Devam',
-                variant: v,
-                leadingIcon: LucideIcons.play,
-                trailingIcon: LucideIcons.arrowRight,
-                onPressed: () {},
+              ColoredBox(
+                // The outlined dark button lives on the film top bar.
+                color: v == AppButtonVariant.outlineDark
+                    ? AppColors.film
+                    : AppColors.background,
+                child: AppButton(
+                  label: 'Devam',
+                  variant: v,
+                  leadingIcon: LucideIcons.play,
+                  trailingIcon: LucideIcons.arrowRight,
+                  onPressed: () {},
+                ),
               ),
             ),
             hover: hover,
@@ -205,18 +213,19 @@ void main() {
     }
 
     for (final hover in [false, true]) {
-      testWidgets('AuthProviderButton (Google)${hover ? ' (hover)' : ''}', (
+      testWidgets('AppButton dark (Google)${hover ? ' (hover)' : ''}', (
         tester,
       ) async {
         await _check(
           tester,
-          'AuthProviderButton',
+          'AppButton dark',
           _subject(
             SizedBox(
               width: 360,
-              child: AuthProviderButton(
+              child: AppButton(
                 label: 'Google ile devam et',
-                icon: LucideIcons.logIn,
+                variant: AppButtonVariant.dark,
+                fullWidth: true,
                 onPressed: () {},
               ),
             ),
@@ -510,18 +519,121 @@ void main() {
         ),
       );
     });
-    testWidgets('DailySlotRow done check', (tester) async {
+  });
+
+  group('A12.4b page pieces', () {
+    for (final selected in [false, true]) {
+      for (final hover in [false, true]) {
+        testWidgets('OptionTile selected=$selected hover=$hover', (
+          tester,
+        ) async {
+          await _check(
+            tester,
+            'OptionTile',
+            _subject(
+              SizedBox(
+                width: 180,
+                child: OptionTile(
+                  label: 'Orta Çağ',
+                  subLabel: '476–1453',
+                  selected: selected,
+                  onTap: () {},
+                ),
+              ),
+            ),
+            hover: hover,
+          );
+        });
+      }
+    }
+    for (final style in DailyFrameStyle.values) {
+      for (final done in [false, true]) {
+        testWidgets('DailyFrame ${style.name} done=$done', (tester) async {
+          await _check(
+            tester,
+            'DailyFrame',
+            _subject(
+              SizedBox(
+                width: style == DailyFrameStyle.small ? 70 : 320,
+                height: style == DailyFrameStyle.row ? 64 : 240,
+                child: DailyFrame(
+                  number: 2,
+                  title: '2. kare',
+                  semanticLabel: 'Kare 2',
+                  style: style,
+                  score: done
+                      ? const DailyFrameScore(
+                          scoreText: '6.404',
+                          yearScore: 4000,
+                          yearText: '4.000',
+                          yearLabel: 'Yıl',
+                          placeScore: 2404,
+                          placeText: '2.404',
+                          placeLabel: 'Yer',
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          );
+        });
+      }
+    }
+    for (final onDark in [false, true]) {
+      for (final hover in [false, true]) {
+        testWidgets('TextLink onDark=$onDark hover=$hover', (tester) async {
+          await _check(
+            tester,
+            'TextLink',
+            _subject(
+              ColoredBox(
+                color: onDark ? AppColors.dock : AppColors.surface,
+                child: TextLink(
+                  label: 'Hikâyesi',
+                  onDark: onDark,
+                  strong: !onDark,
+                  onTap: () {},
+                ),
+              ),
+            ),
+            hover: hover,
+          );
+        });
+      }
+      testWidgets('InlineScoreBar onDark=$onDark', (tester) async {
+        await _check(
+          tester,
+          'InlineScoreBar',
+          _subject(
+            ColoredBox(
+              color: onDark ? AppColors.dock : AppColors.surface,
+              child: SizedBox(
+                width: 240,
+                child: InlineScoreBar(
+                  label: 'Yıl',
+                  value: 1839,
+                  valueText: '1.839',
+                  semanticLabel: 'Yıl',
+                  onDark: onDark,
+                ),
+              ),
+            ),
+          ),
+        );
+      });
+    }
+    testWidgets('dock button disabled on a dark ground', (tester) async {
       await _check(
         tester,
-        'DailySlotRow',
+        'AppButton.disabledOnDark',
         _subject(
-          SizedBox(
-            width: 700,
-            child: DailySlotRow(
-              count: 5,
-              done: 2,
-              slotLabel: (n) => 'Kare $n',
-              doneLabel: (n) => 'Kare $n tamam',
+          const ColoredBox(
+            color: AppColors.film,
+            child: AppButton(
+              label: 'Yeniden oyna',
+              size: AppButtonSize.page,
+              onDarkDisabled: true,
+              onPressed: null,
             ),
           ),
         ),

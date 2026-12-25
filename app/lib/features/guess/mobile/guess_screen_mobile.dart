@@ -22,7 +22,6 @@ extension _MobileGuess on _GuessScreenState {
     }
     final guessing = s.phase != GuessPhase.result;
     return Scaffold(
-      // A12.2: the guess screen's body is the navy dock.
       // A12.2: the guess screen's body is the navy dock; the result sits on
       // the page background.
       backgroundColor: guessing ? AppColors.dock : AppColors.background,
@@ -45,13 +44,14 @@ extension _MobileGuess on _GuessScreenState {
     final total = game?.roundCount ?? 5;
     final remaining = inResult ? null : s.remaining;
     final score = formatScore(_shownTotal(s), lang);
-    final bar = PhoneTopBar(
+    return PhoneTopBar(
       timeUrgent: _urgent(remaining),
       animateScore: !_resultAnim.instant,
       round: round.roundNumber,
       roundCount: total,
       roundsSemantic: l.guessRoundBoxesSemantic(round.roundNumber, total),
       scoreText: score,
+      finalScoreText: _finalTotalText(s, lang),
       scoreSemantic: l.guessScoreSemantic(score),
       timeText: remaining == null
           ? null
@@ -62,20 +62,6 @@ extension _MobileGuess on _GuessScreenState {
               _GuessScreenState._seconds(remaining) ~/ 60,
               _GuessScreenState._seconds(remaining) % 60,
             ),
-    );
-    if (!inResult) return bar;
-    // "+945" under the total (A12.3).
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        bar,
-        if (_gainShown)
-          Positioned(
-            right: AppSizes.phoneSideInset,
-            bottom: -AppSpacing.s12,
-            child: ScoreGainBadge(text: _gainText(lang, s), onDone: _hideGain),
-          ),
-      ],
     );
   }
 
@@ -152,11 +138,21 @@ extension _MobileGuess on _GuessScreenState {
       child: DevelopingPhoto(
         image: image,
         preview: preview,
-        builder: (context, shown) => ZoomablePhoto(
+        builder: (context, shown) => PhonePhoto(
           key: ValueKey('photo-${round.roundId}'),
-          mobile: true,
           image: shown,
-          labels: l.zoomablePhotoLabels,
+          imageSize: round.image.width > 0 && round.image.height > 0
+              ? Size(
+                  round.image.width.toDouble(),
+                  round.image.height.toDouble(),
+                )
+              : null,
+          labels: PhotoStageLabels(
+            photo: l.zoomablePhotoLabels,
+            fitAll: l.guessFitAll,
+            fill: l.guessFitFill,
+          ),
+          fullscreenAtTop: s.phase == GuessPhase.result,
           semanticLabel: '${l.guessPhotoSemantic}. ${l.guessPhotoTip}',
           topLeft: ImageKindBadge(
             kind: real ? ImageKind.real : ImageKind.ai,
@@ -183,6 +179,8 @@ extension _MobileGuess on _GuessScreenState {
     String lang,
     GuessState s, {
     GuessResult? result,
+    GuessMapConfig? resultConfig,
+    bool expanded = false,
   }) {
     final wl = l.whereLabels;
     final String value;
@@ -202,13 +200,18 @@ extension _MobileGuess on _GuessScreenState {
     return WhereMapBox(
       key: _phoneMapKey(s.round!.roundId),
       config: result != null
-          ? _resultMapConfig(l, lang, s, result)
+          ? resultConfig!
           : buildWhereMapConfig(
               selected: s.pin,
               result: null,
               regionId: s.meta?.regionId,
               languageCode: lang,
               onChanged: _controller.setPin,
+              attributionTop: true,
+              attributionRightInset: expanded
+                  ? AppSizes.mapAttributionTopInset
+                  : 0,
+              worldCamera: phoneOpeningCamera,
             ),
       mapBuilder: ref.watch(guessMapBuilderProvider),
       controller: _mapController,
@@ -223,7 +226,9 @@ extension _MobileGuess on _GuessScreenState {
       interactive: result == null,
       onDropAtCenter: _controller.setPin,
       focusRingInside: true,
-      borderRadius: result == null ? AppRadius.flap : AppRadius.card,
+      borderRadius: expanded ? 0 : AppRadius.flap,
+      // +/- only on the full-screen map (A12.4b); fingers zoom the small one.
+      showZoomButtons: expanded,
       zoomButtonSize: AppIconButtonSize.medium44,
     );
   }
@@ -248,7 +253,14 @@ extension _MobileGuess on _GuessScreenState {
         fastYearFlaps: spin != null,
         topBar: _phoneTopBar(l, lang, s),
         photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s)),
-        mapBox: _mobileMapBox(l, lang, s),
+        mapBox: _mobileMapBox(l, lang, s, expanded: _phoneMapOpen),
+        mapExpanded: _phoneMapOpen,
+        openMapLabel: l.guessMobileMapExpand,
+        closeMapLabel: l.guessMapShrink,
+        onOpenMap: _openPhoneMap,
+        onCloseMap: _closePhoneMap,
+        mapDoneLabel: pin == null ? null : l.guessMapDone,
+        openMapFocus: _expandFocus,
         year: spin ?? s.year,
         maxYear: ref.read(clockProvider)().year,
         onYearChanged: (y) {
@@ -293,12 +305,95 @@ extension _MobileGuess on _GuessScreenState {
       if (a.license != null && a.license!.trim().isNotEmpty) a.license!.trim(),
     ].join(' · ');
     return AnswerCard(
-      eyebrow: l.guessCorrectAnswer,
+      eyebrow: _answerEyebrow(l, lang, a),
       place: title,
-      years: _answerYears(l, a),
+      years: _cardYears(l, lang, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
-      compact: true,
+      phone: true,
     );
+  }
+
+  /// What the phone's result map writes (A12.4b, design 07): "Tahminin ·
+  /// Viyana", "Gerçek" and the distance; when these do not find a clean
+  /// place on the small map only "Tahminin" / "Gerçek" stay and the distance
+  /// goes to the "Yer" bar (`kmOnMap` false). The camera is the same for
+  /// both, so the choice is made before the map is drawn.
+  ({GuessMapConfig config, bool kmOnMap}) _phoneResultMap(
+    AppLocalizations l,
+    String lang,
+    GuessState s,
+    GuessResult r,
+    Size map,
+  ) {
+    const reserved = MapReservedAreas.resultPhone;
+    final guess = r.guess?.point;
+    final answer = r.answer.point;
+    final km = guess == null
+        ? null
+        : (r.score.distanceKm ?? haversineKm(guess, answer));
+    final kmLabel = km == null
+        ? null
+        : l.guessMobileKm(formatScore(km.round(), lang));
+    final padding = resultFitPadding(
+      captions: [
+        if (guess != null) l.guessMapGuessCaption,
+        l.guessMapActualCaption,
+        ?kmLabel,
+      ],
+      controlsWidth: 0,
+      attributionHeight: AppSizes.mapAttributionReserve,
+    );
+    GuessMapConfig config(String? guessLabel, String? distance) =>
+        buildWhereMapConfig(
+          selected: guess,
+          result: WhereResult(
+            correct: answer,
+            acceptanceRadiusKm: r.answer.acceptanceRadiusKm,
+            guessLabel: guessLabel,
+            correctLabel: l.guessMapActualCaption,
+            distanceLabel: distance,
+          ),
+          regionId: s.meta?.regionId,
+          languageCode: lang,
+          onChanged: (_) {},
+          fitPadding: padding,
+          captionReserve: reserved,
+        );
+    if (guess == null || kmLabel == null) {
+      return (config: config(null, null), kmOnMap: false);
+    }
+    final name = _pinName;
+    final long = name == null
+        ? l.guessMapGuessCaption
+        : l.guessMapCaptionWithPlace(l.guessMapGuessCaption, name);
+    final full = config(long, kmLabel);
+    final overlay = full.overlay;
+    final bounds = overlay.fitBounds;
+    final path = overlay.linePath;
+    var clean = false;
+    if (bounds != null && path != null) {
+      final camera = fitResultCamera(
+        map: map,
+        bounds: bounds,
+        padding: padding,
+        pins: [?overlay.guess, ?overlay.correct],
+        reserved: reserved,
+      );
+      Offset at(GeoPoint p) => projectOnResultCamera(p, camera, map);
+      clean = placeResultCaptions(
+        map: map,
+        guessPin: at(overlay.guess!),
+        guessCaption: captionPillSize(long),
+        correctPin: at(overlay.correct!),
+        correctCaption: captionPillSize(l.guessMapActualCaption),
+        distanceAt: at(lineMidpoint(path)),
+        distanceCaption: captionPillSize(kmLabel),
+        reserved: reserved.rectsIn(map),
+      ).clean;
+    }
+    return clean
+        ? (config: full, kmOnMap: true)
+        : (config: config(l.guessMapGuessCaption, null), kmOnMap: false);
   }
 
   Widget _phoneMapCard(Widget map) => Container(
@@ -322,10 +417,6 @@ extension _MobileGuess on _GuessScreenState {
   }) {
     final story = s.result?.story;
     final hasHints = s.resultHints.isNotEmpty;
-    final m = PhoneGuessMetrics.of(
-      MediaQuery.sizeOf(context),
-      landscape: landscape,
-    );
     String? asideLabel;
     String asideText = '';
     IconData asideIcon = LucideIcons.lightbulb;
@@ -353,9 +444,11 @@ extension _MobileGuess on _GuessScreenState {
       asideIcon: asideIcon,
       onAside: onAside,
       asideCount: story == null ? s.resultHints.length : 0,
-      bottomPadding: m.actionBottom,
+      bottomPadding: landscape
+          ? AppSizes.phoneActionTop
+          : AppSizes.phoneActionBottom,
       topPadding: landscape ? AppSpacing.s8 : AppSizes.phoneActionTop,
-      horizontalPadding: landscape ? AppSpacing.s12 : AppSizes.phoneSideInset,
+      horizontalPadding: landscape ? AppSpacing.s12 : AppSizes.phoneResultInset,
     );
   }
 
@@ -411,13 +504,26 @@ extension _MobileGuess on _GuessScreenState {
                 : yearDetail,
           );
 
-    final window = MediaQuery.sizeOf(context);
-    final side = landscape ? AppSpacing.s12 : AppSizes.phoneSideInset;
+    final side = landscape ? AppSpacing.s12 : AppSizes.phoneResultInset;
     final penalty = sc.hintPenalty;
+    final map = _phoneResultMap(
+      l,
+      lang,
+      s,
+      r,
+      PhoneResultMetrics.mapSize(
+        PhoneResultMetrics.usable(context),
+        landscape: landscape,
+      ),
+    );
+    final barWidth = kmText == null || map.kmOnMap ? 46.0 : 78.0;
     return PhoneResultView(
       key: ValueKey('phone-result-${s.round!.roundId}'),
       landscape: landscape,
       semanticSummary: semantic,
+      gainBadge: _gainShown
+          ? ScoreGainBadge(text: _gainText(lang, s), onDone: _hideGain)
+          : null,
       topBar: _phoneTopBar(l, lang, s, inResult: true),
       photo: _phonePhotoSlot(l, lang, s, _mobilePhoto(l, lang, s, result: r)),
       answer: _phoneAnswerCard(l, lang, s),
@@ -425,34 +531,38 @@ extension _MobileGuess on _GuessScreenState {
         PhoneScoreCard(
           blank: !_scoreTurned,
           animate: !_resultAnim.instant,
+          boardShare: kmText == null || map.kmOnMap ? 0.5 : 0.36,
           scoreText: formatScore(sc.roundScore, lang),
           scoreSemantic:
               '${l.guessResultThisRound}: ${formatScore(sc.roundScore, lang)}',
-          caption: l.guessPointsThisRound,
-          flapHeight: PhoneResultView.flapHeight(window, landscape: landscape),
-          compact: landscape,
           penaltyText: penalty > 0
               ? l.guessResultHintPenaltyShort(formatScore(penalty, lang))
               : null,
-          time: DockScoreBar(
+          time: InlineScoreBar(
             label: l.guessMobileTimeLabel,
             valueText: formatScore(sc.yearScore, lang),
             value: sc.yearScore,
             semanticLabel: l.guessResultTimeBarSemantic,
             fill: _resultAnim.bars,
+            onDark: true,
+            labelWidth: barWidth,
           ),
-          place: DockScoreBar(
-            label: kmText == null
+          place: InlineScoreBar(
+            label: kmText == null || map.kmOnMap
                 ? l.guessMobilePlaceLabel
                 : l.guessMobilePlaceLabelKm(kmText),
             valueText: formatScore(sc.locationScore, lang),
             value: sc.locationScore,
             semanticLabel: l.guessResultPlaceBarSemantic,
             fill: _resultAnim.bars,
+            onDark: true,
+            labelWidth: barWidth,
           ),
         ),
       ),
-      map: _phoneMapCard(_mobileMapBox(l, lang, s, result: r)),
+      map: _phoneMapCard(
+        _mobileMapBox(l, lang, s, result: r, resultConfig: map.config),
+      ),
       error: _phoneError(l, s, side),
       actions: _phoneResultActions(context, l, lang, s, landscape: landscape),
     );
@@ -467,9 +577,7 @@ extension _MobileGuess on _GuessScreenState {
     GuessState s,
     bool landscape,
   ) {
-    final window = MediaQuery.sizeOf(context);
-    final side = landscape ? AppSpacing.s12 : AppSizes.phoneSideInset;
-    final m = PhoneGuessMetrics.of(window, landscape: landscape);
+    final side = landscape ? AppSpacing.s12 : AppSizes.phoneResultInset;
     return PhoneResultView(
       landscape: landscape,
       topBar: _phoneTopBar(l, lang, s, inResult: true),
@@ -477,17 +585,14 @@ extension _MobileGuess on _GuessScreenState {
       score: PhoneScoreCard(
         key: const ValueKey('timed-out-card'),
         scoreText: '0',
-        minSlots: 1,
         scoreSemantic: l.guessResultTimedOut,
-        caption: l.guessPointsThisRound,
-        flapHeight: PhoneResultView.flapHeight(window, landscape: landscape),
-        compact: landscape,
         time: null,
         place: null,
       ),
       extra: GuessSideCard(
         padding: const EdgeInsets.all(AppSizes.phoneResultCardPadding),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Semantics(
@@ -507,11 +612,43 @@ extension _MobileGuess on _GuessScreenState {
         primaryLabel: s.isLastRound ? l.guessSeeResults : l.guessNextRound,
         onPrimary: s.advancing ? null : _onNextPressed,
         primaryFocusNode: _nextFocus,
-        bottomPadding: m.actionBottom,
+        bottomPadding: landscape
+            ? AppSizes.phoneActionTop
+            : AppSizes.phoneActionBottom,
         topPadding: landscape ? AppSpacing.s8 : AppSizes.phoneActionTop,
         horizontalPadding: side,
       ),
     );
+  }
+
+  // ---- full-screen map (A12.4b) ----------------------------------------------
+
+  /// The same map fills the screen. The address gets `?harita=1`, so the
+  /// browser's back key shrinks the map instead of leaving the game.
+  void _openPhoneMap() {
+    if (_phoneMapOpen) return;
+    _rebuild(() => _phoneMapOpen = true);
+    if (!widget.mapInUrl) {
+      GoRouter.maybeOf(context)?.go(AppRoutes.gameMap(widget.gameId));
+    }
+  }
+
+  /// Shrink button, Esc, the back key or the round moving on.
+  void _closePhoneMap({bool focusButton = true}) {
+    if (!_phoneMapOpen) return;
+    _rebuild(() => _phoneMapOpen = false);
+    _dropMapFromUrl();
+    if (!focusButton) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _expandFocus.requestFocus();
+    });
+  }
+
+  void _dropMapFromUrl() {
+    if (!widget.mapInUrl) return;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    Router.neglect(context, () => router.go(AppRoutes.game(widget.gameId)));
   }
 
   // ---- hints sheet --------------------------------------------------------

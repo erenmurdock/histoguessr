@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_page_theme.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
-import '../theme/app_text_styles.dart';
 import 'interactive_surface.dart';
 
 /// One finished game in [RecentGamesList].
@@ -25,14 +24,18 @@ class RecentGameEntry {
   final VoidCallback onTap;
 }
 
-/// "Recent games" list (A7.3): mode line, date, score; each row opens the
-/// game result.
+/// "Recent games" list (A7.3, A12.4b): what was played, date, score; each
+/// row opens the game result.
 class RecentGamesList extends StatelessWidget {
   const RecentGamesList({
     super.key,
     required this.entries,
     required this.openLabel,
+    this.spread = false,
   });
+
+  /// true: the rows take the whole height of the parent.
+  final bool spread;
 
   final List<RecentGameEntry> entries;
 
@@ -45,13 +48,18 @@ class RecentGamesList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < entries.length; i++) ...[
-          if (i > 0)
-            const Divider(
-              height: AppSizes.borderWidth,
-              thickness: AppSizes.borderWidth,
-              color: AppColors.border,
-            ),
-          _Row(entry: entries[i], openLabel: openLabel),
+          // One above every row: the first closes the title.
+          const Divider(
+            height: AppSizes.borderWidth,
+            thickness: AppSizes.borderWidth,
+            color: AppColors.border,
+          ),
+          if (spread)
+            Expanded(
+              child: _Row(entry: entries[i], openLabel: openLabel, fill: true),
+            )
+          else
+            _Row(entry: entries[i], openLabel: openLabel),
         ],
       ],
     );
@@ -59,7 +67,9 @@ class RecentGamesList extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.entry, required this.openLabel});
+  const _Row({required this.entry, required this.openLabel, this.fill = false});
+
+  final bool fill;
 
   final RecentGameEntry entry;
   final String openLabel;
@@ -70,51 +80,39 @@ class _Row extends StatelessWidget {
       semanticLabel:
           '$openLabel: ${entry.title}, ${entry.date}, ${entry.score}',
       onTap: entry.onTap,
-      radius: AppRadius.card,
+      radius: AppRadius.small,
+      fill: fill,
       builder: (context, hovered) => Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s12,
-          horizontal: AppSpacing.s8,
+        constraints: const BoxConstraints(
+          minHeight: AppPageSizes.profileRecentRow,
         ),
-        decoration: BoxDecoration(
-          color: hovered ? AppColors.surfaceRaised : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
+        color: hovered ? AppColors.surfaceRaised : null,
         child: Row(
           children: [
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     entry.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.textPrimary,
+                    style: AppPageText.body(
+                      16,
+                      weight: FontWeight.w700,
+                      height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.s4),
                   Text(
                     entry.date,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textMuted,
-                    ),
+                    style: AppPageText.body(14, color: AppColors.textSecondary),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppSpacing.s12),
-            Text(
-              entry.score,
-              style: AppTextStyles.label.copyWith(color: AppColors.accentText),
-            ),
-            const SizedBox(width: AppSpacing.s8),
-            const Icon(
-              LucideIcons.chevronRight,
-              size: AppSizes.icon16,
-              color: AppColors.textMuted,
-            ),
+            Text(entry.score, style: AppPageText.display(28)),
           ],
         ),
       ),

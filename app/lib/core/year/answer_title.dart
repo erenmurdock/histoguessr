@@ -28,6 +28,16 @@ String stripAnswerYear(String title, int yearMin, int yearMax) {
   return title;
 }
 
+/// true when [title] still ends with exactly the answer's year or range
+/// after [stripAnswerYear] ("Bastille Günü, 14 Temmuz 1944"): the year is
+/// part of the wording, so it stays there and is not written a second time.
+bool titleEndsWithAnswerYear(String title, int yearMin, int yearMax) {
+  final m = _plainTail.firstMatch(title.trimRight());
+  if (m == null) return false;
+  final span = _parseSpan(m.group(1)!);
+  return span != null && span.$1 == yearMin && span.$2 == yearMax;
+}
+
 const String _era = r'(?:M\.?\s?Ö\.?|M\.?\s?S\.?|BCE|BC|AD|CE)';
 const String _year = '(?:$_era\\s*)?\\d{1,4}(?:\\s*$_era)?';
 const String _dash = r'\s*[-–—]\s*';
@@ -35,6 +45,8 @@ const String _span = '($_year(?:$_dash$_year)?)';
 
 final RegExp _commaTail = RegExp(',\\s*$_span\\.?\$', unicode: true);
 final RegExp _parenTail = RegExp('\\s*\\(\\s*$_span\\s*\\)\$', unicode: true);
+
+final RegExp _plainTail = RegExp('(?:^|\\s)$_span\\.?\$', unicode: true);
 
 final RegExp _yearToken = RegExp(
   '^(?:($_era)\\s*)?(\\d{1,4})(?:\\s*($_era))?\$',

@@ -41,7 +41,7 @@ void main() {
         find.textContaining("Gizlilik Politikası'nı kabul"),
         findsOneWidget,
       );
-      expect(find.textContaining('misafir oyunların o hesaba'), findsOneWidget);
+      expect(find.textContaining('misafir oyunların oraya'), findsOneWidget);
     });
 
     testWidgets(
@@ -50,10 +50,7 @@ void main() {
         final env = LoginEnv(gateway: FakeAuthGateway(userId: null));
         await env.open(tester);
         expect(env.gateway.calls, ['signInAnonymously']);
-        expect(
-          find.textContaining('misafir oyunların o hesaba'),
-          findsOneWidget,
-        );
+        expect(find.textContaining('misafir oyunların oraya'), findsOneWidget);
       },
     );
 

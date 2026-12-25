@@ -25,6 +25,10 @@
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
 
+/nasil-oynanir
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
 /kvkk
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
@@ -127,9 +131,28 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Static page assets (names not versioned: short lifetimes).
+# Static page style and script (A12.4a): names not versioned, so they are
+# revalidated on every load (ETag, 304) and never mismatch the HTML.
 /styles.css
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache
+
+/film.css
+  Cache-Control: no-cache
+
+/years.js
+  Cache-Control: no-cache
+
+/home.js
+  Cache-Control: no-cache
+
+/nojs.css
+  Cache-Control: no-cache
+
+# Home page photos and map (names not versioned: short lifetime).
+/home/*
+  Cache-Control: public, max-age=86400
+
+# Static page assets (names not versioned: short lifetimes).
 
 /og-image.png
   Cache-Control: public, max-age=86400

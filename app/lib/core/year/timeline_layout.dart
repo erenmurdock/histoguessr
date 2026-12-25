@@ -48,11 +48,14 @@ class TimelineLayout {
   /// sits under the actual one and only one label is shown.
   final bool exact;
 
-  /// [answerMin] <= [answerMax].
+  /// [answerMin] <= [answerMax]. [maxYear] (the current year) caps the right
+  /// end: the axis never shows a year that has not come yet, so a marker near
+  /// today may stand closer to that end than [minEdgeShare].
   factory TimelineLayout.compute({
     int? guessYear,
     required int answerMin,
     required int answerMax,
+    int? maxYear,
   }) {
     assert(answerMin <= answerMax);
     final answerMid = (answerMin + answerMax) / 2;
@@ -83,10 +86,12 @@ class TimelineLayout {
       axisMin = ((lo - padding) / step).floor() * step;
       axisMax = ((hi + padding) / step).ceil() * step;
       if (axisMax <= axisMin) axisMax = axisMin + step;
+      final capped = maxYear != null && axisMax > maxYear;
+      if (capped) axisMax = math.max(maxYear, hi.ceil());
       final w = (axisMax - axisMin).toDouble();
       // Rounding outward can eat the share again: widen until it holds.
       if ((lo - axisMin) / w >= minEdgeShare &&
-          (axisMax - hi) / w >= minEdgeShare) {
+          (capped || (axisMax - hi) / w >= minEdgeShare)) {
         break;
       }
       padding = padding * 1.25 + 1;

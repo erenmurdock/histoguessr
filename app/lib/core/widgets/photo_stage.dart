@@ -129,7 +129,11 @@ class PhotoStage extends StatefulWidget {
     this.controlsInset = AppSizes.photoOverlayInset,
     this.placement = PhotoControlsPlacement.bottomLeft,
     this.showControls = true,
+    this.alwaysCover = false,
   });
+
+  /// Phone (A12.4b): every photo covers, whatever its proportions.
+  final bool alwaysCover;
 
   final ImageProvider image;
   final PhotoStageLabels labels;
@@ -261,7 +265,9 @@ class _PhotoStageState extends State<PhotoStage> {
     return LayoutBuilder(
       builder: (context, box) {
         final viewport = box.biggest;
-        final fit = _chosenFit ?? initialPhotoFit(widget.imageSize, viewport);
+        final fit = widget.alwaysCover
+            ? BoxFit.cover
+            : _chosenFit ?? initialPhotoFit(widget.imageSize, viewport);
         final content = fit == BoxFit.cover
             ? coverSize(widget.imageSize, viewport)
             : viewport;

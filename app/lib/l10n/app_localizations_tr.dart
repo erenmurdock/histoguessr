@@ -187,20 +187,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorUnknownGameError => 'Beklenmeyen bir hata oluştu.';
 
   @override
-  String get guessSubtitleFree => 'Serbest oyun';
-
-  @override
-  String guessSubtitleDaily(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat(
-      'd MMMM',
-      localeName,
-    );
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Günlük meydan okuma · $dateString';
-  }
-
-  @override
   String get guessRoundLabel => 'Tur';
 
   @override
@@ -452,48 +438,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameOverTitle => 'Oyun bitti';
 
   @override
-  String gameOverSummaryBest(String best) {
-    return 'En iyi turun: $best.';
-  }
-
-  @override
-  String gameOverSummaryBestHardest(String best, String hardest) {
-    return 'En iyi turun: $best. En zorlandığın: $hardest.';
-  }
-
-  @override
-  String gameOverOutOf(String max) {
-    return '/ $max';
-  }
-
-  @override
   String gameOverRoundN(int n) {
     return 'Tur $n';
   }
-
-  @override
-  String get gameOverRoundsTitle => 'Turlar';
-
-  @override
-  String get gameOverColPhoto => 'KARE';
-
-  @override
-  String get gameOverColAnswer => 'DOĞRU CEVAP';
-
-  @override
-  String get gameOverColGuess => 'TAHMİNİN';
-
-  @override
-  String get gameOverColYear => 'YIL';
-
-  @override
-  String get gameOverColLocation => 'KONUM';
-
-  @override
-  String get gameOverColTotal => 'TOPLAM';
-
-  @override
-  String get gameOverKindReal => 'Gerçek fotoğraf';
 
   @override
   String get gameOverKindAi => 'AI canlandırma';
@@ -536,13 +483,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get gameOverPlayFree => 'Serbest oyna';
-
-  @override
   String get gameOverLoading => 'Oyun özeti yükleniyor';
-
-  @override
-  String get gameOverScoreCardTitle => 'Skor kartın';
 
   @override
   String get gameOverModeDaily => 'Günlük meydan okuma';
@@ -607,7 +548,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameOverLabelLocation => 'Konum';
 
   @override
-  String get gameOverCopyText => 'Metni kopyala';
+  String get gameOverCopyText => 'Kopyala';
 
   @override
   String get gameOverDownload => 'Görseli indir';
@@ -635,20 +576,12 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.';
 
   @override
-  String get playTitle => 'Serbest Oyun';
+  String get playTitle => 'Oyununu kur';
 
   @override
-  String get playSubtitle =>
-      'Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.';
-
-  @override
-  String get playTabDaily => 'Günlük';
-
-  @override
-  String get playTabFree => 'Serbest';
-
-  @override
-  String get playTabsSemantic => 'Oyun modu';
+  String playSubtitle(String max) {
+    return '5 fotoğraf, en çok $max puan';
+  }
 
   @override
   String get playNavPlay => 'Oyna';
@@ -669,26 +602,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playRegionTitle => 'Bölge';
 
   @override
-  String get playRegionHint =>
-      'Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır';
+  String get playRegionHint => 'Seçersen harita oraya yakınlaşır';
 
   @override
   String get playRegionWorld => 'Dünya';
 
   @override
-  String get playKindTitle => 'Görsel türü';
+  String get playKindTitle => 'Fotoğraf türü';
 
   @override
   String get playKindAll => 'Hepsi';
 
   @override
-  String get playKindReal => 'Sadece gerçek';
+  String get playKindReal => 'Gerçek';
 
   @override
-  String get playKindAi => 'Sadece AI';
-
-  @override
-  String get playKindNote => 'AI canlandırmalar oyunda her zaman etiketlenir.';
+  String get playKindAi => 'AI canlandırma';
 
   @override
   String get playTimeTitle => 'Tur süresi';
@@ -697,19 +626,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playTimeNone => 'Süresiz';
 
   @override
-  String get playTime2m => '2 dakika';
+  String get playTime2m => '2 dk';
 
   @override
-  String get playTime1m => '1 dakika';
+  String get playTime1m => '1 dk';
 
   @override
-  String get playTime30s => '30 saniye';
+  String get playTime30s => '30 sn';
 
   @override
-  String get playSummaryTitle => 'Oyun özeti';
-
-  @override
-  String get playRowRounds => 'Tur';
+  String get playSummaryTitle => 'Seçimine uyan';
 
   @override
   String get playRowEra => 'Dönem';
@@ -718,29 +644,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playRowRegion => 'Bölge';
 
   @override
-  String get playRowKind => 'Görsel türü';
+  String get playRowKind => 'Tür';
 
   @override
   String get playRowTime => 'Süre';
 
   @override
-  String get playRowMax => 'En yüksek puan';
-
-  @override
   String playPoolCount(String count) {
-    return 'Bu filtrelerle havuzda $count görsel var.';
+    return 'Seçimine uyan $count fotoğraf var.';
   }
 
   @override
-  String get playPoolLoading => 'Görsel sayısı hesaplanıyor';
+  String get playPoolLoading => 'Fotoğraf sayısı hesaplanıyor';
 
   @override
   String get playPoolNotEnough =>
-      'Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.';
+      'Bu seçimle yeterli fotoğraf yok. Seçimini genişlet.';
 
   @override
   String get playPoolError =>
-      'Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.';
+      'Fotoğraf sayısı alınamadı. Seçimini değiştirip tekrar dene.';
 
   @override
   String get playStart => 'Oyunu başlat';
@@ -808,7 +731,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String dailyDateLine(DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat(
-      'd MMMM y · EEEE',
+      'd MMMM EEEE',
       localeName,
     );
     final String dateString = dateDateFormat.format(date);
@@ -817,30 +740,30 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get dailyTitle => 'Günlük Meydan Okuma';
+  String get dailyTitle => 'Günlük oyun';
 
   @override
-  String get dailySubtitle => 'Herkese aynı 5 kare. Günde bir kez oynanır.';
+  String get dailySubtitle => 'Herkese aynı 5 kare. Günde tek hakkın var.';
 
   @override
-  String get dailyTileRoundsTitle => '5 tur';
+  String get dailyTileRoundsTitle => '5 kare';
 
   @override
   String dailyTileRoundsBody(String max) {
-    return 'En fazla $max puan';
+    return 'en çok $max puan';
   }
 
   @override
-  String get dailyTileTimeTitle => 'Tur başına 2 dakika';
+  String get dailyTileTimeTitle => '2 dakika';
 
   @override
-  String get dailyTileTimeBody => 'Süre bitince tahminin gönderilir';
+  String get dailyTileTimeBody => 'her kare için';
 
   @override
   String get dailyTileHintsTitle => 'İpucu yok';
 
   @override
-  String get dailyTileHintsBody => 'Herkes eşit şartlarda oynar';
+  String get dailyTileHintsBody => 'herkes eşit';
 
   @override
   String get dailyStart => 'Başla';
@@ -850,26 +773,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String dailyProgress(int done, int total) {
-    return '$done / $total tur tamamlandı';
+    return '$done / $total kare tamamlandı';
   }
 
   @override
   String dailySlotSemantic(int n) {
-    return 'Tur $n';
+    return 'Kare $n';
   }
 
   @override
   String dailySlotDoneSemantic(int n) {
-    return 'Tur $n tamamlandı';
+    return 'Kare $n tamamlandı';
   }
 
   @override
-  String get dailyYourScore => 'Bugünkü skorun';
-
-  @override
-  String dailyOutOf(String max) {
-    return '/ $max puan';
-  }
+  String get dailyYourScore => 'Bugünkü puanın';
 
   @override
   String get dailyShare => 'Sonucu paylaş';
@@ -878,11 +796,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dailyViewAnswers => 'Cevapları gör';
 
   @override
-  String get dailyNextIn => 'Yeni oyuna kalan süre';
+  String get dailyNextIn => 'Sonraki oyuna kalan süre';
 
   @override
   String dailyCountdownSemantic(String time) {
-    return 'Yeni günlüğe $time kaldı';
+    return '$time kaldı';
   }
 
   @override
@@ -902,7 +820,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.';
+      'Puanların, günlük serin ve dönem başarın profilinde birikir.';
 
   @override
   String get loginGoogle => 'Google ile devam et';
@@ -932,11 +850,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginNoPassword =>
-      'Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.';
+      'Şifre yok, e-postana tek kullanımlık bağlantı gelir.';
 
   @override
   String get loginGuestEmailNote =>
-      'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.';
+      'Adres bir hesaba aitse misafir oyunların oraya aktarılır.';
 
   @override
   String get loginSentTitle => 'Bağlantı gönderildi';
@@ -1043,9 +961,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authSignOut => 'Çıkış yap';
-
-  @override
-  String get authSavePrompt => 'Skorunu kaydetmek için giriş yap';
 
   @override
   String get sessionErrorMessage =>
@@ -1307,21 +1222,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get profileStatNone => '—';
+  String get profileStatNone => '–';
 
   @override
   String get profileEraTitle => 'Dönemlere göre başarın';
 
   @override
-  String get profileEraSubtitle => 'Tur başına ortalama puan (en çok 10.000)';
+  String get profileEraSubtitle => 'Kare başına ortalama, en çok 10.000';
 
   @override
-  String get profileEraNoData => '—';
-
-  @override
-  String profileEraBestWorst(String best, String worst) {
-    return 'En güçlü dönemin $best, en zayıf dönemin $worst. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.';
-  }
+  String get profileEraNoData => '–';
 
   @override
   String get profileEraGeneric =>
@@ -1331,7 +1241,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileRecentTitle => 'Son oyunlar';
 
   @override
-  String get profileRecentDaily => 'Günlük Meydan Okuma';
+  String get profileRecentDaily => 'Günlük oyun';
 
   @override
   String profileRecentFree(String filters) {
@@ -2769,12 +2679,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resultStorySource => 'Kaynak';
 
   @override
-  String get gameOverStoryShow => 'Hikâyeyi göster';
-
-  @override
-  String get gameOverStoryHide => 'Hikâyeyi gizle';
-
-  @override
   String get tourHelpButton => 'Nasıl oynanır?';
 
   @override
@@ -2925,6 +2829,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get guessMapShrink => 'Haritayı küçült';
 
   @override
+  String get guessMapDone => 'Tamam';
+
+  @override
   String guessRoundBoxesSemantic(int current, int total) {
     return 'Tur $current / $total';
   }
@@ -2957,4 +2864,109 @@ class AppLocalizationsTr extends AppLocalizations {
   String guessResultHintPenaltyShort(String penalty) {
     return 'İpucu −$penalty';
   }
+
+  @override
+  String get guessMobileMapExpand => 'Haritayı tam ekran aç';
+
+  @override
+  String get playPoolCaption => 'fotoğraf var';
+
+  @override
+  String get playPhotosLink => 'Fotoğraflar';
+
+  @override
+  String get dailyTodayLeft => 'Bugünün oyunu için kalan süre';
+
+  @override
+  String get dailyPlayFree => 'Serbest oyna';
+
+  @override
+  String get dailyDoneTitle => 'Bugünlük bu kadar';
+
+  @override
+  String dailyFrame(int n) {
+    return '$n. kare';
+  }
+
+  @override
+  String dailyBestFrame(int n, String score) {
+    return 'En iyi karen $n. kare, $score puan.';
+  }
+
+  @override
+  String get dailyTomorrow => 'Yarın 5 yeni fotoğraf var.';
+
+  @override
+  String gameOverOutOf(String max) {
+    return '$max üzerinden';
+  }
+
+  @override
+  String gameOverSummaryBest(String max, String best) {
+    return '$max üzerinden · En iyi karen $best';
+  }
+
+  @override
+  String gameOverSummaryBestHardest(String max, String best, String hardest) {
+    return '$max üzerinden · En iyi karen $best, en zoru $hardest';
+  }
+
+  @override
+  String get gameOverPlayAgain => 'Yeniden oyna';
+
+  @override
+  String get gameOverSaveScore => 'Skorunu kaydet';
+
+  @override
+  String gameOverYouSaid(String year, String detail) {
+    return 'Sen $year dedin · $detail';
+  }
+
+  @override
+  String get gameOverSpotOn => 'tam isabet';
+
+  @override
+  String get gameOverStory => 'Hikâyesi';
+
+  @override
+  String gameOverStorySemantic(String title) {
+    return '$title: hikâyesi';
+  }
+
+  @override
+  String get gameOverDownloadShort => 'İndir';
+
+  @override
+  String get gameOverScoreCardTitle => 'Skor kartın';
+
+  @override
+  String get gameOverFramesSemantic => 'Oynadığın kareler';
+
+  @override
+  String profileEraBest(String best) {
+    return 'En güçlü dönemin $best.';
+  }
+
+  @override
+  String profileEraWorst(String worst) {
+    return '$worst döneminden birkaç oyun ortalamanı yükseltir.';
+  }
+
+  @override
+  String get profileEditIdentity => 'Adını ve avatarını değiştir';
+
+  @override
+  String get profileClose => 'Kapat';
+
+  @override
+  String get legalTermsShort => 'Koşullar';
+
+  @override
+  String get legalPrivacyShort => 'Gizlilik';
+
+  @override
+  String get legalKvkkShort => 'KVKK';
+
+  @override
+  String get loginFilmTitle => 'Oyunların kaybolmasın';
 }

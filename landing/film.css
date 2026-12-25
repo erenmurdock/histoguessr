@@ -1,0 +1,685 @@
+/* PastPin home page (A12.4b): the film strip page, docs/design/pastpin/
+   kalan_ekranlar (08). Fonts, colours, .skip, .flaps and .sq come from
+   styles.css, which is loaded first. Phone first; the desktop design starts
+   at 900 px, 600-899 px is the desktop layout in a smaller size. */
+
+.fh-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+.film-home h2 {
+  text-wrap: balance;
+}
+.film-home h1 br,
+.film-home h2 br {
+  display: none;
+}
+
+/* ---- header ---- */
+.fh-header,
+.fh-hero {
+  background: var(--dock);
+  color: var(--on-dock);
+}
+.fh-header .fh-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 58px;
+}
+.fh-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 700 28px/1 var(--serif);
+  color: var(--on-dock);
+}
+.fh-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fh-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--on-dock);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fh-nav .fh-login {
+  min-height: 44px;
+  margin-left: 4px;
+  padding: 0 11px;
+  border: 2px solid var(--track);
+  border-radius: 7px;
+}
+.fh-logo:hover,
+.fh-nav a:hover,
+.fh-footer a:hover {
+  color: var(--on-dock);
+}
+.fh-nav .fh-wide {
+  display: none;
+}
+.fh-header a:focus-visible,
+.fh-hero a:focus-visible,
+.fh-footer a:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ---- hero ---- */
+.fh-first {
+  --screen: 100vh;
+  --years-h: clamp(84px, 12.4vh, 104px);
+}
+@supports (height: 100svh) {
+  .fh-first {
+    --screen: 100svh;
+  }
+}
+.fh-hero .fh-wrap {
+  display: grid;
+  gap: 16px;
+  padding-top: 10px;
+  padding-bottom: 22px;
+}
+.fh-hero h1 {
+  font-size: 54px;
+  line-height: 1;
+}
+.fh-hero p {
+  margin: 10px 0 0;
+  font-weight: 600;
+  font-size: 15.5px;
+  text-align: center;
+}
+.fh-years {
+  gap: 6px;
+  perspective: 700px;
+  --flap-h: var(--years-h);
+  --flap-font: calc(0.89 * var(--years-h));
+}
+.fh-years .flap {
+  flex: 1;
+}
+.fh-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 68px;
+  padding: 0 34px;
+  border-radius: 8px;
+  font: 700 30px/1 var(--serif);
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+.fh-btn:hover {
+  text-decoration: none;
+}
+.fh-btn-yellow,
+.fh-btn-yellow:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.fh-btn-yellow:hover {
+  background: var(--accent-light);
+}
+.fh-btn-navy,
+.fh-btn-navy:hover {
+  background: var(--dock);
+  color: var(--on-dock);
+}
+.fh-btn-navy:hover {
+  background: var(--dock-raised);
+}
+
+/* ---- film strip: 8 x 3 cells. A cell is one photo with half a gap on each
+   side and its own two rows of holes (a whole number of them, "round"), so
+   every cell looks the same at its edges: one loop is exactly one set of
+   three cells, whatever the photo size is. ---- */
+.fh-film {
+  --gap: 12px;
+  --pitch: 33px;
+  --band: 28px;
+  /* 443px: everything above the photos and the two rows of holes, without the
+     year board (its height follows the window too). */
+  --photo-h: clamp(130px, calc(var(--screen) - 443px - var(--years-h)), 250px);
+  background: var(--film);
+  overflow: hidden;
+}
+.fh-strip {
+  --cell: calc(1.5 * var(--photo-h) + var(--gap));
+  display: flex;
+  width: calc(24 * var(--cell));
+  /* Starts inside a photo, not at its edge. */
+  margin-left: calc(-0.6 * var(--cell));
+  animation: fh-run 38s linear infinite;
+}
+.fh-film:hover .fh-strip {
+  animation-play-state: paused;
+}
+@keyframes fh-run {
+  to {
+    transform: translateX(calc(-100% / 8));
+  }
+}
+.fh-cell {
+  flex: 1 0 0;
+  min-width: 0;
+}
+.fh-cell::before,
+.fh-cell::after {
+  content: "";
+  display: block;
+  height: var(--band);
+  background: url("home/hole.svg") left center / var(--pitch) var(--band) round;
+}
+.fh-cell img {
+  display: block;
+  width: calc(100% - var(--gap));
+  height: var(--photo-h);
+  max-width: none;
+  margin: 0 calc(var(--gap) / 2);
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+/* ---- steps ---- */
+.fh-steps {
+  background: var(--bg);
+}
+.fh-steps .fh-wrap {
+  padding-top: 36px;
+  padding-bottom: 60px;
+}
+.film-home h2 {
+  font-size: 38px;
+  line-height: 1;
+}
+.fh-steps h2 {
+  margin-bottom: 18px;
+}
+.fh-steps ol {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fh-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  overflow: hidden;
+  background: var(--dock);
+  border-radius: 8px;
+}
+.fh-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fh-pick {
+  gap: 6px;
+  --flap-w: 60px;
+  --flap-h: 87px;
+  --flap-font: 78px;
+}
+/* The phone shows the middle of the map larger. */
+.fh-map img {
+  position: absolute;
+  left: 50%;
+  top: -60px;
+  width: 158%;
+  height: auto;
+  max-width: none;
+  transform: translateX(-50.7%);
+}
+.fh-map .fh-pin {
+  position: absolute;
+  left: 50.7%;
+  top: 41%;
+  width: 35px;
+  height: 46px;
+  transform: translate(-50%, -100%);
+}
+.fh-steps h3 {
+  margin: 12px 0 4px;
+  font-size: 29px;
+  line-height: 1.05;
+}
+.fh-steps p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+
+/* ---- daily game ---- */
+.fh-daily {
+  background: var(--surface);
+}
+.fh-daily .fh-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 36px;
+  padding-bottom: 36px;
+}
+.fh-daily-text p {
+  margin: 18px 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.fh-card {
+  background: var(--text);
+  color: var(--on-dock);
+  border-radius: 8px;
+  padding: 20px;
+}
+.fh-card .fh-card-title {
+  margin: 0;
+  font: 700 24px/1 var(--serif);
+}
+.fh-score {
+  gap: 6px;
+  margin: 14px 0;
+  --flap-h: 74px;
+  --flap-font: 66px;
+}
+.fh-score .flap {
+  flex: 1;
+  min-width: 0;
+}
+.fh-score .flap-dot {
+  flex: 0 0 20px;
+  background: none;
+  color: var(--on-dock);
+}
+.fh-score .flap-dot::before {
+  display: none;
+}
+.fh-squares {
+  display: grid;
+  grid-template-columns: 44px repeat(5, 1fr);
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fh-squares .sq {
+  width: auto;
+  height: 34px;
+  border-radius: 4px;
+  aspect-ratio: auto;
+}
+
+/* ---- footer ---- */
+.fh-footer {
+  background: var(--film);
+  color: var(--on-dock);
+}
+.fh-footer .fh-wrap {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.fh-footer-logo {
+  font: 700 28px/1 var(--serif);
+}
+.fh-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.fh-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--on-dock);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.fh-footer .fh-narrow {
+  flex: 1 0 100%;
+}
+
+/* A narrow phone (360 px): the whole menu still fits one line. */
+@media (max-width: 379px) {
+  .fh-header .fh-wrap {
+    gap: 6px;
+  }
+  .fh-nav {
+    gap: 3px;
+  }
+  .fh-nav .fh-login {
+    margin-left: 2px;
+    padding: 0 9px;
+  }
+}
+
+/* ==== 600 px and up: the desktop layout ==== */
+@media (min-width: 600px) {
+  .fh-wrap {
+    padding: 0 28px;
+  }
+  .film-home h1 br,
+  .film-home h2 br {
+    display: inline;
+  }
+  .fh-header .fh-wrap {
+    min-height: 88px;
+  }
+  .fh-logo {
+    font-size: 34px;
+  }
+  .fh-nav {
+    gap: 20px;
+  }
+  .fh-nav a {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .fh-nav .fh-login {
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+  }
+  .fh-nav .fh-wide {
+    display: inline-flex;
+  }
+  .fh-footer .fh-narrow {
+    display: none;
+  }
+  .fh-hero .fh-wrap {
+    grid-template-columns: 1fr auto;
+    gap: 28px 36px;
+    align-items: end;
+    padding-top: 26px;
+    padding-bottom: 40px;
+  }
+  .fh-hero h1 {
+    grid-column: 1 / -1;
+    font-size: clamp(52px, 7.2vw, 104px);
+    line-height: 0.96;
+    letter-spacing: -0.5px;
+  }
+  .fh-start {
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .fh-start p {
+    margin: 0;
+    font-size: 18px;
+    text-align: left;
+  }
+  .fh-years {
+    grid-column: 2;
+    grid-row: 2;
+    --flap-w: 58px;
+    --flap-h: 86px;
+    --flap-font: 84px;
+  }
+  .fh-years .flap {
+    flex: none;
+  }
+  .fh-steps ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fh-visual {
+    height: 170px;
+  }
+  .fh-map img {
+    position: static;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+  .fh-map .fh-pin {
+    left: 44.1%;
+    top: 34.1%;
+  }
+  .fh-pick {
+    gap: 5px;
+    --flap-w: 44px;
+    --flap-h: 66px;
+    --flap-font: 64px;
+  }
+  .fh-steps p,
+  .fh-daily-text p {
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .film-home h2 {
+    font-size: 44px;
+  }
+  .fh-daily .fh-wrap {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 36px;
+  }
+  .fh-daily .fh-btn {
+    display: inline-flex;
+    font-size: 32px;
+  }
+  .fh-card {
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .fh-score {
+    gap: 5px;
+    margin: 18px 0 22px;
+    --flap-w: 48px;
+    --flap-h: 70px;
+    --flap-font: 66px;
+  }
+  .fh-score .flap {
+    flex: none;
+    border-radius: 4px;
+  }
+  .fh-score .flap-dot {
+    width: 24px;
+    background: var(--flap);
+    color: var(--flap-text);
+  }
+  .fh-score .flap-dot::before {
+    display: block;
+  }
+  .fh-squares {
+    grid-template-columns: 70px repeat(5, 38px);
+    column-gap: 7px;
+    margin-top: 9px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .fh-squares .sq {
+    height: 38px;
+  }
+  .fh-squares .sq-2 {
+    background: var(--dock-raised);
+  }
+  .fh-footer .fh-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 26px;
+    padding-top: 26px;
+    padding-bottom: 34px;
+  }
+  .fh-footer nav {
+    gap: 0 26px;
+  }
+  .fh-footer a {
+    font-size: 16px;
+  }
+}
+
+/* A small tablet: the year flaps fit their narrow card. */
+@media (min-width: 600px) and (max-width: 719px) {
+  .fh-pick {
+    --flap-w: 34px;
+    --flap-h: 52px;
+    --flap-font: 50px;
+  }
+}
+
+/* ==== 900 px and up: the design's own sizes ==== */
+@media (min-width: 900px) {
+  .film-home {
+    --header-h: clamp(64px, 10vh, 88px);
+  }
+  .fh-header .fh-wrap {
+    min-height: var(--header-h);
+  }
+  .fh-logo {
+    font-size: 38px;
+  }
+  .fh-nav {
+    gap: 28px;
+  }
+  .fh-nav a {
+    font-size: 18px;
+  }
+  /* The menu ends at the content edge, where the year board ends too. */
+  .fh-nav .fh-login {
+    padding-right: 0;
+  }
+  .fh-hero .fh-wrap {
+    gap: clamp(18px, 3.4vh, 36px) 48px;
+    padding-top: clamp(8px, 1.6vh, 28px);
+    padding-bottom: clamp(22px, 4vh, 48px);
+  }
+  .fh-hero h1 {
+    grid-row: 1;
+    font-size: clamp(60px, min(7.2vw, 14.2vh), 104px);
+  }
+  /* The text wraps beside the button: the button ends the row. */
+  .fh-start {
+    flex-wrap: nowrap;
+  }
+  .fh-start .fh-btn {
+    flex: none;
+    min-height: 76px;
+    padding: 0 44px;
+    font-size: 36px;
+  }
+  .fh-years {
+    gap: 8px;
+    /* The board stands taller than the button and reaches into the title's
+       empty right side. */
+    grid-row: 1 / 3;
+    --flap-w: clamp(76px, min(6.7vw, 13.9vh), 98px);
+    --flap-h: calc(var(--flap-w) / 0.68);
+    --flap-font: clamp(104px, min(9.7vw, 20vh), 146px);
+  }
+  .fh-years .flap {
+    border-radius: 6px;
+  }
+  .fh-years .flap::before {
+    height: 3px;
+  }
+  .fh-film {
+    --gap: 16px;
+    --pitch: 47px;
+    --band: 36px;
+    --photo-h: 300px;
+  }
+  .fh-cell::before,
+  .fh-cell::after {
+    background-image: url("home/hole-wide.svg");
+  }
+  .fh-steps .fh-wrap {
+    padding-top: 76px;
+    padding-bottom: 84px;
+  }
+  .film-home h2 {
+    font-size: 60px;
+  }
+  .fh-steps h2 {
+    margin-bottom: 36px;
+  }
+  .fh-steps ol {
+    gap: 40px 32px;
+  }
+  .fh-visual {
+    height: 220px;
+  }
+  .fh-pick {
+    gap: 7px;
+    --flap-w: 62px;
+    --flap-h: 94px;
+    --flap-font: 92px;
+  }
+  .fh-map .fh-pin {
+    width: 44px;
+    height: 57px;
+  }
+  .fh-steps h3 {
+    margin: 24px 0 6px;
+    font-size: 36px;
+  }
+  .fh-steps p {
+    font-size: 18px;
+  }
+  .fh-daily .fh-wrap {
+    gap: 48px;
+    padding-top: 84px;
+    padding-bottom: 84px;
+  }
+  .fh-daily-text p {
+    max-width: 520px;
+    margin: 18px 0 30px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+  .fh-card {
+    padding: 28px 30px;
+  }
+  .fh-card .fh-card-title {
+    font-size: 26px;
+  }
+  .fh-score {
+    --flap-w: 56px;
+    --flap-h: 80px;
+    --flap-font: 76px;
+  }
+}
+
+/* ==== The first screen fits the window: header, title and button keep their
+   own height, the strip takes the rest. Lower windows scroll as usual. ==== */
+@supports (height: 1cqh) {
+  @media (min-width: 900px) and (min-height: 600px) {
+    .fh-first {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(var(--screen) - var(--header-h));
+    }
+    .fh-film {
+      /* The basis is needed: with "auto" Chrome gives cqh the value 0. */
+      flex: 1 1 180px;
+      min-height: 180px;
+      container-type: size;
+    }
+    .fh-strip {
+      --photo-h: calc(100cqh - 2 * var(--band));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fh-strip {
+    animation: none;
+  }
+}

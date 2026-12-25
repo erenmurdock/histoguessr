@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_opacity.dart';
 import '../theme/app_sizes.dart';
+import 'focus_ring_ground.dart';
 import 'input_modality.dart';
 
 enum SurfaceRole { button, link, radio }
@@ -29,6 +29,7 @@ class InteractiveSurface extends StatefulWidget {
     this.radius = 0,
     this.focusRingInset = EdgeInsets.zero,
     this.focusNode,
+    this.fill = false,
     this.toggled,
     this.semanticsRole,
     this.dimWhenDisabled = true,
@@ -41,6 +42,10 @@ class InteractiveSurface extends StatefulWidget {
   final Widget Function(BuildContext context, bool hovered) builder;
   final String semanticLabel;
   final VoidCallback? onTap;
+
+  /// The content takes the whole given size (a button that fills its card)
+  /// instead of its own size in the middle.
+  final bool fill;
   final SurfaceRole role;
 
   /// Selected (button/link) or checked (radio) state; null = not selectable.
@@ -116,7 +121,10 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
                   borderRadius: BorderRadius.circular(
                     focusRingRadius(widget.radius),
                   ),
-                  border: Border.all(color: AppColors.accentText, width: w),
+                  border: Border.all(
+                    color: FocusRingGround.of(context),
+                    width: w,
+                  ),
                 ),
               ),
             ),
@@ -129,7 +137,9 @@ class _InteractiveSurfaceState extends State<InteractiveSurface> {
         minWidth: AppSizes.minTouchTarget,
         minHeight: AppSizes.minTouchTarget,
       ),
-      child: Align(widthFactor: 1, heightFactor: 1, child: content),
+      child: widget.fill
+          ? content
+          : Align(widthFactor: 1, heightFactor: 1, child: content),
     );
 
     if (!enabled && widget.dimWhenDisabled) {

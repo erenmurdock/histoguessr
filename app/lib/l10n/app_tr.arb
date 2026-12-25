@@ -16,11 +16,17 @@
   "whereMapSemanticLabel": "Tahmin haritası",
   "whereMapSemanticHint": "İğneyi harita merkezine bırak",
   "whereMapLoading": "Harita yükleniyor",
-  "@whereMapLoading": {"description": "Opaque cover over the map until its style and place-name language are ready (A12.3)."},
+  "@whereMapLoading": {
+    "description": "Opaque cover over the map until its style and place-name language are ready (A12.3)."
+  },
   "whereMapFailed": "Harita yüklenemedi",
-  "@whereMapFailed": {"description": "The map did not load after one automatic retry."},
+  "@whereMapFailed": {
+    "description": "The map did not load after one automatic retry."
+  },
   "whereMapRetry": "Tekrar dene",
-  "@whereMapRetry": {"description": "Button: build the map again."},
+  "@whereMapRetry": {
+    "description": "Button: build the map again."
+  },
   "whereZoomIn": "Yakınlaştır",
   "whereZoomOut": "Uzaklaştır",
   "whereExpand": "Haritayı büyüt",
@@ -73,17 +79,6 @@
   "errorNetworkError": "Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar deneyin.",
   "errorParseError": "Sunucudan beklenmeyen bir yanıt geldi.",
   "errorUnknownGameError": "Beklenmeyen bir hata oluştu.",
-  "guessSubtitleFree": "Serbest oyun",
-  "guessSubtitleDaily": "Günlük meydan okuma · {date}",
-  "@guessSubtitleDaily": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "d MMMM",
-        "isCustomDateFormat": "true"
-      }
-    }
-  },
   "guessRoundLabel": "Tur",
   "guessRoundValue": "{current} / {total}",
   "@guessRoundValue": {
@@ -304,33 +299,6 @@
   },
   "guessResultMapSemantic": "Sonuç haritası: tahmin ve doğru konum",
   "gameOverTitle": "Oyun bitti",
-  "gameOverSummaryBest": "En iyi turun: {best}.",
-  "@gameOverSummaryBest": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      }
-    }
-  },
-  "gameOverSummaryBestHardest": "En iyi turun: {best}. En zorlandığın: {hardest}.",
-  "@gameOverSummaryBestHardest": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      },
-      "hardest": {
-        "type": "String"
-      }
-    }
-  },
-  "gameOverOutOf": "/ {max}",
-  "@gameOverOutOf": {
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
-  },
   "gameOverRoundN": "Tur {n}",
   "@gameOverRoundN": {
     "placeholders": {
@@ -339,14 +307,6 @@
       }
     }
   },
-  "gameOverRoundsTitle": "Turlar",
-  "gameOverColPhoto": "KARE",
-  "gameOverColAnswer": "DOĞRU CEVAP",
-  "gameOverColGuess": "TAHMİNİN",
-  "gameOverColYear": "YIL",
-  "gameOverColLocation": "KONUM",
-  "gameOverColTotal": "TOPLAM",
-  "gameOverKindReal": "Gerçek fotoğraf",
   "gameOverKindAi": "AI canlandırma",
   "gameOverNoGuess": "Tahmin yok",
   "gameOverYearsOff": "{count, plural, =1{1 yıl} other{{count} yıl}}",
@@ -402,9 +362,7 @@
       }
     }
   },
-  "gameOverPlayFree": "Serbest oyna",
   "gameOverLoading": "Oyun özeti yükleniyor",
-  "gameOverScoreCardTitle": "Skor kartın",
   "gameOverModeDaily": "Günlük meydan okuma",
   "gameOverModeFree": "Serbest oyun",
   "gameOverDateLong": "{date}",
@@ -476,7 +434,7 @@
   },
   "gameOverLabelYear": "Yıl",
   "gameOverLabelLocation": "Konum",
-  "gameOverCopyText": "Metni kopyala",
+  "gameOverCopyText": "Kopyala",
   "gameOverDownload": "Görseli indir",
   "gameOverWhatsapp": "WhatsApp",
   "gameOverX": "X",
@@ -485,37 +443,38 @@
   "gameOverDownloadFailed": "Görsel indirilemedi",
   "gameOverShareOpenFailed": "Paylaşım sayfası açılamadı",
   "gameOverShareNote": "Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan oynayabilir.",
-  "playTitle": "Serbest Oyun",
-  "playSubtitle": "Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.",
-  "playTabDaily": "Günlük",
-  "playTabFree": "Serbest",
-  "playTabsSemantic": "Oyun modu",
+  "playTitle": "Oyununu kur",
+  "playSubtitle": "5 fotoğraf, en çok {max} puan",
+  "@playSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "playNavPlay": "Oyna",
   "playNavDaily": "Günlük",
   "playEraTitle": "Dönem",
   "playEraHint": "Birden fazla seçebilirsin",
   "playEraAll": "Tüm dönemler",
   "playRegionTitle": "Bölge",
-  "playRegionHint": "Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır",
+  "playRegionHint": "Seçersen harita oraya yakınlaşır",
   "playRegionWorld": "Dünya",
-  "playKindTitle": "Görsel türü",
+  "playKindTitle": "Fotoğraf türü",
   "playKindAll": "Hepsi",
-  "playKindReal": "Sadece gerçek",
-  "playKindAi": "Sadece AI",
-  "playKindNote": "AI canlandırmalar oyunda her zaman etiketlenir.",
+  "playKindReal": "Gerçek",
+  "playKindAi": "AI canlandırma",
   "playTimeTitle": "Tur süresi",
   "playTimeNone": "Süresiz",
-  "playTime2m": "2 dakika",
-  "playTime1m": "1 dakika",
-  "playTime30s": "30 saniye",
-  "playSummaryTitle": "Oyun özeti",
-  "playRowRounds": "Tur",
+  "playTime2m": "2 dk",
+  "playTime1m": "1 dk",
+  "playTime30s": "30 sn",
+  "playSummaryTitle": "Seçimine uyan",
   "playRowEra": "Dönem",
   "playRowRegion": "Bölge",
-  "playRowKind": "Görsel türü",
+  "playRowKind": "Tür",
   "playRowTime": "Süre",
-  "playRowMax": "En yüksek puan",
-  "playPoolCount": "Bu filtrelerle havuzda {count} görsel var.",
+  "playPoolCount": "Seçimine uyan {count} fotoğraf var.",
   "@playPoolCount": {
     "placeholders": {
       "count": {
@@ -523,9 +482,9 @@
       }
     }
   },
-  "playPoolLoading": "Görsel sayısı hesaplanıyor",
-  "playPoolNotEnough": "Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.",
-  "playPoolError": "Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.",
+  "playPoolLoading": "Fotoğraf sayısı hesaplanıyor",
+  "playPoolNotEnough": "Bu seçimle yeterli fotoğraf yok. Seçimini genişlet.",
+  "playPoolError": "Fotoğraf sayısı alınamadı. Seçimini değiştirip tekrar dene.",
   "playStart": "Oyunu başlat",
   "playStarting": "Oyun hazırlanıyor",
   "playOptionsError": "Filtre listesi yüklenemedi.",
@@ -552,15 +511,15 @@
     "placeholders": {
       "date": {
         "type": "DateTime",
-        "format": "d MMMM y · EEEE",
+        "format": "d MMMM EEEE",
         "isCustomDateFormat": "true"
       }
     }
   },
-  "dailyTitle": "Günlük Meydan Okuma",
-  "dailySubtitle": "Herkese aynı 5 kare. Günde bir kez oynanır.",
-  "dailyTileRoundsTitle": "5 tur",
-  "dailyTileRoundsBody": "En fazla {max} puan",
+  "dailyTitle": "Günlük oyun",
+  "dailySubtitle": "Herkese aynı 5 kare. Günde tek hakkın var.",
+  "dailyTileRoundsTitle": "5 kare",
+  "dailyTileRoundsBody": "en çok {max} puan",
   "@dailyTileRoundsBody": {
     "placeholders": {
       "max": {
@@ -568,13 +527,13 @@
       }
     }
   },
-  "dailyTileTimeTitle": "Tur başına 2 dakika",
-  "dailyTileTimeBody": "Süre bitince tahminin gönderilir",
+  "dailyTileTimeTitle": "2 dakika",
+  "dailyTileTimeBody": "her kare için",
   "dailyTileHintsTitle": "İpucu yok",
-  "dailyTileHintsBody": "Herkes eşit şartlarda oynar",
+  "dailyTileHintsBody": "herkes eşit",
   "dailyStart": "Başla",
   "dailyContinue": "Devam et",
-  "dailyProgress": "{done} / {total} tur tamamlandı",
+  "dailyProgress": "{done} / {total} kare tamamlandı",
   "@dailyProgress": {
     "placeholders": {
       "done": {
@@ -585,7 +544,7 @@
       }
     }
   },
-  "dailySlotSemantic": "Tur {n}",
+  "dailySlotSemantic": "Kare {n}",
   "@dailySlotSemantic": {
     "placeholders": {
       "n": {
@@ -593,7 +552,7 @@
       }
     }
   },
-  "dailySlotDoneSemantic": "Tur {n} tamamlandı",
+  "dailySlotDoneSemantic": "Kare {n} tamamlandı",
   "@dailySlotDoneSemantic": {
     "placeholders": {
       "n": {
@@ -601,19 +560,11 @@
       }
     }
   },
-  "dailyYourScore": "Bugünkü skorun",
-  "dailyOutOf": "/ {max} puan",
-  "@dailyOutOf": {
-    "placeholders": {
-      "max": {
-        "type": "String"
-      }
-    }
-  },
+  "dailyYourScore": "Bugünkü puanın",
   "dailyShare": "Sonucu paylaş",
   "dailyViewAnswers": "Cevapları gör",
-  "dailyNextIn": "Yeni oyuna kalan süre",
-  "dailyCountdownSemantic": "Yeni günlüğe {time} kaldı",
+  "dailyNextIn": "Sonraki oyuna kalan süre",
+  "dailyCountdownSemantic": "{time} kaldı",
   "@dailyCountdownSemantic": {
     "placeholders": {
       "time": {
@@ -626,7 +577,7 @@
   "dailyLoading": "Günlük durum yükleniyor",
   "dailyBackToDaily": "Günlük sayfasına dön",
   "loginTitle": "Skorunu kaydet",
-  "loginSubtitle": "Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.",
+  "loginSubtitle": "Puanların, günlük serin ve dönem başarın profilinde birikir.",
   "loginGoogle": "Google ile devam et",
   "loginOr": "veya",
   "loginEmailLabel": "E-posta adresin",
@@ -642,8 +593,8 @@
       }
     }
   },
-  "loginNoPassword": "Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.",
-  "loginGuestEmailNote": "Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.",
+  "loginNoPassword": "Şifre yok, e-postana tek kullanımlık bağlantı gelir.",
+  "loginGuestEmailNote": "Adres bir hesaba aitse misafir oyunların oraya aktarılır.",
   "loginSentTitle": "Bağlantı gönderildi",
   "loginSentBody": "{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.",
   "@loginSentBody": {
@@ -683,7 +634,6 @@
   "authSignIn": "Giriş yap",
   "authMenuLabel": "Hesap menüsü",
   "authSignOut": "Çıkış yap",
-  "authSavePrompt": "Skorunu kaydetmek için giriş yap",
   "sessionErrorMessage": "Bağlantı kurulamadı. Biraz sonra tekrar dene.",
   "sessionRetry": "Tekrar dene",
   "sessionLoading": "Bağlanılıyor",
@@ -805,24 +755,13 @@
       }
     }
   },
-  "profileStatNone": "—",
+  "profileStatNone": "–",
   "profileEraTitle": "Dönemlere göre başarın",
-  "profileEraSubtitle": "Tur başına ortalama puan (en çok 10.000)",
-  "profileEraNoData": "—",
-  "profileEraBestWorst": "En güçlü dönemin {best}, en zayıf dönemin {worst}. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.",
-  "@profileEraBestWorst": {
-    "placeholders": {
-      "best": {
-        "type": "String"
-      },
-      "worst": {
-        "type": "String"
-      }
-    }
-  },
+  "profileEraSubtitle": "Kare başına ortalama, en çok 10.000",
+  "profileEraNoData": "–",
   "profileEraGeneric": "Farklı dönemlerden oyunlar oynadıkça güçlü ve zayıf yönlerin burada görünür.",
   "profileRecentTitle": "Son oyunlar",
-  "profileRecentDaily": "Günlük Meydan Okuma",
+  "profileRecentDaily": "Günlük oyun",
   "profileRecentFree": "Serbest · {filters}",
   "@profileRecentFree": {
     "placeholders": {
@@ -1528,8 +1467,6 @@
   "resultStoryReadMore": "Devamını oku",
   "resultStoryClose": "Kapat",
   "resultStorySource": "Kaynak",
-  "gameOverStoryShow": "Hikâyeyi göster",
-  "gameOverStoryHide": "Hikâyeyi gizle",
   "tourHelpButton": "Nasıl oynanır?",
   "tourStepOf": "Adım {current}/{total}",
   "@tourStepOf": {
@@ -1636,6 +1573,7 @@
   "guessHintsCollapse": "İpuçlarını daralt",
   "guessHintsExpand": "İpuçlarını aç",
   "guessMapShrink": "Haritayı küçült",
+  "guessMapDone": "Tamam",
   "guessRoundBoxesSemantic": "Tur {current} / {total}",
   "@guessRoundBoxesSemantic": {
     "placeholders": {
@@ -1681,5 +1619,112 @@
         "type": "String"
       }
     }
-  }
+  },
+  "guessMobileMapExpand": "Haritayı tam ekran aç",
+  "playPoolCaption": "fotoğraf var",
+  "playPhotosLink": "Fotoğraflar",
+  "dailyTodayLeft": "Bugünün oyunu için kalan süre",
+  "dailyPlayFree": "Serbest oyna",
+  "dailyDoneTitle": "Bugünlük bu kadar",
+  "dailyFrame": "{n}. kare",
+  "@dailyFrame": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBestFrame": "En iyi karen {n}. kare, {score} puan.",
+  "@dailyBestFrame": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTomorrow": "Yarın 5 yeni fotoğraf var.",
+  "gameOverOutOf": "{max} üzerinden",
+  "@gameOverOutOf": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSummaryBest": "{max} üzerinden · En iyi karen {best}",
+  "@gameOverSummaryBest": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSummaryBestHardest": "{max} üzerinden · En iyi karen {best}, en zoru {hardest}",
+  "@gameOverSummaryBestHardest": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      },
+      "hardest": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverPlayAgain": "Yeniden oyna",
+  "gameOverSaveScore": "Skorunu kaydet",
+  "gameOverYouSaid": "Sen {year} dedin · {detail}",
+  "@gameOverYouSaid": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverSpotOn": "tam isabet",
+  "gameOverStory": "Hikâyesi",
+  "gameOverStorySemantic": "{title}: hikâyesi",
+  "@gameOverStorySemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "gameOverDownloadShort": "İndir",
+  "gameOverScoreCardTitle": "Skor kartın",
+  "gameOverFramesSemantic": "Oynadığın kareler",
+  "profileEraBest": "En güçlü dönemin {best}.",
+  "@profileEraBest": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEraWorst": "{worst} döneminden birkaç oyun ortalamanı yükseltir.",
+  "@profileEraWorst": {
+    "placeholders": {
+      "worst": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditIdentity": "Adını ve avatarını değiştir",
+  "profileClose": "Kapat",
+  "legalTermsShort": "Koşullar",
+  "legalPrivacyShort": "Gizlilik",
+  "legalKvkkShort": "KVKK",
+  "loginFilmTitle": "Oyunların kaybolmasın"
 }

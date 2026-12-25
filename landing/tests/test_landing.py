@@ -26,7 +26,10 @@ except ImportError:  # pragma: no cover
     TTFont = None
 
 LEGAL = ("kaynaklar", "kvkk", "gizlilik", "kosullar", "iletisim")
-INDEX = (LANDING / "index.html").read_text(encoding="utf-8")
+HOME = (LANDING / "index.html").read_text(encoding="utf-8")
+# The playable page: the home page of A12.4a, since A12.4b at /nasil-oynanir.
+INDEX = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
+FILM_CSS = (LANDING / "film.css").read_text(encoding="utf-8")
 CSS = (LANDING / "styles.css").read_text(encoding="utf-8")
 
 
@@ -55,42 +58,284 @@ class Structure(unittest.TestCase):
             self.assertLessEqual(level, previous + 1, f"jump to h{level}")
             previous = level
 
-    def test_content_follows_the_decisions(self):
-        self.assertIn("Her tur en fazla 10.000 puan", INDEX)
-        self.assertIn("Her tur en çok 2 dakika", INDEX)
-        self.assertNotIn("Yaklaşık 5 dakika", INDEX)
-        self.assertNotIn("ipuçlarını da görürsün", INDEX)
-        # Not a link yet; no language switch (the static pages are Turkish only).
-        soon = INDEX[INDEX.index("mode-soon") :]
-        soon = soon[: soon.index("</article>")]
-        self.assertNotIn("<a ", soon)
+    def test_content_follows_the_design(self):
+        # docs/design/pastpin/ana_sayfa/ANA_SAYFA.md: six parts, in order.
+        order = [
+            "Bu fotoğraf hangi yıl çekildi?",
+            "Hemen dene, üye olman gerekmez.",
+            "Oyunda bir de yerini haritada buluyorsun. Bir oyun 5 fotoğraf, en çok 50.000 puan.",
+            "Her fotoğraf kendini ele verir",
+            "İğneni bırak, mesafeni gör",
+            "Nasıl oynamak istersin?",
+            "Sonucunu at, cevabı ele verme",
+            "İlk kare seni bekliyor",
+        ]
+        positions = [INDEX.index(text) for text in order]
+        self.assertEqual(positions, sorted(positions))
         self.assertNotRegex(INDEX, r">\s*(EN|TR\s*·\s*EN)\s*<")
-        self.assertIn('id="nasil"', INDEX)
 
     def test_app_links(self):
         for href in ("/oyna", "/gunluk", "/giris"):
             self.assertIn(f'href="{href}"', INDEX)
 
-    def test_narrow_nav_stays_simple(self):
-        # Below 640 px only "Oyna" and "Giriş yap" show; the rest is behind
-        # nav-extra (display: none until 640 px).
-        self.assertRegex(CSS, r"\.nav \.nav-extra\s*\{\s*display:\s*none")
-        self.assertRegex(CSS, r"@media \(min-width: 640px\)[^@]*\.nav \.nav-extra")
-        self.assertEqual(INDEX.count("nav-extra"), 2)
+    def test_buttons_lead_to_the_right_routes(self):
+        for label, href in (
+            ("Gerçek oyuna geç", "/oyna"),
+            ("Oyununu kur", "/oyna"),
+            ("Oynamaya başla", "/oyna"),
+            ("Bugünün oyunu", "/gunluk"),
+            ("Giriş yap", "/giris"),
+        ):
+            with self.subTest(label):
+                self.assertRegex(
+                    INDEX, rf'<a [^>]*href="{href}"[^>]*>(?:<[^>]+>)*{label}<'
+                )
 
-    def test_hero_is_marked_as_placeholder(self):
-        self.assertIn("<!-- PLACEHOLDER:HERO -->", INDEX)
-        self.assertIn("Örnek", INDEX)
+    def test_play_form_works_without_script(self):
+        # No script (or home.js failed): the button opens the game, and the
+        # address gets no query (no field has a name).
+        form = INDEX[INDEX.index('id="play-form"') :]
+        form = form[: form.index("</form>")]
+        self.assertRegex(form, r'^id="play-form" action="/oyna"')
+        self.assertRegex(form, r'^id="play-form"[^>]*method="get"')
+        self.assertNotRegex(form, r"\sname=")
+        self.assertIn('type="submit"', form)
+        self.assertIn('<span class="no-js-only">Oyna</span>', form)
+        self.assertIn('<noscript><link rel="stylesheet" href="nojs.css"></noscript>', INDEX)
+        nojs = (LANDING / "nojs.css").read_text(encoding="utf-8")
+        self.assertRegex(nojs, r"\.needs-js\s*\{\s*display:\s*none")
+
+    def test_one_deferred_script_of_our_own(self):
+        scripts = re.findall(r"<script\b[^>]*\bsrc=\"([^\"]+)\"[^>]*>", INDEX)
+        self.assertEqual(scripts, ["home.js"])
+        self.assertIn('<script src="home.js" defer></script>', INDEX)
+
+    def test_slider_and_result_are_accessible(self):
+        self.assertRegex(
+            INDEX,
+            r'<input [^>]*type="range"[^>]*min="1900"[^>]*max="2026"[^>]*'
+            r'aria-valuetext="1950"',
+        )
+        self.assertRegex(INDEX, r'aria-label="Yıl tahmini"')
+        self.assertRegex(INDEX, r'id="play-status"[^>]*aria-live="polite"')
+        # Focus goes to the verdict after a guess (not to a link).
+        self.assertIn('id="result-verdict" tabindex="-1"', INDEX)
+
+    def test_images_are_sized_and_lazy_below_the_fold(self):
+        imgs = re.findall(r"<img\b[^>]*>", INDEX)
+        self.assertGreaterEqual(len(imgs), 3)
+        for tag in imgs:
+            self.assertRegex(tag, r'width="\d+"', tag)
+            self.assertRegex(tag, r'height="\d+"', tag)
+            self.assertIn("alt=", tag)
+        first, rest = imgs[0], imgs[1:]
+        self.assertIn('fetchpriority="high"', first)
+        self.assertNotIn('loading="lazy"', first)
+        for tag in rest:
+            self.assertIn('loading="lazy"', tag)
+        # Phones get the 800 px file, desktops the 1600 px one.
+        self.assertIn('media="(max-width: 899px)" srcset="home/ny-800.webp"', INDEX)
+        self.assertIn('src="home/ny-1600.webp"', INDEX)
+        # The second photo is only fetched by the "one more photo" button.
+        self.assertNotIn("sidney", INDEX)
+        js = (LANDING / "home.js").read_text(encoding="utf-8")
+        self.assertIn("home/sidney-800.webp", js)
+        self.assertIn("home/sidney-1600.webp", js)
+
+    def test_berlin_photo_is_credited_under_the_photo(self):
+        credit = INDEX[INDEX.index('class="photo-credit"') :]
+        credit = credit[: credit.index("</p>")]
+        for needle in (
+            "Aad van der Drift",
+            'href="https://creativecommons.org/licenses/by/2.0/"',
+            "CC BY 2.0",
+            "kırpıldı, işaretler eklendi",
+            'href="/kaynaklar#ana-sayfa"',
+        ):
+            self.assertIn(needle, credit)
+
+    def test_hero_placeholder_is_gone(self):
+        self.assertNotIn("PLACEHOLDER:HERO", INDEX)
+
+    def test_narrow_nav_stays_simple(self):
+        # Below 560 px "Nasıl oynanır?" is hidden behind nav-extra.
+        self.assertRegex(CSS, r"\.home-nav \.nav-extra\s*\{\s*display:\s*none")
+        self.assertRegex(CSS, r"@media \(min-width: 560px\)[^@]*\.home-nav \.nav-extra")
+        self.assertEqual(INDEX.count("nav-extra"), 1)
+
+    def test_short_footer_names(self):
+        footer = INDEX[INDEX.index('<footer class="home-footer') :]
+        for name, href in (
+            ("Koşullar", "/kosullar"),
+            ("Gizlilik", "/gizlilik"),
+            ("KVKK", "/kvkk"),
+            ("Kaynaklar", "/kaynaklar"),
+            ("İletişim", "/iletisim"),
+        ):
+            self.assertIn(f'<a href="{href}">{name}</a>', footer)
+
+    def test_reduced_motion_turns_animation_off(self):
+        m = re.search(r"@media \(prefers-reduced-motion: reduce\)\s*\{", CSS)
+        self.assertIsNotNone(m)
+        block = CSS[m.end() : m.end() + 600]
+        self.assertRegex(block, r"animation:\s*none")
+        self.assertRegex(block, r"transition:\s*none")
+        js = (LANDING / "home.js").read_text(encoding="utf-8")
+        self.assertIn("prefers-reduced-motion: reduce", js)
+
+    def test_home_script_never_reaches_the_network_or_storage(self):
+        js = (LANDING / "home.js").read_text(encoding="utf-8")
+        self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
+
+
+class FilmHome(unittest.TestCase):
+    """The film strip home page (A12.4b, kalan_ekranlar 08)."""
+
+    def test_content_follows_the_design(self):
+        order = [
+            "Bu fotoğraf nerede,",
+            "Oynamaya başla",
+            "Üye olmadan oynayabilirsin.",
+            "Bir tur nasıl geçer?",
+            "Fotoğrafa bak",
+            "Yılı seç",
+            "İğneyi bırak",
+            "Her gün 5 yeni kare,",
+            "Bugünün oyunu",
+            "Günlük oyun · örnek sonuç",
+        ]
+        main = HOME[HOME.index("<main") :]
+        positions = [main.index(text) for text in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_structure(self):
+        self.assertIn('class="skip" href="#icerik"', HOME)
+        self.assertIn('<main id="icerik">', HOME)
+        levels = [int(n) for n in re.findall(r"<h([1-6])", HOME)]
+        self.assertEqual(levels, [1, 2, 3, 3, 3, 2])
+
+    def test_links(self):
+        for label, href in (
+            ("Oynamaya başla", "/oyna"),
+            ("Bugünün oyunu", "/gunluk"),
+            ("Giriş yap", "/giris"),
+        ):
+            self.assertRegex(HOME, rf'<a [^>]*href="{href}"[^>]*>{label}<')
+        # In the menu; on a phone, where it has no room, in the footer.
+        self.assertEqual(HOME.count('href="/nasil-oynanir">Nasıl oynanır?</a>'), 2)
+
+    def test_each_page_has_its_own_address_and_title(self):
+        for html, path in ((HOME, ""), (INDEX, "nasil-oynanir")):
+            url = f"https://[ALAN ADI]/{path}"
+            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            self.assertIn(f'<meta property="og:url" content="{url}">', html)
+        titles = [re.search(r"<title>(.+)</title>", h).group(1) for h in (HOME, INDEX)]
+        self.assertNotEqual(*titles)
+
+    def test_berlin_credit_is_reachable(self):
+        self.assertIn('href="/kaynaklar#ana-sayfa">Kaynaklar</a>', HOME)
+
+    def test_strip_is_decoration_and_images_are_sized(self):
+        strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
+        self.assertTrue(strip.startswith('class="fh-film" aria-hidden="true"'))
+        self.assertEqual(strip.count("<img "), 24)
+        self.assertEqual(strip.count('alt=""'), 24)
+        # Large screens get the 1600 px file, so the photo stays sharp.
+        for name in ("sidney", "ny", "berlin"):
+            self.assertEqual(strip.count(f"home/{name}-1600.webp 1600w"), 8)
+        self.assertEqual(strip.count(" sizes="), 24)
+        for tag in re.findall(r"<img\b[^>]*>", HOME):
+            self.assertRegex(tag, r'width="\d+" height="\d+"')
+            self.assertIn("alt=", tag)
+
+    def test_one_deferred_script_without_network_or_storage(self):
+        self.assertEqual(
+            re.findall(r"<script\b[^>]*\bsrc=[^>]*>", HOME),
+            ['<script src="years.js" defer>'],
+        )
+        js = (LANDING / "years.js").read_text(encoding="utf-8")
+        self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
+        self.assertIn("prefers-reduced-motion: reduce", js)
+
+    def test_loop_is_one_set_of_photos(self):
+        # Eight equal sets; every cell holds a whole number of holes ("round").
+        # The browser test (test_home_layout.py) measures the seam itself.
+        strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
+        names = re.findall(r'src="home/(\w+)-800\.webp"', strip)
+        self.assertEqual(names, ["sidney", "ny", "berlin"] * 8)
+        self.assertIn("translateX(calc(-100% / 8))", FILM_CSS)
+        self.assertRegex(FILM_CSS, r"hole\.svg[^;]*\bround;")
+
+    def test_reduced_motion_stops_the_strip(self):
+        block = FILM_CSS[FILM_CSS.index("prefers-reduced-motion: reduce") :]
+        self.assertRegex(block, r"\.fh-strip\s*\{\s*animation:\s*none")
+
+    def test_touch_targets(self):
+        for selector in (r"\.fh-nav a", r"\.fh-logo", r"\.fh-btn", r"\.fh-footer a"):
+            m = re.search(
+                r"(?m)^" + selector + r"\s*\{[^}]*min-height:\s*(\d+)px", FILM_CSS
+            )
+            self.assertIsNotNone(m, selector)
+            self.assertGreaterEqual(int(m.group(1)), 44, selector)
+
+
+class FinalTouch(unittest.TestCase):
+    """The A12.4a finishing rules (no stray gaps)."""
+
+    def test_headings_are_balanced(self):
+        self.assertRegex(
+            CSS, r"\.home h1,\s*\.home h2,\s*\.home h3\s*\{\s*text-wrap:\s*balance"
+        )
+
+    def test_content_width_is_capped_at_1680(self):
+        self.assertIn("max-width: calc(1680px + 2 * 48px)", CSS)
+        self.assertRegex(CSS, r"padding-left:\s*48px;\s*padding-right:\s*48px")
+
+    def test_answer_card_is_as_wide_as_its_content(self):
+        rule = re.search(r"\.answer-card\s*\{[^}]*\}", CSS)
+        self.assertIsNotNone(rule)
+        self.assertIn("width: fit-content", rule.group(0))
+        self.assertNotRegex(rule.group(0), r"(?<![\w-])right:")
+
+    def test_guess_and_result_share_one_cell(self):
+        html = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
+        stage = html.index('class="play-stage"')
+        self.assertLess(stage, html.index('id="play-guess"'))
+        self.assertLess(stage, html.index('id="play-result"'))
+        self.assertRegex(CSS, r"\.play-stage > \*\s*\{\s*grid-area:\s*1 / 1")
+        nojs = (LANDING / "nojs.css").read_text(encoding="utf-8")
+        self.assertRegex(
+            nojs, r"\.play-stage > \[hidden\]\s*\{\s*display:\s*none !important"
+        )
+
+    def test_help_text_is_short_on_phones_and_follows_the_photo(self):
+        html = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
+        self.assertIn(
+            '<span class="help-hint" id="play-hint">Arabalara, kıyafetlere,'
+            " tabelalara bak. </span>Yılı kaydır, tahminini gönder.",
+            html,
+        )
+        self.assertRegex(CSS, r"\.help-hint\s*\{\s*display:\s*none")
+        js = (LANDING / "home.js").read_text(encoding="utf-8")
+        self.assertIn("hint: 'Köprüye ve gemilere bak. '", js)
+        self.assertIn("$('play-hint').textContent = next.hint", js)
+
+    def test_final_call_is_centred(self):
+        self.assertRegex(
+            CSS, r"\.final-row\s*\{[^}]*justify-content:\s*center[^}]*gap:\s*20px 48px"
+        )
 
 
 class NoHorizontalOverflow(unittest.TestCase):
     """A browser is not run here; these rules are what keeps 360 / 390 / 768
     and a sideways 932x430 phone free of a horizontal scrollbar. The real
-    measurement is in the A9.2 report (DevTools)."""
+    measurement is in the A12.4a report (headless Chrome)."""
 
     def base_rules(self) -> str:
-        """The CSS outside every @media block."""
-        return re.sub(r"@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}", "", CSS)
+        """The CSS outside every @media and @container block."""
+        return re.sub(
+            r"@(?:media|container)[^{]+\{(?:[^{}]|\{[^{}]*\})*\}", "", CSS
+        )
 
     def test_no_fixed_width_wider_than_a_phone_outside_media_queries(self):
         for m in re.finditer(
@@ -105,18 +350,25 @@ class NoHorizontalOverflow(unittest.TestCase):
         self.assertNotRegex(CSS, r"overflow-x:\s*(scroll|auto)")
         self.assertNotRegex(CSS, r"100vw")
 
-    def test_timeline_stacks_on_a_phone(self):
+    def test_play_area_stacks_below_900(self):
         base = self.base_rules()
-        self.assertRegex(base, r"\.timeline\s*\{[^}]*flex-direction:\s*column")
-
-    def test_hero_is_one_column_until_960(self):
-        base = self.base_rules()
-        self.assertRegex(base, r"\.hero \.wrap\s*\{[^}]*grid-template-columns:\s*1fr;")
-        self.assertRegex(CSS, r"@media \(min-width: 960px\)")
+        self.assertRegex(base, r"\.play-row\s*\{[^}]*flex-wrap:\s*wrap")
+        self.assertRegex(CSS, r"@media \(min-width: 900px\)")
 
     def test_touch_targets_in_css(self):
-        for selector in (r"\.nav a", r"\.btn", r"\.site-footer a", r"\.mode \.more"):
-            m = re.search(selector + r"\s*\{[^}]*min-height:\s*(\d+)px", CSS)
+        for selector in (
+            r"\.home-nav a",
+            r"\.home-footer a",
+            r"\.btn-final",
+            r"\.btn-card",
+            r"\.btn-mid",
+            r"\.btn-big",
+            r"\.photo-credit a",
+            r"\.nav a",
+            r"\.btn",
+            r"\.site-footer a",
+        ):
+            m = re.search(r"(?m)^" + selector + r"\s*\{[^}]*min-height:\s*(\d+)px", CSS)
             self.assertIsNotNone(m, selector)
             self.assertGreaterEqual(int(m.group(1)), 44, selector)
 
@@ -192,7 +444,7 @@ class DeploymentFiles(unittest.TestCase):
             return render_headers.headers_for(rules, path).get(name.lower(), [])
 
         csp = "Content-Security-Policy"
-        for page in ("/", "/404", *(f"/{n}" for n in LEGAL)):
+        for page in ("/", "/nasil-oynanir", "/404", *(f"/{n}" for n in LEGAL)):
             self.assertEqual(get(page, csp), [render_headers.STATIC_CSP], page)
             self.assertEqual(get(page, "Cache-Control"), ["no-cache"], page)
         for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
@@ -246,7 +498,9 @@ class DeploymentFiles(unittest.TestCase):
             self.assertEqual((resp.status, resp.file), (200, "app.html"), route)
             [policy] = resp.headers[csp]
             self.assertIn("'wasm-unsafe-eval'", policy, route)
-        for page, file in (("/", "index.html"), ("/kvkk", "kvkk.html"),
+        for page, file in (("/", "index.html"),
+                           ("/nasil-oynanir", "nasil-oynanir.html"),
+                           ("/kvkk", "kvkk.html"),
                            ("/404", "404.html")):
             resp = get(page)
             self.assertEqual((resp.status, resp.file), (200, file), page)
@@ -294,7 +548,8 @@ class DeploymentFiles(unittest.TestCase):
         )
         self.assertEqual(
             locs,
-            ["https://[ALAN ADI]/"] + [f"https://[ALAN ADI]/{s}" for s in LEGAL],
+            ["https://[ALAN ADI]/", "https://[ALAN ADI]/nasil-oynanir"]
+            + [f"https://[ALAN ADI]/{s}" for s in LEGAL],
         )
 
 
@@ -333,20 +588,21 @@ class LegalPages(unittest.TestCase):
                     previous = level
 
     def test_footer_links_on_every_page_point_to_the_real_pages(self):
-        for slug in ("index",) + LEGAL:
+        for slug in ("index", "nasil-oynanir") + LEGAL:
             with self.subTest(page=slug):
                 html = read_page(slug)
                 self.assertNotIn("PLACEHOLDER:LEGAL", html)
-                footer = html[html.index('<footer class="site-footer">') :]
+                footer = html[html.index("<footer class=") :]
                 for target in LEGAL:
-                    self.assertIn(f'<a href="/{target}">', footer)
+                    # The home page's sources link jumps to its own photos.
+                    self.assertRegex(footer, rf'<a href="/{target}(#ana-sayfa)?">')
 
     def test_clean_urls_resolve_to_the_html_files(self):
         """/kvkk is served by Cloudflare Pages from kvkk.html. Every internal
         link (and #fragment) of the static pages has to resolve that way; the
         plain python http.server preview does NOT do this."""
         hrefs = 0
-        for slug in ("index",) + LEGAL:
+        for slug in ("index", "nasil-oynanir") + LEGAL:
             html = read_page(slug)
             for href in re.findall(r'href="(/[^"]*)"', html):
                 path, _, frag = href.partition("#")
@@ -540,11 +796,42 @@ class LegalPages(unittest.TestCase):
         ):
             self.assertIn(needle, text)
 
+    def test_sources_page_credits_the_home_page_photos(self):
+        html = read_page("kaynaklar")
+        self.assertIn('<h2 id="ana-sayfa">Ana sayfadaki fotoğraflar</h2>', html)
+        part = html[html.index('id="ana-sayfa"') :]
+        part = part[: part.index("</ul>")]
+        for needle in (
+            "Dan McCoy",
+            "NARA",
+            "https://commons.wikimedia.org/wiki/File:6th_Avenue_and_32nd_Street,_New_York._-_NARA_-_554293.jpg",
+            "1 Ekim 1930",
+            "Aad van der Drift (avddrift)",
+            "https://flickr.com/photos/26365338@N05/14285486046",
+            "https://creativecommons.org/licenses/by/2.0/",
+            "Kırpıldı, işaretler eklendi",
+            "Natural Earth",
+        ):
+            self.assertIn(needle, part)
+        # The Sydney photo has no link (text only).
+        sydney = part[part.index("Sidney") :]
+        sydney = sydney[: sydney.index("</li>")]
+        self.assertNotIn("<a ", sydney)
+        self.assertIn("oyunda çıkmaz", html)
+
     def test_no_third_party_request_from_legal_pages(self):
-        for slug in LEGAL:
-            html = read_page(slug)
-            for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', html):
-                self.assertTrue(url.startswith("https://[ALAN ADI]"), f"{slug}: {url}")
+        # Loaded resources stay on our origin; plain links (<a>) may point to
+        # the photo sources and the licence (kaynaklar, A12.4a).
+        link_hosts = {"flickr.com", "creativecommons.org", "commons.wikimedia.org"}
+        for slug in ("index", "nasil-oynanir") + LEGAL:
+            page = check_site._parse(LANDING / f"{slug}.html")
+            for tag, url in page.refs:
+                self.assertFalse(re.match(r"(https?:)?//", url), f"{slug}: {tag} {url}")
+            for url in page.links:
+                if url.startswith("https://[ALAN ADI]") or not re.match(r"https?://", url):
+                    continue
+                host = re.match(r"https?://([^/]+)", url).group(1)
+                self.assertIn(host, link_hosts, f"{slug}: {url}")
 
     def test_legal_css_is_responsive(self):
         block = CSS[CSS.index("legal pages (A9.3") :]
@@ -607,11 +894,10 @@ class StrictStaticPages(unittest.TestCase):
             self.assertEqual(page.inline_scripts, 0, path.name)
             self.assertEqual(page.event_handlers, 0, path.name)
 
-    def test_hero_figure_margin_moved_to_css(self):
-        self.assertNotIn('style="margin:0"', INDEX)
-        block = CSS[CSS.index(".hero-photo {") :]
+    def test_play_photo_frame_is_in_css(self):
+        self.assertNotIn("style=", INDEX)
+        block = CSS[CSS.index(".play-photo {") :]
         self.assertIn("margin: 0;", block[: block.index("}")])
-
 
 if __name__ == "__main__":
     unittest.main()

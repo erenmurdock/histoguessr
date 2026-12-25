@@ -76,6 +76,10 @@ class FinishedRound {
   final GeoPoint answerPoint;
   final String? locationLabelTr;
   final String? locationLabelEn;
+
+  /// Place of the answer in the app language; null when there is none.
+  String? locationLabelFor(String languageCode) =>
+      placeLabel(languageCode == 'tr' ? locationLabelTr : locationLabelEn);
   final String? titleTr;
   final String? titleEn;
 

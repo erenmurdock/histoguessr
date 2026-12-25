@@ -307,6 +307,7 @@ class GuessStatusCard extends StatelessWidget {
     required this.labels,
     required this.height,
     required this.horizontalPadding,
+    this.finalScoreText = '',
     this.timeText,
     this.timeUrgent = false,
     this.animateScore = true,
@@ -321,6 +322,9 @@ class GuessStatusCard extends StatelessWidget {
   final int round;
   final int roundCount;
   final String scoreText;
+
+  /// The total the board is about to turn to (`PhoneTopBar`).
+  final String finalScoreText;
   final String? timeText;
   final GuessStatusLabels labels;
   final double height;
@@ -362,7 +366,7 @@ class GuessStatusCard extends StatelessWidget {
     final timed = timeText != null;
     double need(bool phoneBoxes, FlapSize flaps, bool captions) {
       var w = _boxesWidth(phoneBoxes) + _groupGap;
-      w += flapBoardWidth(scoreText, flaps, minSlots: 4)!;
+      w += flapBoardWidth(scoreText, flaps, reserve: finalScoreText)!;
       if (captions) {
         w +=
             _textWidth(labels.scoreCaption, AppTextStyles.overlayLabel) +
@@ -404,7 +408,7 @@ class GuessStatusCard extends StatelessWidget {
         FlapNumber(
           key: const ValueKey('score-flaps'),
           text: scoreText,
-          minSlots: 4,
+          reserve: finalScoreText,
           size: flaps,
           separatorColor: AppColors.textPrimary,
           semanticLabel: labels.scoreSemantic,
@@ -680,7 +684,6 @@ class RoundScorePanel extends StatelessWidget {
     required this.flapHeight,
     this.penaltyText,
     this.below = false,
-    this.minSlots = 4,
     this.blank = false,
     this.animate = true,
   });
@@ -692,10 +695,6 @@ class RoundScorePanel extends StatelessWidget {
 
   final String scoreText;
   final String semanticLabel;
-
-  /// Leaf slots the board keeps (blank leaves on the left); 1 for the
-  /// timed-out "0" so it does not show three empty leaves.
-  final int minSlots;
 
   /// "/ 10.000 puan"
   final String outOf;
@@ -714,7 +713,6 @@ class RoundScorePanel extends StatelessWidget {
       child: FlapNumber(
         key: const ValueKey('round-score-flaps'),
         text: scoreText,
-        minSlots: minSlots,
         size: FlapSize.panel,
         leafHeight: flapHeight,
         semanticLabel: semanticLabel,
@@ -758,7 +756,6 @@ class RoundScorePanel extends StatelessWidget {
       scoreText,
       leafHeight: flapHeight,
       leafAspect: AppSizes.flapPanelLeafMaxWidth,
-      minSlots: minSlots,
     );
     return Row(
       children: [

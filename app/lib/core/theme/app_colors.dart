@@ -37,6 +37,13 @@ abstract final class AppColors {
   static const Color danger = Color(0xFFA8321B);
   static const Color success = Color(0xFF1B7246);
 
+  /// Edge of an unselected option tile (A12.4b): decorative, the selected
+  /// tile is told apart by its yellow fill and dark edge.
+  static const Color tileBorder = Color(0xFFB4C0D8);
+
+  /// Edge of white page buttons and text fields (A12.4b).
+  static const Color fieldBorder = Color(0xFF7C8AAB);
+
   /// Navy band (bottom bar, hero area) and its raised secondary button.
   static const Color dock = Color(0xFF172A5C);
   static const Color dockRaised = Color(0xFF2A407C);

@@ -8,8 +8,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_button.dart';
 
-/// Bottom action row of the phone play screens (A12.2): an optional white
-/// 66 x 62 hint button (light bulb, count badge) and the yellow 62 px main
+/// Bottom action row of the phone play screens (A12.2, A12.4b sizes): an
+/// optional white hint button (light bulb, count badge) and the yellow main
 /// button ("Tahmin et", "Sonraki tur"). Adds the device's bottom inset.
 class PhoneActionRow extends StatelessWidget {
   const PhoneActionRow({
@@ -40,7 +40,7 @@ class PhoneActionRow extends StatelessWidget {
   /// Spoken label of the side button; null or [onAside] null = none.
   final String? asideLabel;
 
-  /// Visible text of the side button ('' = icon only, 66 px wide).
+  /// Visible text of the side button ('' = icon only).
   final String asideText;
   final IconData asideIcon;
   final VoidCallback? onAside;
@@ -60,6 +60,7 @@ class PhoneActionRow extends StatelessWidget {
       onPressed: onPrimary,
       focusNode: primaryFocusNode,
       size: AppButtonSize.heroPhone,
+      fontSize: AppSizes.phoneActionText,
       fullWidth: true,
     );
     return Padding(
@@ -73,7 +74,7 @@ class PhoneActionRow extends StatelessWidget {
         children: [
           if (asideLabel != null && onAside != null) ...[
             _aside(),
-            const SizedBox(width: AppSpacing.s12),
+            const SizedBox(width: AppSpacing.s10),
           ],
           Expanded(
             child: primaryTargetKey == null
@@ -90,19 +91,22 @@ class PhoneActionRow extends StatelessWidget {
       key: const ValueKey('phone-aside'),
       label: asideText,
       semanticLabel: asideLabel,
-      // A written side button ("Hikâye") is text only, as wide as its text.
       leadingIcon: asideText.isEmpty ? asideIcon : null,
       onPressed: onAside,
       variant: AppButtonVariant.surface,
       size: AppButtonSize.heroPhone,
-      fullWidth: asideText.isEmpty,
+      fontSize: AppSizes.phoneAsideText,
+      fullWidth: true,
     );
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        asideText.isEmpty
-            ? SizedBox(width: AppSizes.phoneHintWidth, child: button)
-            : button,
+        SizedBox(
+          width: asideText.isEmpty
+              ? AppSizes.phoneHintWidth
+              : AppSizes.phoneAsideWidth,
+          child: button,
+        ),
         if (asideCount > 0)
           Positioned(
             top: -AppSpacing.s6,
