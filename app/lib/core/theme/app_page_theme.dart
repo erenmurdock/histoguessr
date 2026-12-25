@@ -39,6 +39,13 @@ abstract final class AppPageSizes {
   static const double tileTextSmall = 14.5;
   static const double tileSub = 13.5;
 
+  /// Tile labels of a row shrink together down to this, never below.
+  static const double tileTextMin = 14;
+
+  /// Narrower phones: regions stand three in a row, since four tiles leave
+  /// "Okyanusya" no room even at [tileTextMin].
+  static const double playSmallPhone = 380;
+
   // ---- page buttons ------------------------------------------------------------
   static const double buttonHeight = 68;
   static const double buttonText = 30;

@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -5,9 +8,11 @@ import '../theme/app_page_theme.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'interactive_surface.dart';
+import 'whole_word_fit.dart';
 
 /// One choice of an [OptionGrid]: white with a thin edge; selected = yellow
-/// with a dark edge. Fills the cell it is given.
+/// with a dark edge. Fills the cell it is given. The label wraps at spaces
+/// only; in an [OptionGrid] the labels of a row shrink together for that.
 class OptionTile extends StatelessWidget {
   const OptionTile({
     super.key,
@@ -29,6 +34,22 @@ class OptionTile extends StatelessWidget {
   final bool multi;
   final double fontSize;
   final double minHeight;
+
+  TextStyle get _labelStyle => AppPageText.body(
+    fontSize,
+    weight: FontWeight.w600,
+    height: 1.15,
+    color: selected ? AppColors.onAccent : AppColors.textPrimary,
+  );
+
+  /// What the label needs: its longest word, and how far it may shrink.
+  WordFit _fit(BuildContext context, {double ratio = 1, double gap = 0}) =>
+      WordFit(
+        wordWidth: longestWordWidth(context, label, _labelStyle),
+        minScale: math.min(1, AppPageSizes.tileTextMin / fontSize),
+        ratio: ratio,
+        inset: gap + 2 * (AppSpacing.s4 + AppPageSizes.outlineWidth),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -68,16 +89,14 @@ class OptionTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppPageText.body(
-                  fontSize,
-                  weight: FontWeight.w600,
-                  height: 1.15,
-                  color: selected ? AppColors.onAccent : AppColors.textPrimary,
+              WholeWordFit(
+                fits: _RowFits.of(context) ?? [_fit(context)],
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: _labelStyle,
                 ),
               ),
               if (sub != null)
@@ -102,6 +121,19 @@ class OptionTile extends StatelessWidget {
   }
 }
 
+/// The label needs of every tile in one grid row.
+class _RowFits extends InheritedWidget {
+  const _RowFits({required this.fits, required super.child});
+
+  final List<WordFit> fits;
+
+  static List<WordFit>? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RowFits>()?.fits;
+
+  @override
+  bool updateShouldNotify(_RowFits old) => !listEquals(fits, old.fits);
+}
+
 /// Equal-width grid that always fills its rows: a short last row shares the
 /// width among its own tiles, so no half row is left. With [fill] the rows
 /// also share the height they are given.
@@ -114,9 +146,14 @@ class OptionGrid extends StatelessWidget {
     this.leading,
     this.gap = AppPageSizes.tileGap,
     this.semanticLabel,
+    this.beside = const [],
   });
 
   final int columns;
+
+  /// The tiles of an equally wide, one-row grid on the same line: their
+  /// labels and ours keep one size.
+  final List<Widget> beside;
   final List<Widget> children;
   final bool fill;
 
@@ -135,14 +172,23 @@ class OptionGrid extends StatelessWidget {
           i + columns > children.length ? children.length : i + columns,
         ),
     ];
-    Widget row(List<Widget> cells) => Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < cells.length; i++) ...[
-          if (i > 0) SizedBox(width: gap),
-          Expanded(child: cells[i]),
-        ],
+    Widget row(List<Widget> cells) => _RowFits(
+      fits: [
+        for (final cell in cells)
+          if (cell is OptionTile) cell._fit(context, gap: gap),
+        for (final cell in beside)
+          if (cell is OptionTile)
+            cell._fit(context, ratio: cells.length / beside.length, gap: gap),
       ],
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) SizedBox(width: gap),
+            Expanded(child: cells[i]),
+          ],
+        ],
+      ),
     );
     return Semantics(
       container: true,

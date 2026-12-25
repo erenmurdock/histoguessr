@@ -39,9 +39,13 @@
   (hero, share image, app icons, footer links), a TASLAK (draft) banner, and a
   missing `--site-url`.
 * `--beta` (A10.3a, closed beta): like `--production`, except that the
-  bracket placeholders of the legal pages (not `[ALAN ADI]`), the TASLAK banner
-  on them and the `PLACEHOLDER:HERO|OG|ICONS` markers stay WARNINGS. The domain,
-  the CSP sources, `PLACEHOLDER:LEGAL-*` and every other leftover are ERRORS.
+  bracket placeholders of the legal pages (not `[ALAN ADI]`) and the TASLAK
+  banner on them stay WARNINGS. The domain, the CSP sources, every
+  `PLACEHOLDER:*` marker and every other leftover are ERRORS.
+* Share image and icons (A12.5): every static page and app.html carry the same
+  og:image / twitter:image (absolute address of og-image.jpg, its real type and
+  size, a text alternative) and link the same icon files, which must exist;
+  app.html is shared as PastPin and names no og:url.
 
 `--site-url` first replaces `https://[ALAN ADI]` in the text files. Standard
 library only. Exit code 1 when there is an error.
@@ -85,21 +89,33 @@ FORBIDDEN_JS = re.compile(
 # brackets with lowercase / digits do not match.
 BRACKET_PLACEHOLDER = re.compile(r"\[[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜ0-9 _/.-]{2,}\]")
 MARKER = re.compile(r"PLACEHOLDER:[A-Za-z0-9_-]+")
-# Inside PNG bytes the marker is followed by arbitrary chunk bytes, so only the
+# Inside image bytes the marker is followed by arbitrary chunk bytes, so only the
 # known names count there.
-PNG_MARKER = re.compile(r"PLACEHOLDER:(?:HERO|OG|ICONS)")
+IMAGE_MARKER = re.compile(r"PLACEHOLDER:(?:HERO|OG|ICONS)")
 DRAFT = re.compile(r"data-draft|draft-banner")
 # A10.3a: what a closed beta may still carry (warnings with --beta): the draft
-# legal pages (their placeholders except the domain, their TASLAK banner) and
-# the placeholder images. Everything else stays an error.
+# legal pages (their placeholders except the domain, their TASLAK banner).
+# Everything else stays an error.
 LEGAL_PAGES = frozenset(
     {"kvkk.html", "gizlilik.html", "kosullar.html", "kaynaklar.html", "iletisim.html"}
 )
 DOMAIN_PLACEHOLDER = "[ALAN ADI]"
-BETA_MARKERS = frozenset({"PLACEHOLDER:HERO", "PLACEHOLDER:OG", "PLACEHOLDER:ICONS"})
+
+# A12.5: the link preview image (docs/design/pastpin/simge/og-image.jpg).
+SHARE_IMAGE = "og-image.jpg"
+SHARE_IMAGE_SIZE = (1200, 630)
+# <link> icons every page has: (rel, file, sizes).
+PAGE_ICONS = (
+    ("icon", "favicon.svg", ""),
+    ("icon", "favicon-16.png", "16x16"),
+    ("icon", "favicon-32.png", "32x32"),
+    ("icon", "favicon-48.png", "48x48"),
+    ("icon", "favicon.png", "64x64"),
+    ("apple-touch-icon", "apple-touch-icon.png", ""),
+)
 
 TEXT_SUFFIXES = {".html", ".xml", ".txt", ".svg", ".json"}
-PNG_DIRS = ("", "icons")
+IMAGE_DIRS = ("", "icons")
 
 # Pages the Flutter app serves (rewritten to /app = app.html); links to them
 # are fine.
@@ -180,6 +196,7 @@ class _Page(HTMLParser):
         self.meta: dict[str, str] = {}
         self.canonical: str | None = None
         self.links: list[str] = []
+        self.icons: list[tuple[str, str, str]] = []  # (rel, href, sizes)
         self.refs: list[tuple[str, str]] = []  # (tag, url) loaded resources
         self.ids: set[str] = set()
         self.img_without_alt = 0
@@ -228,6 +245,8 @@ class _Page(HTMLParser):
                 self.canonical = a.get("href")
             elif rel in ("stylesheet", "preload", "icon", "apple-touch-icon"):
                 self.refs.append(("link", a.get("href", "")))
+                if rel in ("icon", "apple-touch-icon"):
+                    self.icons.append((rel, a.get("href", ""), a.get("sizes", "")))
         elif tag == "a":
             if "href" in a:
                 self.links.append(a["href"])
@@ -306,16 +325,81 @@ def _text_files(site: Path) -> list[Path]:
     return sorted(files)
 
 
-def _png_files(site: Path) -> list[Path]:
+def _image_files(site: Path) -> list[Path]:
     out: list[Path] = []
-    for d in PNG_DIRS:
+    for d in IMAGE_DIRS:
         folder = site / d if d else site
         if folder.is_dir():
-            out.extend(sorted(folder.glob("*.png")))
+            out.extend(
+                sorted(p for p in folder.iterdir() if p.suffix in (".png", ".jpg"))
+            )
     return out
 
 
-def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
+def jpeg_size(data: bytes) -> tuple[int, int] | None:
+    """(width, height) from the frame header of a JPEG file, or None."""
+    if data[:2] != b"\xff\xd8":
+        return None
+    i = 2
+    while i + 9 <= len(data) and data[i] == 0xFF:
+        kind = data[i + 1]
+        if 0xC0 <= kind <= 0xCF and kind not in (0xC4, 0xC8, 0xCC):
+            height = int.from_bytes(data[i + 5 : i + 7], "big")
+            return int.from_bytes(data[i + 7 : i + 9], "big"), height
+        i += 2 + int.from_bytes(data[i + 2 : i + 4], "big")
+    return None
+
+
+def _check_share_and_icons(
+    rel: str, page: _Page, site: Path, site_url: str | None, r: Report
+) -> None:
+    """A12.5: one link preview image and one icon set on every page."""
+    base = (site_url or SITE_PLACEHOLDER).rstrip("/")
+    if site_url is None:
+        # Checked again after an earlier --site-url: the address is filled in.
+        m = re.fullmatch(
+            rf"(https://[^/]+)/{re.escape(SHARE_IMAGE)}", page.meta.get("og:image", "")
+        )
+        base = m.group(1) if m else base
+    if not base.startswith("https://"):
+        r.error(f"{rel}: the share image needs an https address, not {base}")
+    expected = {
+        "og:image": f"{base}/{SHARE_IMAGE}",
+        "og:image:type": "image/jpeg",
+        "og:image:width": str(SHARE_IMAGE_SIZE[0]),
+        "og:image:height": str(SHARE_IMAGE_SIZE[1]),
+        "twitter:card": "summary_large_image",
+        "twitter:image": f"{base}/{SHARE_IMAGE}",
+    }
+    for key, value in expected.items():
+        if page.meta.get(key) != value:
+            r.error(f"{rel}: meta {key} must be {value}")
+    alt = page.meta.get("og:image:alt", "").strip()
+    if not alt or page.meta.get("twitter:image:alt", "").strip() != alt:
+        r.error(f"{rel}: og:image:alt and twitter:image:alt must carry one text")
+    _check_icons(rel, page, site, r)
+
+
+def _check_icons(rel: str, page: _Page, site: Path, r: Report) -> None:
+    found = {(kind, href.lstrip("/"), sizes) for kind, href, sizes in page.icons}
+    if found != set(PAGE_ICONS):
+        r.error(f"{rel}: icon links differ from PAGE_ICONS")
+    for _, name, _ in PAGE_ICONS:
+        if not (site / name).is_file():
+            r.error(f"{rel}: icon file missing from the site: {name}")
+
+
+def _check_share_image(site: Path, r: Report) -> None:
+    path = site / SHARE_IMAGE
+    if not path.is_file():
+        r.error(f"{SHARE_IMAGE} is missing")
+    elif jpeg_size(path.read_bytes()) != SHARE_IMAGE_SIZE:
+        r.error(f"{SHARE_IMAGE}: not a {SHARE_IMAGE_SIZE[0]}x{SHARE_IMAGE_SIZE[1]} JPEG")
+
+
+def _check_page(
+    path: Path, site: Path, pages: list[Path], site_url: str | None, r: Report
+) -> None:
     rel = path.name
     page = _parse(path)
     if page.lang != "tr":
@@ -333,13 +417,11 @@ def _check_page(path: Path, site: Path, pages: list[Path], r: Report) -> None:
         "og:description",
         "og:type",
         "og:url",
-        "og:image",
-        "twitter:card",
         "twitter:title",
-        "twitter:image",
     ):
         if not page.meta.get(key):
             r.error(f"{rel}: meta {key} is missing")
+    _check_share_and_icons(rel, page, site, site_url, r)
     if "noindex" in page.meta.get("robots", ""):
         r.error(f"{rel}: a static page in the sitemap set must not be noindex")
     if page.img_without_alt:
@@ -457,7 +539,7 @@ def _check_robots_and_sitemap(site: Path, pages: list[Path], r: Report) -> None:
             r.error(f"sitemap.xml lists a noindex page: {loc}")
 
 
-def _check_app_page(site: Path, r: Report) -> None:
+def _check_app_page(site: Path, site_url: str | None, r: Report) -> None:
     app = site / "app.html"
     if not app.exists():
         return  # landing/ alone has no app page
@@ -466,6 +548,12 @@ def _check_app_page(site: Path, r: Report) -> None:
         r.error("app.html must carry <meta name=\"robots\" content=\"noindex\">")
     if page.beacons or "beacon.min.js" in app.read_text(encoding="utf-8"):
         r.error("app.html must not load the analytics beacon (game urls carry ids)")
+    # Links to /oyna, /gunluk and /oyun/... are previewed from this page.
+    _check_share_and_icons("app.html", page, site, site_url, r)
+    if not page.meta.get("og:title", "").startswith("PastPin"):
+        r.error("app.html: og:title must start with PastPin")
+    if "og:url" in page.meta:
+        r.error("app.html: no og:url (it serves many addresses)")
 
 
 def _check_inline(rel: str, page: _Page, r: Report) -> None:
@@ -493,6 +581,7 @@ def _check_not_found(site: Path, r: Report) -> None:
     if page.canonical:
         r.error(f"{NOT_FOUND} must not have a canonical link")
     _check_inline(NOT_FOUND, page, r)
+    _check_icons(NOT_FOUND, page, site, r)
     # Served under any path: a relative URL would resolve below it.
     for url in page.urls:
         if not (url.startswith("/") or url.startswith("#") or urlparse(url).scheme):
@@ -854,9 +943,10 @@ def check_site(
 
     pages = static_pages(site)
     for page in pages:
-        _check_page(page, site, pages, report)
+        _check_page(page, site, pages, site_url, report)
     _check_robots_and_sitemap(site, pages, report)
-    _check_app_page(site, report)
+    _check_app_page(site, site_url, report)
+    _check_share_image(site, report)
     _check_not_found(site, report)
     if (site / "_redirects").exists():
         _check_redirects(site, report)
@@ -879,19 +969,16 @@ def check_site(
                 f"{path.name}: placeholder {m}", strict and not (beta and ok_in_beta)
             )
         for m in sorted(set(MARKER.findall(text))):
-            report.leftover(
-                f"{path.name}: marker {m}", strict and not (beta and m in BETA_MARKERS)
-            )
+            report.leftover(f"{path.name}: marker {m}", strict)
         if path.suffix == ".html" and DRAFT.search(text):
             report.leftover(
                 f"{path.name}: TASLAK (draft) banner", strict and not (beta and legal)
             )
-    for path in _png_files(site):
+    for path in _image_files(site):
         data = path.read_bytes()
-        for m in sorted(set(PNG_MARKER.findall(data.decode("latin-1")))):
+        for m in sorted(set(IMAGE_MARKER.findall(data.decode("latin-1")))):
             rel = path.relative_to(site).as_posix()
-            # PNG_MARKER only knows the beta-tolerated image markers.
-            report.leftover(f"{rel}: marker {m}", production)
+            report.leftover(f"{rel}: marker {m}", strict)
     return report
 
 

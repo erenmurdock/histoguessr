@@ -302,7 +302,11 @@ Kuru deneme (push öncesi, SQL Editor):
 
 Push sonrası: kullanıcı `supabase db push --remote` → `a12_1_reserve_pastpin_tests.sql` → regresyon `a11_0a_profile_identity_tests.sql` (T4.01 artık "en az 77 terim" der; A12.1 ile 78 olur) ve `a11_0a_schema_check.sql` (zaten `>= 77`).
 
-Not: bu migration yerel PostgreSQL'de çalıştırılmadı; yalnız A11.0a fonksiyonlarına göre elle karşılaştırıldı.
+Yerelde (PostgreSQL 18, taklit `auth`, A12.5'te) denendi: kuru deneme `17 passed, 0 failed`, geri alma sonrası 0 satır; migration iki kez uygulandı, terim tek (toplam 78); `a11_0a_schema_check` 0 problem.
+
+## A12.5 kaynak adı düzeltmesi (elle çalıştırılır, migration değil)
+
+`supabase/ops/a12_5_rename_source_credit.sql`: `image_answers.author`, `source_name` ve `ai_model` içindeki "HistoGuessr" → "PastPin". Üç adım SQL Editor'de TEK TEK seçilip çalıştırılır (editör yalnız son sonucu gösterir): sütun başına sayı → `begin…commit` → kalan 0. Canlıda elle çalıştırıldı (kalan 0, yeni 5). Yayındaki görsellerde tetikleyici engeli yok (yalnız `updated_at` değişir). `ai_model` eklenmeden önceki hâli yerelde PostgreSQL 18'de yayındaki ve bugünkü günlükteki sahte görsellerle iki kez denendi: önce 4 satır, sonra 0; diğer sütunlar aynı (md5).
 
 ## A8.5 kuru deneme ve test sırası (taslak görsel silme)
 

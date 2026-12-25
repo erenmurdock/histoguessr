@@ -398,7 +398,7 @@ class _GameOverViewState extends ConsumerState<GameOverView> {
       bcLabel: l.eraBc,
       adLabel: l.eraAd,
     );
-    final named = titleEndsWithAnswerYear(title, r.yearMin, r.yearMax);
+    final named = titleNamesAnswerYear(title, r.yearMin, r.yearMax);
     final g = r.guess;
     final off = r.yearError?.round();
     final km = r.distanceKm;

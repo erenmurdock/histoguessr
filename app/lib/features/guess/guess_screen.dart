@@ -906,9 +906,9 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
   String _answerYears(AppLocalizations l, RoundAnswer a) =>
       formatYearRange(a.yearMin, a.yearMax, bcLabel: l.eraBc, adLabel: l.eraAd);
 
-  /// The years beside the title; null when the title itself ends with them.
+  /// The years beside the title; null when the title itself names them.
   String? _cardYears(AppLocalizations l, String lang, RoundAnswer a) =>
-      titleEndsWithAnswerYear(_answerTitle(lang, a), a.yearMin, a.yearMax)
+      titleNamesAnswerYear(_answerTitle(lang, a), a.yearMin, a.yearMax)
       ? null
       : _answerYears(l, a);
 

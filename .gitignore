@@ -20,6 +20,6 @@ app/config/prod.local.json
 app/test/goldens/failures/
 
 # Assembled deployable site (tools/build_site.ps1, A9.2)
-site/
+/site/
 
 .wrangler/

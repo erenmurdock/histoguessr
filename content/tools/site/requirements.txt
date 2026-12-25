@@ -1,0 +1,5 @@
+# Tools that build the static site's assets (A9.2). Install into the project .venv:
+#   .venv\Scripts\pip install -r content\tools\site\requirements.txt
+fonttools==4.68.0
+brotli==1.2.1
+pillow>=11

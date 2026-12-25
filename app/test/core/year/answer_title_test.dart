@@ -71,29 +71,68 @@ void main() {
     });
   });
 
-  group('titleEndsWithAnswerYear (A12.4b)', () {
+  group('titleNamesAnswerYear (A12.4b)', () {
     test('a date without a comma before the year: not written twice', () {
       const title = 'Bastille Günü, 14 Temmuz 1944';
       expect(stripAnswerYear(title, 1944, 1944), title);
-      expect(titleEndsWithAnswerYear(title, 1944, 1944), isTrue);
-      expect(titleEndsWithAnswerYear('Paris 1900', 1900, 1900), isTrue);
+      expect(titleNamesAnswerYear(title, 1944, 1944), isTrue);
+      expect(titleNamesAnswerYear('Paris 1900', 1900, 1900), isTrue);
     });
 
     test('a range counts only when it is the whole answer', () {
-      expect(titleEndsWithAnswerYear('Paris 1870–1879', 1870, 1879), isTrue);
-      expect(titleEndsWithAnswerYear('Paris 1875', 1870, 1879), isFalse);
+      expect(titleNamesAnswerYear('Paris 1870–1879', 1870, 1879), isTrue);
+      expect(titleNamesAnswerYear('Paris 1875', 1870, 1879), isFalse);
     });
 
-    test('another year, a year in the middle, no year: still written', () {
-      expect(titleEndsWithAnswerYear('Paris 1900', 1901, 1901), isFalse);
-      expect(titleEndsWithAnswerYear('1900 Paris Fuarı', 1900, 1900), isFalse);
-      expect(titleEndsWithAnswerYear('Galata Köprüsü', 1905, 1905), isFalse);
+    test('another year, no year: still written', () {
+      expect(titleNamesAnswerYear('Paris 1900', 1901, 1901), isFalse);
+      expect(titleNamesAnswerYear('Galata Köprüsü', 1905, 1905), isFalse);
     });
 
     test('after the comma rule removed the year it is written once', () {
       final title = stripAnswerYear('Açık tramvay, 1962', 1962, 1962);
       expect(title, 'Açık tramvay');
-      expect(titleEndsWithAnswerYear(title, 1962, 1962), isFalse);
+      expect(titleNamesAnswerYear(title, 1962, 1962), isFalse);
+    });
+  });
+
+  group('titleNamesAnswerYear anywhere in the title (A12.5)', () {
+    test('the same year as a number of its own', () {
+      for (final title in [
+        "1889 Paris Dünya Fuarı'nda Eyfel Kulesi",
+        "Paris Dünya Fuarı, 1889'da Eyfel Kulesi",
+        'Paris’te 1889’da açılan fuar',
+        'Paris (1889) fuarı',
+        'Eyfel Kulesi, 31.03.1889 açılışı',
+      ]) {
+        expect(titleNamesAnswerYear(title, 1889, 1889), isTrue, reason: title);
+      }
+    });
+
+    test('part of a longer number, another year, a range, BC: not it', () {
+      for (final title in [
+        '18890 kişilik fuar',
+        '21889 numaralı vagon',
+        '1888 Paris Fuarı',
+        '1889–1900 arası Paris',
+        '1870-1889 arası Paris',
+        'MÖ 1889 dolaylarında Teb',
+        'M.Ö. 1889 dolaylarında Teb',
+        'Thebes in 1889 BC, a view',
+      ]) {
+        expect(titleNamesAnswerYear(title, 1889, 1889), isFalse, reason: title);
+      }
+    });
+
+    test('ranges, BC and small years keep the end-only rule', () {
+      expect(
+        titleNamesAnswerYear('1870–1879 Galata Köprüsü', 1870, 1879),
+        isFalse,
+      );
+      expect(titleNamesAnswerYear('1870 Galata Köprüsü', 1870, 1879), isFalse);
+      expect(titleNamesAnswerYear('MÖ 438 Parthenon', -437, -437), isFalse);
+      expect(titleNamesAnswerYear('Parthenon MÖ 438', -437, -437), isTrue);
+      expect(titleNamesAnswerYear('14 Temmuz geçidi', 14, 14), isFalse);
     });
   });
 }
