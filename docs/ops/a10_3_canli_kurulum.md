@@ -238,8 +238,8 @@ Get-ChildItem $dir | Select-Object Name, Length
 4. Resend'de alan **Verified** olunca bir API anahtarı oluştur (izin: **Sending access**, yalnız bu alan). Anahtar YALNIZ Supabase paneline girer.
 5. Supabase → **Authentication → Emails → SMTP Settings**: Enable custom SMTP; host `smtp.resend.com`, port `465`, kullanıcı `resend`, şifre = API anahtarı; gönderen `giris@send.pastpin.app`, ad `PastPin`.
 6. **Authentication → Rate Limits**: özel SMTP ile e-posta sınırı ayarlanabilir; kapalı beta için saatte 30 yeterli (istemcide ayrıca 60 sn kilit var).
-7. **Email OTP expiration**: `900` sn (Authentication → Providers → Email).
-8. **Email Templates**: Magic Link, Confirm signup ve Change Email Address şablonlarında bağlantı `{{ .ConfirmationURL }}` olmalı (dev ile aynı metin).
+7. **Email OTP length** `6`, **Email OTP expiration** `900` sn (Authentication → Providers → Email).
+8. **Email Templates**: Magic link or OTP, Confirm sign up ve Change email address şablonlarında yalnız kod (`{{ .Token }}`) olmalı, `{{ .ConfirmationURL }}` OLMAMALI (A12.6). Metin, sıra ve geri alma: `docs/ops/a12_6_giris_kodu.md`.
 
 **Turnstile (canlı widget):**
 1. Cloudflare → **Turnstile → Add widget**: ad `histoguessr-prod`, hostname `pastpin.app`, mod **Managed**. (Dev'in test anahtarları canlıda kullanılmaz.)
@@ -254,7 +254,7 @@ Get-ChildItem $dir | Select-Object Name, Length
 3. Supabase → **Authentication → Providers → Google**: aç, Client ID ve Client Secret'ı gir (sır yalnız burada).
 4. **Authentication → Sign In / Providers → Allow manual linking**: açık (misafir → Google aynı kimlik, A7.1a).
 
-**Nasıl doğrularım:** 11–12. adımlardan sonra sitede: misafir olarak oyna (Turnstile görünmez geçer); e-postanı girip bağlantı iste → `send.pastpin.app` adresinden e-posta gelir, bağlantı `https://pastpin.app/giris/donus`'a döner; test kullanıcısı Google hesabıyla giriş yapılır. Resend panelinde gönderim **Delivered**; e-posta başlıklarında `spf=pass`, `dkim=pass`.
+**Nasıl doğrularım:** 11–12. adımlardan sonra sitede: misafir olarak oyna (Turnstile görünmez geçer); e-postanı girip kod iste → `send.pastpin.app` adresinden 6 haneli kod gelir, giriş ekranına yazınca giriş olur; test kullanıcısı Google hesabıyla giriş yapılır. Resend panelinde gönderim **Delivered**; e-posta başlıklarında `spf=pass`, `dkim=pass`.
 
 ---
 
@@ -452,7 +452,7 @@ Tarayıcıda (Chrome, gizli pencere, DevTools açık):
 - [ ] Console'da `window.Sentry.SDK_VERSION` → `"11.14.0"`; `Sentry.captureMessage('a10.3 deneme')` → Sentry panelinde (`environment: prod`) birkaç saniyede görünür.
 - [ ] Misafir oyunu: anonim giriş (Turnstile görünmez geçer), serbest oyun, tur sonucu, oyun sonu.
 - [ ] Günlük meydan okuma: `/gunluk` (içerik ≥ 5 yayında görsel olunca).
-- [ ] E-posta bağlantısıyla giriş (5. adım doğrulaması), Google girişi (test kullanıcısı), misafir → kalıcı aktarım.
+- [ ] E-posta koduyla giriş (5. adım doğrulaması), Google girişi (test kullanıcısı), misafir → kalıcı aktarım.
 - [ ] Admin: `/admin` (MFA), bir görsel yükle (R2 + `admin-upload`), taslak sil (R2'den dosyalar gider: `admin-file-cleanup`), 7. adımdaki R2 curl doğrulaması.
 - [ ] pg_cron: ertesi gün `select status, start_time from cron.job_run_details order by start_time desc limit 3;` → `succeeded`; `select action, detail->>'deleted' from private.admin_audit where action like 'guest_cleanup.%' order by id desc limit 3;` → `guest_cleanup.run`.
 - [ ] 4b yedeği (beta öncesi) alındı.

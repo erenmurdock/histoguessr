@@ -1483,7 +1483,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSend.
   ///
   /// In tr, this message translates to:
-  /// **'Giriş bağlantısı gönder'**
+  /// **'Giriş kodu gönder'**
   String get loginSend;
 
   /// No description provided for @loginSending.
@@ -1501,7 +1501,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoPassword.
   ///
   /// In tr, this message translates to:
-  /// **'Şifre yok, e-postana tek kullanımlık bağlantı gelir.'**
+  /// **'Şifre yok, e-postana tek kullanımlık kod gelir.'**
   String get loginNoPassword;
 
   /// No description provided for @loginGuestEmailNote.
@@ -1513,14 +1513,56 @@ abstract class AppLocalizations {
   /// No description provided for @loginSentTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı gönderildi'**
+  /// **'Kod gönderildi'**
   String get loginSentTitle;
 
   /// No description provided for @loginSentBody.
   ///
   /// In tr, this message translates to:
-  /// **'{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.'**
+  /// **'{email} adresine 6 haneli bir kod yolladık. Kodu buraya yaz. 15 dakika geçerli.'**
   String loginSentBody(String email);
+
+  /// No description provided for @loginCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 haneli kod'**
+  String get loginCodeLabel;
+
+  /// No description provided for @loginCodeIncomplete.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 haneli kodu yaz.'**
+  String get loginCodeIncomplete;
+
+  /// No description provided for @loginCodeSubmit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Giriş yap'**
+  String get loginCodeSubmit;
+
+  /// No description provided for @loginCodeChecking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol ediliyor…'**
+  String get loginCodeChecking;
+
+  /// No description provided for @loginResend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar gönder'**
+  String get loginResend;
+
+  /// No description provided for @loginCodeBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri dön'**
+  String get loginCodeBack;
+
+  /// No description provided for @authErrorInvalidCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış ya da süresi dolmuş. Kontrol et ya da yeni bir kod iste.'**
+  String get authErrorInvalidCode;
 
   /// No description provided for @loginUseOther.
   ///
@@ -1651,13 +1693,13 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorExpiredLink.
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.'**
+  /// **'Bu girişin süresi dolmuş ya da daha önce tamamlanmış. Yeniden giriş yap.'**
   String get authErrorExpiredLink;
 
   /// No description provided for @authErrorWrongBrowser.
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.'**
+  /// **'Giriş bu tarayıcıda tamamlanamadı. Girişi başlattığın tarayıcıda yeniden dene.'**
   String get authErrorWrongBrowser;
 
   /// No description provided for @authErrorCancelled.

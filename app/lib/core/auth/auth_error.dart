@@ -13,6 +13,9 @@ enum AuthErrorKind {
   identityConflict,
   expiredLink,
   wrongBrowser,
+
+  /// The mailed code was refused (A12.6), whatever the reason.
+  invalidCode,
   cancelled,
   providerUnavailable,
   network,
@@ -26,6 +29,22 @@ class AuthError implements Exception {
   const AuthError(this.kind);
 
   final AuthErrorKind kind;
+
+  /// For a refused e-mail code (A12.6): every 4xx answer except the rate limit
+  /// looks the same, so the text never tells anything about the account (S3).
+  /// Server trouble (5xx) is a general failure, not a wrong code and not the
+  /// user's connection.
+  factory AuthError.fromCodeCheck(Object error) {
+    final mapped = AuthError.from(error);
+    if (mapped.kind == AuthErrorKind.rateLimited ||
+        error is! sb.AuthException) {
+      return mapped;
+    }
+    final status = int.tryParse(error.statusCode ?? '') ?? 0;
+    if (status >= 500) return const AuthError(AuthErrorKind.unknown);
+    if (status >= 400) return const AuthError(AuthErrorKind.invalidCode);
+    return mapped;
+  }
 
   /// Maps any thrown object. Supabase puts the server code in `code`, but for
   /// errors that came back in the redirect URL `getSessionFromUrl` swaps the

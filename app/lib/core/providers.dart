@@ -10,6 +10,7 @@ import 'auth/login_intent_storage.dart';
 import 'auth/merge_service.dart';
 import 'auth/merge_ticket_storage.dart';
 import 'auth/mfa_service.dart';
+import 'auth/pending_code_storage.dart';
 import 'captcha/captcha_config.dart';
 import 'captcha/captcha_factory.dart';
 import 'captcha/captcha_provider.dart';
@@ -67,7 +68,13 @@ final authServiceProvider = Provider<AuthService>(
     ref.watch(authGatewayProvider),
     ref.watch(captchaProvider),
     ref.watch(mergeTicketStorageProvider),
+    ref.watch(pendingCodeStorageProvider),
   ),
+);
+
+/// The mailed code the user still has to type (A12.6), kept in this tab.
+final pendingCodeStorageProvider = Provider<PendingCodeStorage>(
+  (ref) => PendingCodeStorage(),
 );
 
 /// TOTP enrolment / verification for the admin panel (A8.1b).

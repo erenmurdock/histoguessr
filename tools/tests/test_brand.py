@@ -57,7 +57,7 @@ class Brand(unittest.TestCase):
 
 
 class SourceCreditSql(unittest.TestCase):
-    """The hand-run rename touches two text columns in one transaction."""
+    """The hand-run rename touches three text columns in one transaction."""
 
     def setUp(self):
         lines = OPS.read_text(encoding="utf-8").splitlines()
@@ -70,7 +70,7 @@ class SourceCreditSql(unittest.TestCase):
         self.assertIn("update public.image_answers", body)
         self.assertEqual(
             re.findall(r"(\w+) = regexp_replace\((\w+), 'histoguessr', 'PastPin', 'gi'\)", body),
-            [("author", "author"), ("source_name", "source_name")],
+            [("author", "author"), ("source_name", "source_name"), ("ai_model", "ai_model")],
         )
         self.assertNotRegex(self.sql, r"(?i)\b(insert|delete|alter|drop|truncate|disable)\b")
 

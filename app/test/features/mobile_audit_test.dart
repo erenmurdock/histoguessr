@@ -97,17 +97,17 @@ void main() {
         handle.dispose();
       });
 
-      testWidgets('login (link sent, legal links)', (tester) async {
+      testWidgets('login (code sent, legal links)', (tester) async {
         final handle = tester.ensureSemantics();
         final env = LoginEnv(initialLocation: AppRoutes.login);
         await env.open(tester, size: size);
         await tester.enterText(find.byType(TextField), 'ada@example.com');
         await tester.pump();
-        await tester.ensureVisible(find.text('Giriş bağlantısı gönder'));
+        await tester.ensureVisible(find.text('Giriş kodu gönder'));
         await tester.pump();
-        await tester.tap(find.text('Giriş bağlantısı gönder'));
+        await tester.tap(find.text('Giriş kodu gönder'));
         await env.settle(tester);
-        expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+        expect(find.text('Kod gönderildi'), findsOneWidget);
         expect(find.byKey(const ValueKey('legal-link-kvkk')), findsOneWidget);
         await _audit(tester);
         handle.dispose();
@@ -253,6 +253,25 @@ void main() {
         tester,
         find.byType(TextField).first,
         () => env.settle(tester),
+      );
+    });
+
+    testWidgets('login code field, with its button (A12.6)', (tester) async {
+      final env = LoginEnv(initialLocation: AppRoutes.login);
+      await env.open(tester, size: window);
+      await tester.enterText(find.byType(TextField), 'ada@example.com');
+      await tester.ensureVisible(find.text('Giriş kodu gönder'));
+      await tester.pump();
+      await tester.tap(find.text('Giriş kodu gönder'));
+      await env.settle(tester);
+      await expectFieldAboveKeyboard(
+        tester,
+        find.byType(TextField),
+        () => env.settle(tester),
+      );
+      expect(
+        tester.getRect(find.byKey(const ValueKey('login-code-submit'))).bottom,
+        lessThanOrEqualTo(window.height - keyboard),
       );
     });
 

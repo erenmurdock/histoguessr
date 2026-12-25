@@ -64,14 +64,14 @@ void main() {
     });
   });
 
-  group('e-mail link', () {
+  group('e-mail code', () {
     test('every OTP call has its own fresh token', () async {
       final captcha = FakeCaptchaProvider();
       // Guest + address already registered: updateEmail fails, OTP follows.
       final gw = FakeAuthGateway()..registered.add('a@b.co');
-      await AuthService(gw, captcha).sendEmailLink('a@b.co', _redirect);
+      await AuthService(gw, captcha).sendEmailCode('a@b.co', _redirect);
       final gw2 = FakeAuthGateway(anonymous: false, email: 'x@y.co');
-      await AuthService(gw2, captcha).sendEmailLink('c@d.co', _redirect);
+      await AuthService(gw2, captcha).sendEmailCode('c@d.co', _redirect);
       expect(gw.otpTokens, ['t1']);
       expect(gw2.otpTokens, ['t2']);
       expect(captcha.issued.toSet().length, captcha.issued.length);
@@ -80,7 +80,7 @@ void main() {
     test('a plain guest e-mail change needs no token (updateUser)', () async {
       final captcha = FakeCaptchaProvider();
       final gw = FakeAuthGateway();
-      await AuthService(gw, captcha).sendEmailLink('a@b.co', _redirect);
+      await AuthService(gw, captcha).sendEmailCode('a@b.co', _redirect);
       expect(captcha.actions, isEmpty);
       expect(gw.otpTokens, isEmpty);
     });
@@ -91,7 +91,7 @@ void main() {
         failure: const CaptchaException(CaptchaFailure.timeout),
       );
       await expectLater(
-        AuthService(gw, captcha).sendEmailLink('a@b.co', _redirect),
+        AuthService(gw, captcha).sendEmailCode('a@b.co', _redirect),
         throwsA(
           isA<AuthError>().having((e) => e.kind, 'kind', AuthErrorKind.captcha),
         ),

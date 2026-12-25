@@ -43,12 +43,12 @@ void main() {
     });
   });
 
-  group('e-mail link', () {
+  group('e-mail code', () {
     test(
       'a guest gets the address added (same user id, link intent)',
       () async {
         final gw = FakeAuthGateway();
-        final intent = await AuthService(gw).sendEmailLink('a@b.co', _redirect);
+        final intent = await AuthService(gw).sendEmailCode('a@b.co', _redirect);
         expect(intent, LoginIntent.link);
         expect(gw.calls, ['updateEmail:a@b.co']);
       },
@@ -57,14 +57,14 @@ void main() {
     test('a guest with a taken address falls back to a sign-in link', () async {
       final gw = FakeAuthGateway()..registered.add('taken@b.co');
       final intent = await AuthService(gw)
-          .sendEmailLink('taken@b.co', _redirect);
+          .sendEmailCode('taken@b.co', _redirect);
       expect(intent, LoginIntent.signIn);
       expect(gw.calls, ['updateEmail:taken@b.co', 'otp:taken@b.co:existing']);
     });
 
     test('no session / permanent account: normal one-time link', () async {
       final gw = FakeAuthGateway(userId: null);
-      final intent = await AuthService(gw).sendEmailLink('a@b.co', _redirect);
+      final intent = await AuthService(gw).sendEmailCode('a@b.co', _redirect);
       expect(intent, LoginIntent.signIn);
       expect(gw.calls, ['otp:a@b.co:create']);
     });
@@ -77,7 +77,7 @@ void main() {
           code: 'over_email_send_rate_limit',
         );
       await expectLater(
-        AuthService(gw).sendEmailLink('a@b.co', _redirect),
+        AuthService(gw).sendEmailCode('a@b.co', _redirect),
         throwsA(
           isA<AuthError>().having(
             (e) => e.kind,
@@ -97,7 +97,7 @@ void main() {
           code: 'over_email_send_rate_limit',
         );
       await expectLater(
-        AuthService(gw).sendEmailLink('t@b.co', _redirect),
+        AuthService(gw).sendEmailCode('t@b.co', _redirect),
         throwsA(
           isA<AuthError>().having(
             (e) => e.kind,
@@ -107,6 +107,80 @@ void main() {
         ),
       );
     });
+  });
+
+  group('code from the mail (A12.6)', () {
+    test('added address: e-mail change code, same id, refresh, others signed '
+        'out (S4, S12, S13)', () async {
+      final gw = FakeAuthGateway();
+      await AuthService(gw)
+          .verifyEmailCode('a@b.co', '123456', LoginIntent.link);
+      expect(gw.calls, [
+        'verify:emailChange:a@b.co',
+        'refresh',
+        'signOut:others',
+      ]);
+      expect(gw.currentUserId, 'guest-user-0001');
+      expect(gw.isAnonymous, isFalse);
+    });
+
+    test('sign-in: e-mail code, other sessions stay', () async {
+      final gw = FakeAuthGateway(userId: null);
+      await AuthService(gw)
+          .verifyEmailCode('a@b.co', '123456', LoginIntent.signIn);
+      expect(gw.calls, ['verify:email:a@b.co']);
+    });
+
+    final cases = <String, (Object, AuthErrorKind)>{
+      'wrong or expired': (
+        sb.AuthApiException('x', statusCode: '403', code: 'otp_expired'),
+        AuthErrorKind.invalidCode,
+      ),
+      'banned account looks the same': (
+        sb.AuthApiException('x', statusCode: '403', code: 'user_banned'),
+        AuthErrorKind.invalidCode,
+      ),
+      'unknown 4xx looks the same': (
+        sb.AuthApiException('x', statusCode: '422', code: 'weird'),
+        AuthErrorKind.invalidCode,
+      ),
+      'rate limit': (
+        sb.AuthApiException(
+          'x',
+          statusCode: '429',
+          code: 'over_request_rate_limit',
+        ),
+        AuthErrorKind.rateLimited,
+      ),
+      'server trouble': (
+        sb.AuthApiException('x', statusCode: '500', code: 'unexpected_failure'),
+        AuthErrorKind.unknown,
+      ),
+      'gateway trouble': (
+        sb.AuthRetryableFetchException(message: 'x', statusCode: '503'),
+        AuthErrorKind.unknown,
+      ),
+      'no connection': (
+        sb.AuthRetryableFetchException(message: 'x'),
+        AuthErrorKind.network,
+      ),
+      'anything else': (StateError('x'), AuthErrorKind.unknown),
+    };
+    for (final MapEntry(key: name, value: (error, kind)) in cases.entries) {
+      test('$name -> ${kind.name}', () async {
+        final gw = FakeAuthGateway()..failures['verifyEmailCode'] = error;
+        await expectLater(
+          AuthService(gw).verifyEmailCode('a@b.co', '999999', LoginIntent.link),
+          throwsA(
+            isA<AuthError>()
+                .having((e) => e.kind, 'kind', kind)
+                .having((e) => '$e', 'text', isNot(contains('999999'))),
+          ),
+        );
+        // Nothing after a failed check.
+        expect(gw.calls, ['verify:emailChange:a@b.co']);
+      });
+    }
   });
 
   group('callback', () {

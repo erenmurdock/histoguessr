@@ -7,6 +7,7 @@ import 'auth_error.dart';
 import 'auth_gateway.dart';
 import 'login_intent_storage.dart';
 import 'merge_ticket_storage.dart';
+import 'pending_code_storage.dart';
 
 /// Login rules on top of [AuthGateway] primitives (A7.1a). Every failure is
 /// thrown as an [AuthError] (no raw message, URL or token).
@@ -15,11 +16,13 @@ class AuthService {
     this._gateway, [
     this._captcha = const DisabledCaptcha(),
     this._tickets = const MergeTicketStorage(),
+    this._pendingCodes,
   ]);
 
   final AuthGateway _gateway;
   final CaptchaProvider _captcha;
   final MergeTicketStorage _tickets;
+  final PendingCodeStorage? _pendingCodes;
 
   /// A fresh single-use token for ONE protected call (never reused, C2).
   Future<String?> _token(String action) => _captcha.getToken(action: action);
@@ -55,10 +58,10 @@ class AuthService {
     }
   }
 
-  /// Re-authentication by mail (A7.3): the link goes to the account's OWN
+  /// Re-authentication by mail (A7.3): the code goes to the account's OWN
   /// address only (taken from the session, never from the caller), and never
   /// creates a user.
-  Future<void> reauthEmailLink(String redirectTo) async {
+  Future<void> reauthEmailCode(String redirectTo) async {
     try {
       final email = _gateway.snapshot?.email;
       if (_gateway.isAnonymous || email == null || email.isEmpty) {
@@ -84,16 +87,16 @@ class AuthService {
     }
   }
 
-  /// Mails the link. Returns the intent of the link that was sent:
+  /// Mails the code. Returns the intent of the mail that was sent:
   /// [LoginIntent.link] only when the guest's account gets the address;
   /// [LoginIntent.signIn] for everything else, including a guest whose
-  /// address already belongs to an account (fallback sign-in link). The UI
+  /// address already belongs to an account (fallback sign-in code). The UI
   /// shows the same "sent" text in all cases (S3).
   ///
   /// [beforeSignInFallback] runs (errors ignored) in the fallback case only,
   /// right before the sign-in mail is requested, while the guest session is
   /// still the active one (A7.2: this is where the transfer ticket is taken).
-  Future<LoginIntent> sendEmailLink(
+  Future<LoginIntent> sendEmailCode(
     String email,
     String redirectTo, {
     Future<void> Function()? beforeSignInFallback,
@@ -133,15 +136,40 @@ class AuthService {
     }
   }
 
-  /// Finishes the redirect. After a successful guest conversion the token is
-  /// refreshed (the `is_anonymous` claim changes) and every OTHER session of
-  /// the account is signed out (S13: a pre-hijack attempt keeps no session).
+  /// Signs in with the code from the mail (A12.6). [intent] is what
+  /// [sendEmailCode] returned for that mail; it decides the kind of code the
+  /// server expects.
+  Future<void> verifyEmailCode(
+    String email,
+    String code,
+    LoginIntent intent,
+  ) async {
+    try {
+      await _gateway.verifyEmailCode(
+        email,
+        code,
+        emailChange: intent == LoginIntent.link,
+      );
+    } on Object catch (e) {
+      throw AuthError.fromCodeCheck(e);
+    }
+    await _secureConverted(intent);
+  }
+
+  /// Finishes the redirect (Google, or a mail link from before A12.6).
   Future<void> completeCallback(Uri uri, LoginIntent intent) async {
     try {
       await _gateway.exchangeFromUrl(uri);
     } on Object catch (e) {
       throw AuthError.from(e);
     }
+    await _secureConverted(intent);
+  }
+
+  /// After a successful guest conversion the token is refreshed (the
+  /// `is_anonymous` claim changes) and every OTHER session of the account is
+  /// signed out (S13: a pre-hijack attempt keeps no session).
+  Future<void> _secureConverted(LoginIntent intent) async {
     if (intent != LoginIntent.link) return;
     try {
       await _gateway.refreshSession();
@@ -159,6 +187,7 @@ class AuthService {
   Future<void> signOutToGuest() async {
     try {
       unawaited(_tickets.clear());
+      _pendingCodes?.clear();
       await _gateway.signOut();
       await ensureSession(_gateway, captcha: _captcha);
     } on Object catch (e) {

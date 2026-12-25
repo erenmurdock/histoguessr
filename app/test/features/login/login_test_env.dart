@@ -8,6 +8,8 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/auth/login_intent_storage.dart';
 import 'package:histoguessr/core/auth/merge_ticket_storage.dart';
+import 'package:histoguessr/core/auth/pending_code_storage.dart';
+import 'package:histoguessr/core/auth/session_store_stub.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
@@ -30,7 +32,11 @@ class LoginEnv {
     String initialLocation = '${AppRoutes.login}?donus=/gunluk',
     Uri? callback,
     this.locale = const Locale('tr'),
+    MemorySessionStore? tab,
+    DateTime? now,
   }) : gateway = gateway ?? FakeAuthGateway(),
+       tab = tab ?? MemorySessionStore(),
+       clock = FakeClock(now ?? t0),
        callback = callback ?? Uri.parse('https://site.test/giris/donus') {
     SharedPreferences.setMockInitialValues({});
     router = buildRouter(
@@ -44,7 +50,10 @@ class LoginEnv {
   final Uri callback;
   final Locale locale;
   final FakeGameApi api = FakeGameApi();
-  final FakeClock clock = FakeClock(t0);
+
+  /// The tab's sessionStorage; pass it on to a second env for a reload.
+  final MemorySessionStore tab;
+  final FakeClock clock;
   final FakeShareActions share = FakeShareActions();
   final FakeTicker ticker = FakeTicker();
   late final GoRouter router;
@@ -55,6 +64,7 @@ class LoginEnv {
   List<Override> get overrides => [
     authGatewayProvider.overrideWithValue(gateway),
     shareActionsProvider.overrideWithValue(share),
+    pendingCodeStorageProvider.overrideWithValue(PendingCodeStorage(tab)),
     gameApiProvider.overrideWithValue(api),
     clockProvider.overrideWithValue(clock.call),
     tickSchedulerProvider.overrideWithValue(ticker.scheduler),

@@ -10,8 +10,8 @@ import '../../helpers/fake_auth_gateway.dart';
 import 'login_test_env.dart';
 
 const _sentTr =
-    'ada@example.com adresine bir giriş bağlantısı yolladık. '
-    'Bağlantı 15 dakika geçerli.';
+    'ada@example.com adresine 6 haneli bir kod yolladık. '
+    'Kodu buraya yaz. 15 dakika geçerli.';
 
 Future<void> typeEmail(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
@@ -19,7 +19,7 @@ Future<void> typeEmail(WidgetTester tester, String text) async {
 }
 
 Future<void> tapSend(WidgetTester tester, LoginEnv env) async {
-  await tester.tap(find.text('Giriş bağlantısı gönder'));
+  await tester.tap(find.text('Giriş kodu gönder'));
   await env.settle(tester);
 }
 
@@ -34,7 +34,7 @@ void main() {
       expect(find.text('Google ile devam et'), findsOneWidget);
       expect(find.text('veya'), findsOneWidget);
       expect(find.text('E-posta adresin'), findsOneWidget);
-      expect(find.text('Giriş bağlantısı gönder'), findsOneWidget);
+      expect(find.text('Giriş kodu gönder'), findsOneWidget);
       expect(find.textContaining('Şifre yok'), findsOneWidget);
       expect(find.text('Misafir olarak devam et'), findsOneWidget);
       expect(
@@ -109,7 +109,7 @@ void main() {
       await env.open(tester);
       await typeEmail(tester, ' ada@example.com ');
       await tapSend(tester, env);
-      expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+      expect(find.text('Kod gönderildi'), findsOneWidget);
       expect(find.text(_sentTr), findsOneWidget);
       expect(find.text('Farklı bir adres kullan'), findsOneWidget);
       expect(env.gateway.calls, ['updateEmail:ada@example.com']);
@@ -135,11 +135,12 @@ void main() {
             .join('|');
         final fallbackOtp = gw.calls.any((c) => c.startsWith('otp:'));
         expect(fallbackOtp, registered);
+        final sentBefore =
+            find.byKey(const ValueKey('login-code')).evaluate().isEmpty
+            ? 'form'
+            : 'sent';
         await tester.pumpWidget(const SizedBox());
-        return (
-          texts,
-          find.byType(TextField).evaluate().isEmpty ? 'sent' : 'form',
-        );
+        return (texts, sentBefore);
       }
 
       final unknown = await run(false);
@@ -185,7 +186,7 @@ void main() {
       env.clock.advance(const Duration(seconds: 1));
       env.ticker.tick();
       await tester.pump();
-      expect(find.text('Giriş bağlantısı gönder'), findsOneWidget);
+      expect(find.text('Giriş kodu gönder'), findsOneWidget);
       expect(env.ticker.running, isFalse);
     });
 
@@ -213,11 +214,8 @@ void main() {
       final env = LoginEnv();
       await env.open(tester);
       await typeEmail(tester, 'ada@example.com');
-      await tester.tap(find.text('Giriş bağlantısı gönder'));
-      await tester.tap(
-        find.text('Giriş bağlantısı gönder'),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.text('Giriş kodu gönder'));
+      await tester.tap(find.text('Giriş kodu gönder'), warnIfMissed: false);
       await env.settle(tester);
       expect(env.gateway.count('updateEmail:ada@example.com'), 1);
     });
@@ -296,7 +294,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await typeEmail(tester, 'ada@example.com');
         await tapSend(tester, env);
-        expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+        expect(find.text('Kod gönderildi'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
