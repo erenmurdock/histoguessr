@@ -135,7 +135,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(find.text('Oyun bitti'), findsOneWidget);
-    expect(find.text('27.000'), findsWidgets);
+    expect(find.byKey(const ValueKey('game-over-total')), findsOneWidget);
   });
 
   group('hints', () {

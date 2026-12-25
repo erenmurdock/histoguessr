@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_page_theme.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
@@ -26,7 +27,11 @@ class AppTextField extends StatelessWidget {
     this.onChanged,
     this.inputFormatters,
     this.scrollPadding = defaultScrollPadding,
+    this.large = false,
   });
+
+  /// Login page (A12.4b): taller, 2 px border, larger text.
+  final bool large;
 
   final String label;
   final TextEditingController controller;
@@ -69,13 +74,14 @@ class AppTextField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.label.copyWith(
-            fontSize: 14,
+            fontSize: large ? 17 : 14,
+            fontWeight: large ? FontWeight.w700 : null,
             color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.s8),
         SizedBox(
-          height: AppSizes.textFieldHeight,
+          height: large ? AppPageSizes.loginField : AppSizes.textFieldHeight,
           child: TextField(
             controller: controller,
             focusNode: focusNode,
@@ -88,21 +94,30 @@ class AppTextField extends StatelessWidget {
             inputFormatters: inputFormatters,
             scrollPadding: scrollPadding,
             cursorColor: AppColors.accentText,
-            style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textPrimary,
+              fontSize: large ? 18 : null,
+            ),
             decoration: InputDecoration(
               hintText: hintText,
               hintStyle: AppTextStyles.body.copyWith(
                 color: AppColors.textMuted,
+                fontSize: large ? 18 : null,
               ),
               filled: true,
               fillColor: AppColors.surface,
-              contentPadding: const EdgeInsets.symmetric(
+              contentPadding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.s16,
+                vertical: large ? AppSpacing.s14 : 0,
               ),
               enabledBorder: _border(
                 hasError ? AppColors.danger : AppColors.borderStrong,
+                width: large ? AppSizes.focusRingWidth : 1,
               ),
-              disabledBorder: _border(AppColors.border),
+              disabledBorder: _border(
+                AppColors.border,
+                width: large ? AppSizes.focusRingWidth : 1,
+              ),
               focusedBorder: _border(
                 hasError ? AppColors.danger : AppColors.accentText,
                 width: AppSizes.focusRingWidth,

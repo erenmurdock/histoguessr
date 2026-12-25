@@ -7,12 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/navigation/open_home.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
 import 'package:histoguessr/features/game_over/share_actions.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
+import 'package:histoguessr/features/play_setup/play_setup_state.dart';
+import 'package:histoguessr/features/play_setup/play_setup_storage.dart';
 import 'package:histoguessr/l10n/app_localizations.dart';
 
 import '../../helpers/fake_game_api.dart';
@@ -61,6 +65,17 @@ class FakeShareActions implements ShareActions {
   }
 }
 
+/// The remembered free-play setup ("Yeniden oyna").
+class FakeSetupStorage implements PlaySetupStorage {
+  PlaySetup? stored;
+
+  @override
+  Future<PlaySetup?> load() async => stored;
+
+  @override
+  Future<void> save(PlaySetup setup) async => stored = setup;
+}
+
 class GameOverEnv {
   GameOverEnv({this.locale = const Locale('tr'), this.authGateway});
 
@@ -73,6 +88,8 @@ class GameOverEnv {
   final FakeTicker ticker = FakeTicker();
   final FakeMapProbe probe = FakeMapProbe();
   final FakeShareActions share = FakeShareActions();
+  final FakeSetupStorage setups = FakeSetupStorage();
+  int homeOpened = 0;
   late final router = buildRouter(
     home: (_) => const SizedBox(),
     gate: (child) => child,
@@ -101,6 +118,8 @@ class GameOverEnv {
       guessImageProviderProvider.overrideWithValue(
         (_) => MemoryImage(fakePhotoBytes),
       ),
+      openHomeProvider.overrideWithValue(() => homeOpened++),
+      playSetupStorageProvider.overrideWithValue(setups),
       shareActionsProvider.overrideWithValue(share),
       siteNameProvider.overrideWithValue('histoguessr.test'),
     ],

@@ -80,10 +80,11 @@ void main() {
   testWidgets('three links, each opens its page once', (tester) async {
     final opened = <LegalPage>[];
     await tester.pumpWidget(host(_labels, opened));
-    for (final page in LegalPage.values) {
+    const pages = [LegalPage.terms, LegalPage.privacy, LegalPage.kvkk];
+    for (final page in pages) {
       await tester.tap(find.byKey(ValueKey('legal-link-${page.name}')));
     }
-    expect(opened, LegalPage.values);
+    expect(opened, pages);
   });
 
   testWidgets('every link is a 44 px target and says it opens a new tab', (

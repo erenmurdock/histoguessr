@@ -26,7 +26,10 @@ except ImportError:  # pragma: no cover
     TTFont = None
 
 LEGAL = ("kaynaklar", "kvkk", "gizlilik", "kosullar", "iletisim")
-INDEX = (LANDING / "index.html").read_text(encoding="utf-8")
+HOME = (LANDING / "index.html").read_text(encoding="utf-8")
+# The playable page: the home page of A12.4a, since A12.4b at /nasil-oynanir.
+INDEX = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
+FILM_CSS = (LANDING / "film.css").read_text(encoding="utf-8")
 CSS = (LANDING / "styles.css").read_text(encoding="utf-8")
 
 
@@ -185,6 +188,91 @@ class Structure(unittest.TestCase):
         self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
 
 
+class FilmHome(unittest.TestCase):
+    """The film strip home page (A12.4b, kalan_ekranlar 08)."""
+
+    def test_content_follows_the_design(self):
+        order = [
+            "Bu fotoğraf nerede,",
+            "Oynamaya başla",
+            "Üye olmadan oynayabilirsin.",
+            "Bir tur nasıl geçer?",
+            "Fotoğrafa bak",
+            "Yılı seç",
+            "İğneyi bırak",
+            "Her gün 5 yeni kare,",
+            "Bugünün oyunu",
+            "Günlük oyun · örnek sonuç",
+        ]
+        main = HOME[HOME.index("<main") :]
+        positions = [main.index(text) for text in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_structure(self):
+        self.assertIn('class="skip" href="#icerik"', HOME)
+        self.assertIn('<main id="icerik">', HOME)
+        levels = [int(n) for n in re.findall(r"<h([1-6])", HOME)]
+        self.assertEqual(levels, [1, 2, 3, 3, 3, 2])
+
+    def test_links(self):
+        for label, href in (
+            ("Oynamaya başla", "/oyna"),
+            ("Bugünün oyunu", "/gunluk"),
+            ("Giriş yap", "/giris"),
+        ):
+            self.assertRegex(HOME, rf'<a [^>]*href="{href}"[^>]*>{label}<')
+        # In the menu; on a phone, where it has no room, in the footer.
+        self.assertEqual(HOME.count('href="/nasil-oynanir">Nasıl oynanır?</a>'), 2)
+
+    def test_each_page_has_its_own_address_and_title(self):
+        for html, path in ((HOME, ""), (INDEX, "nasil-oynanir")):
+            url = f"https://[ALAN ADI]/{path}"
+            self.assertIn(f'<link rel="canonical" href="{url}">', html)
+            self.assertIn(f'<meta property="og:url" content="{url}">', html)
+        titles = [re.search(r"<title>(.+)</title>", h).group(1) for h in (HOME, INDEX)]
+        self.assertNotEqual(*titles)
+
+    def test_berlin_credit_is_reachable(self):
+        self.assertIn('href="/kaynaklar#ana-sayfa">Kaynaklar</a>', HOME)
+
+    def test_strip_is_decoration_and_images_are_sized(self):
+        strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
+        self.assertTrue(strip.startswith('class="fh-film" aria-hidden="true"'))
+        self.assertEqual(strip.count("<img "), 12)
+        self.assertEqual(strip.count('alt=""'), 12)
+        for tag in re.findall(r"<img\b[^>]*>", HOME):
+            self.assertRegex(tag, r'width="\d+" height="\d+"')
+            self.assertIn("alt=", tag)
+
+    def test_one_deferred_script_without_network_or_storage(self):
+        self.assertEqual(
+            re.findall(r"<script\b[^>]*\bsrc=[^>]*>", HOME),
+            ['<script src="years.js" defer>'],
+        )
+        js = (LANDING / "years.js").read_text(encoding="utf-8")
+        self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
+        self.assertIn("prefers-reduced-motion: reduce", js)
+
+    def test_loop_is_seamless(self):
+        # Three photos with their gaps are a whole number of holes.
+        for photo, gap, pitch in ((285, 12, 33), (450, 20, 47)):
+            for name, value in (("photo-w", photo), ("gap", gap), ("pitch", pitch)):
+                self.assertIn(f"--{name}: {value}px", FILM_CSS)
+            self.assertEqual(3 * (photo + gap) % pitch, 0)
+
+    def test_reduced_motion_stops_the_strip(self):
+        block = FILM_CSS[FILM_CSS.index("prefers-reduced-motion: reduce") :]
+        self.assertRegex(block, r"\.fh-strip\s*\{\s*animation:\s*none")
+
+    def test_touch_targets(self):
+        for selector in (r"\.fh-nav a", r"\.fh-logo", r"\.fh-btn", r"\.fh-footer a"):
+            m = re.search(
+                r"(?m)^" + selector + r"\s*\{[^}]*min-height:\s*(\d+)px", FILM_CSS
+            )
+            self.assertIsNotNone(m, selector)
+            self.assertGreaterEqual(int(m.group(1)), 44, selector)
+
+
 class FinalTouch(unittest.TestCase):
     """The A12.4a finishing rules (no stray gaps)."""
 
@@ -204,7 +292,7 @@ class FinalTouch(unittest.TestCase):
         self.assertNotRegex(rule.group(0), r"(?<![\w-])right:")
 
     def test_guess_and_result_share_one_cell(self):
-        html = (LANDING / "index.html").read_text(encoding="utf-8")
+        html = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
         stage = html.index('class="play-stage"')
         self.assertLess(stage, html.index('id="play-guess"'))
         self.assertLess(stage, html.index('id="play-result"'))
@@ -215,7 +303,7 @@ class FinalTouch(unittest.TestCase):
         )
 
     def test_help_text_is_short_on_phones_and_follows_the_photo(self):
-        html = (LANDING / "index.html").read_text(encoding="utf-8")
+        html = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
         self.assertIn(
             '<span class="help-hint" id="play-hint">Arabalara, kıyafetlere,'
             " tabelalara bak. </span>Yılı kaydır, tahminini gönder.",
@@ -350,7 +438,7 @@ class DeploymentFiles(unittest.TestCase):
             return render_headers.headers_for(rules, path).get(name.lower(), [])
 
         csp = "Content-Security-Policy"
-        for page in ("/", "/404", *(f"/{n}" for n in LEGAL)):
+        for page in ("/", "/nasil-oynanir", "/404", *(f"/{n}" for n in LEGAL)):
             self.assertEqual(get(page, csp), [render_headers.STATIC_CSP], page)
             self.assertEqual(get(page, "Cache-Control"), ["no-cache"], page)
         for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
@@ -404,7 +492,9 @@ class DeploymentFiles(unittest.TestCase):
             self.assertEqual((resp.status, resp.file), (200, "app.html"), route)
             [policy] = resp.headers[csp]
             self.assertIn("'wasm-unsafe-eval'", policy, route)
-        for page, file in (("/", "index.html"), ("/kvkk", "kvkk.html"),
+        for page, file in (("/", "index.html"),
+                           ("/nasil-oynanir", "nasil-oynanir.html"),
+                           ("/kvkk", "kvkk.html"),
                            ("/404", "404.html")):
             resp = get(page)
             self.assertEqual((resp.status, resp.file), (200, file), page)
@@ -452,7 +542,8 @@ class DeploymentFiles(unittest.TestCase):
         )
         self.assertEqual(
             locs,
-            ["https://[ALAN ADI]/"] + [f"https://[ALAN ADI]/{s}" for s in LEGAL],
+            ["https://[ALAN ADI]/", "https://[ALAN ADI]/nasil-oynanir"]
+            + [f"https://[ALAN ADI]/{s}" for s in LEGAL],
         )
 
 
@@ -491,21 +582,21 @@ class LegalPages(unittest.TestCase):
                     previous = level
 
     def test_footer_links_on_every_page_point_to_the_real_pages(self):
-        for slug in ("index",) + LEGAL:
+        for slug in ("index", "nasil-oynanir") + LEGAL:
             with self.subTest(page=slug):
                 html = read_page(slug)
                 self.assertNotIn("PLACEHOLDER:LEGAL", html)
-                marker = "<footer class=\"home-footer" if slug == "index" else '<footer class="site-footer">'
-                footer = html[html.index(marker) :]
+                footer = html[html.index("<footer class=") :]
                 for target in LEGAL:
-                    self.assertIn(f'<a href="/{target}">', footer)
+                    # The home page's sources link jumps to its own photos.
+                    self.assertRegex(footer, rf'<a href="/{target}(#ana-sayfa)?">')
 
     def test_clean_urls_resolve_to_the_html_files(self):
         """/kvkk is served by Cloudflare Pages from kvkk.html. Every internal
         link (and #fragment) of the static pages has to resolve that way; the
         plain python http.server preview does NOT do this."""
         hrefs = 0
-        for slug in ("index",) + LEGAL:
+        for slug in ("index", "nasil-oynanir") + LEGAL:
             html = read_page(slug)
             for href in re.findall(r'href="(/[^"]*)"', html):
                 path, _, frag = href.partition("#")
@@ -726,7 +817,7 @@ class LegalPages(unittest.TestCase):
         # Loaded resources stay on our origin; plain links (<a>) may point to
         # the photo sources and the licence (kaynaklar, A12.4a).
         link_hosts = {"flickr.com", "creativecommons.org", "commons.wikimedia.org"}
-        for slug in ("index",) + LEGAL:
+        for slug in ("index", "nasil-oynanir") + LEGAL:
             page = check_site._parse(LANDING / f"{slug}.html")
             for tag, url in page.refs:
                 self.assertFalse(re.match(r"(https?:)?//", url), f"{slug}: {tag} {url}")

@@ -18,10 +18,7 @@ void expectLinksShown(WidgetTester tester) {
   // The KVKK notice informs; it is not part of the "you accept" sentence.
   final sentence = tester.widget<Text>(find.textContaining(_accept));
   expect(sentence.data, isNot(contains('KVKK')));
-  expect(
-    find.text('Kişisel verilerinin işlenmesi hakkında bilgi:'),
-    findsOneWidget,
-  );
+  expect(find.text('KVKK aydınlatma metni'), findsOneWidget);
 }
 
 void main() {
@@ -39,6 +36,7 @@ void main() {
     await tester.tap(link('terms'));
     await tester.tap(link('privacy'));
     await tester.ensureVisible(link('kvkk'));
+    await tester.pump();
     await tester.tap(link('kvkk'));
     await env.settle(tester);
 
@@ -71,6 +69,7 @@ void main() {
     expect(find.text('Güvenlik için tekrar giriş yap'), findsOneWidget);
     expectLinksShown(tester);
     await tester.ensureVisible(link('kvkk'));
+    await tester.pump();
     await tester.tap(link('kvkk'));
     expect(env.share.opened.single.path, '/kvkk');
     expect(env.path, '/giris');

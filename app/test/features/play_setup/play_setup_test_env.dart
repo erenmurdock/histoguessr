@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
+import 'package:histoguessr/core/navigation/open_home.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
@@ -97,6 +98,9 @@ class PlayEnv {
   final FakeShareActions share = FakeShareActions();
   late final GoRouter router;
 
+  /// How often the logo left for the static home page.
+  int homeOpened = 0;
+
   String get path => router.routerDelegate.currentConfiguration.uri.path;
 
   List<Override> get overrides => [
@@ -110,6 +114,7 @@ class PlayEnv {
     if (authGateway != null)
       authGatewayProvider.overrideWithValue(authGateway!),
     if (captcha != null) captchaProvider.overrideWithValue(captcha!),
+    openHomeProvider.overrideWithValue(() => homeOpened++),
     playSetupStorageProvider.overrideWithValue(storage),
     shareActionsProvider.overrideWithValue(share),
     siteNameProvider.overrideWithValue('histoguessr.test'),

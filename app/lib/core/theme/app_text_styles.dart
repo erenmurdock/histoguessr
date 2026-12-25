@@ -456,7 +456,7 @@ abstract final class AppTextStyles {
     fontFamily: fontFamilyDisplay,
     fontFamilyFallback: fontFamilyFallback,
     fontWeight: FontWeight.w700,
-    fontSize: 23,
+    fontSize: 21,
     height: 1.0,
     color: AppColors.onDock,
   );
@@ -466,7 +466,7 @@ abstract final class AppTextStyles {
     fontFamily: fontFamilyDisplay,
     fontFamilyFallback: fontFamilyFallback,
     fontWeight: FontWeight.w700,
-    fontSize: 27,
+    fontSize: 23,
     height: 1.0,
     color: AppColors.onDock,
   );

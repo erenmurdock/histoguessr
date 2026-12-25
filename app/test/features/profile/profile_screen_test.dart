@@ -10,7 +10,8 @@ import 'package:histoguessr/core/api/models/profile_models.dart';
 import 'package:histoguessr/core/locale/locale_controller.dart';
 import 'package:histoguessr/core/widgets/app_button.dart';
 import 'package:histoguessr/core/widgets/avatar_button.dart';
-import 'package:histoguessr/core/widgets/profile_card.dart';
+import 'package:histoguessr/core/widgets/avatar_image.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/features/profile/delete_account_dialog.dart';
 import 'package:histoguessr/features/profile/profile_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -43,6 +44,16 @@ Finder dialogField() => find.descendant(
 ProviderContainer containerOf(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
 
+Finder board(String text) =>
+    find.byWidgetPredicate((w) => w is FlapBoard && w.text == text);
+
+/// The nickname + avatar form opens from the button under the name.
+Future<void> openIdentity(WidgetTester tester, PlayEnv env) async {
+  await tester.tap(find.byKey(const ValueKey('edit-identity')));
+  await env.settle(tester);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -65,17 +76,17 @@ void main() {
         '/kvkk',
       ]);
       expect(env.path, '/profil');
-      expect(find.text('Kullanım Koşulları'), findsOneWidget);
-      expect(find.text('Gizlilik Politikası'), findsOneWidget);
-      expect(find.text('KVKK aydınlatma metni'), findsOneWidget);
+      expect(find.text('Koşullar'), findsOneWidget);
+      expect(find.text('Gizlilik'), findsOneWidget);
+      expect(find.text('KVKK'), findsOneWidget);
     });
 
     testWidgets('English labels', (tester) async {
       final env = profileEnv(locale: const Locale('en'));
       await env.open(tester);
       await env.settle(tester);
-      expect(find.text('Terms of Use'), findsOneWidget);
-      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Terms'), findsOneWidget);
+      expect(find.text('Privacy'), findsOneWidget);
     });
   });
 
@@ -129,24 +140,28 @@ void main() {
       expect(find.text('Ada Lovelace'), findsWidgets);
       expect(find.text('Mart 2026\'dan beri oynuyor'), findsOneWidget);
       expect(find.text('Oynanan oyun'), findsOneWidget);
-      expect(find.text('7'), findsOneWidget);
-      expect(find.text('24.310'), findsOneWidget);
-      expect(find.text('38.200'), findsOneWidget);
+      expect(board('7'), findsOneWidget);
+      expect(board('24.310'), findsOneWidget);
+      expect(board('38.200'), findsOneWidget);
       expect(find.text('Günlük seri'), findsOneWidget);
-      expect(find.text('3 gün'), findsOneWidget);
+      expect(board('3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Günlük seri: 3 gün'), findsOneWidget);
       expect(find.text('Dönemlere göre başarın'), findsOneWidget);
       expect(find.text('3.100'), findsOneWidget);
       expect(find.text('7.400'), findsOneWidget);
-      expect(find.text('—'), findsNWidgets(3));
+      expect(find.text('–'), findsNWidgets(3));
       expect(
         find.textContaining('En güçlü dönemin 19. yüzyıl'),
         findsOneWidget,
       );
-      expect(find.textContaining('en zayıf dönemin Orta Çağ'), findsOneWidget);
+      expect(
+        find.textContaining('Orta Çağ döneminden birkaç oyun'),
+        findsOneWidget,
+      );
       expect(find.text('Son oyunlar'), findsOneWidget);
-      expect(find.text('Günlük Meydan Okuma'), findsOneWidget);
+      expect(find.text('Günlük oyun'), findsOneWidget);
       expect(find.text('Serbest · Antik, Orta Çağ, Avrupa'), findsOneWidget);
-      expect(find.text('Serbest · Tüm dönemler, Dünya'), findsOneWidget);
+      expect(find.text('Serbest · Tüm dönemler'), findsOneWidget);
       expect(find.text('31.000'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -156,7 +171,7 @@ void main() {
       await env.open(tester, size: const Size(1440, 1000));
       expect(find.text('Playing since March 2026'), findsOneWidget);
       expect(find.text('Games played'), findsOneWidget);
-      expect(find.text('3 days'), findsOneWidget);
+      expect(find.bySemanticsLabel('Daily streak: 3 days'), findsOneWidget);
       expect(find.text('Recent games'), findsOneWidget);
     });
 
@@ -164,7 +179,7 @@ void main() {
       final env = profileEnv();
       env.api.overview = makeOverview(dailyStreak: 1);
       await env.open(tester, size: const Size(1440, 1000));
-      expect(find.text('1 gün'), findsOneWidget);
+      expect(find.bySemanticsLabel('Günlük seri: 1 gün'), findsOneWidget);
     });
 
     testWidgets('too little era data gives the general tip', (tester) async {
@@ -206,7 +221,7 @@ void main() {
     testWidgets('a recent game opens its result', (tester) async {
       final env = profileEnv();
       await env.open(tester, size: const Size(1440, 1000));
-      await tester.tap(find.text('Günlük Meydan Okuma'));
+      await tester.tap(find.text('Günlük oyun'));
       await env.settle(tester);
       expect(env.path, '/oyun/game-daily-1');
     });
@@ -270,6 +285,7 @@ void main() {
     testWidgets('a valid name is cleaned, checked and saved', (tester) async {
       final env = profileEnv();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       await tester.enterText(nameField(), '  Grace   Hopper ');
       await env.settle(tester);
       await tester.pump(const Duration(milliseconds: 450));
@@ -288,6 +304,7 @@ void main() {
     ) async {
       final env = profileEnv();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       for (final (input, message) in [
         ('Ab', 'En az 3 karakter olmalı.'),
         ('a' * 21, 'En çok 20 karakter olabilir.'),
@@ -308,6 +325,7 @@ void main() {
       final env = profileEnv();
       env.api.nameError = const NicknameTaken();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       await tester.enterText(nameField(), 'Grace Hopper');
       await tester.pump(const Duration(milliseconds: 450));
       await env.settle(tester);
@@ -323,6 +341,7 @@ void main() {
     testWidgets('editing clears the old message', (tester) async {
       final env = profileEnv();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       await tester.enterText(nameField(), 'Ab');
       await env.settle(tester);
       expect(find.text('En az 3 karakter olmalı.'), findsOneWidget);
@@ -337,6 +356,7 @@ void main() {
     ) async {
       final env = profileEnv();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       expect(tester.widget<AppButton>(save()).onPressed, isNull);
       final seven = find.byKey(const ValueKey('avatar-choice-7'));
       await tester.ensureVisible(seven);
@@ -346,13 +366,17 @@ void main() {
       await env.settle(tester);
       expect(env.api.setProfileCalls, [(name: null, avatar: 7)]);
       expect(env.api.checkCalls, isEmpty);
-      expect(tester.widget<ProfileCard>(find.byType(ProfileCard)).avatarId, 7);
+      expect(
+        tester.widget<AvatarImage>(find.byType(AvatarImage).first).avatarId,
+        7,
+      );
     });
 
     testWidgets('the change-rights line follows the server', (tester) async {
       final env = profileEnv();
       env.api.overview = makeOverview(changesLeft: 2);
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       expect(
         find.text('Takma adını 30 gün içinde 2 kez daha değiştirebilirsin.'),
         findsOneWidget,
@@ -366,6 +390,7 @@ void main() {
         nextChangeAt: DateTime.utc(2026, 12, 20, 12),
       );
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       expect(
         find.textContaining('tarihinden sonra yeniden değiştirebilirsin'),
         findsOneWidget,
@@ -699,6 +724,7 @@ void main() {
     testWidgets('nickname "Kaydet": leave while the save runs', (tester) async {
       final env = profileEnv();
       await env.open(tester, size: tall);
+      await openIdentity(tester, env);
       final field = find.descendant(
         of: find.byKey(const ValueKey('nickname-field')),
         matching: find.byType(TextField),

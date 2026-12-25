@@ -142,14 +142,14 @@ class Render(unittest.TestCase):
     def test_both_tokens_are_replaced(self):
         text = rh.active_text(rh.render(TEMPLATE, rh.origins_from_defines(DEFINES)))
         self.assertNotIn("__", text)
-        self.assertEqual(text.count(rh.STATIC_CSP), 7)  # 6 pages + 404.html
-        self.assertEqual(text.count("Content-Security-Policy:"), 7 + 9)
+        self.assertEqual(text.count(rh.STATIC_CSP), 8)  # 7 pages + 404.html
+        self.assertEqual(text.count("Content-Security-Policy:"), 8 + 9)
 
     def test_report_only(self):
         text = rh.render(
             TEMPLATE, rh.origins_from_defines(DEFINES), report_only=True
         )
-        self.assertEqual(text.count("Content-Security-Policy-Report-Only:"), 16)
+        self.assertEqual(text.count("Content-Security-Policy-Report-Only:"), 17)
         self.assertNotIn("  Content-Security-Policy:", text)
 
     def test_lines_fit_the_pages_limit(self):

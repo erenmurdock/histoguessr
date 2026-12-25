@@ -188,20 +188,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknownGameError => 'An unexpected error occurred.';
 
   @override
-  String get guessSubtitleFree => 'Free play';
-
-  @override
-  String guessSubtitleDaily(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat(
-      'd MMMM',
-      localeName,
-    );
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Daily challenge · $dateString';
-  }
-
-  @override
   String get guessRoundLabel => 'Round';
 
   @override
@@ -454,48 +440,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameOverTitle => 'Game over';
 
   @override
-  String gameOverSummaryBest(String best) {
-    return 'Your best round: $best.';
-  }
-
-  @override
-  String gameOverSummaryBestHardest(String best, String hardest) {
-    return 'Your best round: $best. Your toughest: $hardest.';
-  }
-
-  @override
-  String gameOverOutOf(String max) {
-    return '/ $max';
-  }
-
-  @override
   String gameOverRoundN(int n) {
     return 'Round $n';
   }
-
-  @override
-  String get gameOverRoundsTitle => 'Rounds';
-
-  @override
-  String get gameOverColPhoto => 'PHOTO';
-
-  @override
-  String get gameOverColAnswer => 'CORRECT ANSWER';
-
-  @override
-  String get gameOverColGuess => 'YOUR GUESS';
-
-  @override
-  String get gameOverColYear => 'YEAR';
-
-  @override
-  String get gameOverColLocation => 'LOCATION';
-
-  @override
-  String get gameOverColTotal => 'TOTAL';
-
-  @override
-  String get gameOverKindReal => 'Real photo';
 
   @override
   String get gameOverKindAi => 'AI recreation';
@@ -538,13 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gameOverPlayFree => 'Play free play';
-
-  @override
   String get gameOverLoading => 'Loading game summary';
-
-  @override
-  String get gameOverScoreCardTitle => 'Your score card';
 
   @override
   String get gameOverModeDaily => 'Daily Challenge';
@@ -609,7 +550,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameOverLabelLocation => 'Location';
 
   @override
-  String get gameOverCopyText => 'Copy text';
+  String get gameOverCopyText => 'Copy';
 
   @override
   String get gameOverDownload => 'Download image';
@@ -637,20 +578,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The card shows no answers; your friends can still play the same photos unspoiled.';
 
   @override
-  String get playTitle => 'Free Play';
+  String get playTitle => 'Set up your game';
 
   @override
-  String get playSubtitle =>
-      'Pick the era, region and image type. Every game is 5 rounds.';
-
-  @override
-  String get playTabDaily => 'Daily';
-
-  @override
-  String get playTabFree => 'Free';
-
-  @override
-  String get playTabsSemantic => 'Game mode';
+  String playSubtitle(String max) {
+    return '5 photos, up to $max points';
+  }
 
   @override
   String get playNavPlay => 'Play';
@@ -671,26 +604,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playRegionTitle => 'Region';
 
   @override
-  String get playRegionHint =>
-      'Picking a region zooms the map there and narrows the scoring scale';
+  String get playRegionHint => 'Pick one and the map zooms there';
 
   @override
   String get playRegionWorld => 'World';
 
   @override
-  String get playKindTitle => 'Image type';
+  String get playKindTitle => 'Photo type';
 
   @override
   String get playKindAll => 'All';
 
   @override
-  String get playKindReal => 'Real only';
+  String get playKindReal => 'Real';
 
   @override
-  String get playKindAi => 'AI only';
-
-  @override
-  String get playKindNote => 'AI recreations are always labelled in the game.';
+  String get playKindAi => 'AI recreation';
 
   @override
   String get playTimeTitle => 'Round time';
@@ -699,19 +628,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playTimeNone => 'Untimed';
 
   @override
-  String get playTime2m => '2 minutes';
+  String get playTime2m => '2 min';
 
   @override
-  String get playTime1m => '1 minute';
+  String get playTime1m => '1 min';
 
   @override
-  String get playTime30s => '30 seconds';
+  String get playTime30s => '30 s';
 
   @override
-  String get playSummaryTitle => 'Game summary';
-
-  @override
-  String get playRowRounds => 'Rounds';
+  String get playSummaryTitle => 'Matching your choice';
 
   @override
   String get playRowEra => 'Era';
@@ -720,29 +646,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playRowRegion => 'Region';
 
   @override
-  String get playRowKind => 'Image type';
+  String get playRowKind => 'Type';
 
   @override
   String get playRowTime => 'Time';
 
   @override
-  String get playRowMax => 'Top score';
-
-  @override
   String playPoolCount(String count) {
-    return 'There are $count images in the pool for these filters.';
+    return '$count photos match your choice.';
   }
 
   @override
-  String get playPoolLoading => 'Counting images';
+  String get playPoolLoading => 'Counting photos';
 
   @override
   String get playPoolNotEnough =>
-      'Not enough images for a game with these filters. Widen the filters.';
+      'Not enough photos for this choice. Widen it.';
 
   @override
   String get playPoolError =>
-      'Could not count the images. Change a filter and try again.';
+      'Could not count the photos. Change your choice and try again.';
 
   @override
   String get playStart => 'Start game';
@@ -810,7 +733,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dailyDateLine(DateTime date) {
     final intl.DateFormat dateDateFormat = intl.DateFormat(
-      'EEEE · d MMMM y',
+      'EEEE, d MMMM',
       localeName,
     );
     final String dateString = dateDateFormat.format(date);
@@ -819,31 +742,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyTitle => 'Daily Challenge';
+  String get dailyTitle => 'Daily game';
 
   @override
-  String get dailySubtitle =>
-      'The same 5 photos for everyone. Playable once a day.';
+  String get dailySubtitle => 'The same 5 photos for everyone. One try a day.';
 
   @override
-  String get dailyTileRoundsTitle => '5 rounds';
+  String get dailyTileRoundsTitle => '5 photos';
 
   @override
   String dailyTileRoundsBody(String max) {
-    return 'Up to $max points';
+    return 'up to $max points';
   }
 
   @override
-  String get dailyTileTimeTitle => '2 minutes per round';
+  String get dailyTileTimeTitle => '2 minutes';
 
   @override
-  String get dailyTileTimeBody => 'Your guess is sent when time runs out';
+  String get dailyTileTimeBody => 'for each photo';
 
   @override
   String get dailyTileHintsTitle => 'No hints';
 
   @override
-  String get dailyTileHintsBody => 'Everyone plays on equal terms';
+  String get dailyTileHintsBody => 'equal for everyone';
 
   @override
   String get dailyStart => 'Start';
@@ -853,26 +775,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dailyProgress(int done, int total) {
-    return '$done / $total rounds completed';
+    return '$done of $total photos done';
   }
 
   @override
   String dailySlotSemantic(int n) {
-    return 'Round $n';
+    return 'Photo $n';
   }
 
   @override
   String dailySlotDoneSemantic(int n) {
-    return 'Round $n completed';
+    return 'Photo $n done';
   }
 
   @override
   String get dailyYourScore => 'Your score today';
-
-  @override
-  String dailyOutOf(String max) {
-    return '/ $max points';
-  }
 
   @override
   String get dailyShare => 'Share result';
@@ -881,11 +798,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyViewAnswers => 'See the answers';
 
   @override
-  String get dailyNextIn => 'Next challenge in';
+  String get dailyNextIn => 'Next game in';
 
   @override
   String dailyCountdownSemantic(String time) {
-    return '$time until the next daily';
+    return '$time left';
   }
 
   @override
@@ -905,7 +822,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'Sign in and your games, your daily streak and your results by era build up in your profile.';
+      'Your scores, daily streak and era results build up on your profile.';
 
   @override
   String get loginGoogle => 'Continue with Google';
@@ -934,12 +851,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loginNoPassword =>
-      'No password. A one-time sign-in link arrives in your e-mail.';
+  String get loginNoPassword => 'No password: we e-mail you a one-time link.';
 
   @override
   String get loginGuestEmailNote =>
-      'If this address already belongs to an account, your guest games will move to it.';
+      'If the address belongs to an account, your guest games move there.';
 
   @override
   String get loginSentTitle => 'Link sent';
@@ -1047,9 +963,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authSignOut => 'Sign out';
-
-  @override
-  String get authSavePrompt => 'Sign in to save your score';
 
   @override
   String get sessionErrorMessage => 'Could not connect. Try again in a moment.';
@@ -1310,21 +1223,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileStatNone => '—';
+  String get profileStatNone => '–';
 
   @override
   String get profileEraTitle => 'Your results by era';
 
   @override
-  String get profileEraSubtitle => 'Average score per round (max 10,000)';
+  String get profileEraSubtitle => 'Average per frame, at most 10,000';
 
   @override
-  String get profileEraNoData => '—';
-
-  @override
-  String profileEraBestWorst(String best, String worst) {
-    return 'Your strongest era is $best and your weakest is $worst. A few games from the weak era will lift your average.';
-  }
+  String get profileEraNoData => '–';
 
   @override
   String get profileEraGeneric =>
@@ -1334,7 +1242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRecentTitle => 'Recent games';
 
   @override
-  String get profileRecentDaily => 'Daily Challenge';
+  String get profileRecentDaily => 'Daily game';
 
   @override
   String profileRecentFree(String filters) {
@@ -2787,12 +2695,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultStorySource => 'Source';
 
   @override
-  String get gameOverStoryShow => 'Show story';
-
-  @override
-  String get gameOverStoryHide => 'Hide story';
-
-  @override
   String get tourHelpButton => 'How to play?';
 
   @override
@@ -2989,4 +2891,109 @@ class AppLocalizationsEn extends AppLocalizations {
   String guessResultHintPenaltyShort(String penalty) {
     return 'Hint −$penalty';
   }
+
+  @override
+  String get guessMobileMapExpand => 'Open the map full screen';
+
+  @override
+  String get playPoolCaption => 'photos match';
+
+  @override
+  String get playPhotosLink => 'Photos';
+
+  @override
+  String get dailyTodayLeft => 'Time left for today\'s game';
+
+  @override
+  String get dailyPlayFree => 'Play free';
+
+  @override
+  String get dailyDoneTitle => 'That is it for today';
+
+  @override
+  String dailyFrame(int n) {
+    return 'Photo $n';
+  }
+
+  @override
+  String dailyBestFrame(int n, String score) {
+    return 'Your best was photo $n: $score points.';
+  }
+
+  @override
+  String get dailyTomorrow => '5 new photos tomorrow.';
+
+  @override
+  String gameOverOutOf(String max) {
+    return 'Out of $max';
+  }
+
+  @override
+  String gameOverSummaryBest(String max, String best) {
+    return 'Out of $max · Best frame $best';
+  }
+
+  @override
+  String gameOverSummaryBestHardest(String max, String best, String hardest) {
+    return 'Out of $max · Best frame $best, hardest $hardest';
+  }
+
+  @override
+  String get gameOverPlayAgain => 'Play again';
+
+  @override
+  String get gameOverSaveScore => 'Save your score';
+
+  @override
+  String gameOverYouSaid(String year, String detail) {
+    return 'You said $year · $detail';
+  }
+
+  @override
+  String get gameOverSpotOn => 'spot on';
+
+  @override
+  String get gameOverStory => 'Its story';
+
+  @override
+  String gameOverStorySemantic(String title) {
+    return '$title: its story';
+  }
+
+  @override
+  String get gameOverDownloadShort => 'Download';
+
+  @override
+  String get gameOverScoreCardTitle => 'Your score card';
+
+  @override
+  String get gameOverFramesSemantic => 'The frames you played';
+
+  @override
+  String profileEraBest(String best) {
+    return 'Your strongest era: $best.';
+  }
+
+  @override
+  String profileEraWorst(String worst) {
+    return 'A few games from $worst would raise your average.';
+  }
+
+  @override
+  String get profileEditIdentity => 'Change your name and avatar';
+
+  @override
+  String get profileClose => 'Close';
+
+  @override
+  String get legalTermsShort => 'Terms';
+
+  @override
+  String get legalPrivacyShort => 'Privacy';
+
+  @override
+  String get legalKvkkShort => 'KVKK';
+
+  @override
+  String get loginFilmTitle => 'Don\'t lose your games';
 }

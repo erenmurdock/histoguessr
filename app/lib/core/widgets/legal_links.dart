@@ -15,6 +15,7 @@ class LegalLabels {
     required this.kvkk,
     required this.newTab,
     this.kvkkLead,
+    this.shortNames,
   });
 
   final String terms;
@@ -27,6 +28,9 @@ class LegalLabels {
   /// When set, the KVKK notice is not part of the first row: it stands on its
   /// own line after this lead-in ("Information about your data: ...").
   final String? kvkkLead;
+
+  /// Shown instead of the full names; screen readers keep the full ones.
+  final (String, String, String)? shortNames;
 }
 
 /// Links to the static legal pages. Each link is a 44 px tall touch target
@@ -45,6 +49,12 @@ class LegalLinks extends StatelessWidget {
   final WrapAlignment alignment;
 
   Widget _link(LegalPage page, String text) {
+    final short = switch ((labels.shortNames, page)) {
+      (final n?, LegalPage.terms) => n.$1,
+      (final n?, LegalPage.privacy) => n.$2,
+      (final n?, LegalPage.kvkk) => n.$3,
+      _ => text,
+    };
     return InteractiveSurface(
       key: ValueKey('legal-link-${page.name}'),
       semanticLabel: '$text, ${labels.newTab}',
@@ -53,12 +63,20 @@ class LegalLinks extends StatelessWidget {
       radius: AppRadius.small,
       focusRingInset: const EdgeInsets.symmetric(vertical: 10),
       builder: (context, hovered) => Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.s12,
-          horizontal: AppSpacing.s6,
-        ),
+        // Left-aligned links start flush with the text above them.
+        padding: alignment == WrapAlignment.start
+            ? const EdgeInsets.fromLTRB(
+                0,
+                AppSpacing.s12,
+                AppSpacing.s12,
+                AppSpacing.s12,
+              )
+            : const EdgeInsets.symmetric(
+                vertical: AppSpacing.s12,
+                horizontal: AppSpacing.s6,
+              ),
         child: Text(
-          text,
+          short,
           style: AppTextStyles.bodySmall.copyWith(
             fontWeight: FontWeight.w600,
             color: hovered ? AppColors.accentText : AppColors.textSecondary,

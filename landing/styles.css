@@ -649,7 +649,7 @@ body.home {
   container-type: size;
 }
 .flaps-year .flap > span {
-  font-size: min(98cqh, 125cqw);
+  font-size: min(98cqh, 165cqw);
 }
 .flaps-year .flap::before {
   height: 3px;
@@ -1524,14 +1524,22 @@ body.home {
     --sep-w: 22px;
     --gap: 5px;
   }
+  /* The boxes share the card's spare height (next to the taller daily
+     card), so no gap opens above the button. */
   .chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(56px, 1fr);
+    flex: 1 1 auto;
+    align-self: stretch;
     gap: 10px;
     margin-bottom: 30px;
   }
   .chips li {
     min-height: 44px;
-    padding: 0 16px;
-    font-size: 17px;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 18px;
   }
   .share-card {
     padding: 30px 32px;

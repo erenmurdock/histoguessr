@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
-import 'package:histoguessr/core/widgets/app_button.dart';
-import 'package:histoguessr/core/widgets/select_chip.dart';
+import 'package:histoguessr/core/widgets/film_photo_strip.dart';
+import 'package:histoguessr/core/widgets/option_grid.dart';
 import 'package:histoguessr/core/widgets/skeleton_box.dart';
 import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 
@@ -16,7 +16,7 @@ import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
 import '../guess/guess_test_app.dart';
 import 'play_setup_test_env.dart';
 
-Finder _c(String label) => find.widgetWithText(SelectChip, label);
+Finder _c(String label) => find.widgetWithText(OptionTile, label);
 
 Finder _chip(String start) => find.bySemanticsLabel(RegExp('^$start'));
 
@@ -33,24 +33,19 @@ void main() {
   }
 
   group('content', () {
-    testWidgets('title, tabs, cards and chips from the server lists', (
-      tester,
-    ) async {
+    testWidgets('title and tiles from the server lists', (tester) async {
       await env.open(tester);
-      expect(find.text('Serbest Oyun'), findsOneWidget);
-      expect(
-        find.text('Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.'),
-        findsOneWidget,
-      );
+      expect(find.text('Oyununu kur'), findsOneWidget);
+      expect(find.text('5 fotoğraf, en çok 50.000 puan'), findsOneWidget);
       expect(env.api.calls, contains('getFilterOptions'));
       for (final t in [
         'Dönem',
         'Birden fazla seçebilirsin',
         'Bölge',
-        'Görsel türü',
+        'Fotoğraf türü',
         'Tur süresi',
-        'Oyun özeti',
-        'AI canlandırmalar oyunda her zaman etiketlenir.',
+        'Seçimine uyan',
+        'fotoğraf var',
       ]) {
         expect(find.text(t), findsWidgets, reason: t);
       }
@@ -72,12 +67,12 @@ void main() {
         'Amerika',
         'Okyanusya',
         'Hepsi',
-        'Sadece gerçek',
-        'Sadece AI',
+        'Gerçek',
+        'AI canlandırma',
         'Süresiz',
-        '2 dakika',
-        '1 dakika',
-        '30 saniye',
+        '2 dk',
+        '1 dk',
+        '30 sn',
       ]) {
         expect(find.text(label), findsWidgets, reason: label);
       }
@@ -100,13 +95,13 @@ void main() {
     testWidgets('English texts', (tester) async {
       env = PlayEnv(locale: const Locale('en'));
       await env.open(tester);
-      expect(find.text('Free Play'), findsOneWidget);
+      expect(find.text('Set up your game'), findsOneWidget);
       expect(find.text('Middle Ages'), findsOneWidget);
       expect(find.text('3000–500 BC'), findsOneWidget);
       expect(find.text('World'), findsWidgets);
       expect(find.text('Start game'), findsOneWidget);
       expect(
-        find.text('There are 42 images in the pool for these filters.'),
+        find.bySemanticsLabel('42 photos match your choice.'),
         findsOneWidget,
       );
     });
@@ -114,9 +109,8 @@ void main() {
     testWidgets('default summary and the pool count', (tester) async {
       await env.open(tester);
       expect(find.text('Tüm dönemler'), findsNWidgets(2)); // chip + summary
-      expect(find.text('50.000'), findsOneWidget);
       expect(
-        find.text('Bu filtrelerle havuzda 42 görsel var.'),
+        find.bySemanticsLabel('Seçimine uyan 42 fotoğraf var.'),
         findsOneWidget,
       );
       expect(isEnabled(tester, 'Oyunu başlat'), isTrue);
@@ -183,12 +177,12 @@ void main() {
     testWidgets('region, kind and time update the summary', (tester) async {
       await env.open(tester);
       await tester.tap(_c('Türkiye'));
-      await tester.tap(_c('Sadece AI'));
-      await tester.tap(_c('30 saniye'));
+      await tester.tap(_c('AI canlandırma'));
+      await tester.tap(_c('30 sn'));
       await tester.pump();
       expect(find.text('Türkiye'), findsNWidgets(2));
-      expect(find.text('Sadece AI'), findsNWidgets(2));
-      expect(find.text('30 saniye'), findsNWidgets(2));
+      expect(find.text('AI canlandırma'), findsNWidgets(2));
+      expect(find.text('30 sn'), findsNWidgets(2));
       await countSettles(tester);
     });
 
@@ -263,22 +257,36 @@ void main() {
   });
 
   group('pool count', () {
-    testWidgets('changing a filter shows a skeleton, then the new number', (
-      tester,
-    ) async {
-      env.api.countFor = (f) =>
-          FreeGameCount(count: f.regionId == null ? 42 : 1234, enough: true);
-      await env.open(tester);
-      await tester.tap(_c('Avrupa'));
-      await tester.pump();
-      expect(find.byType(SkeletonBox), findsOneWidget);
-      expect(find.textContaining('görsel var'), findsNothing);
-      await countSettles(tester);
-      expect(
-        find.text('Bu filtrelerle havuzda 1.234 görsel var.'),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'changing a filter dims the old number, then shows the new one',
+      (tester) async {
+        env.api.countFor = (f) =>
+            FreeGameCount(count: f.regionId == null ? 42 : 1234, enough: true);
+        await env.open(tester);
+        await tester.tap(_c('Avrupa'));
+        await tester.pump();
+        // The old number stays, dimmed, and is not announced as valid.
+        Opacity dim() => tester.widget<Opacity>(
+          find
+              .ancestor(
+                of: find.byKey(const ValueKey('pool-flaps')),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        );
+        expect(dim().opacity, lessThan(1));
+        expect(
+          find.bySemanticsLabel('Fotoğraf sayısı hesaplanıyor'),
+          findsOneWidget,
+        );
+        expect(isEnabled(tester, 'Oyunu başlat'), isFalse);
+        await countSettles(tester);
+        expect(
+          find.bySemanticsLabel('Seçimine uyan 1.234 fotoğraf var.'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('fewer than 5: warning text and the start button is off', (
       tester,
@@ -286,12 +294,10 @@ void main() {
       env.api.countFor = (f) =>
           FreeGameCount(count: f.kind == 'ai' ? 3 : 42, enough: f.kind != 'ai');
       await env.open(tester);
-      await tester.tap(_c('Sadece AI'));
+      await tester.tap(_c('AI canlandırma'));
       await countSettles(tester);
       expect(
-        find.text(
-          'Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.',
-        ),
+        find.text('Bu seçimle yeterli fotoğraf yok. Seçimini genişlet.'),
         findsOneWidget,
       );
       expect(isEnabled(tester, 'Oyunu başlat'), isFalse);
@@ -305,7 +311,7 @@ void main() {
     ) async {
       env.api.counts.add(const NetworkError());
       await env.open(tester);
-      expect(find.textContaining('Görsel sayısı alınamadı'), findsOneWidget);
+      expect(find.textContaining('Fotoğraf sayısı alınamadı'), findsOneWidget);
       expect(isEnabled(tester, 'Oyunu başlat'), isFalse);
     });
   });
@@ -323,8 +329,8 @@ void main() {
       await env.open(tester);
       expect(find.text('Erken modern'), findsNWidgets(2)); // chip + summary
       expect(find.text('Asya'), findsNWidgets(2));
-      expect(find.text('Sadece gerçek'), findsNWidgets(2));
-      expect(find.text('1 dakika'), findsNWidgets(2));
+      expect(find.text('Gerçek'), findsNWidgets(2));
+      expect(find.text('1 dk'), findsNWidgets(2));
       expect(env.api.countedFilters.first.eraIds, ['early_modern']);
     });
 
@@ -346,7 +352,7 @@ void main() {
       await env.open(tester);
       await tester.tap(_c('Orta Çağ'));
       await tester.tap(_c('Avrupa'));
-      await tester.tap(_c('2 dakika'));
+      await tester.tap(_c('2 dk'));
       await countSettles(tester);
       await tester.tap(find.text('Oyunu başlat'));
       await env.settle(tester);
@@ -396,19 +402,7 @@ void main() {
     });
   });
 
-  group('daily tab', () {
-    testWidgets('the Günlük tab opens /gunluk without starting a game', (
-      tester,
-    ) async {
-      env.api.dailyStatuses.add(makeDailyStatus());
-      await env.open(tester);
-      await tester.tap(find.text('Günlük').last);
-      await env.settle(tester);
-      expect(env.path, AppRoutes.daily);
-      expect(find.text('Günlük Meydan Okuma'), findsOneWidget);
-      expect(env.api.calls, isNot(contains('startDailyGame')));
-    });
-
+  group('daily link', () {
     testWidgets('the Günlük link in the header opens /gunluk', (tester) async {
       env.api.dailyStatuses.add(makeDailyStatus());
       await env.open(tester);
@@ -426,7 +420,7 @@ void main() {
       env = PlayEnv(initialLocation: AppRoutes.home, redirectHome: true);
       await env.open(tester);
       expect(env.path, AppRoutes.play);
-      expect(find.text('Serbest Oyun'), findsOneWidget);
+      expect(find.text('Oyununu kur'), findsOneWidget);
       expect(find.text('home page'), findsNothing);
     });
 
@@ -436,68 +430,107 @@ void main() {
       expect(find.text('home page'), findsOneWidget);
     });
 
-    testWidgets('the logo opens /oyna', (tester) async {
+    testWidgets('the logo leaves for the static home page', (tester) async {
       await env.open(tester);
       await tester.tap(find.bySemanticsLabel('PastPin'));
       await env.settle(tester);
-      expect(env.path, AppRoutes.play);
+      expect(env.homeOpened, 1);
     });
   });
 
   group('layout', () {
-    for (final width in [360.0, 400.0, 800.0]) {
-      testWidgets('${width.toInt()} px: one column, no overflow', (
-        tester,
-      ) async {
-        await env.open(tester, size: Size(width, 2200));
+    double room(WidgetTester tester) => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .maxScrollExtent;
+
+    for (final size in const [
+      Size(360, 740),
+      Size(390, 664),
+      Size(390, 844),
+      Size(768, 1024),
+      Size(844, 390),
+    ]) {
+      testWidgets('phone ${size.width.toInt()}x${size.height.toInt()}: the '
+          'start bar stays in the window', (tester) async {
+        await env.open(tester, size: size);
         expect(tester.takeException(), isNull);
-        final start = tester.getRect(find.text('Oyunu başlat'));
-        final era = tester.getRect(find.text('Antik'));
-        expect(start.top, greaterThan(era.bottom), reason: 'summary below');
-        expect(find.text('Oyunu başlat'), findsOneWidget);
+        Rect start() => tester.getRect(buttonLabeled('Oyunu başlat'));
+        final before = start();
+        expect(before.bottom, lessThanOrEqualTo(size.height));
+        expect(before.height, greaterThanOrEqualTo(44));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+        await tester.pump();
+        expect(start(), before);
+        // Everything is reachable above the bar.
+        expect(
+          tester.getRect(_c('30 sn')).bottom,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(const ValueKey('play-bar'))).top,
+          ),
+        );
       });
     }
 
-    testWidgets('1440x900: no page scrolling, start button visible', (
+    for (final size in const [
+      Size(900, 650),
+      Size(1024, 768),
+      Size(1440, 740),
+      Size(1440, 900),
+      Size(1536, 730),
+      Size(1920, 910),
+    ]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: fits without '
+          'scrolling, tiles at least 44 px', (tester) async {
+        await env.open(tester, size: size);
+        expect(tester.takeException(), isNull);
+        expect(room(tester), 0);
+        for (final c in ['Antik', 'Dünya', 'Hepsi', 'Süresiz']) {
+          expect(tester.getSize(_c(c)).height, greaterThanOrEqualTo(44));
+        }
+        // Tiles and the start button end near the window's edge.
+        expect(
+          size.height - tester.getRect(_c('30 sn')).bottom,
+          lessThanOrEqualTo(48),
+        );
+        expect(
+          size.height - tester.getRect(buttonLabeled('Oyunu başlat')).bottom,
+          lessThanOrEqualTo(48),
+        );
+      });
+    }
+
+    testWidgets('phone strip: moves slowly, stands still with reduced motion', (
       tester,
     ) async {
-      await env.open(tester);
-      final scroll = tester.state<ScrollableState>(
-        find.byType(Scrollable).first,
+      await env.open(tester, size: const Size(390, 844));
+      double x() => tester.getTopLeft(find.byType(ShowPhotoFrame).at(1)).dx;
+      final x0 = x();
+      await tester.pump(const Duration(seconds: 1));
+      expect(x(), lessThan(x0));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
-      expect(scroll.position.maxScrollExtent, 0);
-      final button = tester.getRect(buttonLabeled('Oyunu başlat'));
-      expect(button.bottom, lessThanOrEqualTo(900));
-      expect(button.height, 56);
-      expect(tester.takeException(), isNull);
+      await tester.pump();
+      final still = x();
+      await tester.pump(const Duration(seconds: 1));
+      expect(x(), still);
     });
 
-    for (final size in [
-      const Size(1920, 910),
-      const Size(1440, 800),
-      const Size(1440, 740),
-    ]) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}: no scrolling, '
-          'chips stay 44 px', (tester) async {
-        await env.open(tester, size: size);
-        final scroll = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
-        );
-        expect(scroll.position.maxScrollExtent, 0);
-        expect(tester.takeException(), isNull);
-        for (final c in ['Antik', 'Dünya', 'Hepsi', 'Süresiz']) {
-          expect(
-            tester.getSize(_c(c)).height,
-            greaterThanOrEqualTo(44),
-            reason: c,
-          );
-        }
-        expect(
-          tester.getRect(find.text('Sadece AI')).bottom,
-          lessThanOrEqualTo(size.height),
-        );
-      });
-    }
+    testWidgets('"Fotoğraflar" under the strip opens the sources page', (
+      tester,
+    ) async {
+      await env.open(tester, size: const Size(390, 844));
+      final link = find.byKey(const ValueKey('photos-link'));
+      await tester.ensureVisible(link);
+      await tester.pump();
+      await tester.tap(link);
+      await tester.pump();
+      expect(env.share.opened.single.path, '/kaynaklar');
+      expect(env.share.opened.single.fragment, 'ana-sayfa');
+    });
 
     testWidgets('eras and regions are laid out in the server order', (
       tester,
@@ -538,17 +571,6 @@ void main() {
           reason: '${regions[i - 1]} before ${regions[i]}',
         );
       }
-    });
-
-    testWidgets('two columns at 1440: summary on the right, 380 wide', (
-      tester,
-    ) async {
-      await env.open(tester);
-      final title = tester.getRect(find.text('Oyun özeti'));
-      final era = tester.getRect(find.text('Antik'));
-      expect(title.left, greaterThan(era.right));
-      final btn = tester.getRect(find.byType(AppButton).last);
-      expect(btn.width, 380 - 48 - 2, reason: 'card minus padding and border');
     });
   });
 }

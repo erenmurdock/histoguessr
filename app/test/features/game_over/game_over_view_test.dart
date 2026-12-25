@@ -7,22 +7,35 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/widgets/place_year_text.dart';
-import 'package:histoguessr/core/widgets/rounds_table.dart';
+import 'package:histoguessr/core/widgets/round_photo_cards.dart';
 import 'package:histoguessr/core/widgets/score_card.dart';
-import 'package:histoguessr/core/widgets/score_square.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
 import 'package:histoguessr/core/widgets/skeleton_box.dart';
+import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
+import '../../helpers/tap_target_audit.dart';
 import '../guess/guess_test_app.dart';
 import 'game_over_test_env.dart';
 
-/// A table cell's "place · years" (A12.3: the years are one unbreakable
+/// A card's "place · years" (A12.3: the years are one unbreakable
 /// piece of the line).
 Finder _placeYear(String place, String years) => find.byWidgetPredicate(
   (w) => w is PlaceYearText && w.place == place && w.years == years,
 );
+
+String _total(WidgetTester tester) => tester
+    .widget<FlapBoard>(find.byKey(const ValueKey('game-over-total')))
+    .text;
+
+String _sentence(WidgetTester tester) => tester
+    .widget<Text>(find.byKey(const ValueKey('game-over-sentence')))
+    .textSpan!
+    .toPlainText();
+
+Finder get _dialog => find.byKey(const ValueKey('score-card-dialog'));
 
 void main() {
   late GameOverEnv env;
@@ -31,43 +44,27 @@ void main() {
   setUp(() => env = GameOverEnv());
 
   group('content', () {
-    testWidgets('summary card, sentence, total and the rounds table', (
-      tester,
-    ) async {
+    testWidgets('total, sentence and one card per round', (tester) async {
       env.gameIsOver();
       await env.open(tester);
 
       expect(find.text('Oyun bitti'), findsOneWidget);
+      expect(_total(tester), '27.000');
       expect(
-        find.text('En iyi turun: İkinci. En zorlandığın: Üçüncü.'),
-        findsOneWidget,
+        _sentence(tester),
+        '50.000 üzerinden · En iyi karen İkinci, en zoru Üçüncü',
       );
-      expect(find.text('/ 50.000'), findsOneWidget);
-      // total: summary card + score card
-      expect(find.text('27.000'), findsNWidgets(2));
       expect(env.api.calls.where((c) => c == 'getGameSummary'), hasLength(1));
-      // the old plain box is gone
-      expect(find.text('Toplam puan: 27.000'), findsNothing);
-
-      for (final h in [
-        'KARE',
-        'DOĞRU CEVAP',
-        'TAHMİNİN',
-        'YIL',
-        'KONUM',
-        'TOPLAM',
-      ]) {
-        expect(find.text(h), findsOneWidget);
-      }
-      expect(find.text('Turlar'), findsOneWidget);
       expect(_placeYear('Birinci', '1905'), findsOneWidget);
-      expect(find.text('Gerçek fotoğraf'), findsNWidgets(5));
-      expect(find.text('1900'), findsNWidgets(5)); // every guess is 1900
-      expect(find.text('5 yıl · 303 km'), findsNWidgets(5));
+      expect(find.text('Sen 1900 dedin · 5 yıl'), findsNWidgets(5));
+      expect(find.text('303 km uzakta'), findsNWidgets(5));
+      expect(find.text('9.900'), findsOneWidget); // score on the photo
       expect(find.text('4.000'), findsWidgets); // thousands separator
+      // Real photos carry no tag.
+      expect(find.text('AI canlandırma'), findsNothing);
     });
 
-    testWidgets('table rows: range, BC, AI, no guess and hint penalty', (
+    testWidgets('cards: range, BC, AI, no guess and hint penalty', (
       tester,
     ) async {
       env.api.summary = makeFinishedGame(
@@ -99,16 +96,17 @@ void main() {
 
       expect(_placeYear('Birinci', '1873–1877'), findsOneWidget);
       expect(_placeYear('Parthenon', 'MÖ\u00A0500'), findsOneWidget);
-      expect(find.text('MÖ\u00A0451'), findsOneWidget); // guess -450 -> 451 BC
-      expect(find.text('49 yıl · 12 km'), findsOneWidget);
+      // guess -450 -> 451 BC
+      expect(find.text('Sen MÖ\u00A0451 dedin · 49 yıl'), findsOneWidget);
+      expect(find.text('12 km uzakta'), findsOneWidget);
       expect(find.text('AI canlandırma'), findsOneWidget);
       expect(_placeYear('Süresiz', '1905'), findsOneWidget);
       expect(find.text('Tahmin yok'), findsOneWidget);
-      expect(find.text('1 yıl · 303 km'), findsOneWidget);
-      expect(find.text('−1.500'), findsOneWidget);
+      expect(find.text('Sen 1900 dedin · 1 yıl'), findsOneWidget);
+      expect(find.text('İpucu −1.500'), findsOneWidget);
     });
 
-    testWidgets('a title ending with its year: table and sentence once', (
+    testWidgets('a title ending with its year: card and sentence once', (
       tester,
     ) async {
       env.api.summary = makeFinishedGame(
@@ -124,7 +122,7 @@ void main() {
       );
       env.gameIsOver();
       await env.open(tester);
-      expect(find.text('En iyi turun: Açık tramvay 1.'), findsOneWidget);
+      expect(_sentence(tester), endsWith('En iyi karen Açık tramvay 1'));
       expect(_placeYear('Açık tramvay 1', '1962'), findsOneWidget);
       expect(find.textContaining(', 1962', findRichText: true), findsNothing);
     });
@@ -140,34 +138,51 @@ void main() {
       );
       env.gameIsOver();
       await env.open(tester);
-      expect(find.text('En iyi turun: Aynı 1.'), findsOneWidget);
+      expect(_sentence(tester), '50.000 üzerinden · En iyi karen Aynı 1');
     });
 
-    testWidgets('score card: 10 squares with the part scores, no answer', (
+    testWidgets('a title that ends with the year keeps it, once', (
+      tester,
+    ) async {
+      env.api.summary = makeFinishedGame(
+        rounds: [
+          for (var i = 1; i <= 5; i++)
+            makeFinishedRound(
+              number: i,
+              titleTr: 'Bastille Günü, 14 Temmuz 1944',
+              yearMin: 1944,
+              yearMax: 1944,
+              yearError: 0,
+            ),
+        ],
+      );
+      env.gameIsOver();
+      await env.open(tester);
+      expect(find.text('Bastille Günü, 14 Temmuz 1944'), findsNWidgets(5));
+      expect(find.textContaining('1944 · 1944'), findsNothing);
+      expect(find.text('Sen 1900 dedin · tam isabet'), findsNWidgets(5));
+    });
+
+    testWidgets('ten score squares; the image preview holds no answer', (
       tester,
     ) async {
       env.gameIsOver();
       await env.open(tester);
-      final squares = tester
-          .widgetList<ScoreSquare>(find.byType(ScoreSquare))
-          .map((s) => s.score)
-          .toList();
-      expect(squares, [
-        4000, 5000, 100, 4000, 4000, // year
-        3000, 4900, 200, 3000, 3000, // location
-      ]);
+      expect(find.byKey(const ValueKey('score-square')), findsNWidgets(10));
+      expect(find.byType(ScoreCard), findsNothing);
+      await tester.tap(find.text('İndir'));
+      await env.settle(tester);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Skor kartın'), findsOneWidget);
       expect(find.text('/ 50.000 · Serbest oyun'), findsOneWidget);
       expect(find.text('histoguessr.test · Sen de dene'), findsOneWidget);
       final card = find.byType(ScoreCard);
-      expect(
-        find.descendant(of: card, matching: find.textContaining('Galata')),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: card, matching: find.textContaining('Birinci')),
-        findsNothing,
-      );
+      for (final secret in ['Galata', 'Birinci', '1905']) {
+        expect(
+          find.descendant(of: card, matching: find.textContaining(secret)),
+          findsNothing,
+        );
+      }
       expect(
         find.text(
           'Kart cevapları göstermez; arkadaşların aynı kareleri bozulmadan '
@@ -175,11 +190,12 @@ void main() {
         ),
         findsOneWidget,
       );
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(_dialog, findsNothing);
     });
 
-    testWidgets('daily game: header subtitle and share heading', (
-      tester,
-    ) async {
+    testWidgets('daily game: share heading', (tester) async {
       env.api.meta = const GameMeta(
         isDaily: true,
         dailyDate: '2026-11-17',
@@ -188,10 +204,7 @@ void main() {
       env.api.summary = makeFinishedGame(daily: true);
       env.gameIsOver();
       await env.open(tester);
-      expect(find.text('Günlük meydan okuma · 17 Kasım'), findsOneWidget);
-      expect(find.text('/ 50.000 · Günlük meydan okuma'), findsOneWidget);
-
-      await tester.tap(find.text('Metni kopyala'));
+      await tester.tap(find.text('Kopyala'));
       await env.settle(tester);
       expect(
         env.share.copied.single.split('\n').first,
@@ -205,14 +218,13 @@ void main() {
       await env.open(tester);
       expect(find.text('Game over'), findsOneWidget);
       expect(
-        find.text('Your best round: Second. Your toughest: Third.'),
-        findsOneWidget,
+        _sentence(tester),
+        'Out of 50,000 · Best frame Second, hardest Third',
       );
-      expect(find.text('Rounds'), findsOneWidget);
-      expect(find.text('Your score card'), findsOneWidget);
-      expect(find.text('Play free play'), findsOneWidget);
-      expect(find.text('5 years · 303 km'), findsNWidgets(5));
-      expect(find.text('27,000'), findsNWidgets(2));
+      expect(find.text('Play again'), findsOneWidget);
+      expect(find.text('Save your score'), findsOneWidget);
+      expect(find.text('You said 1900 · 5 years'), findsNWidgets(5));
+      expect(_total(tester), '27,000');
     });
   });
 
@@ -222,7 +234,7 @@ void main() {
     ) async {
       env.gameIsOver();
       await env.open(tester);
-      await tester.tap(find.text('Metni kopyala'));
+      await tester.tap(find.text('Kopyala'));
       await env.settle(tester);
       expect(
         env.share.copied.single,
@@ -239,7 +251,7 @@ void main() {
       env.share.copyFails = true;
       env.gameIsOver();
       await env.open(tester);
-      await tester.tap(find.text('Metni kopyala'));
+      await tester.tap(find.text('Kopyala'));
       await env.settle(tester);
       expect(find.text('Metin kopyalanamadı'), findsOneWidget);
     });
@@ -271,6 +283,8 @@ void main() {
     ) async {
       env.gameIsOver();
       await env.open(tester);
+      await tester.tap(find.text('İndir'));
+      await tester.pumpAndSettle();
       await tester.runAsync(() async {
         await tester.tap(find.text('Görseli indir'));
         await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -289,15 +303,17 @@ void main() {
       final handle = tester.ensureSemantics();
       env.gameIsOver();
       await env.open(tester);
+      // one summary sentence per round
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, 1905\.')),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('İndir'));
+      await tester.pumpAndSettle();
       expect(
         find.bySemanticsLabel(
           'Paylaşılabilir skor kartı: 17 Kasım 2026, 27.000 puan',
         ),
-        findsOneWidget,
-      );
-      // one summary sentence per table row
-      expect(
-        find.bySemanticsLabel(RegExp(r'^Tur 1: Birinci, 1905\.')),
         findsOneWidget,
       );
       handle.dispose();
@@ -345,7 +361,7 @@ void main() {
       await env.settle(tester);
       expect(env.api.calls.where((c) => c == 'startRound'), hasLength(2));
       expect(find.text('Oyun bitti'), findsNothing);
-      expect(find.text('Ne zaman?'), findsOneWidget);
+      expect(find.text('Ne zaman?'), findsWidgets);
     });
   });
 
@@ -356,8 +372,8 @@ void main() {
       env.gameIsOver();
       await env.open(tester);
       expect(find.text('Giriş yap'), findsOneWidget);
-      expect(find.text('Skorunu kaydetmek için giriş yap'), findsOneWidget);
-      await tester.tap(find.text('Skorunu kaydetmek için giriş yap'));
+      expect(find.text('Skorunu kaydet'), findsOneWidget);
+      await tester.tap(find.text('Skorunu kaydet'));
       await env.settle(tester);
       final uri = env.router.routerDelegate.currentConfiguration.uri;
       expect(uri.path, '/giris');
@@ -371,7 +387,7 @@ void main() {
       env.gameIsOver();
       await env.open(tester);
       expect(find.text('Giriş yap'), findsNothing);
-      expect(find.text('Skorunu kaydetmek için giriş yap'), findsNothing);
+      expect(find.text('Skorunu kaydet'), findsNothing);
       // A11.0a: the header shows the chosen avatar.
       expect(
         tester.widget<AvatarButton>(find.byType(AvatarButton)).avatarId,
@@ -409,64 +425,159 @@ void main() {
       env.gameIsOver();
       await env.open(tester);
       expect(find.text('Günlük sayfasına dön'), findsNothing);
-      expect(find.text('Serbest oyna'), findsOneWidget);
+      expect(find.text('Yeniden oyna'), findsOneWidget);
     });
   });
 
-  group('Play free play', () {
-    testWidgets('opens the setup screen and creates no game (A6.1)', (
+  group('Yeniden oyna (A12.4b)', () {
+    testWidgets('starts a new game with the remembered setup at once', (
       tester,
     ) async {
+      env.setups.stored = const PlaySetup(
+        eraIds: ['medieval'],
+        regionId: 'europe',
+        kind: PlayKind.real,
+        time: PlayTime.oneMinute,
+      );
+      env.api.createdGames.add(createdGame('g2'));
+      env.api.createGate = Completer();
       env.gameIsOver();
       await env.open(tester);
-      await tester.tap(find.text('Serbest oyna'));
+      await tester.tap(find.text('Yeniden oyna'));
       await env.settle(tester);
-      expect(env.api.calls, isNot(contains('createFreeGame')));
+      // Busy: a second tap starts nothing.
+      await tester.tap(find.text('Yeniden oyna'), warnIfMissed: false);
+      await env.settle(tester);
+      expect(env.api.calls.where((c) => c == 'createFreeGame'), hasLength(1));
+      final f = env.api.createdFilters.single;
+      expect(f.eraIds, ['medieval']);
+      expect(f.regionId, 'europe');
+      expect(f.kind, 'real');
+      expect(env.api.createdTimeLimits.single, 60);
+      env.api.createGate!.complete();
+      env.api.startRounds.add(makeStart(makeRound()));
+      await env.settle(tester);
       expect(
         env.router.routerDelegate.currentConfiguration.uri.path,
-        AppRoutes.play,
+        AppRoutes.game('g2'),
       );
-      expect(find.text('Serbest Oyun'), findsOneWidget);
     });
-  });
 
-  group('layout', () {
-    for (final width in [360.0, 400.0, 800.0]) {
-      testWidgets('${width.toInt()} px: one column, no overflow', (
-        tester,
-      ) async {
+    testWidgets('nothing remembered: the defaults', (tester) async {
+      env.api.createdGames.add(createdGame('g2'));
+      env.gameIsOver();
+      await env.open(tester);
+      await tester.tap(find.text('Yeniden oyna'));
+      await env.settle(tester);
+      final f = env.api.createdFilters.single;
+      expect((f.eraIds, f.regionId, f.kind), (null, null, null));
+      expect(env.api.createdTimeLimits.single, isNull);
+    });
+
+    for (final error in const [NotEnoughImages(), NetworkError()]) {
+      testWidgets('${error.runtimeType}: the setup page opens', (tester) async {
+        env.api.createdGames.add(error);
         env.gameIsOver();
-        await env.open(tester, size: Size(width, 2600));
-        expect(tester.takeException(), isNull);
-        // the score card sits below the rounds table
-        final table = tester.getTopLeft(find.byType(RoundsTable));
-        final card = tester.getTopLeft(find.byType(ScoreCard));
-        expect(card.dy, greaterThan(table.dy));
-        expect(card.dx, lessThanOrEqualTo(table.dx + 1));
-        // the table scrolls sideways instead of shrinking
-        final scroll = find.descendant(
-          of: find.byType(RoundsTable),
-          matching: find.byType(SingleChildScrollView),
-        );
-        expect(scroll, findsOneWidget);
+        await env.open(tester);
+        await tester.tap(find.text('Yeniden oyna'));
+        await env.settle(tester);
         expect(
-          tester.getSize(find.byType(SingleChildScrollView).last).width,
-          lessThanOrEqualTo(width),
+          env.router.routerDelegate.currentConfiguration.uri.path,
+          AppRoutes.play,
         );
       });
     }
 
-    testWidgets('wide: two columns, score card on the right (380 px)', (
-      tester,
-    ) async {
+    testWidgets('leaving while the game is created: no error', (tester) async {
+      env.api.createdGames.add(createdGame('g2'));
+      env.api.createGate = Completer();
       env.gameIsOver();
       await env.open(tester);
+      await tester.tap(find.text('Yeniden oyna'));
+      await env.settle(tester);
+      env.router.go(AppRoutes.play);
+      await env.settle(tester);
+      env.api.createGate!.complete();
+      await env.settle(tester);
       expect(tester.takeException(), isNull);
-      final table = tester.getRect(find.byType(RoundsTable));
-      final card = tester.getRect(find.byType(ScoreCard));
-      expect(card.left, greaterThan(table.right));
-      expect(card.width, closeTo(380, 1));
-      expect(card.width, closeTo(card.height, 1)); // square
+      expect(
+        env.router.routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.play,
+      );
+    });
+  });
+
+  testWidgets('the logo opens the static home page', (tester) async {
+    env.gameIsOver();
+    await env.open(tester);
+    await tester.tap(find.text('PastPin'));
+    expect(env.homeOpened, 1);
+  });
+
+  group('layout', () {
+    double room(WidgetTester tester) => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .maxScrollExtent;
+
+    for (final size in const [
+      Size(360, 740),
+      Size(390, 664),
+      Size(390, 844),
+      Size(768, 1024),
+      Size(844, 390),
+      Size(1024, 768),
+      Size(1440, 900),
+      Size(1536, 730),
+      Size(1920, 910),
+    ]) {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}: no overflow, '
+          'touch targets', (tester) async {
+        final handle = tester.ensureSemantics();
+        env.gameIsOver();
+        await env.open(tester, size: size);
+        expect(tester.takeException(), isNull);
+        expect(smallTapTargets(tester), isEmpty);
+        if (size.width >= 1440) expect(room(tester), 0);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('wide: the cards fill the row, photos and bars line up', (
+      tester,
+    ) async {
+      env.api.summary = makeFinishedGame(
+        rounds: [
+          for (var i = 1; i <= 5; i++)
+            makeFinishedRound(
+              number: i,
+              titleTr: i == 3
+                  ? 'Uzun bir başlık, iki satıra iner mutlaka'
+                  : 'A',
+            ),
+        ],
+      );
+      env.gameIsOver();
+      await env.open(tester, size: const Size(1536, 730));
+      final cards = tester.getRect(find.byType(RoundPhotoCards));
+      expect(cards.left, 48);
+      expect(cards.right, 1536 - 48);
+      final bars = {
+        for (final e in find.text('303 km uzakta').evaluate())
+          tester.getTopLeft(find.byElementPredicate((x) => x == e)).dx,
+      };
+      expect(bars, hasLength(5));
+      final years = {
+        for (final e
+            in find
+                .descendant(
+                  of: find.byType(RoundPhotoCards),
+                  matching: find.text('Yıl'),
+                )
+                .evaluate())
+          tester.getTopLeft(find.byElementPredicate((x) => x == e)).dy,
+      };
+      expect(years, hasLength(1), reason: 'one line of bars');
     });
   });
 }

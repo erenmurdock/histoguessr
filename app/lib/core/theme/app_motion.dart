@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 /// With reduced motion ([reduce]) everything jumps to its end at once; only
 /// the last-seconds colour of the time chip still changes.
 abstract final class AppMotion {
+  /// One loop of the photo strip on the phone setup page (A12.4b).
+  static const Duration photoStripLoop = Duration(seconds: 40);
+
   /// true when the platform asks for no animation.
   static bool reduce(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;

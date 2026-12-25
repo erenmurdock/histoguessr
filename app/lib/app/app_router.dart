@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/game_skeleton.dart';
+import '../l10n/app_localizations.dart';
 import '../core/auth/return_path.dart';
 import '../features/admin/admin_gate.dart';
 import '../features/admin/admin_images_screen.dart';
@@ -49,6 +51,9 @@ abstract final class AppRoutes {
   static const String adminBulk = '/admin/gorsel/toplu';
   static String adminImage(String id) => '/admin/gorsel/$id';
   static String game(String gameId) => '/oyun/$gameId';
+
+  /// The game with the phone's map full screen (A12.4b).
+  static String gameMap(String gameId) => '/oyun/$gameId?harita=1';
 }
 
 /// Builds the app router. [home] is the page at `/` (DEV_PAGE switch);
@@ -64,9 +69,17 @@ GoRouter buildRouter({
   // Every page waits for Supabase AND a session (anonymous when there is
   // none) before it builds, so no data request goes out without one. The
   // redirect page is the exception: it first exchanges the URL's code.
-  Widget guarded(Widget child, {bool needsSession = true}) {
-    final page = needsSession ? SessionGate(child: child) : child;
-    return gate != null ? gate(page) : SupabaseGate(child: page);
+  Widget guarded(
+    Widget child, {
+    bool needsSession = true,
+    WidgetBuilder? loading,
+  }) {
+    final page = needsSession
+        ? SessionGate(loading: loading, child: child)
+        : child;
+    return gate != null
+        ? gate(page)
+        : SupabaseGate(loading: loading, child: page);
   }
 
   return GoRouter(
@@ -165,7 +178,10 @@ GoRouter buildRouter({
           GuessScreen(
             key: ValueKey(state.pathParameters['gameId']),
             gameId: state.pathParameters['gameId']!,
+            mapInUrl: state.uri.queryParameters['harita'] == '1',
           ),
+          loading: (context) =>
+              GameSkeleton(label: AppLocalizations.of(context).guessLoading),
         ),
       ),
     ],

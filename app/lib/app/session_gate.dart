@@ -27,9 +27,12 @@ String _messageFor(AppLocalizations l, Object? error) {
 }
 
 class SessionGate extends ConsumerWidget {
-  const SessionGate({super.key, required this.child});
+  const SessionGate({super.key, required this.child, this.loading});
 
   final Widget child;
+
+  /// Shown while the session opens; default: a spinner.
+  final WidgetBuilder? loading;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,6 +71,7 @@ class SessionGate extends ConsumerWidget {
         ),
       );
     }
+    if (loading case final build?) return build(context);
     return const Scaffold(
       backgroundColor: AppColors.background,
       body: Center(child: CircularProgressIndicator()),

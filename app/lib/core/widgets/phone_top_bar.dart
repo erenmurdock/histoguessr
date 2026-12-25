@@ -82,8 +82,7 @@ class PhoneTopBar extends StatelessWidget {
                   semanticLabel: timeSemantic,
                   urgent: timeUrgent,
                 ),
-              ] else
-                const Spacer(),
+              ],
             ],
           ),
         ),

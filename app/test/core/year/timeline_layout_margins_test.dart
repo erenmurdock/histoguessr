@@ -44,6 +44,44 @@ void main() {
     });
   });
 
+  group('the axis never passes the current year (A12.4b)', () {
+    for (final c in <(int?, int, int)>[
+      (-500, 1990, 1990),
+      (1900, 1990, 1990),
+      (1990, 1990, 1990),
+      (2026, 1990, 1990),
+      (null, 1980, 2026),
+      (-2999, 2024, 2024),
+    ]) {
+      test('$c', () {
+        final t = TimelineLayout.compute(
+          guessYear: c.$1,
+          answerMin: c.$2,
+          answerMax: c.$3,
+          maxYear: 2026,
+        );
+        expect(t.axisMax, inInclusiveRange(c.$3, 2026));
+        expect(t.axisMin, lessThan(c.$2));
+        expect(t.answerRatio, inInclusiveRange(0, 1));
+        final low = [t.answerRatio, ?t.guessRatio, ?t.bandStartRatio];
+        for (final r in low) {
+          expect(r, greaterThanOrEqualTo(TimelineLayout.minEdgeShare - 1e-9));
+        }
+      });
+    }
+
+    test('an old answer keeps its round end', () {
+      TimelineLayout at(int? max) => TimelineLayout.compute(
+        guessYear: 1800,
+        answerMin: 1850,
+        answerMax: 1850,
+        maxYear: max,
+      );
+      expect(at(2026).axisMax, at(null).axisMax);
+      expect(at(2026).axisMin, at(null).axisMin);
+    });
+  });
+
   group('padding and round ends', () {
     test('padding >= 30 % of the distance on both sides', () {
       final t = TimelineLayout.compute(

@@ -243,6 +243,54 @@ void main() {
     });
   });
 
+  group('no pin tip behind the attribution (A12.4b)', () {
+    const buenosAires = GeoPoint(-34.6, -58.38);
+    final guesses = <String, GeoPoint>{
+      'Istanbul': const GeoPoint(41.01, 28.98),
+      'New York': const GeoPoint(40.71, -74.0),
+      'Madrid': const GeoPoint(40.4, -3.7),
+      'Lima': const GeoPoint(-12.05, -77.04),
+      'Cape Town': const GeoPoint(-33.92, 18.42),
+    };
+    const areas = <String, (Size, double, MapReservedAreas)>{
+      'small desktop': (_small, 0, MapReservedAreas.resultNoZoom),
+      'small 1920x910': (Size(470, 190), 0, MapReservedAreas.resultNoZoom),
+      'phone': (Size(390, 212), 0, MapReservedAreas.resultPhone),
+      'enlarged': (_large, 52, MapReservedAreas.result),
+    };
+    for (final g in guesses.entries) {
+      for (final a in areas.entries) {
+        test('${g.key} – Buenos Aires on ${a.key}', () {
+          final (map, controls, reserved) = a.value;
+          final r = _result(g.value, buenosAires);
+          final camera = fitResultCamera(
+            map: map,
+            bounds: r.box!,
+            padding: resultFitPadding(
+              captions: const ['Tahminin', 'Gerçek'],
+              controlsWidth: controls,
+              attributionHeight: 18,
+            ),
+            pins: r.pins,
+            reserved: reserved,
+          );
+          _expectPinsInside(camera, r.pins, map, a.key);
+          final label = reserved.attributionIn(map)!;
+          for (final p in r.pins) {
+            final tip = projectOnResultCamera(p, camera, map);
+            final pin = Rect.fromLTRB(
+              tip.dx - resultPinWidth / 2,
+              tip.dy - resultPinHeight,
+              tip.dx + resultPinWidth / 2,
+              tip.dy,
+            );
+            expect(pin.overlaps(label), isFalse, reason: '$p $pin $label');
+          }
+        });
+      }
+    }
+  });
+
   group('one world, each pin once (A12.3)', () {
     final pairs = <String, (GeoPoint, GeoPoint)>{
       'Turkey – Sydney': (

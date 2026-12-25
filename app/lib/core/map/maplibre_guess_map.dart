@@ -1079,8 +1079,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
             // the only attribution shown (the map's own control is off).
             Positioned(
               left: AppSpacing.s8,
-              right: AppSpacing.s8,
-              bottom: AppSpacing.s4,
+              right: AppSpacing.s8 + widget.config.attributionRightInset,
+              top: widget.config.attributionTop ? AppSpacing.s4 : null,
+              bottom: widget.config.attributionTop ? null : AppSpacing.s4,
               child: IgnorePointer(
                 child: Align(
                   alignment: Alignment.centerLeft,

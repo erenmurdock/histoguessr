@@ -68,7 +68,8 @@ double _latOf(double y) {
 /// left, the +/− column on the right). A pin standing at [pins] must not end
 /// up under them: when one would, the camera moves it out, sideways or
 /// down, whichever keeps the larger zoom (A12.3: far apart points east–west
-/// on a short map put the guess pin under the enlarge button).
+/// on a short map put the guess pin under the enlarge button). A pin's tip
+/// behind the attribution label is moved clear too ([_clearOfAttribution]).
 ResultCameraView fitResultCamera({
   required Size map,
   required MapBounds bounds,
@@ -82,6 +83,120 @@ ResultCameraView fitResultCamera({
   double maxZoom = resultMaxZoom,
   double singlePointZoom = 6,
   double maxPaddingShare = 0.4,
+}) {
+  final camera = _fitOnMap(
+    map: map,
+    bounds: bounds,
+    padding: padding,
+    pins: pins,
+    reserved: reserved,
+    pinHeight: pinHeight,
+    pinWidth: pinWidth,
+    edge: edge,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    singlePointZoom: singlePointZoom,
+    maxPaddingShare: maxPaddingShare,
+  );
+  return _clearOfAttribution(
+    camera: camera,
+    map: map,
+    pins: pins,
+    reserved: reserved,
+    pinHeight: pinHeight,
+    pinWidth: pinWidth,
+    edge: edge,
+    minZoom: minZoom,
+  );
+}
+
+/// Moves [camera] so that no pin tip stands behind the attribution label
+/// (A12.4b: Buenos Aires on a short map). Tried in this order: up as far as
+/// the highest pin head allows, sideways past the label's end, further out.
+/// Every pin stays whole and off the buttons; when nothing works the camera
+/// stays as it was (a whole pin comes first).
+ResultCameraView _clearOfAttribution({
+  required ResultCameraView camera,
+  required Size map,
+  required List<GeoPoint> pins,
+  required MapReservedAreas? reserved,
+  required double pinHeight,
+  required double pinWidth,
+  required double edge,
+  required double minZoom,
+}) {
+  final label = reserved?.attributionIn(map);
+  if (label == null || pins.isEmpty) return camera;
+  final half = pinWidth / 2;
+  final corners = [
+    if (!reserved!.topLeft.isEmpty) Offset.zero & reserved.topLeft,
+    if (!reserved.topRight.isEmpty)
+      Rect.fromLTWH(
+        map.width - reserved.topRight.width,
+        0,
+        reserved.topRight.width,
+        reserved.topRight.height,
+      ),
+  ];
+  List<Offset> tips(ResultCameraView c) => [
+    for (final p in pins) projectOnResultCamera(p, c, map),
+  ];
+  Rect box(Offset t) =>
+      Rect.fromLTRB(t.dx - half, t.dy - pinHeight, t.dx + half, t.dy);
+  bool hidden(Offset t) => box(t).overlaps(label);
+  bool good(ResultCameraView c) =>
+      tips(c).every((t) {
+        final b = box(t);
+        return !hidden(t) &&
+            b.top >= edge - 0.5 &&
+            b.bottom <= map.height + 0.5 &&
+            b.left >= -0.5 &&
+            b.right <= map.width + 0.5 &&
+            corners.every((k) => !b.overlaps(k));
+      }) &&
+      worldCopiesClear(pins: pins, camera: c, map: map, pinWidth: pinWidth);
+
+  /// The camera at [zoom] with the content moved by ([dx], [dy]) px.
+  ResultCameraView moved(ResultCameraView c, double dx, double dy) {
+    final world = _tileSize * math.pow(2, c.zoom).toDouble();
+    var lng = c.center.lng - dx / world * 360;
+    lng = ((lng + 180) % 360 + 360) % 360 - 180;
+    final y = (mercatorY(c.center.lat) - dy / world).clamp(0.0, 1.0);
+    return ResultCameraView(GeoPoint(_latOf(y), lng), c.zoom);
+  }
+
+  final now = tips(camera);
+  if (!now.any(hidden)) return camera;
+  final low = now.where(hidden);
+  final up = low.map((t) => t.dy).reduce(math.max) - (label.top - 1);
+  final lifted = moved(camera, 0, -up);
+  if (good(lifted)) return lifted;
+  final right = label.right + 1 - low.map((t) => t.dx - half).reduce(math.min);
+  final aside = moved(camera, right, 0);
+  if (good(aside)) return aside;
+  for (var z = camera.zoom - 0.1; z >= minZoom; z -= 0.1) {
+    // The highest pin at the top edge, the rest follows.
+    final out = ResultCameraView(camera.center, z);
+    final top = tips(out).map((t) => t.dy).reduce(math.min);
+    final c = moved(out, 0, pinHeight + edge - top);
+    if (good(c)) return c;
+  }
+  return camera;
+}
+
+ResultCameraView _fitOnMap({
+  required Size map,
+  required MapBounds bounds,
+  required EdgeInsets padding,
+  required List<GeoPoint> pins,
+  required MapReservedAreas? reserved,
+  required double pinHeight,
+  required double pinWidth,
+  required double edge,
+  required double minZoom,
+  required double maxZoom,
+  required double singlePointZoom,
+  required double maxPaddingShare,
 }) {
   ResultCameraView fitWith(double floor, {EdgeInsets? pad}) =>
       _fitClearOfCorners(

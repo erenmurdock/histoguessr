@@ -1,4 +1,4 @@
-"""Tests of the home page mini game's pure core (landing/home.js, A12.4a):
+"""Tests of the mini game page (/nasil-oynanir)'s pure core (landing/home.js, A12.4a):
 the year score, the verdicts, the Istanbul countdown, the action lock and the
 photo loader. Runs home.js in Node (no browser, no network); skipped when
 `node` is not installed.

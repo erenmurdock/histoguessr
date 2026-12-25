@@ -24,6 +24,10 @@ enum FlapSize {
   /// Phone year, held sideways.
   phoneTiny,
 
+  /// Boards of the A12.4b pages: equal columns, any [FlapNumber.leafHeight];
+  /// gaps and separators follow the height.
+  board,
+
   /// Score and time over the photo (26 x 36, dark leaves).
   small,
 
@@ -45,7 +49,11 @@ class FlapSpec {
     required this.splitColor,
     required this.splitThickness,
     required this.separatorColor,
+    this.splitBehind = false,
   });
+
+  /// The fold line runs behind the digit (A12.4b boards) instead of over it.
+  final bool splitBehind;
 
   /// null = the leaves share the available width equally.
   final double? leafWidth;
@@ -84,6 +92,7 @@ class FlapSpec {
       splitColor: spec.splitColor,
       splitThickness: spec.splitThickness,
       separatorColor: spec.separatorColor,
+      splitBehind: spec.splitBehind,
     );
   }
 
@@ -141,6 +150,24 @@ class FlapSpec {
         splitColor: AppColors.flapSplit,
         splitThickness: AppSizes.flapSplitSmall,
         separatorColor: separatorColor,
+      ),
+      FlapSize.board => FlapSpec(
+        leafWidth: null,
+        leafHeight: leafHeight ?? AppSizes.flapPanelHeight,
+        separatorWidth:
+            (leafHeight ?? AppSizes.flapPanelHeight) *
+            AppSizes.flapBoardSeparatorShare,
+        gap:
+            ((leafHeight ?? AppSizes.flapPanelHeight) *
+                    AppSizes.flapBoardGapShare)
+                .clamp(AppSizes.flapSmallGap, AppSizes.flapLargeGap),
+        radius: AppRadius.flap,
+        leafColor: AppColors.flap,
+        textStyle: AppTextStyles.flapLarge,
+        splitColor: AppColors.flapSplit,
+        splitThickness: AppSizes.flapSplitSmall,
+        separatorColor: separatorColor,
+        splitBehind: true,
       ),
       FlapSize.small => FlapSpec(
         leafWidth: AppSizes.flapSmallWidth,
@@ -206,8 +233,9 @@ double flapPanelBoardWidth(
   required double leafHeight,
   required double leafAspect,
   int minSlots = 0,
+  FlapSize size = FlapSize.panel,
 }) {
-  final spec = FlapSpec.of(FlapSize.panel, leafHeight: leafHeight);
+  final spec = FlapSpec.of(size, leafHeight: leafHeight);
   final slots = flapSlots(text, minSlots);
   var width = 0.0;
   for (var i = 0; i < slots.length; i++) {
@@ -464,6 +492,14 @@ class _FlapLeaf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fold = Align(
+      alignment: Alignment.center,
+      child: SizedBox(
+        height: spec.splitThickness,
+        width: double.infinity,
+        child: ColoredBox(color: spec.splitColor),
+      ),
+    );
     final face = SizedBox(
       height: spec.leafHeight,
       child: DecoratedBox(
@@ -474,6 +510,7 @@ class _FlapLeaf extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            if (spec.splitBehind) fold,
             // Line box 1.0 high (< the leaf): only a too narrow leaf
             // scales the digit down; the shift centres its ink.
             Center(
@@ -485,14 +522,7 @@ class _FlapLeaf extends StatelessWidget {
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.center,
-              child: SizedBox(
-                height: spec.splitThickness,
-                width: double.infinity,
-                child: ColoredBox(color: spec.splitColor),
-              ),
-            ),
+            if (!spec.splitBehind) fold,
           ],
         ),
       ),
@@ -512,6 +542,55 @@ class _FlapLeaf extends StatelessWidget {
           child: child,
         );
       },
+    );
+  }
+}
+
+/// A [FlapSize.board] of fixed-width leaves ([leafAspect] x [height]), so a
+/// running countdown never changes width; it shrinks only when it would not
+/// fit (A12.4b). With [expand] the leaves share the whole width instead.
+class FlapBoard extends StatelessWidget {
+  const FlapBoard({
+    super.key,
+    required this.text,
+    required this.semanticLabel,
+    required this.height,
+    this.leafAspect = AppSizes.flapBoardLeafAspect,
+    this.expand = false,
+    this.minSlots = 0,
+    this.animate = true,
+  });
+
+  final String text;
+  final String semanticLabel;
+  final double height;
+  final double leafAspect;
+  final bool expand;
+  final int minSlots;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context) {
+    final board = FlapNumber(
+      text: text,
+      semanticLabel: semanticLabel,
+      size: FlapSize.board,
+      leafHeight: height,
+      minSlots: minSlots,
+      animate: animate,
+    );
+    if (expand) return board;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: flapPanelBoardWidth(
+          text,
+          leafHeight: height,
+          leafAspect: leafAspect,
+          minSlots: minSlots,
+          size: FlapSize.board,
+        ),
+      ),
+      child: board,
     );
   }
 }

@@ -10,7 +10,8 @@ import '../helpers/fake_auth_gateway.dart';
 import '../helpers/fake_game_api.dart';
 import '../helpers/golden_helpers.dart';
 
-/// Profile page (A7.3) at 1440×1000: with games and the empty state.
+/// Profile page (A7.3) at 1536×730: with games and the empty state;
+/// the phone page in full.
 /// Regenerate ONLY this file:
 /// `flutter test --update-goldens test/goldens/profile_golden_test.dart`.
 void main() {
@@ -28,11 +29,20 @@ void main() {
 
   testWidgets('profile_filled', (tester) async {
     final e = env();
-    await e.open(tester, size: const Size(1440, 1000));
+    await e.open(tester, size: const Size(1536, 730));
     await precacheImages(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('profile_filled.png'),
+    );
+  });
+
+  testWidgets('profile_phone', (tester) async {
+    await env().open(tester, size: const Size(390, 1700));
+    await precacheImages(tester);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('profile_phone.png'),
     );
   });
 
@@ -45,7 +55,7 @@ void main() {
       dailyStreak: 0,
       recent: const [],
     );
-    await e.open(tester, size: const Size(1440, 1000));
+    await e.open(tester, size: const Size(1536, 730));
     await precacheImages(tester);
     await expectLater(
       find.byType(MaterialApp),

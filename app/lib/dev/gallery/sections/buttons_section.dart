@@ -12,11 +12,16 @@ class ButtonsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // A12.2's dock and surface variants and its guess-screen sizes are not
-        // part of the gallery (its golden stays as it was).
-        for (final v in AppButtonVariant.values.where(
-          (v) => v != AppButtonVariant.dock && v != AppButtonVariant.surface,
-        ))
+        // The page variants and sizes of A12.2 and A12.4b are not part of the
+        // gallery (its golden stays as it was).
+        for (final v in const [
+          AppButtonVariant.primary,
+          AppButtonVariant.secondary,
+          AppButtonVariant.ghost,
+          AppButtonVariant.tonal,
+          AppButtonVariant.text,
+          AppButtonVariant.dangerText,
+        ])
           GalleryGroup(
             title: v.name,
             child: galleryWrap([

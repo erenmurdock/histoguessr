@@ -4,7 +4,10 @@
 enum LegalPage {
   terms('/kosullar'),
   privacy('/gizlilik'),
-  kvkk('/kvkk');
+  kvkk('/kvkk'),
+
+  /// Sources of the photos shown outside the game (A12.4b).
+  photos('/kaynaklar#ana-sayfa');
 
   const LegalPage(this.path);
 

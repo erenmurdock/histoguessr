@@ -12,10 +12,14 @@ class AvatarImage extends StatelessWidget {
     required this.avatarId,
     required this.size,
     this.semanticLabel,
+    this.ground = AppColors.surfaceRaised,
   });
 
   final int? avatarId;
   final double size;
+
+  /// Behind the figure.
+  final Color ground;
 
   /// When set the picture is announced as an image with this label.
   final String? semanticLabel;
@@ -30,7 +34,7 @@ class AvatarImage extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: ColoredBox(
-          color: AppColors.surfaceRaised,
+          color: ground,
           child: Image.asset(
             avatarAsset(avatarId, variant),
             width: size,

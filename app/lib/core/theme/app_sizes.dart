@@ -39,13 +39,9 @@ abstract final class AppSizes {
   /// [guessStackBreakpoint] = portrait phone / small tablet; a window lower
   /// than [mobileLandscapeMaxHeight] (any width) = phone held sideways.
   static const double mobileLandscapeMaxHeight = 500;
-  static const double mobileContentMaxWidth = 560;
+  static const double mobileContentMaxWidth = 900;
   static const double mobileSidePadding = 16;
   static const double mobileTouchTarget = 44;
-  static const double mobilePhotoMinHeight = 150;
-
-  /// Top padding of the answer caption on the mobile result photo.
-  static const double mobilePhotoCaptionTop = 36;
 
   /// Sideways phone: width of the right column (tabs, content, buttons).
   static const double mobileLandscapeSidebar = 360;
@@ -241,29 +237,13 @@ abstract final class AppSizes {
   static const double mapLoadingSpinner = 24;
   static const double mapLoadingSpinnerStroke = 2.5;
 
-  /// Phone round result (A12.2, `PastPinTelefonSonuc`): photo share of the
-  /// window (390 x 844 -> 196), how far the answer card hangs below the
-  /// photo, round score leaves, the map's smallest height (below it the
-  /// middle part scrolls) and the card padding.
-  static const double phoneResultPhotoShare = 0.232;
   static const double phoneResultPhotoMin = 140;
-  static const double phoneAnswerOverlap = 12;
-  static const double phoneResultFlap = 70;
-  static const double phoneResultFlapCompact = 52;
-  static const double phoneResultMapMin = 170;
+  static const double phoneResultFlap = 48;
   static const double phoneResultCardPadding = 14;
 
-  /// Landscape phone result: the one-row score card's padding, its leaf
-  /// height and the least map height (map shown whole, no scrolling).
-  static const double phoneResultCardPaddingCompact = 10;
-  static const double phoneResultFlapLandscape = 40;
   static const double phoneResultMapMinLandscape = 110;
 
-  /// Phone result score card: the least width the "puan bu tur" caption
-  /// keeps beside the flaps.
-  static const double phoneScoreCaptionMin = 84;
-
-  static const double phoneResultLeafAspect = 50 / 70;
+  static const double phoneResultLeafAspect = 0.64;
 
   /// Window height below which the film holes go (their room goes to the
   /// photo).
@@ -317,6 +297,13 @@ abstract final class AppSizes {
   static const double flapLargeSeparatorWidth = 37;
   static const double flapLargeGap = 7;
   static const double flapSmallGap = 2;
+
+  /// [FlapSize.board] (A12.4b): shares of the leaf height.
+  static const double flapBoardSeparatorShare = 0.27;
+  static const double flapBoardGapShare = 0.06;
+
+  /// Narrowest leaf of a board, as a share of its height.
+  static const double flapBoardLeafAspect = 0.56;
   static const double flapSplitPhone = 3;
   static const double flapSplitSmall = 2;
 
@@ -355,27 +342,57 @@ abstract final class AppSizes {
   static const double photoCoverFocusY = 0.24;
 
   /// Phone guess screen.
-  static const double phoneTopBarHeight = 60;
-  static const double phonePhotoShare = 0.34;
-  static const double phonePhotoShareCompact = 0.30;
-  static const double phoneCompactBelowHeight = 780;
-  static const double phoneHintWidth = 66;
-  static const double phoneActionHeight = 62;
-  static const double phoneTabHeight = 44;
-  static const double phoneTabPadding = 5;
+  static const double phoneTopBarHeight = 52;
+  static const double phoneCompactBelowHeight = 760;
+  static const double phoneHintWidth = 58;
+  static const double phoneActionHeight = 56;
+  static const double phoneTabHeight = 40;
+  static const double phoneTabPadding = 4;
   static const double phoneTopBarPaddingX = 14;
   static const double phoneSideInset = 16;
   static const double phoneEraWidth = 30;
-  static const double phoneMapCardPadding = 7;
+  static const double phoneMapCardPadding = 6;
   static const double phoneHintBadge = 20;
 
   /// Vertical rhythm of the phone body: normal / short window (h < 720).
-  static const double phoneTabsTop = 14;
-  static const double phoneTabsTopCompact = 10;
+  static const double phoneTabsTop = 10;
   static const double phoneTabsTopLandscape = 8;
-  static const double phoneContentTop = 16;
-  static const double phoneContentTopCompact = 12;
-  static const double phoneActionBottom = 28;
-  static const double phoneActionBottomCompact = 16;
+  static const double phoneActionBottom = 18;
   static const double phoneActionTop = 12;
+
+  // ---- phone play screens (A12.4b) ---------------------------------------------
+
+  /// Height of the "When?" / "Where?" area under the tabs.
+  static const double phoneContent = 226;
+  static const double phoneContentCompact = 178;
+  static const double phoneYearFlap = 92;
+  static const double phoneYearFlapCompact = 66;
+
+  /// Text of the phone action buttons.
+  static const double phoneActionText = 29;
+  static const double phoneAsideText = 23;
+  static const double phoneAsideWidth = 104;
+
+  /// Side inset of the round result and of its answer card.
+  static const double phoneResultInset = 14;
+
+  /// Height of the result map card.
+  static const double phoneResultMap = 212;
+
+  /// Everything under the photo of the result except the map card: score
+  /// card, gaps, action row (with some slack for a penalty line).
+  static const double phoneResultFixed = 186;
+
+  /// Room the attribution leaves at its right end when it sits at the map's
+  /// top edge beside the +/− column.
+  static const double mapAttributionTopInset = 60;
+
+  /// Widest one-line map attribution (its box) and its height on one line,
+  /// for keeping pins off it.
+  static const double mapAttributionWidth = 290;
+  static const double mapAttributionLine = 22;
+
+  /// Eyebrow and source line of the phone's answer card.
+  static const double answerSmallText = 13;
+  static const double hairGap = 2;
 }

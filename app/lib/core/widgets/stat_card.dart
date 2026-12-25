@@ -1,53 +1,65 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
-import 'app_card.dart';
+import '../theme/app_page_theme.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_spacing.dart';
+import 'flap_number.dart';
 
-/// One profile number (A7.3): small label above a large value. The
-/// [highlighted] card (the daily streak) uses the accent card style and
-/// colour.
+/// One profile number (A7.3, A12.4b): the value on split flaps over its
+/// label, on navy.
 class StatCard extends StatelessWidget {
   const StatCard({
     super.key,
     required this.label,
     required this.value,
-    this.highlighted = false,
+    this.semanticValue,
+    this.small = false,
   });
 
   final String label;
+
+  /// Digits (and separators) on the flaps.
   final String value;
-  final bool highlighted;
+
+  /// Read instead of [value] ("3 gün").
+  final String? semanticValue;
+
+  /// Phone and narrow windows.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
+    final height = small
+        ? AppPageSizes.profileFlapPhone
+        : AppPageSizes.profileFlap;
     return Semantics(
       container: true,
-      label: '$label: $value',
+      label: '$label: ${semanticValue ?? value}',
       excludeSemantics: true,
-      child: AppCard(
-        variant: highlighted
-            ? AppCardVariant.highlight
-            : AppCardVariant.standard,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: small ? AppSpacing.s12 : AppSpacing.s18,
+          vertical: small ? AppSpacing.s10 : AppSpacing.s16,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.dock,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            FlapBoard(
+              text: value,
+              semanticLabel: '',
+              height: height,
+              leafAspect: AppPageSizes.profileLeafMax / height,
+            ),
+            SizedBox(height: small ? AppSpacing.s8 : AppSpacing.s10),
             Text(
               label,
-              style: AppTextStyles.labelSmall.copyWith(
-                color: highlighted ? AppColors.accentText : AppColors.textMuted,
-              ),
-            ),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.title1.copyWith(
-                color: highlighted
-                    ? AppColors.accentText
-                    : AppColors.textPrimary,
-              ),
+              style: AppPageText.body(16, color: AppColors.roundDone),
             ),
           ],
         ),

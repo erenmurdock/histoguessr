@@ -11,7 +11,7 @@
   (the sitemap lists only static pages, never a noindex one), the app page
   (`app.html`) is noindex and the home page is not.
 * Static page scripts (A12.4a): only the analytics beacon and our own scripts
-  listed in STATIC_SCRIPTS (the home page's `home.js`), each `defer` and free of
+  listed in STATIC_SCRIPTS (the home page's `years.js`, the how-to page's `home.js`), each `defer` and free of
   network / storage / eval APIs (FORBIDDEN_JS); srcset candidates count as
   requests; every local resource a static page loads must exist; root-level
   .css / .js files are no-cache.
@@ -69,7 +69,10 @@ BEACON_TOKEN = re.compile(r'"token"\s*:\s*"[0-9a-f]{32}"')
 # A12.4a: our own scripts a static page may load (page file -> script files,
 # site-relative). Each must be `defer` and must not touch the network or
 # storage (FORBIDDEN_JS). Every other <script src> on a static page is an error.
-STATIC_SCRIPTS = {"index.html": frozenset({"home.js"})}
+STATIC_SCRIPTS = {
+    "index.html": frozenset({"years.js"}),
+    "nasil-oynanir.html": frozenset({"home.js"}),
+}
 FORBIDDEN_JS = re.compile(
     r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource"
     r"|document\.cookie|localStorage|sessionStorage|indexedDB|caches\."

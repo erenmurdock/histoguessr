@@ -25,6 +25,10 @@
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
 
+/nasil-oynanir
+  Content-Security-Policy: __STATIC_CSP__
+  Cache-Control: no-cache
+
 /kvkk
   Content-Security-Policy: __STATIC_CSP__
   Cache-Control: no-cache
@@ -130,6 +134,12 @@
 # Static page style and script (A12.4a): names not versioned, so they are
 # revalidated on every load (ETag, 304) and never mismatch the HTML.
 /styles.css
+  Cache-Control: no-cache
+
+/film.css
+  Cache-Control: no-cache
+
+/years.js
   Cache-Control: no-cache
 
 /home.js

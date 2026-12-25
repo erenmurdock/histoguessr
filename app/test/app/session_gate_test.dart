@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/captcha/captcha_provider.dart';
+import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/widgets/game_skeleton.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../features/play_setup/play_setup_test_env.dart';
@@ -37,15 +39,26 @@ void main() {
           ..anonymousGate = Completer<void>();
         final env = envFor(route, gw);
         await env.open(tester);
-        // Sign-in is pending: spinner, nothing requested.
+        // Sign-in is pending, nothing requested: a spinner; the game page
+        // already shows its dark film skeleton (A12.4b).
         expect(gw.calls, ['signInAnonymously']);
         expect(env.api.calls, isEmpty);
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        final waiting = route == AppRoutes.game('g1')
+            ? find.byType(GameSkeleton)
+            : find.byType(CircularProgressIndicator);
+        expect(waiting, findsOneWidget);
+        if (route == AppRoutes.game('g1')) {
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(
+            tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+            AppColors.film,
+          );
+        }
 
         gw.anonymousGate!.complete();
         await env.settle(tester);
         expect(gw.count('signInAnonymously'), 1);
-        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(waiting, findsNothing);
         if (route != AppRoutes.login) expect(env.api.calls, isNotEmpty);
       });
 

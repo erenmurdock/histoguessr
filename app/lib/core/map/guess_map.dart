@@ -27,7 +27,15 @@ class GuessMapConfig {
     this.ringStyle,
     this.fitPadding,
     this.captionReserve,
+    this.attributionTop = false,
+    this.attributionRightInset = 0,
   });
+
+  /// The attribution sits at the top edge (A12.4b phone guess map: the place
+  /// label and the full-screen button own the bottom), leaving
+  /// [attributionRightInset] free for the +/- column.
+  final bool attributionTop;
+  final double attributionRightInset;
 
   /// Result view (A12.2): parts of the map the pin captions and the distance
   /// pill keep clear of (map buttons, attribution); once the camera stops the

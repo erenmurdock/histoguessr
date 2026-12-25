@@ -29,12 +29,23 @@ const Map<String, Size> _sizes = {
   '932x430 landscape': Size(932, 430),
 };
 
+/// The other sizes the A12.4b pages are designed for (no admin pages).
+const Map<String, Size> _pageSizes = {
+  '390x664': Size(390, 664),
+  '1024x768': Size(1024, 768),
+  '1440x900': Size(1440, 900),
+  '1536x730': Size(1536, 730),
+  '1920x910': Size(1920, 910),
+};
+
 FakeAuthGateway _permanent() => FakeAuthGateway(
   userId: 'perm-user-0001',
   anonymous: false,
   email: 'eren@example.com',
   name: 'Eren Makraç',
 );
+
+final Finder _editIdentity = find.byKey(const ValueKey('edit-identity'));
 
 Future<void> _audit(WidgetTester tester) async {
   // A RenderFlex overflow is reported as a test exception.
@@ -45,7 +56,7 @@ Future<void> _audit(WidgetTester tester) async {
 void main() {
   setUpAll(loadGoldenFonts);
 
-  for (final entry in _sizes.entries) {
+  for (final entry in {..._sizes, ..._pageSizes}.entries) {
     final size = entry.value;
     final at = entry.key;
 
@@ -58,15 +69,11 @@ void main() {
         handle.dispose();
       });
 
-      for (final state in ['not started', 'completed']) {
-        testWidgets('daily, $state', (tester) async {
+      for (final state in DailyState.values) {
+        testWidgets('daily, ${state.name}', (tester) async {
           final handle = tester.ensureSemantics();
           final env = PlayEnv(initialLocation: AppRoutes.daily);
-          env.api.dailyStatuses.add(
-            state == 'completed'
-                ? makeDailyStatus(state: DailyState.completed)
-                : makeDailyStatus(),
-          );
+          env.api.dailyStatuses.add(makeDailyStatus(state: state));
           await env.open(tester, size: size);
           await _audit(tester);
           handle.dispose();
@@ -130,6 +137,23 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('profile: name and avatar dialog (A12.4b)', (tester) async {
+        final handle = tester.ensureSemantics();
+        final env = PlayEnv(
+          authGateway: _permanent(),
+          initialLocation: AppRoutes.profile,
+        );
+        await env.open(tester, size: size);
+        await env.settle(tester);
+        await tester.ensureVisible(_editIdentity);
+        await tester.pump();
+        await tester.tap(_editIdentity);
+        await env.settle(tester);
+        expect(find.byKey(const ValueKey('identity-save')), findsOneWidget);
+        await _audit(tester);
+        handle.dispose();
+      });
+
       testWidgets('profile: delete-account dialog', (tester) async {
         final handle = tester.ensureSemantics();
         final env = PlayEnv(
@@ -145,6 +169,8 @@ void main() {
         await _audit(tester);
         handle.dispose();
       });
+
+      if (_pageSizes.containsKey(at)) return;
 
       testWidgets('nickname + avatar setup (A11.0a)', (tester) async {
         final handle = tester.ensureSemantics();
@@ -236,6 +262,11 @@ void main() {
         initialLocation: AppRoutes.profile,
       );
       await env.open(tester, size: window);
+      await env.settle(tester);
+      // The name is edited in a full-screen dialog on phones (A12.4b).
+      await tester.ensureVisible(_editIdentity);
+      await tester.pump();
+      await tester.tap(_editIdentity);
       await env.settle(tester);
       await expectFieldAboveKeyboard(
         tester,

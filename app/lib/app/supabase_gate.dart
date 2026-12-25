@@ -10,9 +10,12 @@ import 'supabase_init.dart';
 /// Shows [child] once Supabase is initialised; a clear error page when the
 /// configuration is missing or forbidden (the app does not start then).
 class SupabaseGate extends StatefulWidget {
-  const SupabaseGate({super.key, required this.child, this.init});
+  const SupabaseGate({super.key, required this.child, this.init, this.loading});
 
   final Widget child;
+
+  /// Shown while starting; default: a spinner.
+  final WidgetBuilder? loading;
 
   /// Injected in tests; defaults to [ensureSupabaseInitialized].
   final Future<void> Function()? init;
@@ -30,6 +33,8 @@ class _SupabaseGateState extends State<SupabaseGate> {
       future: _ready,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
+          final loading = widget.loading;
+          if (loading != null) return loading(context);
           return const Scaffold(
             backgroundColor: AppColors.background,
             body: Center(child: CircularProgressIndicator()),

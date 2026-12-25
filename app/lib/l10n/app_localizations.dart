@@ -434,18 +434,6 @@ abstract class AppLocalizations {
   /// **'Beklenmeyen bir hata oluştu.'**
   String get errorUnknownGameError;
 
-  /// No description provided for @guessSubtitleFree.
-  ///
-  /// In tr, this message translates to:
-  /// **'Serbest oyun'**
-  String get guessSubtitleFree;
-
-  /// No description provided for @guessSubtitleDaily.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük meydan okuma · {date}'**
-  String guessSubtitleDaily(DateTime date);
-
   /// No description provided for @guessRoundLabel.
   ///
   /// In tr, this message translates to:
@@ -836,77 +824,11 @@ abstract class AppLocalizations {
   /// **'Oyun bitti'**
   String get gameOverTitle;
 
-  /// No description provided for @gameOverSummaryBest.
-  ///
-  /// In tr, this message translates to:
-  /// **'En iyi turun: {best}.'**
-  String gameOverSummaryBest(String best);
-
-  /// No description provided for @gameOverSummaryBestHardest.
-  ///
-  /// In tr, this message translates to:
-  /// **'En iyi turun: {best}. En zorlandığın: {hardest}.'**
-  String gameOverSummaryBestHardest(String best, String hardest);
-
-  /// No description provided for @gameOverOutOf.
-  ///
-  /// In tr, this message translates to:
-  /// **'/ {max}'**
-  String gameOverOutOf(String max);
-
   /// No description provided for @gameOverRoundN.
   ///
   /// In tr, this message translates to:
   /// **'Tur {n}'**
   String gameOverRoundN(int n);
-
-  /// No description provided for @gameOverRoundsTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Turlar'**
-  String get gameOverRoundsTitle;
-
-  /// No description provided for @gameOverColPhoto.
-  ///
-  /// In tr, this message translates to:
-  /// **'KARE'**
-  String get gameOverColPhoto;
-
-  /// No description provided for @gameOverColAnswer.
-  ///
-  /// In tr, this message translates to:
-  /// **'DOĞRU CEVAP'**
-  String get gameOverColAnswer;
-
-  /// No description provided for @gameOverColGuess.
-  ///
-  /// In tr, this message translates to:
-  /// **'TAHMİNİN'**
-  String get gameOverColGuess;
-
-  /// No description provided for @gameOverColYear.
-  ///
-  /// In tr, this message translates to:
-  /// **'YIL'**
-  String get gameOverColYear;
-
-  /// No description provided for @gameOverColLocation.
-  ///
-  /// In tr, this message translates to:
-  /// **'KONUM'**
-  String get gameOverColLocation;
-
-  /// No description provided for @gameOverColTotal.
-  ///
-  /// In tr, this message translates to:
-  /// **'TOPLAM'**
-  String get gameOverColTotal;
-
-  /// No description provided for @gameOverKindReal.
-  ///
-  /// In tr, this message translates to:
-  /// **'Gerçek fotoğraf'**
-  String get gameOverKindReal;
 
   /// No description provided for @gameOverKindAi.
   ///
@@ -952,23 +874,11 @@ abstract class AppLocalizations {
   /// **'Tahminin {year}, {detail}.'**
   String gameOverGuessSemantic(String year, String detail);
 
-  /// No description provided for @gameOverPlayFree.
-  ///
-  /// In tr, this message translates to:
-  /// **'Serbest oyna'**
-  String get gameOverPlayFree;
-
   /// No description provided for @gameOverLoading.
   ///
   /// In tr, this message translates to:
   /// **'Oyun özeti yükleniyor'**
   String get gameOverLoading;
-
-  /// No description provided for @gameOverScoreCardTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Skor kartın'**
-  String get gameOverScoreCardTitle;
 
   /// No description provided for @gameOverModeDaily.
   ///
@@ -1045,7 +955,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameOverCopyText.
   ///
   /// In tr, this message translates to:
-  /// **'Metni kopyala'**
+  /// **'Kopyala'**
   String get gameOverCopyText;
 
   /// No description provided for @gameOverDownload.
@@ -1099,32 +1009,14 @@ abstract class AppLocalizations {
   /// No description provided for @playTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Serbest Oyun'**
+  /// **'Oyununu kur'**
   String get playTitle;
 
   /// No description provided for @playSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Dönemi, bölgeyi ve görsel türünü seç. Her oyun 5 tur.'**
-  String get playSubtitle;
-
-  /// No description provided for @playTabDaily.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük'**
-  String get playTabDaily;
-
-  /// No description provided for @playTabFree.
-  ///
-  /// In tr, this message translates to:
-  /// **'Serbest'**
-  String get playTabFree;
-
-  /// No description provided for @playTabsSemantic.
-  ///
-  /// In tr, this message translates to:
-  /// **'Oyun modu'**
-  String get playTabsSemantic;
+  /// **'5 fotoğraf, en çok {max} puan'**
+  String playSubtitle(String max);
 
   /// No description provided for @playNavPlay.
   ///
@@ -1165,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @playRegionHint.
   ///
   /// In tr, this message translates to:
-  /// **'Bölge seçince harita o bölgeye yakınlaşır ve puanlama ölçeği daralır'**
+  /// **'Seçersen harita oraya yakınlaşır'**
   String get playRegionHint;
 
   /// No description provided for @playRegionWorld.
@@ -1177,7 +1069,7 @@ abstract class AppLocalizations {
   /// No description provided for @playKindTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Görsel türü'**
+  /// **'Fotoğraf türü'**
   String get playKindTitle;
 
   /// No description provided for @playKindAll.
@@ -1189,20 +1081,14 @@ abstract class AppLocalizations {
   /// No description provided for @playKindReal.
   ///
   /// In tr, this message translates to:
-  /// **'Sadece gerçek'**
+  /// **'Gerçek'**
   String get playKindReal;
 
   /// No description provided for @playKindAi.
   ///
   /// In tr, this message translates to:
-  /// **'Sadece AI'**
+  /// **'AI canlandırma'**
   String get playKindAi;
-
-  /// No description provided for @playKindNote.
-  ///
-  /// In tr, this message translates to:
-  /// **'AI canlandırmalar oyunda her zaman etiketlenir.'**
-  String get playKindNote;
 
   /// No description provided for @playTimeTitle.
   ///
@@ -1219,32 +1105,26 @@ abstract class AppLocalizations {
   /// No description provided for @playTime2m.
   ///
   /// In tr, this message translates to:
-  /// **'2 dakika'**
+  /// **'2 dk'**
   String get playTime2m;
 
   /// No description provided for @playTime1m.
   ///
   /// In tr, this message translates to:
-  /// **'1 dakika'**
+  /// **'1 dk'**
   String get playTime1m;
 
   /// No description provided for @playTime30s.
   ///
   /// In tr, this message translates to:
-  /// **'30 saniye'**
+  /// **'30 sn'**
   String get playTime30s;
 
   /// No description provided for @playSummaryTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Oyun özeti'**
+  /// **'Seçimine uyan'**
   String get playSummaryTitle;
-
-  /// No description provided for @playRowRounds.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tur'**
-  String get playRowRounds;
 
   /// No description provided for @playRowEra.
   ///
@@ -1261,7 +1141,7 @@ abstract class AppLocalizations {
   /// No description provided for @playRowKind.
   ///
   /// In tr, this message translates to:
-  /// **'Görsel türü'**
+  /// **'Tür'**
   String get playRowKind;
 
   /// No description provided for @playRowTime.
@@ -1270,34 +1150,28 @@ abstract class AppLocalizations {
   /// **'Süre'**
   String get playRowTime;
 
-  /// No description provided for @playRowMax.
-  ///
-  /// In tr, this message translates to:
-  /// **'En yüksek puan'**
-  String get playRowMax;
-
   /// No description provided for @playPoolCount.
   ///
   /// In tr, this message translates to:
-  /// **'Bu filtrelerle havuzda {count} görsel var.'**
+  /// **'Seçimine uyan {count} fotoğraf var.'**
   String playPoolCount(String count);
 
   /// No description provided for @playPoolLoading.
   ///
   /// In tr, this message translates to:
-  /// **'Görsel sayısı hesaplanıyor'**
+  /// **'Fotoğraf sayısı hesaplanıyor'**
   String get playPoolLoading;
 
   /// No description provided for @playPoolNotEnough.
   ///
   /// In tr, this message translates to:
-  /// **'Bu filtrelerle oyun için yeterli görsel yok. Filtreleri genişlet.'**
+  /// **'Bu seçimle yeterli fotoğraf yok. Seçimini genişlet.'**
   String get playPoolNotEnough;
 
   /// No description provided for @playPoolError.
   ///
   /// In tr, this message translates to:
-  /// **'Görsel sayısı alınamadı. Filtreyi değiştirip tekrar dene.'**
+  /// **'Fotoğraf sayısı alınamadı. Seçimini değiştirip tekrar dene.'**
   String get playPoolError;
 
   /// No description provided for @playStart.
@@ -1435,37 +1309,37 @@ abstract class AppLocalizations {
   /// No description provided for @dailyTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük Meydan Okuma'**
+  /// **'Günlük oyun'**
   String get dailyTitle;
 
   /// No description provided for @dailySubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Herkese aynı 5 kare. Günde bir kez oynanır.'**
+  /// **'Herkese aynı 5 kare. Günde tek hakkın var.'**
   String get dailySubtitle;
 
   /// No description provided for @dailyTileRoundsTitle.
   ///
   /// In tr, this message translates to:
-  /// **'5 tur'**
+  /// **'5 kare'**
   String get dailyTileRoundsTitle;
 
   /// No description provided for @dailyTileRoundsBody.
   ///
   /// In tr, this message translates to:
-  /// **'En fazla {max} puan'**
+  /// **'en çok {max} puan'**
   String dailyTileRoundsBody(String max);
 
   /// No description provided for @dailyTileTimeTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Tur başına 2 dakika'**
+  /// **'2 dakika'**
   String get dailyTileTimeTitle;
 
   /// No description provided for @dailyTileTimeBody.
   ///
   /// In tr, this message translates to:
-  /// **'Süre bitince tahminin gönderilir'**
+  /// **'her kare için'**
   String get dailyTileTimeBody;
 
   /// No description provided for @dailyTileHintsTitle.
@@ -1477,7 +1351,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyTileHintsBody.
   ///
   /// In tr, this message translates to:
-  /// **'Herkes eşit şartlarda oynar'**
+  /// **'herkes eşit'**
   String get dailyTileHintsBody;
 
   /// No description provided for @dailyStart.
@@ -1495,32 +1369,26 @@ abstract class AppLocalizations {
   /// No description provided for @dailyProgress.
   ///
   /// In tr, this message translates to:
-  /// **'{done} / {total} tur tamamlandı'**
+  /// **'{done} / {total} kare tamamlandı'**
   String dailyProgress(int done, int total);
 
   /// No description provided for @dailySlotSemantic.
   ///
   /// In tr, this message translates to:
-  /// **'Tur {n}'**
+  /// **'Kare {n}'**
   String dailySlotSemantic(int n);
 
   /// No description provided for @dailySlotDoneSemantic.
   ///
   /// In tr, this message translates to:
-  /// **'Tur {n} tamamlandı'**
+  /// **'Kare {n} tamamlandı'**
   String dailySlotDoneSemantic(int n);
 
   /// No description provided for @dailyYourScore.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünkü skorun'**
+  /// **'Bugünkü puanın'**
   String get dailyYourScore;
-
-  /// No description provided for @dailyOutOf.
-  ///
-  /// In tr, this message translates to:
-  /// **'/ {max} puan'**
-  String dailyOutOf(String max);
 
   /// No description provided for @dailyShare.
   ///
@@ -1537,13 +1405,13 @@ abstract class AppLocalizations {
   /// No description provided for @dailyNextIn.
   ///
   /// In tr, this message translates to:
-  /// **'Yeni oyuna kalan süre'**
+  /// **'Sonraki oyuna kalan süre'**
   String get dailyNextIn;
 
   /// No description provided for @dailyCountdownSemantic.
   ///
   /// In tr, this message translates to:
-  /// **'Yeni günlüğe {time} kaldı'**
+  /// **'{time} kaldı'**
   String dailyCountdownSemantic(String time);
 
   /// No description provided for @dailyWhileWaiting.
@@ -1579,7 +1447,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Giriş yaparsan oyunların, günlük serin ve dönemlere göre başarın profilinde birikir.'**
+  /// **'Puanların, günlük serin ve dönem başarın profilinde birikir.'**
   String get loginSubtitle;
 
   /// No description provided for @loginGoogle.
@@ -1633,13 +1501,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoPassword.
   ///
   /// In tr, this message translates to:
-  /// **'Şifre yok. E-postana tek kullanımlık bir giriş bağlantısı gelir.'**
+  /// **'Şifre yok, e-postana tek kullanımlık bağlantı gelir.'**
   String get loginNoPassword;
 
   /// No description provided for @loginGuestEmailNote.
   ///
   /// In tr, this message translates to:
-  /// **'Bu adres zaten bir hesaba aitse, misafir oyunların o hesaba aktarılacak.'**
+  /// **'Adres bir hesaba aitse misafir oyunların oraya aktarılır.'**
   String get loginGuestEmailNote;
 
   /// No description provided for @loginSentTitle.
@@ -1833,12 +1701,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Çıkış yap'**
   String get authSignOut;
-
-  /// No description provided for @authSavePrompt.
-  ///
-  /// In tr, this message translates to:
-  /// **'Skorunu kaydetmek için giriş yap'**
-  String get authSavePrompt;
 
   /// No description provided for @sessionErrorMessage.
   ///
@@ -2257,7 +2119,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileStatNone.
   ///
   /// In tr, this message translates to:
-  /// **'—'**
+  /// **'–'**
   String get profileStatNone;
 
   /// No description provided for @profileEraTitle.
@@ -2269,20 +2131,14 @@ abstract class AppLocalizations {
   /// No description provided for @profileEraSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Tur başına ortalama puan (en çok 10.000)'**
+  /// **'Kare başına ortalama, en çok 10.000'**
   String get profileEraSubtitle;
 
   /// No description provided for @profileEraNoData.
   ///
   /// In tr, this message translates to:
-  /// **'—'**
+  /// **'–'**
   String get profileEraNoData;
-
-  /// No description provided for @profileEraBestWorst.
-  ///
-  /// In tr, this message translates to:
-  /// **'En güçlü dönemin {best}, en zayıf dönemin {worst}. Zayıf dönemden birkaç oyun oynamak ortalamanı yükseltir.'**
-  String profileEraBestWorst(String best, String worst);
 
   /// No description provided for @profileEraGeneric.
   ///
@@ -2299,7 +2155,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileRecentDaily.
   ///
   /// In tr, this message translates to:
-  /// **'Günlük Meydan Okuma'**
+  /// **'Günlük oyun'**
   String get profileRecentDaily;
 
   /// No description provided for @profileRecentFree.
@@ -4726,18 +4582,6 @@ abstract class AppLocalizations {
   /// **'Kaynak'**
   String get resultStorySource;
 
-  /// No description provided for @gameOverStoryShow.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hikâyeyi göster'**
-  String get gameOverStoryShow;
-
-  /// No description provided for @gameOverStoryHide.
-  ///
-  /// In tr, this message translates to:
-  /// **'Hikâyeyi gizle'**
-  String get gameOverStoryHide;
-
   /// No description provided for @tourHelpButton.
   ///
   /// In tr, this message translates to:
@@ -5007,6 +4851,180 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İpucu −{penalty}'**
   String guessResultHintPenaltyShort(String penalty);
+
+  /// No description provided for @guessMobileMapExpand.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haritayı tam ekran aç'**
+  String get guessMobileMapExpand;
+
+  /// No description provided for @playPoolCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'fotoğraf var'**
+  String get playPoolCaption;
+
+  /// No description provided for @playPhotosLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar'**
+  String get playPhotosLink;
+
+  /// No description provided for @dailyTodayLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün oyunu için kalan süre'**
+  String get dailyTodayLeft;
+
+  /// No description provided for @dailyPlayFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Serbest oyna'**
+  String get dailyPlayFree;
+
+  /// No description provided for @dailyDoneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünlük bu kadar'**
+  String get dailyDoneTitle;
+
+  /// No description provided for @dailyFrame.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n}. kare'**
+  String dailyFrame(int n);
+
+  /// No description provided for @dailyBestFrame.
+  ///
+  /// In tr, this message translates to:
+  /// **'En iyi karen {n}. kare, {score} puan.'**
+  String dailyBestFrame(int n, String score);
+
+  /// No description provided for @dailyTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın 5 yeni fotoğraf var.'**
+  String get dailyTomorrow;
+
+  /// No description provided for @gameOverOutOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} üzerinden'**
+  String gameOverOutOf(String max);
+
+  /// No description provided for @gameOverSummaryBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} üzerinden · En iyi karen {best}'**
+  String gameOverSummaryBest(String max, String best);
+
+  /// No description provided for @gameOverSummaryBestHardest.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} üzerinden · En iyi karen {best}, en zoru {hardest}'**
+  String gameOverSummaryBestHardest(String max, String best, String hardest);
+
+  /// No description provided for @gameOverPlayAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden oyna'**
+  String get gameOverPlayAgain;
+
+  /// No description provided for @gameOverSaveScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skorunu kaydet'**
+  String get gameOverSaveScore;
+
+  /// No description provided for @gameOverYouSaid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen {year} dedin · {detail}'**
+  String gameOverYouSaid(String year, String detail);
+
+  /// No description provided for @gameOverSpotOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'tam isabet'**
+  String get gameOverSpotOn;
+
+  /// No description provided for @gameOverStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâyesi'**
+  String get gameOverStory;
+
+  /// No description provided for @gameOverStorySemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title}: hikâyesi'**
+  String gameOverStorySemantic(String title);
+
+  /// No description provided for @gameOverDownloadShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get gameOverDownloadShort;
+
+  /// No description provided for @gameOverScoreCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skor kartın'**
+  String get gameOverScoreCardTitle;
+
+  /// No description provided for @gameOverFramesSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynadığın kareler'**
+  String get gameOverFramesSemantic;
+
+  /// No description provided for @profileEraBest.
+  ///
+  /// In tr, this message translates to:
+  /// **'En güçlü dönemin {best}.'**
+  String profileEraBest(String best);
+
+  /// No description provided for @profileEraWorst.
+  ///
+  /// In tr, this message translates to:
+  /// **'{worst} döneminden birkaç oyun ortalamanı yükseltir.'**
+  String profileEraWorst(String worst);
+
+  /// No description provided for @profileEditIdentity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adını ve avatarını değiştir'**
+  String get profileEditIdentity;
+
+  /// No description provided for @profileClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get profileClose;
+
+  /// No description provided for @legalTermsShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koşullar'**
+  String get legalTermsShort;
+
+  /// No description provided for @legalPrivacyShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik'**
+  String get legalPrivacyShort;
+
+  /// No description provided for @legalKvkkShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'KVKK'**
+  String get legalKvkkShort;
+
+  /// No description provided for @loginFilmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunların kaybolmasın'**
+  String get loginFilmTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_page_theme.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text_styles.dart';
 import 'avatar_image.dart';
@@ -16,7 +17,11 @@ class AvatarButton extends StatelessWidget {
     required this.onTap,
     this.active = false,
     this.avatarId,
+    this.onDark = false,
   });
+
+  /// On the film top bar (A12.4b): light edge, yellow ring when [active].
+  final bool onDark;
 
   final String initials;
 
@@ -40,10 +45,22 @@ class AvatarButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: active ? AppColors.accent : AppColors.surfaceRaised,
+            color: active && !onDark
+                ? AppColors.accent
+                : AppColors.surfaceRaised,
             border: Border.all(
-              width: AppSizes.borderWidth,
-              color: (active || hovered)
+              width: onDark
+                  ? (active
+                        ? AppPageSizes.avatarRing
+                        : AppPageSizes.outlineWidth)
+                  : AppSizes.borderWidth,
+              color: onDark
+                  ? (active
+                        ? AppColors.accent
+                        : hovered
+                        ? AppColors.onDock
+                        : AppColors.track)
+                  : (active || hovered)
                   ? AppColors.accentText
                   : AppColors.borderStrong,
             ),
@@ -57,7 +74,9 @@ class AvatarButton extends StatelessWidget {
                   maxLines: 1,
                   style: AppTextStyles.button.copyWith(
                     fontSize: 18,
-                    color: active ? AppColors.onAccent : AppColors.accentText,
+                    color: active && !onDark
+                        ? AppColors.onAccent
+                        : AppColors.accentText,
                   ),
                 )
               : AvatarImage(

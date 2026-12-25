@@ -7,21 +7,20 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/auth/return_path.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_page_theme.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/auth_provider_button.dart';
-import '../../core/widgets/brand_logo.dart';
+import '../../core/widgets/film_header.dart';
 import '../../core/widgets/legal_links.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/auth_l10n.dart';
 import '../../l10n/legal_labels_l10n.dart';
 import '../game_over/open_legal_page.dart';
-import 'login_card.dart';
 import 'login_controller.dart';
+import 'login_film_shell.dart';
 
 /// `/giris` (A7.1a): Google, e-mail link, guest. [returnTo] is the untrusted
 /// `?donus=` value; it is sanitised before any use.
@@ -73,12 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _leave();
       });
-      return LoginCardShell(
-        child: Text(
-          l.loginAlreadySignedIn,
-          style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-        ),
-      );
+      return LoginFilmShell(child: Text(l.loginAlreadySignedIn, style: _body));
     }
 
     final sending = s.phase == LoginPhase.sending;
@@ -92,38 +86,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final error = s.error == null ? null : l.messageForAuth(s.error!);
     final fieldError = s.invalidEmail ? l.loginEmailInvalid : error;
 
-    return LoginCardShell(
+    return LoginFilmShell(
       onClose: _leave,
-      closeLabel: l.loginClose,
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l.loginLegal,
+            style: AppPageText.body(14, color: AppColors.textSecondary),
+          ),
+          LegalLinks(
+            labels: l.legalLabels(short: isPhonePage(context)),
+            alignment: WrapAlignment.start,
+            onOpen: (page) => openLegalPage(ref, page),
+          ),
+        ],
+      ),
       child: AutofillGroup(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: BrandLogo(size: 24),
-            ),
-            const SizedBox(height: AppSpacing.s18),
-            Semantics(
-              header: true,
-              child: Text(
-                reauth ? l.loginReauthTitle : l.loginTitle,
-                style: AppTextStyles.title1.copyWith(fontSize: 34),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s18),
-            Text(
-              reauth ? l.loginReauthBody : l.loginSubtitle,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 16,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.s18),
-            AuthProviderButton(
+            LoginHeading(reauth ? l.loginReauthTitle : l.loginTitle),
+            if (reauth) ...[_gap, Text(l.loginReauthBody, style: _body)],
+            _gap,
+            AppButton(
               label: l.loginGoogle,
-              icon: LucideIcons.logIn,
+              variant: AppButtonVariant.dark,
+              size: AppButtonSize.page,
+              height: AppPageSizes.loginButton,
+              fontSize: 25,
+              fullWidth: true,
               onPressed: s.googleBusy || sending
                   ? null
                   : () => reauth
@@ -131,9 +125,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : ctrl.google(_returnTo),
             ),
             if (!reauth || ownEmail.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.s18),
+              _gap,
               _OrDivider(label: l.loginOr),
-              const SizedBox(height: AppSpacing.s18),
+              _gap,
               if (sent)
                 _SentBox(
                   title: l.loginSentTitle,
@@ -145,6 +139,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               else ...[
                 AppTextField(
                   label: l.loginEmailLabel,
+                  large: true,
                   controller: reauth ? (_account..text = ownEmail) : _email,
                   hintText: l.loginEmailHint,
                   errorText: fieldError,
@@ -157,19 +152,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ? ctrl.reauthEmail(_returnTo)
                       : ctrl.sendEmail(v, _returnTo),
                 ),
-                if (isGuest && !reauth) ...[
-                  const SizedBox(height: AppSpacing.s10),
-                  Text(
-                    l.loginGuestEmailNote,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.s18),
+                _gap,
                 AppButton(
                   label: sendLabel,
-                  size: AppButtonSize.large,
+                  size: AppButtonSize.page,
+                  height: AppPageSizes.loginButton,
+                  fontSize: 26,
                   fullWidth: true,
                   onPressed: locked
                       ? null
@@ -177,39 +165,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? ctrl.reauthEmail(_returnTo)
                             : ctrl.sendEmail(_email.text, _returnTo),
                 ),
-                const SizedBox(height: AppSpacing.s18),
+                _gap,
                 Text(
-                  l.loginNoPassword,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                  isGuest && !reauth
+                      ? '${l.loginNoPassword} ${l.loginGuestEmailNote}'
+                      : l.loginNoPassword,
+                  style: _body,
                 ),
               ],
             ],
             if (!reauth) ...[
-              const SizedBox(height: AppSpacing.s18),
+              _gap,
               AppButton(
                 label: l.loginGuest,
-                variant: AppButtonVariant.text,
+                variant: AppButtonVariant.outlined,
+                size: AppButtonSize.page,
+                height: AppPageSizes.loginGuest,
+                fontSize: 22,
                 fullWidth: true,
                 onPressed: _leave,
               ),
             ],
-            const SizedBox(height: AppSpacing.s6),
-            Text(
-              l.loginLegal,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
-            ),
-            LegalLinks(
-              labels: l.legalLabels(withKvkkLead: true),
-              onOpen: (page) => openLegalPage(ref, page),
-            ),
           ],
         ),
       ),
     );
   }
+
+  static const _gap = SizedBox(height: AppSpacing.s12);
+  static final _body = AppPageText.body(16, color: AppColors.textSecondary);
 }
 
 class _OrDivider extends StatelessWidget {
@@ -233,7 +217,11 @@ class _OrDivider extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
           child: Text(
             label,
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+            style: AppPageText.body(
+              16,
+              weight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
         line,
@@ -283,29 +271,20 @@ class _SentBox extends StatelessWidget {
                   color: AppColors.success,
                 ),
                 const SizedBox(width: AppSpacing.s8),
-                Flexible(
-                  child: Text(
-                    title,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
+                Flexible(child: Text(title, style: AppPageText.display(24))),
               ],
             ),
             const SizedBox(height: AppSpacing.s8),
             Text(
               body,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: AppPageText.body(16, color: AppColors.textSecondary),
             ),
             if (showAction) ...[
               const SizedBox(height: AppSpacing.s8),
               AppButton(
                 label: actionLabel,
-                variant: AppButtonVariant.text,
-                size: AppButtonSize.small,
+                variant: AppButtonVariant.outlined,
+                size: AppButtonSize.nav,
                 onPressed: onAction,
               ),
             ],

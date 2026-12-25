@@ -89,10 +89,14 @@ GuessMapConfig buildWhereMapConfig({
   required ValueChanged<GeoPoint> onChanged,
   EdgeInsets? fitPadding,
   MapReservedAreas? captionReserve,
+  bool attributionTop = false,
+  double attributionRightInset = 0,
 }) {
   return GuessMapConfig(
     fitPadding: fitPadding,
     captionReserve: captionReserve,
+    attributionTop: attributionTop,
+    attributionRightInset: attributionRightInset,
     initialBounds: boundsForRegion(regionId),
     overlay: buildMapOverlay(selected: selected, result: result),
     tapEnabled: result == null,

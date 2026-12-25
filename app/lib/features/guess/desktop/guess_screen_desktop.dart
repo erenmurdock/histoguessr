@@ -307,7 +307,7 @@ extension _DesktopGuess on _GuessScreenState {
     return AnswerCard(
       eyebrow: l.guessCorrectAnswer,
       place: title,
-      years: _answerYears(l, a),
+      years: _cardYears(l, lang, a),
       sourceLine: credit.isEmpty ? null : l.guessSourceCredit(credit),
       story: story?.textFor(lang),
       storyLabels: l.storyLabels,
@@ -752,6 +752,7 @@ extension _DesktopGuess on _GuessScreenState {
       guessYear: guess?.year,
       answerMin: a.yearMin,
       answerMax: a.yearMax,
+      maxYear: ref.read(clockProvider)().year,
     );
     final km = guess == null
         ? null

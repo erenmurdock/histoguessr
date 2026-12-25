@@ -9,13 +9,13 @@ import '../../core/auth/merge_service.dart';
 import '../../core/auth/return_path.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_page_theme.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/auth_l10n.dart';
 import '../profile_setup/profile_setup_screen.dart';
-import 'login_card.dart';
+import 'login_film_shell.dart';
 
 /// `/giris/donus` (A7.1a): finishes the Google / mail-link redirect exactly
 /// once, then replaces itself with the safe return page so no code stays in
@@ -135,7 +135,7 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
     final l = AppLocalizations.of(context);
     final error = _error;
     if (error == null) {
-      return LoginCardShell(
+      return LoginFilmShell(
         child: Semantics(
           liveRegion: true,
           child: Row(
@@ -153,9 +153,7 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
               Flexible(
                 child: Text(
                   l.authCallbackWorking,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: AppPageText.body(18, color: AppColors.textSecondary),
                 ),
               ),
             ],
@@ -164,42 +162,39 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
       );
     }
     final conflict = error.kind == AuthErrorKind.identityConflict;
-    return LoginCardShell(
+    return LoginFilmShell(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              conflict ? l.authConflictTitle : l.authFailedTitle,
-              style: AppTextStyles.title1.copyWith(fontSize: 29),
-            ),
-          ),
+          LoginHeading(conflict ? l.authConflictTitle : l.authFailedTitle),
           const SizedBox(height: AppSpacing.s14),
           Text(
             conflict ? l.authConflictBody : l.messageForAuth(error),
-            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+            style: AppPageText.body(18, color: AppColors.textSecondary),
           ),
           if (conflict) ...[
             const SizedBox(height: AppSpacing.s12),
             Text(
               l.authConflictWarning,
-              style: AppTextStyles.bodySmall.copyWith(
-                color: AppColors.textMuted,
-              ),
+              style: AppPageText.body(16, weight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.s20),
             AppButton(
               label: l.authConflictSignIn,
-              size: AppButtonSize.large,
+              size: AppButtonSize.page,
+              height: AppPageSizes.loginButton,
+              fontSize: 25,
               fullWidth: true,
               onPressed: _busy ? null : _signInInstead,
             ),
             const SizedBox(height: AppSpacing.s8),
             AppButton(
               label: l.authConflictCancel,
-              variant: AppButtonVariant.text,
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.page,
+              height: AppPageSizes.loginGuest,
+              fontSize: 22,
               fullWidth: true,
               onPressed: _backToLogin,
             ),
@@ -207,7 +202,9 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
             const SizedBox(height: AppSpacing.s20),
             AppButton(
               label: l.authBackToLogin,
-              size: AppButtonSize.large,
+              size: AppButtonSize.page,
+              height: AppPageSizes.loginButton,
+              fontSize: 25,
               fullWidth: true,
               onPressed: _backToLogin,
             ),

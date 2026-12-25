@@ -147,7 +147,7 @@ class StaticScripts(Base):
 
     def test_clean_site_has_the_home_script(self):
         site = make_clean_site(self.tmp)
-        html = (site / "index.html").read_text(encoding="utf-8")
+        html = (site / "nasil-oynanir.html").read_text(encoding="utf-8")
         self.assertIn('<script src="home.js" defer></script>', html)
         self.assertNotIn("PLACEHOLDER:HERO", html)
         self.assertEqual(self.prod(site).errors, [])
@@ -155,7 +155,7 @@ class StaticScripts(Base):
     def test_unlisted_script_is_an_error(self):
         site = make_clean_site(self.tmp)
         (site / "extra.js").write_text("1;\n", encoding="utf-8")
-        edit(site / "index.html", "</body>", '<script src="extra.js" defer></script></body>')
+        edit(site / "nasil-oynanir.html", "</body>", '<script src="extra.js" defer></script></body>')
         self.assertIn("extra.js is not allowed", self.joined(self.prod(site).errors))
 
     def test_home_script_on_another_page_is_an_error(self):
@@ -168,7 +168,7 @@ class StaticScripts(Base):
 
     def test_script_must_be_deferred(self):
         site = make_clean_site(self.tmp)
-        edit(site / "index.html", '<script src="home.js" defer>', '<script src="home.js">')
+        edit(site / "nasil-oynanir.html", '<script src="home.js" defer>', '<script src="home.js">')
         self.assertIn("must be loaded with defer", self.joined(self.prod(site).errors))
 
     def test_forbidden_apis_in_the_script_are_errors(self):
@@ -196,7 +196,7 @@ class StaticScripts(Base):
 
     def test_third_party_srcset_is_an_error(self):
         site = make_clean_site(self.tmp)
-        edit(site / "index.html", 'srcset="home/ny-800.webp', 'srcset="https://cdn.example/ny.webp 800w, home/ny-800.webp')
+        edit(site / "nasil-oynanir.html", 'srcset="home/ny-800.webp', 'srcset="https://cdn.example/ny.webp 800w, home/ny-800.webp')
         self.assertIn(
             "third-party source request: https://cdn.example/ny.webp",
             self.joined(self.prod(site).errors),
@@ -211,7 +211,7 @@ class StaticScripts(Base):
         )
 
     def test_style_and_script_must_be_no_cache(self):
-        for name in ("styles.css", "home.js", "nojs.css"):
+        for name in ("styles.css", "film.css", "years.js", "home.js", "nojs.css"):
             with self.subTest(name):
                 site = self.fresh()
                 edit(
@@ -226,7 +226,7 @@ class StaticScripts(Base):
 
     def test_sidney_photo_is_not_requested_by_the_page(self):
         # Only the "one more photo" button loads it (home.js).
-        html = (ROOT / "landing" / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "landing" / "nasil-oynanir.html").read_text(encoding="utf-8")
         self.assertNotIn("sidney", html)
 
 

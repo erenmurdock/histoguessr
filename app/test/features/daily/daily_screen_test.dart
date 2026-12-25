@@ -5,10 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
-import 'package:histoguessr/core/widgets/daily_slot_row.dart';
-import 'package:histoguessr/core/widgets/score_square.dart';
-import 'package:histoguessr/core/widgets/skeleton_box.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:histoguessr/core/widgets/daily_frame.dart';
+import 'package:histoguessr/core/widgets/flap_number.dart';
+import 'package:histoguessr/core/widgets/inline_score_bar.dart';
 
 import '../../helpers/fake_game_api.dart';
 import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
@@ -23,7 +22,9 @@ const _fiveRounds = [
   (5000, 3900),
 ];
 
-Finder get _countdown => find.byKey(const ValueKey('daily-countdown'));
+String _countdown(WidgetTester tester) => tester
+    .widget<FlapBoard>(find.byKey(const ValueKey('daily-countdown')))
+    .text;
 
 void main() {
   setUpAll(loadGoldenFonts);
@@ -48,32 +49,34 @@ void main() {
   );
 
   group('not started', () {
-    testWidgets('heading, five numbered slots, three info tiles, Başla', (
+    testWidgets('heading, five numbered frames, three facts, Başla', (
       tester,
     ) async {
       await openWith(tester, makeDailyStatus());
-      expect(find.text('18 Kasım 2026 · Çarşamba'), findsOneWidget);
-      expect(find.text('Günlük Meydan Okuma'), findsOneWidget);
+      expect(find.text('18 Kasım Çarşamba'), findsOneWidget);
+      expect(find.text('Günlük oyun'), findsOneWidget);
       expect(
-        find.text('Herkese aynı 5 kare. Günde bir kez oynanır.'),
+        find.text('Herkese aynı 5 kare. Günde tek hakkın var.'),
         findsOneWidget,
       );
       for (var n = 1; n <= 5; n++) {
         expect(find.text('$n'), findsOneWidget);
       }
       for (final t in [
-        '5 tur',
-        'En fazla 50.000 puan',
-        'Tur başına 2 dakika',
-        'Süre bitince tahminin gönderilir',
+        '5 kare',
+        'en çok 50.000 puan',
+        '2 dakika',
+        'her kare için',
         'İpucu yok',
-        'Herkes eşit şartlarda oynar',
+        'herkes eşit',
         'Başla',
+        'Bugünün oyunu için kalan süre',
+        'Serbest oyna',
       ]) {
         expect(find.text(t), findsOneWidget, reason: t);
       }
-      expect(find.byIcon(LucideIcons.check), findsNothing);
-      expect(find.textContaining('tur tamamlandı'), findsNothing);
+      expect(find.byType(InlineScoreBar), findsNothing);
+      expect(find.textContaining('kare tamamlandı'), findsNothing);
     });
 
     testWidgets(
@@ -82,7 +85,7 @@ void main() {
         await openWith(tester, makeDailyStatus());
         expect(find.byType(Image), findsNothing);
         expect(find.byType(RawImage), findsNothing);
-        expect(find.byType(DailySlotRow), findsOneWidget);
+        expect(find.byType(DailyFrame), findsNWidgets(5));
         expect(env.api.calls, ['getDailyStatus']);
       },
     );
@@ -93,8 +96,8 @@ void main() {
         initialLocation: AppRoutes.daily,
       );
       await openWith(tester, makeDailyStatus());
-      expect(find.text('Wednesday · 18 November 2026'), findsOneWidget);
-      expect(find.text('Daily Challenge'), findsOneWidget);
+      expect(find.text('Wednesday, 18 November'), findsOneWidget);
+      expect(find.text('Daily game'), findsOneWidget);
       expect(find.text('Start'), findsOneWidget);
     });
 
@@ -136,12 +139,17 @@ void main() {
   });
 
   group('in progress', () {
-    testWidgets('progress line, checks on played slots, Devam et', (
+    testWidgets('progress line, scores on the played frames, Devam et', (
       tester,
     ) async {
       await openWith(tester, inProgress());
-      expect(find.text('2 / 5 tur tamamlandı'), findsOneWidget);
-      expect(find.byIcon(LucideIcons.check), findsNWidgets(2));
+      expect(find.text('2 / 5 kare tamamlandı'), findsOneWidget);
+      expect(find.text('8.300'), findsOneWidget);
+      expect(find.text('9.750'), findsOneWidget);
+      expect(find.byType(InlineScoreBar), findsNWidgets(4));
+      // The rest still shows its number.
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('5'), findsOneWidget);
       expect(find.text('Devam et'), findsOneWidget);
       expect(find.text('Başla'), findsNothing);
       expect(find.byType(Image), findsNothing);
@@ -159,21 +167,31 @@ void main() {
   });
 
   group('completed', () {
-    testWidgets('total, squares, buttons and the countdown strip', (
+    testWidgets('total, frame scores, buttons and the countdown', (
       tester,
     ) async {
       await openWith(tester, completed());
-      expect(find.text('Bugünkü skorun'), findsOneWidget);
-      expect(find.text('31.050'), findsOneWidget);
-      expect(find.text('/ 50.000 puan'), findsOneWidget);
-      expect(find.byType(ScoreSquare), findsNWidgets(10));
-      expect(find.text('Yıl'), findsOneWidget);
-      expect(find.text('Konum'), findsOneWidget);
+      expect(find.text('Bugünkü puanın'), findsOneWidget);
+      expect(
+        tester
+            .widget<FlapBoard>(find.byKey(const ValueKey('daily-total')))
+            .text,
+        '31.050',
+      );
+      expect(find.byType(InlineScoreBar), findsNWidgets(10));
+      expect(find.text('Yıl'), findsNWidgets(5));
+      expect(find.text('Yer'), findsNWidgets(5));
+      expect(find.text('Bugünlük bu kadar'), findsOneWidget);
+      expect(
+        find.text(
+          'En iyi karen 2. kare, 9.750 puan. Yarın 5 yeni fotoğraf var.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Sonucu paylaş'), findsOneWidget);
       expect(find.text('Cevapları gör'), findsOneWidget);
-      expect(find.text('Yeni oyuna kalan süre'), findsOneWidget);
+      expect(find.text('Sonraki oyuna kalan süre'), findsOneWidget);
       expect(find.text('Beklerken serbest oyna'), findsOneWidget);
-      expect(find.byType(DailySlotRow), findsNothing);
       expect(find.byType(Image), findsNothing);
     });
 
@@ -237,11 +255,11 @@ void main() {
       tester,
     ) async {
       await openWith(tester, skewed());
-      expect(tester.widget<Text>(_countdown).data, '01:00:00');
+      expect(_countdown(tester), '01:00:00');
       env.clock.advance(const Duration(seconds: 61));
       env.ticker.tick();
       await tester.pump();
-      expect(tester.widget<Text>(_countdown).data, '00:58:59');
+      expect(_countdown(tester), '00:58:59');
     });
 
     testWidgets('at zero the status is read again, once', (tester) async {
@@ -252,14 +270,14 @@ void main() {
       ]);
       await env.open(tester);
       expect(env.api.dailyStatusCalls, 1);
-      expect(tester.widget<Text>(_countdown).data, '00:00:30');
+      expect(_countdown(tester), '00:00:30');
 
       env.clock.advance(const Duration(seconds: 31));
       env.ticker.tick();
       await env.settle(tester);
       expect(env.api.dailyStatusCalls, 2);
-      // The new day: not started, new date, no countdown strip.
-      expect(find.text('19 Kasım 2026 · Perşembe'), findsOneWidget);
+      // The new day: not started, new date.
+      expect(find.text('19 Kasım Perşembe'), findsOneWidget);
       expect(find.text('Başla'), findsOneWidget);
 
       env.ticker.tick();
@@ -270,12 +288,16 @@ void main() {
   });
 
   group('loading and errors', () {
-    testWidgets('skeleton while loading', (tester) async {
+    testWidgets('empty frames while loading', (tester) async {
       env.api.dailyStatusGate = Completer();
       env.api.dailyStatuses.add(makeDailyStatus());
       await tester.pumpWidget(env.app());
       await tester.pump();
-      expect(find.byType(SkeletonBox), findsWidgets);
+      expect(
+        find.bySemanticsLabel(RegExp('Günlük durum yükleniyor')),
+        findsWidgets,
+      );
+      expect(find.byType(DailyFrame), findsNWidgets(5));
       expect(find.text('Başla'), findsNothing);
       env.api.dailyStatusGate!.complete();
       await env.settle(tester);
@@ -305,11 +327,18 @@ void main() {
       expect(env.path, AppRoutes.play);
     });
 
-    testWidgets('the logo stays on /gunluk', (tester) async {
+    testWidgets('the logo leaves for the static home page', (tester) async {
       await openWith(tester, makeDailyStatus());
       await tester.tap(find.bySemanticsLabel('PastPin'));
       await env.settle(tester);
-      expect(env.path, AppRoutes.daily);
+      expect(env.homeOpened, 1);
+    });
+
+    testWidgets('Serbest oyna under the countdown opens /oyna', (tester) async {
+      await openWith(tester, makeDailyStatus());
+      await tester.tap(find.text('Serbest oyna'));
+      await env.settle(tester);
+      expect(env.path, AppRoutes.play);
     });
   });
 
@@ -319,47 +348,37 @@ void main() {
       'in progress': inProgress,
       'completed': completed,
     };
-    for (final width in [360.0, 400.0, 800.0]) {
+    double room(WidgetTester tester) => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .maxScrollExtent;
+
+    // Every listed size shows the whole page without scrolling.
+    for (final size in const [
+      Size(360, 740),
+      Size(390, 664),
+      Size(390, 844),
+      Size(768, 1024),
+      Size(900, 650),
+      Size(1024, 768),
+      Size(1440, 900),
+      Size(1536, 730),
+      Size(1920, 910),
+    ]) {
       for (final e in states.entries) {
-        testWidgets('${width.toInt()} px ${e.key}: no overflow', (
-          tester,
-        ) async {
-          await openWith(tester, e.value(), size: Size(width, 2200));
+        testWidgets('${size.width.toInt()}x${size.height.toInt()} ${e.key}: '
+            'fits without scrolling', (tester) async {
+          await openWith(tester, e.value(), size: size);
           expect(tester.takeException(), isNull);
+          expect(room(tester), 0);
         });
       }
     }
 
-    testWidgets('narrow: slots wrap 3 + 2 and tiles stack', (tester) async {
-      await openWith(tester, makeDailyStatus(), size: const Size(360, 2200));
-      final one = tester.getRect(find.text('1'));
-      final four = tester.getRect(find.text('4'));
-      expect(four.top, greaterThan(one.bottom));
-      final t1 = tester.getRect(find.text('5 tur'));
-      final t2 = tester.getRect(find.text('Tur başına 2 dakika'));
-      expect(t2.top, greaterThan(t1.bottom));
-    });
-
-    for (final e in {
-      'not started': () => makeDailyStatus(),
-      'completed': completed,
-    }.entries) {
-      testWidgets('1440x900 ${e.key}: no scrolling', (tester) async {
-        await openWith(tester, e.value());
-        final scroll = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
-        );
-        expect(scroll.position.maxScrollExtent, 0);
-        expect(tester.takeException(), isNull);
-      });
-    }
-
-    testWidgets('content is at most 880 wide and centered', (tester) async {
-      await openWith(tester, makeDailyStatus());
-      final title = tester.getRect(find.text('Günlük Meydan Okuma'));
-      expect((title.left + title.right) / 2, closeTo(720, 1));
-      final slots = tester.getRect(find.byType(DailySlotRow));
-      expect(slots.width, lessThanOrEqualTo(880));
+    testWidgets('a low landscape phone scrolls, no overflow', (tester) async {
+      await openWith(tester, completed(), size: const Size(844, 390));
+      expect(tester.takeException(), isNull);
+      expect(room(tester), greaterThan(0));
     });
   });
 }
