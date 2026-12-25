@@ -47,7 +47,7 @@ void main() {
     ]);
     // Same tab, same page, same form: the router never moved.
     expect(env.uri.toString(), stay);
-    expect(find.text('Giriş bağlantısı gönder'), findsOneWidget);
+    expect(find.text('Giriş kodu gönder'), findsOneWidget);
   });
 
   testWidgets('typed e-mail survives opening a legal page', (tester) async {
@@ -75,14 +75,14 @@ void main() {
     expect(env.path, '/giris');
   });
 
-  testWidgets('"link sent" state shows the links', (tester) async {
+  testWidgets('"code sent" state shows the links', (tester) async {
     final env = LoginEnv();
     await env.open(tester);
     await tester.enterText(find.byType(TextField), 'ada@example.com');
     await tester.pump();
-    await tester.tap(find.text('Giriş bağlantısı gönder'));
+    await tester.tap(find.text('Giriş kodu gönder'));
     await env.settle(tester);
-    expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+    expect(find.text('Kod gönderildi'), findsOneWidget);
     expectLinksShown(tester);
   });
 

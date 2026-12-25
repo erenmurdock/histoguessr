@@ -50,6 +50,15 @@ class FakeAuthGateway implements AuthGateway {
   /// When set, `updateEmail` and `sendEmailOtp` wait for it (a slow mail).
   Completer<void>? emailGate;
 
+  /// The only code `verifyEmailCode` accepts.
+  String validEmailCode = '123456';
+
+  /// Codes sent to `verifyEmailCode`, in order (not in [calls]).
+  final List<String> emailCodes = [];
+
+  /// When set, `verifyEmailCode` waits for it (a slow check).
+  Completer<void>? codeGate;
+
   void _maybeFail(String name) {
     final f = failures[name];
     if (f != null) throw f;
@@ -120,6 +129,36 @@ class FakeAuthGateway implements AuthGateway {
     otpTokens.add(captchaToken);
     await emailGate?.future;
     _maybeFail('sendEmailOtp');
+  }
+
+  @override
+  Future<void> verifyEmailCode(
+    String email,
+    String code, {
+    required bool emailChange,
+  }) async {
+    calls.add('verify:${emailChange ? 'emailChange' : 'email'}:$email');
+    emailCodes.add(code);
+    await codeGate?.future;
+    _maybeFail('verifyEmailCode');
+    if (code != validEmailCode) {
+      throw sb.AuthException(
+        'secret detail $code',
+        statusCode: '403',
+        code: 'otp_expired',
+      );
+    }
+    // Adding an address keeps the user id; a sign-in opens the account.
+    final current = _snap;
+    set(
+      AuthSnapshot(
+        userId: emailChange || (current != null && !current.isAnonymous)
+            ? current!.userId
+            : 'perm-user-0009',
+        isAnonymous: false,
+        email: email,
+      ),
+    );
   }
 
   @override

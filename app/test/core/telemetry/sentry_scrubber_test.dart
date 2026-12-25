@@ -22,6 +22,7 @@ void main() {
         const AdminImageError('stale_image', '55000'),
         const ImageUploadError('too_small'),
         const AuthError(AuthErrorKind.unknown),
+        const AuthError(AuthErrorKind.invalidCode),
         const MfaError(MfaErrorKind.invalidCode),
         const CaptchaException(CaptchaFailure.timeout),
       ]) {

@@ -34,7 +34,7 @@ void main() {
       expect(env.path, '/giris');
       expect(find.text('Güvenlik için tekrar giriş yap'), findsOneWidget);
       expect(find.text('Google ile devam et'), findsOneWidget);
-      expect(find.text('Giriş bağlantısı gönder'), findsOneWidget);
+      expect(find.text('Giriş kodu gönder'), findsOneWidget);
       expect(find.text('Zaten giriş yaptın.'), findsNothing);
     });
 
@@ -89,11 +89,12 @@ void main() {
       final gw = permanentGateway();
       final env = LoginEnv(gateway: gw, initialLocation: _reauthLocation);
       await env.open(tester);
-      await tester.tap(find.text('Giriş bağlantısı gönder'));
+      await tester.tap(find.text('Giriş kodu gönder'));
       await env.settle(tester);
       expect(gw.calls, ['otp:eren@example.com:existing']);
-      expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+      expect(find.text('Kod gönderildi'), findsOneWidget);
       expect(find.text('Farklı bir adres kullan'), findsNothing);
+      expect(find.text('Geri dön'), findsOneWidget);
       final stored = await takeIntent();
       expect(stored.intent, LoginIntent.signIn);
       expect(stored.returnTo, '/profil');
@@ -110,7 +111,7 @@ void main() {
         await env.open(tester);
         expect(find.text('Google ile devam et'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
-        expect(find.text('Giriş bağlantısı gönder'), findsNothing);
+        expect(find.text('Giriş kodu gönder'), findsNothing);
       },
     );
 

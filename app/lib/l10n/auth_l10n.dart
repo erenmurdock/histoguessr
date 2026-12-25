@@ -9,6 +9,7 @@ extension AuthErrorL10n on AppLocalizations {
     AuthErrorKind.identityConflict => authErrorIdentityConflict,
     AuthErrorKind.expiredLink => authErrorExpiredLink,
     AuthErrorKind.wrongBrowser => authErrorWrongBrowser,
+    AuthErrorKind.invalidCode => authErrorInvalidCode,
     AuthErrorKind.cancelled => authErrorCancelled,
     AuthErrorKind.providerUnavailable => authErrorProviderUnavailable,
     AuthErrorKind.network => authErrorNetwork,

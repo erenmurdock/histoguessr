@@ -560,7 +560,7 @@
   "loginEmailLabel": "Your e-mail address",
   "loginEmailHint": "name@example.com",
   "loginEmailInvalid": "Enter a valid e-mail address.",
-  "loginSend": "Send sign-in link",
+  "loginSend": "Send sign-in code",
   "loginSending": "Sending…",
   "loginSendCooldown": "Send again ({seconds} s)",
   "@loginSendCooldown": {
@@ -570,10 +570,10 @@
       }
     }
   },
-  "loginNoPassword": "No password: we e-mail you a one-time link.",
+  "loginNoPassword": "No password: we e-mail you a one-time code.",
   "loginGuestEmailNote": "If the address belongs to an account, your guest games move there.",
-  "loginSentTitle": "Link sent",
-  "loginSentBody": "We sent a sign-in link to {email}. The link is valid for 15 minutes.",
+  "loginSentTitle": "Code sent",
+  "loginSentBody": "We sent a 6-digit code to {email}. Type it here. It is valid for 15 minutes.",
   "@loginSentBody": {
     "placeholders": {
       "email": {
@@ -581,6 +581,13 @@
       }
     }
   },
+  "loginCodeLabel": "6-digit code",
+  "loginCodeIncomplete": "Enter the 6-digit code.",
+  "loginCodeSubmit": "Sign in",
+  "loginCodeChecking": "Checking…",
+  "loginResend": "Send again",
+  "loginCodeBack": "Back",
+  "authErrorInvalidCode": "The code is wrong or has expired. Check it or ask for a new one.",
   "loginUseOther": "Use a different address",
   "loginGuest": "Continue as a guest",
   "loginLegal": "By continuing you agree to the Terms of Use and the Privacy Policy.",
@@ -602,8 +609,8 @@
   "authErrorRateLimited": "Too many attempts. Wait a little and try again.",
   "authErrorInvalidEmail": "Enter a valid e-mail address.",
   "authErrorIdentityConflict": "This account belongs to another user.",
-  "authErrorExpiredLink": "The link has expired or was already used. Ask for a new one.",
-  "authErrorWrongBrowser": "Open the link in the browser and on the device where you asked for it.",
+  "authErrorExpiredLink": "This sign-in has expired or was already finished. Sign in again.",
+  "authErrorWrongBrowser": "Sign-in could not be finished in this browser. Try again in the browser where you started.",
   "authErrorCancelled": "Sign-in was cancelled.",
   "authErrorProviderUnavailable": "This sign-in method is not available right now.",
   "authErrorNetwork": "Could not connect. Check your internet and try again.",

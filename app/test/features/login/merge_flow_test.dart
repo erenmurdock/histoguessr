@@ -124,7 +124,7 @@ void main() {
           otpBeforeTicket = gw.calls.any((c) => c.startsWith('otp:'));
       await env.open(tester);
       await tester.enterText(find.byType(TextField), 'ada@example.com');
-      await tester.tap(find.text('Giriş bağlantısı gönder'));
+      await tester.tap(find.text('Giriş kodu gönder'));
       await env.settle(tester);
       expect(env.api.calls, ['countOwnGames', 'createMergeTicket']);
       expect(otpBeforeTicket, isFalse);
@@ -138,7 +138,7 @@ void main() {
       final env = LoginEnv();
       await env.open(tester);
       await tester.enterText(find.byType(TextField), 'new@example.com');
-      await tester.tap(find.text('Giriş bağlantısı gönder'));
+      await tester.tap(find.text('Giriş kodu gönder'));
       await env.settle(tester);
       expect(mergeCalls(env), isEmpty);
       expect(await takeTicketToken(), isNull);
@@ -152,10 +152,10 @@ void main() {
       env.api.ownGames = const NetworkError();
       await env.open(tester);
       await tester.enterText(find.byType(TextField), 'ada@example.com');
-      await tester.tap(find.text('Giriş bağlantısı gönder'));
+      await tester.tap(find.text('Giriş kodu gönder'));
       await env.settle(tester);
       expect(gw.calls.any((c) => c.startsWith('otp:')), isTrue);
-      expect(find.text('Bağlantı gönderildi'), findsOneWidget);
+      expect(find.text('Kod gönderildi'), findsOneWidget);
     });
   });
 

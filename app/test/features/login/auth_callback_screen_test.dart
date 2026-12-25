@@ -205,8 +205,8 @@ void main() {
   ) async {
     final cases = {
       'access_denied': 'Giriş iptal edildi.',
-      'flow_state_not_found': 'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.',
-      'otp_expired': 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.',
+      'flow_state_not_found': 'Giriş bu tarayıcıda tamamlanamadı. Girişi başlattığın tarayıcıda yeniden dene.',
+      'otp_expired': 'Bu girişin süresi dolmuş ya da daha önce tamamlanmış. Yeniden giriş yap.',
     };
     for (final entry in cases.entries) {
       final gw = FakeAuthGateway()

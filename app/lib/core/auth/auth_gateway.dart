@@ -29,15 +29,24 @@ abstract class AuthGateway {
   Future<void> startGoogleSignIn(String redirectTo);
 
   /// Adds an e-mail address to the current (guest) user; Supabase mails a
-  /// confirmation link. Throws `email_exists` when the address is taken.
+  /// code. Throws `email_exists` when the address is taken.
   Future<void> updateEmail(String email, String redirectTo);
 
-  /// Mails a one-time sign-in link.
+  /// Mails a one-time sign-in code.
   Future<void> sendEmailOtp(
     String email,
     String redirectTo, {
     required bool createUser,
     String? captchaToken,
+  });
+
+  /// Checks the code from the mail and signs in with it (A12.6).
+  /// [emailChange]: the mail was sent by [updateEmail], else by
+  /// [sendEmailOtp]. Needs neither the PKCE verifier nor a CAPTCHA token.
+  Future<void> verifyEmailCode(
+    String email,
+    String code, {
+    required bool emailChange,
   });
 
   /// Exchanges the redirect URL (PKCE `code`) for a session.
@@ -248,6 +257,20 @@ class SupabaseAuthGateway implements AuthGateway {
       shouldCreateUser: createUser,
       captchaToken: captchaToken,
     );
+  }
+
+  @override
+  Future<void> verifyEmailCode(
+    String email,
+    String code, {
+    required bool emailChange,
+  }) async {
+    final r = await _auth.verifyOTP(
+      email: email,
+      token: code,
+      type: emailChange ? sb.OtpType.emailChange : sb.OtpType.email,
+    );
+    if (r.session == null) throw const AuthFailure('no session after code');
   }
 
   @override

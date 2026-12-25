@@ -700,11 +700,16 @@ class LegalPages(unittest.TestCase):
                 "histoguessr.login_intent.v1",
                 "histoguessr.merge_ticket.v1",
                 "histoguessr.onboarding_tour.v1",
+                "histoguessr.pending_code.v1",
             },
-            "a new localStorage key: update gizlilik.html and this test",
+            "a new browser storage key: update gizlilik.html and this test",
         )
         table = read_page("gizlilik").split("<tbody>")[1].split("</tbody>")[0]
-        self.assertEqual(table.count("<tr>"), len(keys) + 1)  # + the Supabase session
+        # + the Supabase session, - pending_code (sessionStorage, own sentence)
+        self.assertEqual(table.count("<tr>"), len(keys) + 1 - 1)
+        text = visible_text(read_page("gizlilik"))
+        self.assertRegex(text, r"sessionStorage\) en çok 15 dakika")
+        self.assertIn("kodun kendisi saklanmaz", text)
         self.assertIn("kendi çerezlerini ayarlamaz", read_page("gizlilik"))
 
     def test_third_parties_are_listed(self):

@@ -838,7 +838,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loginEmailInvalid => 'Geçerli bir e-posta adresi yaz.';
 
   @override
-  String get loginSend => 'Giriş bağlantısı gönder';
+  String get loginSend => 'Giriş kodu gönder';
 
   @override
   String get loginSending => 'Gönderiliyor…';
@@ -850,19 +850,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginNoPassword =>
-      'Şifre yok, e-postana tek kullanımlık bağlantı gelir.';
+      'Şifre yok, e-postana tek kullanımlık kod gelir.';
 
   @override
   String get loginGuestEmailNote =>
       'Adres bir hesaba aitse misafir oyunların oraya aktarılır.';
 
   @override
-  String get loginSentTitle => 'Bağlantı gönderildi';
+  String get loginSentTitle => 'Kod gönderildi';
 
   @override
   String loginSentBody(String email) {
-    return '$email adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.';
+    return '$email adresine 6 haneli bir kod yolladık. Kodu buraya yaz. 15 dakika geçerli.';
   }
+
+  @override
+  String get loginCodeLabel => '6 haneli kod';
+
+  @override
+  String get loginCodeIncomplete => '6 haneli kodu yaz.';
+
+  @override
+  String get loginCodeSubmit => 'Giriş yap';
+
+  @override
+  String get loginCodeChecking => 'Kontrol ediliyor…';
+
+  @override
+  String get loginResend => 'Tekrar gönder';
+
+  @override
+  String get loginCodeBack => 'Geri dön';
+
+  @override
+  String get authErrorInvalidCode =>
+      'Kod yanlış ya da süresi dolmuş. Kontrol et ya da yeni bir kod iste.';
 
   @override
   String get loginUseOther => 'Farklı bir adres kullan';
@@ -933,11 +955,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorExpiredLink =>
-      'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
+      'Bu girişin süresi dolmuş ya da daha önce tamamlanmış. Yeniden giriş yap.';
 
   @override
   String get authErrorWrongBrowser =>
-      'Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.';
+      'Giriş bu tarayıcıda tamamlanamadı. Girişi başlattığın tarayıcıda yeniden dene.';
 
   @override
   String get authErrorCancelled => 'Giriş iptal edildi.';

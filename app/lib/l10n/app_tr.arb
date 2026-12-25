@@ -583,7 +583,7 @@
   "loginEmailLabel": "E-posta adresin",
   "loginEmailHint": "ad@ornek.com",
   "loginEmailInvalid": "Geçerli bir e-posta adresi yaz.",
-  "loginSend": "Giriş bağlantısı gönder",
+  "loginSend": "Giriş kodu gönder",
   "loginSending": "Gönderiliyor…",
   "loginSendCooldown": "Tekrar gönder ({seconds} sn)",
   "@loginSendCooldown": {
@@ -593,10 +593,10 @@
       }
     }
   },
-  "loginNoPassword": "Şifre yok, e-postana tek kullanımlık bağlantı gelir.",
+  "loginNoPassword": "Şifre yok, e-postana tek kullanımlık kod gelir.",
   "loginGuestEmailNote": "Adres bir hesaba aitse misafir oyunların oraya aktarılır.",
-  "loginSentTitle": "Bağlantı gönderildi",
-  "loginSentBody": "{email} adresine bir giriş bağlantısı yolladık. Bağlantı 15 dakika geçerli.",
+  "loginSentTitle": "Kod gönderildi",
+  "loginSentBody": "{email} adresine 6 haneli bir kod yolladık. Kodu buraya yaz. 15 dakika geçerli.",
   "@loginSentBody": {
     "placeholders": {
       "email": {
@@ -604,6 +604,13 @@
       }
     }
   },
+  "loginCodeLabel": "6 haneli kod",
+  "loginCodeIncomplete": "6 haneli kodu yaz.",
+  "loginCodeSubmit": "Giriş yap",
+  "loginCodeChecking": "Kontrol ediliyor…",
+  "loginResend": "Tekrar gönder",
+  "loginCodeBack": "Geri dön",
+  "authErrorInvalidCode": "Kod yanlış ya da süresi dolmuş. Kontrol et ya da yeni bir kod iste.",
   "loginUseOther": "Farklı bir adres kullan",
   "loginGuest": "Misafir olarak devam et",
   "loginLegal": "Devam ederek Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmiş olursun.",
@@ -625,8 +632,8 @@
   "authErrorRateLimited": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
   "authErrorInvalidEmail": "Geçerli bir e-posta adresi yaz.",
   "authErrorIdentityConflict": "Bu hesap başka bir kullanıcıya bağlı.",
-  "authErrorExpiredLink": "Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.",
-  "authErrorWrongBrowser": "Bağlantıyı giriş isteğini başlattığın tarayıcıda ve aynı cihazda aç.",
+  "authErrorExpiredLink": "Bu girişin süresi dolmuş ya da daha önce tamamlanmış. Yeniden giriş yap.",
+  "authErrorWrongBrowser": "Giriş bu tarayıcıda tamamlanamadı. Girişi başlattığın tarayıcıda yeniden dene.",
   "authErrorCancelled": "Giriş iptal edildi.",
   "authErrorProviderUnavailable": "Bu giriş yöntemi şu an kullanılamıyor.",
   "authErrorNetwork": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",

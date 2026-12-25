@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_router.dart';
 import '../../core/auth/auth_error.dart';
 import '../../core/auth/login_intent_storage.dart';
-import '../../core/auth/merge_service.dart';
 import '../../core/auth/return_path.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -14,8 +13,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/auth_l10n.dart';
-import '../profile_setup/profile_setup_screen.dart';
 import 'login_film_shell.dart';
+import 'sign_in_completion.dart';
 
 /// `/giris/donus` (A7.1a): finishes the Google / mail-link redirect exactly
 /// once, then replaces itself with the safe return page so no code stays in
@@ -57,16 +56,7 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
       await container
           .read(authServiceProvider)
           .completeCallback(uri, record.intent);
-      // A7.2: hand over the guest's games (a ticket exists only when the user
-      // left a guest session for an existing account). Never blocks sign-in.
-      final outcome = await container
-          .read(mergeServiceProvider)
-          .claimStored(record.intent);
-      if (outcome is! MergeNone) {
-        container.read(mergeOutcomeProvider.notifier).set(outcome);
-      }
-      container.invalidate(sessionProvider);
-      final target = await _afterSignIn(container);
+      final target = await finishSignIn(container, record);
       if (mounted) context.replace(target);
     } on AuthError catch (e) {
       if (mounted) {
@@ -74,24 +64,6 @@ class _AuthCallbackScreenState extends ConsumerState<AuthCallbackScreen> {
         _cleanUrl();
       }
     }
-  }
-
-  /// A11.0a: a permanent account that has not chosen its nickname yet
-  /// (new account, guest just linked, or an account from before A11.0a)
-  /// goes to the one-time setup step first. A failed read never blocks the
-  /// sign-in (the page guards ask again later).
-  Future<String> _afterSignIn(ProviderContainer container) async {
-    final snap = container.read(authGatewayProvider).snapshot;
-    if (snap == null || snap.isAnonymous) return _returnTo;
-    try {
-      final row = await container.read(gameApiProvider).getMyProfile();
-      if (row != null && row.needsSetup) {
-        return profileSetupLocation(_returnTo);
-      }
-    } on Object {
-      // fall through
-    }
-    return _returnTo;
   }
 
   /// The error query (`?error=…&error_description=…`) must not stay in the

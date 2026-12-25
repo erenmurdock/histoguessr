@@ -840,7 +840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginEmailInvalid => 'Enter a valid e-mail address.';
 
   @override
-  String get loginSend => 'Send sign-in link';
+  String get loginSend => 'Send sign-in code';
 
   @override
   String get loginSending => 'Sending…';
@@ -851,19 +851,41 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get loginNoPassword => 'No password: we e-mail you a one-time link.';
+  String get loginNoPassword => 'No password: we e-mail you a one-time code.';
 
   @override
   String get loginGuestEmailNote =>
       'If the address belongs to an account, your guest games move there.';
 
   @override
-  String get loginSentTitle => 'Link sent';
+  String get loginSentTitle => 'Code sent';
 
   @override
   String loginSentBody(String email) {
-    return 'We sent a sign-in link to $email. The link is valid for 15 minutes.';
+    return 'We sent a 6-digit code to $email. Type it here. It is valid for 15 minutes.';
   }
+
+  @override
+  String get loginCodeLabel => '6-digit code';
+
+  @override
+  String get loginCodeIncomplete => 'Enter the 6-digit code.';
+
+  @override
+  String get loginCodeSubmit => 'Sign in';
+
+  @override
+  String get loginCodeChecking => 'Checking…';
+
+  @override
+  String get loginResend => 'Send again';
+
+  @override
+  String get loginCodeBack => 'Back';
+
+  @override
+  String get authErrorInvalidCode =>
+      'The code is wrong or has expired. Check it or ask for a new one.';
 
   @override
   String get loginUseOther => 'Use a different address';
@@ -935,11 +957,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorExpiredLink =>
-      'The link has expired or was already used. Ask for a new one.';
+      'This sign-in has expired or was already finished. Sign in again.';
 
   @override
   String get authErrorWrongBrowser =>
-      'Open the link in the browser and on the device where you asked for it.';
+      'Sign-in could not be finished in this browser. Try again in the browser where you started.';
 
   @override
   String get authErrorCancelled => 'Sign-in was cancelled.';
