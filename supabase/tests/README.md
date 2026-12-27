@@ -326,6 +326,21 @@ Notlar:
 - **Eşzamanlılık (silme ↔ yayınlama), elle iki oturum (yalnız dev):** admin bir taslak oluştur. 1. oturum: `begin; select * from public.images where id = '<ID>' for update;` (açık bırak; yayınlama/düzenleme de aynı satırı kilitler). 2. oturum: admin claim'leriyle `select public.admin_delete_draft_images(array['<ID>']::uuid[]);` → bekler. 1. oturumda audit'e `image.status` + `status_to: published` yazıp `commit;` → 2. oturum `image_not_deletable` döner, görsel durur. Tersi (önce silme): yayınlama `image_not_found` alır. Yerelde iki oturumla denendi (silme ~3 sn bekledi, sonra `image_not_deletable`).
 - Yerelde (PostgreSQL 18, taklit `auth`) kuru deneme ve push sonrası sıra denendi: assert geçti, `89 passed, 0 failed`, şema kontrolü `0 problem(s) in 42 checks`; regresyonlar: `a8_3` 346, `a10_6` 86 (+ şema 77), `a11_1` 114 (+ şema 102), `a11_0a` 149 (+ şema 69), `a7_3` 96, `a5_5` 45, `a7_2` 54, `a3_2` 210, `a3_3` 99, `a2_2` 91. Testlerin gerçekten yakaladığı sekiz bozuk varyantla doğrulandı (yayın geçmişi yok, arşiv kontrolü yok, durum kontrolü yok, eski anahtarlar kuyruğa girmiyor, audit kontrolü yok, yükleme kaydı kontrolü yok, tur kontrolü yok, kilit yok).
 
+## A8.6 kuru deneme ve test sırası (yükleme sınırı)
+
+Ön koşul: A8.3 gönderilmiş olmalı. Yeni migration: `20261227100000_a8_6_upload_limits.sql` (yalnız `admin_reserve_upload()`: saatte 60 → 1000, açık rezervasyon 20 → 200; içinde assert; yeni fonksiyon/tablo/yetki yok, RPC sayısı 28 kalır).
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261227100000_a8_6_upload_limits.sql` içeriği, `a8_3_authoring_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A8.3 authoring tests: 348 passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A8.6 assertion passed.` görünür. Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz.
+4. Rollback kontrolü (ayrı çalıştırma): `select prosrc ~ 'v_recent >= 1000' from pg_proc where oid = 'public.admin_reserve_upload()'::regprocedure;` → `false` (push sonrası `true`).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a8_3_authoring_tests.sql` (348) → `a8_3_schema_check.sql` (`1 problem(s)`: yalnız bilerek kırık "rpc count" satırı, 22 bekler, 28 var; `admin_reserve_upload` satırı `ok = true`) → regresyon `a8_5_draft_delete_tests.sql`.
+
+- `a8_3_authoring_tests.sql` T2b/T2c yeni sınırları bekler (199/999 kayıtta bir rezervasyon daha geçer, 200/1000'de `too_many_uploads`); A8.6 gönderilmeden çalıştırılırsa `T2b.00` ve `T2c.00` FAIL verir.
+- Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: kuru deneme ve push sonrası `348 passed, 0 failed`, geri alma sonrası eski sınır; migration iki kez uygulandı; gövde farkı yalnız sınır satırı, yetkiler aynı; `a8_5` 89, şema kontrolü yukarıdaki gibi.
+
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
 Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.

@@ -483,7 +483,7 @@ Riskler ve önlemler:
 
 ### Seçenek B: canlı admin panelinden A8.4 toplu içe aktarma
 
-Orijinal dosyalar + CSV ile canlıda taslak eklenir, sonra formdan tek tek yayınlanır. Artıları: audit'li, sunucu kurallarının tamamından geçer, jeton/SQL betiği yok. Eksileri: orijinal görseller gerekir (dev'deki WebP'den yeniden kodlamak kalite kaybı), uzun kenar < 1600 olan yayınlanamaz, saatte 60 yükleme, ipucu/hikâye CSV'de yeniden yazılmalı, yayın tek tek.
+Orijinal dosyalar + CSV ile canlıda taslak eklenir, sonra formdan tek tek yayınlanır. Artıları: audit'li, sunucu kurallarının tamamından geçer, jeton/SQL betiği yok. Eksileri: orijinal görseller gerekir (dev'deki WebP'den yeniden kodlamak kalite kaybı), uzun kenar < 1600 olan yayınlanamaz, saatte en çok 1000 yükleme, ipucu/hikâye CSV'de yeniden yazılmalı, yayın tek tek.
 
 ### Seçenek C: taşımamak
 

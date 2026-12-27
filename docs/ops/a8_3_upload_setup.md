@@ -143,7 +143,7 @@ Bu güvenlidir: asıl yetki fonksiyonun içinde, gövde okunmadan önce `admin_r
 **"Dosya depoya yazılamadı" (`storage_failed`).** R2 jetonu yanlış, süresi dolmuş, başka bucket'a bağlı ya da bucket adı hatalı. 1. adımdaki izinleri kontrol et, gerekirse yeni jeton oluşturup 2–3. adımları tekrarla.
 
 **"Çok fazla açık yükleme var" (`too_many_uploads`).**
-Bilinen risk: fonksiyon yetki kontrolünden sonra bir dosyayı reddederse (geçersiz dosya, depo hatası) rezervasyon kaydı **24 saat açık kalır**. Admin başına en çok **20 açık** (kullanılmamış ve süresi dolmamış) ve saatte **60** rezervasyon sınırı vardır; arka arkaya başarısız denemeler bu sınırı doldurabilir. Tamamlanmış ama bir görsele bağlanmamış yüklemeler de 24 saat dolana kadar sayılır. Temizlemek için Supabase → **SQL Editor**:
+Bilinen risk: fonksiyon yetki kontrolünden sonra bir dosyayı reddederse (geçersiz dosya, depo hatası) rezervasyon kaydı **24 saat açık kalır**. Admin başına en çok **200 açık** (kullanılmamış ve süresi dolmamış) ve saatte **1000** rezervasyon sınırı vardır; arka arkaya başarısız denemeler bu sınırı doldurabilir. Tamamlanmış ama bir görsele bağlanmamış yüklemeler de 24 saat dolana kadar sayılır. Temizlemek için Supabase → **SQL Editor**:
 
 1. Önce salt okunur olarak kendi açık rezervasyonlarını gör (`<ADMIN_EPOSTA>` yerine kendi adresini yaz):
    ```sql

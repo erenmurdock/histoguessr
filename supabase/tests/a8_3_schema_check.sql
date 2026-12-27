@@ -120,8 +120,9 @@ checks(section, item, ok, info) as (
          coalesce((select p.prosrc !~* '(insert\s+into|update\s+public|delete\s+from)'
                    from pg_proc p where p.oid = to_regprocedure('public.admin_get_image(uuid)')), false), ''
   union all
-  select '03 body', 'admin_reserve_upload: key from extensions.gen_random_bytes(16), rate limit, per-admin lock',
+  select '03 body', 'admin_reserve_upload: key from extensions.gen_random_bytes(16), rate limit (A8.6: 1000 per hour, 200 open), per-admin lock',
          coalesce((select p.prosrc ~* 'extensions\.gen_random_bytes\(16\)' and p.prosrc ~* 'too_many_uploads'
+                          and p.prosrc ~* 'v_recent >= 1000 or v_open >= 200 then'
                           and p.prosrc ~* 'pg_advisory_xact_lock'
                    from pg_proc p where p.oid = to_regprocedure('public.admin_reserve_upload()')), false), ''
   union all
