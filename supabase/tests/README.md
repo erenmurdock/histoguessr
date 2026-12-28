@@ -409,6 +409,43 @@ Notlar:
 - Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: yukarıdaki sayılar; A13.1 öncesi 114 fonksiyonun gövdesi ve yetkisi ile eski tabloların sütunları birebir aynı.
 - 23 bozuk varyant ve yakalayan testler (S = lobi testi, R = yarış, A = assert, Ş = şema kontrolü): istemciye tablo yetkisi S T1.table, A, Ş · anon'a RPC S T1.create_room.anon, A, Ş · RLS kapalı S T1.rls, A, Ş · oda kilidi yok (join) R1.2, R1.4, R3.1, A · (eylemler) R5.2, R5.3, A · kişi sınırı yok S T4.02, T4.08, R1.2 · sahiplik yok S T7.07, T8.01, T9.09 · üyelik yok (okuma) S T1.get_room_state.* · (eylem) S T1.set_room_ready.* vb. · `not_found` yerine hata S T3.06–T3.09, A · çıkarılan dönüyor S T8.09–T8.12 · `now()` S T2.05, T11.11, R5.2, R5.3, A · hızlı yolda kilit R4.1, A · yanıtta `user_id` S T2.01, T13.01, A · tek oda indeksi yok S T4.12, A, Ş · `join_no` yok S T8.05 · eski oda kapanmıyor (create) S T12.01, T12.02, A · (join) S T12.03, T12.04, A · çıkarılma her odada geçerli S T8.11 · damga kilit bekliyor R4.4, A · odalar id sırasıyla kilitlenmiyor R3.1 · profil kilidi yok R2.2 · ad indeksi yok S T6.06, T6.07, R6.2, A, Ş.
 
+## A13.2 kuru deneme ve test sırası (oda oyun akışı)
+
+Yalnız dev projesi. `<DEV_REF>` = dev projesinin kimliği (Project Settings → General → Reference ID); komutlarda her zaman açık yazılır. Ön koşul: A13.1 dev'e gönderilmiş olmalı (assert 36 + 4 RPC bekler). Yeni migration'lar: `20261229110000_a13_2_room_engine.sql`, `20261229110100_a13_2_room_game_rpcs.sql`, `20261229110200_a13_2_security_assert.sql`.
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, üç migration'ın içeriği (ad sırasıyla), `a13_2_room_game_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK). Tek seferde çalıştır (yerelde ~30 sn sürer).
+2. Beklenen: hata olarak `A13.2 room game tests: 218 passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A13.2 security assertion passed.`. Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz.
+3. Rollback kontrolü (ayrı çalıştırma): `select to_regclass('private.room_game_players') is null and to_regprocedure('public.start_room(uuid)') is null;` → `true`.
+
+Gönderme:
+1. `supabase db push --remote=<DEV_REF> --dry-run` → listede YALNIZ yukarıdaki 3 A13.2 dosyası olmalı. **Başka bir dosya çıkarsa DUR, push yapma**, listeyi bana ilet.
+2. `supabase db push --remote=<DEV_REF>`
+3. `a13_2_schema_check.sql` → ilk satır `00 SUMMARY … 0 problem(s) in 136 checks`.
+4. `a13_2_room_game_tests.sql` → 218 passed. `a13_1_room_lobby_tests.sql` → 290 passed, 1 failed (yalnız T13.05, aşağıda).
+
+Yarış testi (yalnız yerel, boş bir PostgreSQL test veritabanı; localhost dışını ve kendi günlük seti olan veritabanını reddeder, kendi satırlarını siler): `python supabase\tests\a13_2_room_race.py --port <port> --db <veritabanı>` → `A13.2 room game races: 82 passed, 0 failed`.
+
+BİLEREK kırılan eski satırlar (dosyalara dokunulmadı; 36 yerine 40 RPC):
+- `a13_1_room_lobby_tests` T13.05; `a13_1_schema_check` "exactly 36 public functions…" ve "27 room helpers" (şimdi 48).
+- A13.1 bölümünde listelenen sayı satırları artık 36 yerine 40 der. Bunların dışında kırılan satır HATADIR.
+
+Notlar:
+- Test başta tüm oda satırlarını işlem İÇİNDE siler, sondaki hata geri getirir. O sürede dev'de açık odaların istekleri bekler.
+- Dev'de bugünün günlük seti varsa test onu kullanır, yoksa kendi fotoğraflarından kurar (geri alınır).
+- Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: yukarıdaki sayılar. Eski 149 fonksiyondan yalnız 5'i değişti (`private.room_expires_at`, `room_is_due`, `room_advance`, `room_state_view`, `room_remove_player`), 25 yeni fonksiyon; eski tablolarda tek fark `room_guesses_distance_with_score` kısıtı. Eski SQL testlerinin sonucu sayı satırları dışında aynı; A13.1 yarışları 27/27.
+- Yanıt süresi (yerel, 10 kişilik oda, ortanca): açık turda değişmemiş sorgu ~3 ms, tam yanıt ~8 ms, sonuç ~14 ms, bitiş ~37 ms (bitiş yanıtı sürüm başına bir kez okunur).
+- Yarış testi 9 durum dener: son iki tahmin, çift başlatma, çift "Şimdi geç", son tahmin ile süre dolumu, ayrılma ile son tahmin, kilitliyken okuma (O15), hesap silme ile kapanış, günlük set ile başlatma, temizlik.
+- 45 bozuk varyant denendi (depoda değil), hepsi yakalandı (A = assert, Ş = şema kontrolü, T = oyun testi, G = yarış):
+  - Sızıntı: puan gönderimde yazılıyor A T3.15 · `accepted` dışında alan A Ş T3.13 · geri sayımda fotoğraf A T2.03 · sonuçta sonraki fotoğraf A T3.29 · sonuçta hikâye A Ş T3.36 · açık turda cevap A Ş T3.01
+  - Zaman: geçiş zamanı = fark edilen an T2.21 · tolerans yok Ş T2.18 · 5 sn kuralı yok T5.02 · atlamada tur numarası yok T5.05 · damga önce yazılıyor T7.20 · `now()` A T2.02 · bitiş ekranı kapanmıyor T7.24 · 6 saat denetimi yok T2.19 · süre üst sınırı yok T8.09 · vadesi gelen adım aranmıyor G1, G3–G7 ve oyun testi hata verir
+  - Kim bekleniyor: ayrılan bekleniyor T3.28 · kimse göndermeden kapanıyor (K3) T4.11 · kopan hep bekleniyor T7.13 · kopan ilk turda beklenmiyor T7.11 · 25 sn sayılmıyor T7.14 · ayrılma turu kapatmıyor T7.04 · geri sayımda ayrılan oyunda kalıyor T2.15 · bitişte ayrılan işaretleniyor T7.09 · silinen hesap fark edilmiyor T8.02
+  - Kilit: oda kilidi yok A G1.3 G2.2 G5.3 · puanlamadan önce oyuncu kilidi yok A G7.3
+  - Puan ve sıra: bölge ölçeği yok T6.01 · formül kopyası A · eşitlikte süre yok T8.07 · `previous_rank` son turu da sayıyor T8.10 · cevap yoksa hata T8.06
+  - Tahmin: boş tahmin erken kabul T3.04 · ikinci tahmin denetimi yok T3.14
+  - Fotoğraf: görülmüş önemsiz T6.17 · odada kullanılmış önemsiz T6.22 · günlük set dışlanmıyor T6.20 · günün seti sabitlenmiyor G8.1 T6.21
+  - Yetki: sahip denetimi yok T1.owner.skip · tek kişiyle başlıyor T2.01 · sahip olmayan tekrar oynatıyor T6.11 · lobiye dönüşte hazır kalıyor T6.12 · anon çağırabiliyor A Ş T1 · tablo istemciye açık A Ş T1 · RLS kapalı A Ş T1.rls
+
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
 Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.

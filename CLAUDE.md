@@ -84,7 +84,7 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - `game_era_filters` – serbest oyunda seçilen dönemler (satır yoksa tüm dönemler).
 - `rounds` – oyunun turları; görsel, başlangıç, son tahmin zamanı, sunucunun verdiği ipucu sayısı.
 - `guesses` – tur başına tek tahmin ve sunucuda hesaplanan puanlar.
-- `private.rooms`, `room_players`, `room_games`, `room_rounds`, `room_guesses`, `room_reactions`, `room_attempts` – oda modu (A13.1); istemciye tamamen kapalı, bkz. "Oda modu, sunucu (A13.1)".
+- `private.rooms`, `room_players`, `room_games`, `room_rounds`, `room_guesses`, `room_reactions`, `room_attempts`, `room_game_players` – oda modu (A13.1, A13.2); istemciye tamamen kapalı, bkz. "Oda modu, sunucu" bölümleri.
 - public.rls_auto_enable() Supabase'in otomatik RLS fonksiyonudur (event trigger); EXECUTE yetkisi foundation migration'da kapatıldı.
 
 ### Erişim matrisi (A2.2)
@@ -98,7 +98,7 @@ Oyuncular her zaman `authenticated` (misafir = anonim oturum). `anon` hiçbir ta
 - `images`, `image_answers`, `image_hints`, `daily_challenges`, `daily_challenge_images` → erişim yok (42501).
 - `private` şeması: trigger/yardımcı fonksiyonlar (security definer, search_path ''), kimsede USAGE/EXECUTE yok. Profil satırı `auth.users` trigger'ıyla otomatik oluşur.
 - Deferred (commit anında) kurallar: yayındaki görselin cevabı ve 1–3 ipucu olmalı; günlükte tam 5 ve yalnızca yayındaki görsel; bugünkü/gelecek günlükteki görsel yayından kaldırılamaz ("bugün" = İstanbul tarihi, A3.3); dönem filtresi yalnızca serbest oyunda.
-- RPC'ler (A3.2, A3.3): `public` şemasındaki yalnızca 8 oyun RPC'si (5 oyun akışı + 2 günlük + A5.5 `get_game_summary`, aşağıda) authenticated tarafından çalıştırılabilir; anon, PUBLIC ve service_role'den açıkça kaldırıldı. A3.2 istemciye yeni tablo yetkisi vermedi. Güncel toplam: 25 (A7.2 +2, A7.3 +3, A8.1 +2, A8.2 +1, A8.3a +6 admin RPC'si, A11.1 +1 `resume_game`, A11.0a +2 `set_profile`, `check_nickname`, A8.5 +3 taslak silme/R2 temizlik RPC'si → 28, A13.1 +8 oda RPC'si → 36).
+- RPC'ler (A3.2, A3.3): `public` şemasındaki yalnızca 8 oyun RPC'si (5 oyun akışı + 2 günlük + A5.5 `get_game_summary`, aşağıda) authenticated tarafından çalıştırılabilir; anon, PUBLIC ve service_role'den açıkça kaldırıldı. A3.2 istemciye yeni tablo yetkisi vermedi. Güncel toplam: 40 (A7.2 +2, A7.3 +3, A8.1 +2, A8.2 +1, A8.3a +6 admin RPC'si, A11.1 +1 `resume_game`, A11.0a +2 `set_profile`, `check_nickname`, A8.5 +3 taslak silme/R2 temizlik RPC'si → 28, A13.1 +8 oda RPC'si → 36, A13.2 +4 → 40).
 
 ## Oyun akışı RPC'leri (A3.2)
 
@@ -147,8 +147,8 @@ Kurallar:
 
 ## Oda modu, sunucu (A13.1)
 
-Bağlayıcı plan: `docs/design/a13_plan.md`. A13.1 = tablolar + lobi. `start_room`, oyun akışı A13.2; silme işi (cron) ve mevcut koda bağlantılar A13.3; Dart A13.4+; Realtime A13.7. Migration'lar: `20261229100000_a13_1_room_tables.sql`, `20261229100100_a13_1_room_rpcs.sql`, `20261229100200_a13_1_security_assert.sql` (YAZILDI, gönderilmedi; yalnız dev). Public RPC sayısı 36 (28 + 8).
-- Tablolar `private`'ta (RLS açık, politika yok, service_role dahil yetki yok). `room_games/rounds/guesses/reactions` A13.2'ye kadar boş. Kısmi UNIQUE'ler (`left_at is null`): kişi başına tek etkin oda, koltuk, ad; açık odalarda kod. `room_rounds.image_id` → `images` RESTRICT.
+Bağlayıcı plan: `docs/design/a13_plan.md`. A13.1 = tablolar + lobi. `start_room`, oyun akışı A13.2; silme işi (cron) ve mevcut koda bağlantılar A13.3; Dart A13.4+; Realtime A13.7. Migration'lar: `20261229100000_a13_1_room_tables.sql`, `20261229100100_a13_1_room_rpcs.sql`, `20261229100200_a13_1_security_assert.sql` (dev'e gönderildi; yalnız dev). Public RPC sayısı 36 (28 + 8).
+- Tablolar `private`'ta (RLS açık, politika yok, service_role dahil yetki yok). `room_reactions` A13.10'a kadar boş. Kısmi UNIQUE'ler (`left_at is null`): kişi başına tek etkin oda, koltuk, ad; açık odalarda kod. `room_rounds.image_id` → `images` RESTRICT.
 - RPC'ler (yalnız authenticated, jsonb): `create_room`, `update_room_settings`, `join_room`, `set_room_identity`, `set_room_ready`, `kick_room_player`, `leave_room`, `get_room_state`. Oda yanıtı TEK yerde (`private.room_state_view`); `user_id`, oyuncu satırı kimliği ve `channel_key` hiçbir yanıtta yok, oyuncu `seat` + `join_no` ile adreslenir (koltuk yeniden kullanılır, `join_no` kullanılmaz).
 - `join_room` HATA VERMEZ, `{status}` döner: `not_found`, `too_many_attempts` (+ `retry_after_seconds`), `kicked`, `in_progress`, `full`, `in_other_room` (+ `code`, `phase`). Neden: hata, deneme sayacını geri alırdı. Yalnız `not_found` sayılır (10 dk'da 10; oda kurma saatte 10; sabit pencere).
 - `create_room`/`join_room`: `in_other_room` demeden önce eski odayı kilitler ve `room_advance` uygular (süresi dolmuş oda engel olmaz). `p_leave_current` eski odadan çıkmayı onaylar; giremeyeceği odaya geçmeye çalışan eskisini kaybetmez.
@@ -158,6 +158,20 @@ Bağlayıcı plan: `docs/design/a13_plan.md`. A13.1 = tablolar + lobi. `start_ro
 - Ad: üye profil adını korur, çakışan misafir otomatik ad alır, ikinci üye " 2". Misafirin odadaki adı profile yazılmaz.
 - A13.3'e kadar açık: oda satırları silinmez, süresi dolan oda ancak bir istek gelince kapanır; hesabı silinen oyuncunun satırı gider ama oda sürümü artmaz. A13.7: çıkarmada `channel_key` yenilenmeli.
 - Testler: `supabase/tests/a13_1_room_lobby_tests.sql`, `a13_1_schema_check.sql`, `a13_1_room_race.py` (gerçek bağlantılı yarışlar, YALNIZ localhost). README "A13.1 kuru deneme ve test sırası" (bilerek kırılan eski satırlar dahil).
+
+## Oda modu, oyun akışı (A13.2)
+
+Migration'lar: `20261229110000_a13_2_room_engine.sql`, `20261229110100_a13_2_room_game_rpcs.sql`, `20261229110200_a13_2_security_assert.sql` (YAZILDI, gönderilmedi; yalnız dev). Public RPC sayısı 40 (36 + 4). A13.1'in public fonksiyonları değişmedi.
+- EN KRİTİK KURAL: tur açıkken hiçbir yanıtta ve `room_guesses` sütunlarında cevap ya da puan yok. Kapılar görünümlerin İÇİNDE, faza güvenilmez: fotoğraf yalnız `started_at` dolu (`room_round_image`), cevap/puan yalnız `closed_at` dolu (`room_round_result`, `room_standings`), hikâye yalnız `finished_at` dolu (`room_round_story`). Puanı yazan tek yer `private.room_close_round` (`score_round_with_scale`, D = odanın bölgesi).
+- RPC'ler: `start_room(oda)` (sahip, ≥ 2 bağlı; `not_enough_players`, `not_enough_images`, `room_expiring`), `submit_room_guess(oda, tur, yıl, enlem, boylam)` → HER ZAMAN yalnız `{accepted: true}` (`round_closed`, `round_already_guessed`, `guess_incomplete`, `invalid_*`; üçü boş = "süre doldu", yalnız son tarihten sonra), `skip_room_result(oda, tur)` (sahip, ≥ 5 sn: `too_early`; eski tur numarası bir şey değiştirmez), `reopen_room(oda)` (sahip, bitişten lobiye; lobideyken etkisiz; `game_not_finished`).
+- Zamanlayıcı YOK: `room_advance` vadesi gelen adımları sırayla ve YAZILI zamanlarıyla uygular (`room_next_step_at`, `room_step`); kendi "görüldü" damgası en son yazılır, bu yüzden kimin ne sıklıkla sorduğu sonucu değiştirmez (test T9). Süreler tek satırlık sabitler: geri sayım 3 sn, yükleme payı 3 sn, tolerans 2 sn, sonuç 10 sn, atlama 5 sn, bitiş ekranı sabit 15 dk.
+- Erken kapanış `room_early_close_at`: odada duran en az bir kişi göndermiş VE göndermeyenlerin hepsi önceki turu boş geçip 25 sn'dir görünmüyor. Kimse göndermediyse tur tam sürer.
+- `private.room_game_players` = o oyunun katılımcıları. Geri sayımda ayrılan silinir (oynamamış), tur/sonuçta ayrılan `left: true` ile sıralamada kalır, bitişte ayrılan işaretlenmez. Silinen hesap `player_id` null: yanıtlarda görünmez, ilk istekte "ayrıldı" sayılır.
+- Sıralama: puan, sonra toplam süre (fotoğraf açılışından; boş tur = tam süre), yine eşitse aynı sıra. Yanıt: A13.1 alanları + `game` (lobide anahtar YOK); alanlar plandaki tabloda ve testte `t_shape`.
+- Fotoğraf seçimi `room_pick_images`: günlük set hariç; önce bu odada kullanılmamış, sonra katılımcılardan en az kişinin gördüğü.
+- Kilit sırası profil → oda → oyuncu satırları (`for key share`, id sırasıyla) → tahminler → günlük set kilidi.
+- A13.3'e kadar açık: `games`'e kopya yok, `image_in_use` odayı bilmiyor (süren odadaki görselin cevabı değiştirilebilir), hesap silme oda sürümünü ilk istekte artırır.
+- Testler: `supabase/tests/a13_2_room_game_tests.sql`, `a13_2_schema_check.sql`, `a13_2_room_race.py` (YALNIZ localhost). README "A13.2 kuru deneme ve test sırası".
 
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
@@ -886,8 +900,9 @@ Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşlet
 - A12.6 (dal: a12-6-giris-kodu) – E-posta ile girişte 6 haneli kod yazıldı: bkz. "E-posta ile girişte 6 haneli kod (A12.6)". Ağsız testler temiz; gerçek postayla ve telefonda denenmedi, paneldeki şablonlar değiştirilmedi. `login_form`, `login_phone`, `login_sent` golden'ları onayla güncellendi.
 - A8.6 – Admin yükleme sınırı yükseltildi (saatte 60 → 1000, açık rezervasyon 20 → 200): `20261227100000_a8_6_upload_limits.sql` dev'e ve canlıya gönderildi (README "A8.6 kuru deneme ve test sırası"). `adminBulkStopLimit` metni (TR/EN) hâlâ "saatte 60" der: Dart'a dokunulmadı.
 - A3.5 (dal: a3-5-yil-puani) – Yıl puanı eğrisi yumuşatıldı: bkz. "Puanlama". Migration `20261228100000_a3_5_year_score_curve.sql` dev'e ve canlıya gönderildi (README "A3.5 kuru deneme ve test sırası"); vektörler 77 + 92, `landing/home.js` ve örnek tur puanı (8.197) güncellendi. Yerelde PostgreSQL 18 ile testler temiz (`a3_1` 126, `a3_2` 125 + 210, `a3_3` 99, `a5_5` 45, `a11_1` 114). Dart'a dokunulmadı.
-- A13.1 (dal: a13-oda-modu) – Oda ve lobi sunucusu yazıldı: bkz. "Oda modu, sunucu (A13.1)". Migration'lar gönderilmedi (yalnız dev'e gidecek). Yerelde PostgreSQL 18 (taklit `auth`) ile lobi testleri 291/291, yarışlar 27/27, şema 0 sorun/105, 23 bozuk varyant yakalandı. Dart'a dokunulmadı.
-- Sıradaki parça: A13.1'in dev'e gönderilmesi, sonra A13.2 (oda oyun akışı); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
+- A13.1 (dal: a13-oda-modu) – Oda ve lobi sunucusu yazıldı: bkz. "Oda modu, sunucu (A13.1)". Migration'lar dev'e gönderildi, testleri geçti (yalnız dev). Yerelde PostgreSQL 18 (taklit `auth`) ile lobi testleri 291/291, yarışlar 27/27, şema 0 sorun/105, 23 bozuk varyant yakalandı. Dart'a dokunulmadı.
+- A13.2 (dal: a13-oda-modu) – Oda oyun akışı sunucusu yazıldı: bkz. "Oda modu, oyun akışı (A13.2)". Migration'lar gönderilmedi (yalnız dev'e gidecek). Yerelde PostgreSQL 18 (taklit `auth`) ile oyun testleri 218/218, yarışlar 82/82, şema 0 sorun/136, 45 bozuk varyant yakalandı; A13.1 ve eski testlerde yalnız beklenen sayı satırları kırık. Dart'a dokunulmadı.
+- Sıradaki parça: A13.2'nin dev'e gönderilmesi, sonra A13.3 (mevcut koda bağlantılar ve oda temizliği); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
 
 ## Bilinen eksikler ve açık sorular
 
