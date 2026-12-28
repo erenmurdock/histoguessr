@@ -238,6 +238,19 @@ Ekran ve rota YOK (A13.5, A13.6). SQL değişmedi. Tek kişilik oyunun kodu değ
 - Zil: `room_bell.dart` `RoomBell` (`up`, `down`, `ring`), şimdilik `SilentRoomBell`; A13.7 `roomBellProvider`'ı değiştirir.
 - Testler: `test/core/api/room_models_test.dart`, `supabase_room_api_test.dart`, `test/features/room/*`, sahte sunucu `test/helpers/fake_room_server.dart` (şekli gerçek örneklerle denetlenir). Gerçek yanıtlar `app/test/fixtures/room/*.json` ELLE YAZILMAZ: `supabase/tests/a13_4_room_samples.py` üretir (YALNIZ localhost; `--check` karşılaştırır). Oda RPC'lerinin yanıtı değişirse yeniden üretilir.
 
+## Oda modu, giriş ve lobi ekranları (A13.5)
+
+Tasarım: `docs/design/pastpin/oda_modu/` (Giris, Main, TGiris, TLobi). SQL, `RoomController`, `GuessScreen` değişmedi. Hareketler A13.8'de.
+- Rotalar: `/oda` (`RoomEntryScreen`), `/oda/:kod` (`RoomScreen`); ikisi `SessionGate` + `NicknameSetupGuard` içinde. `/oda/abc-234` → `/oda/ABC234`; biçimi bozuk kod sunucuya SORULMAZ (`core/room/room_code.dart`). `sanitizeReturnPath` `/oda` ve `/oda/<geçerli kod>`; Sentry `/oda/:kod`; `_redirects`, `_headers`, `check_site.py` rotaları tanır.
+- KURAL: menülerde ve ana sayfada oda bağlantısı YOK (A13.12'ye kadar, testli). "Arkadaşlarla" yalnız `FilmNav.room` ile, `/oda`'nın kendi üst çubuğunda.
+- Misafirin ad/avatar seçimi `histoguessr.room_identity.v1` (`{name, avatar, room}`; gizlilik sayfasında yazılı). Odaya ilk girişte BİR KEZ gönderilir (`appliedRoomId`), yenilemede gönderilmez; ad alınmış/yasaksa yalnız avatar gider, otomatik ad kalır ve bildirilir. Üyede ad ve avatar profilden, "Değiştir" → `/profil`.
+- Lobi (`room_lobby.dart`): her zaman 10 koltuk, boş koltuk linki kopyalar. Kartın tamamı tek hedef: sahip başkasını çıkarır (onaylı), misafir kendi kartını düzenler. Durum sırası: Bağlantı yok → Oda sahibi → Misafir → Hazır → Bekleniyor; hazır ayrıca tikle; sahip hep hazır sayılır. Telefonda kendi kartı yalnız "Sen".
+- Yerleşim: yükseklik < 500 yatay telefon (iki sütun), < 700 alçak, ≥ 850 yüksek; ölçüler `AppRoomSizes` (`core/theme/app_room_theme.dart`). Masaüstünde sayfa kaymaz. Telefonda ayar ve ad pencereleri alttan açılır (`PageDialog(sheet:)`).
+- Açık pencere, yetki gidince ya da evre değişince kapanır (`RoomScreen`). Durum sayfaları `RoomNotice` (`LoginFilmShell`). Lobi dışındaki evreler "Oyun başladı" yer tutucusu (A13.6 değiştirir).
+- Az fotoğraf: `poolCountProvider` (< 5 → uyarı, düğme kapalı; sayım hatası engellemez). Link: `APP_PUBLIC_URL`, localhost'ta sayfanın kendi adresi (`room_link.dart`).
+- Ortak bileşenler: `RoomCodeForm`, `RoomCodeBoard`, `RoomPlayerCard`, `RoomEmptySeat`, `RoomSeatGrid`, `RoomActionButton`, `RoomSettingsCard`, `RoomIdentityCard/Row`, `SelectButton`, `PageDialog`, `AppConfirmDialog`; `AppButtonVariant.navy`. `features/room/` içinde `Timer`/`DateTime.now` yasağı sürer. Sayı ekleri (1'i, 6'sı) arb'da tek tek.
+- Testler: `test/features/room/room_{entry_screen,screen,layout,logic}_test.dart` (ortam `room_test_env.dart`), `component_contrast_test` ("A13.5 room pieces"); golden `test/goldens/room_golden_test.dart` (`room_*`, 8 görüntü; güncelleme YALNIZCA bu dosya).
+
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
 - Tur başına en fazla 10.000 puan: 5.000 yıl + 5.000 konum.
@@ -969,7 +982,8 @@ Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşlet
 - A13.2 (dal: a13-oda-modu) – Oda oyun akışı sunucusu yazıldı: bkz. "Oda modu, oyun akışı (A13.2)". Migration'lar dev'e gönderildi, testleri geçti (yalnız dev). Yerelde PostgreSQL 18 (taklit `auth`) ile oyun testleri 218/218, yarışlar 82/82, şema 0 sorun/136, 45 bozuk varyant yakalandı; A13.1 ve eski testlerde yalnız beklenen sayı satırları kırık. Dart'a dokunulmadı.
 - A13.3 (dal: a13-oda-modu) – Oda: mevcut koda bağlantılar ve temizlik yazıldı: bkz. "Oda modu, bağlantılar ve temizlik (A13.3)" ve "Oda modu, istemci sözleşmesi". Migration'lar dev'e gönderildi (yalnız dev). Yerelde PostgreSQL 18 (taklit `auth` ve `pg_cron`) ile bağlantı testleri 102/102, cron 11/11, yarışlar 96/96, şema 0 sorun/162, 47 bozuk varyant yakalandı; API betiğinin `l)` bölümü sahte HTTP katmanıyla 130/130. Gerçek pg_cron ve gerçek HTTP denenmedi. Dart'a dokunulmadı.
 - A13.4 (dal: a13-oda-modu) – Oda modunun Dart katmanı yazıldı: bkz. "Oda modu, Dart katmanı (A13.4)". Ekran yok. Ağsız testler, analyze, format temiz; golden'lar değişmedi; 30 bozuk varyant yakalandı. Gerçek dev veritabanı ve tarayıcıyla denenmedi (ekran A13.5'te).
-- Sıradaki parça: A13.5 (oda: giriş ve lobi ekranları); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
+- A13.5 (dal: a13-oda-modu) – Oda giriş ve lobi ekranları yazıldı: bkz. "Oda modu, giriş ve lobi ekranları (A13.5)". Ağsız testler, analyze, format temiz; mevcut golden'lar değişmedi, 8 yeni `room_*`. Gerçek dev veritabanı, tarayıcı ve telefonla denenmedi (pano, WhatsApp, QR okuma, telefon klavyesi).
+- Sıradaki parça: A13.6 (oda: oyun ekranı); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
 
 ## Bilinen eksikler ve açık sorular
 

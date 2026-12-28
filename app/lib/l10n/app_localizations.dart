@@ -5151,6 +5151,636 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Oyunların kaybolmasın'**
   String get loginFilmTitle;
+
+  /// No description provided for @roomNav.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlarla'**
+  String get roomNav;
+
+  /// No description provided for @roomCreateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda kur'**
+  String get roomCreateTitle;
+
+  /// No description provided for @roomCreateSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 10 kişi, herkese aynı 5 fotoğraf'**
+  String get roomCreateSubtitle;
+
+  /// No description provided for @roomCreate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odayı kur'**
+  String get roomCreate;
+
+  /// No description provided for @roomCreating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda kuruluyor'**
+  String get roomCreating;
+
+  /// No description provided for @roomTime30s.
+  ///
+  /// In tr, this message translates to:
+  /// **'30 saniye'**
+  String get roomTime30s;
+
+  /// No description provided for @roomTime1m.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 dakika'**
+  String get roomTime1m;
+
+  /// No description provided for @roomTime2m.
+  ///
+  /// In tr, this message translates to:
+  /// **'2 dakika'**
+  String get roomTime2m;
+
+  /// No description provided for @roomKindAiShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI'**
+  String get roomKindAiShort;
+
+  /// No description provided for @roomFewPhotos.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu seçimle yeterli fotoğraf yok. Seçimi genişlet.'**
+  String get roomFewPhotos;
+
+  /// No description provided for @roomCodeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodun mu var?'**
+  String get roomCodeTitle;
+
+  /// No description provided for @roomCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşının gönderdiği 6 karakteri yaz'**
+  String get roomCodeHint;
+
+  /// No description provided for @roomCodeRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu karakter kodlarda kullanılmaz'**
+  String get roomCodeRejected;
+
+  /// No description provided for @roomCodeField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda kodu, 6 karakter'**
+  String get roomCodeField;
+
+  /// No description provided for @roomEnter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya gir'**
+  String get roomEnter;
+
+  /// No description provided for @roomLookTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odada böyle görüneceksin'**
+  String get roomLookTitle;
+
+  /// No description provided for @roomNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odada görünecek adın'**
+  String get roomNameLabel;
+
+  /// No description provided for @roomChangeAvatar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avatarı değiştir'**
+  String get roomChangeAvatar;
+
+  /// No description provided for @roomChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get roomChange;
+
+  /// No description provided for @roomFromProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilinden geliyor'**
+  String get roomFromProfile;
+
+  /// No description provided for @roomLobby.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lobi'**
+  String get roomLobby;
+
+  /// No description provided for @roomLobbyCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} kişiden {here, select, 0{0\'ı} 1{1\'i} 2{2\'si} 3{3\'ü} 4{4\'ü} 5{5\'i} 6{6\'sı} 7{7\'si} 8{8\'i} 9{9\'u} 10{10\'u} other{{here}}} burada, {ready, select, 0{0\'ı} 1{1\'i} 2{2\'si} 3{3\'ü} 4{4\'ü} 5{5\'i} 6{6\'sı} 7{7\'si} 8{8\'i} 9{9\'u} 10{10\'u} other{{ready}}} hazır'**
+  String roomLobbyCount(int max, String here, String ready);
+
+  /// No description provided for @roomLobbyCountNoneReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} kişiden {here, select, 0{0\'ı} 1{1\'i} 2{2\'si} 3{3\'ü} 4{4\'ü} 5{5\'i} 6{6\'sı} 7{7\'si} 8{8\'i} 9{9\'u} 10{10\'u} other{{here}}} burada, henüz hazır olan yok'**
+  String roomLobbyCountNoneReady(int max, String here);
+
+  /// No description provided for @roomLobbyHere.
+  ///
+  /// In tr, this message translates to:
+  /// **'{here} kişi burada'**
+  String roomLobbyHere(int here);
+
+  /// No description provided for @roomLobbyReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ready, select, 0{0\'ı} 1{1\'i} 2{2\'si} 3{3\'ü} 4{4\'ü} 5{5\'i} 6{6\'sı} 7{7\'si} 8{8\'i} 9{9\'u} 10{10\'u} other{{ready}}} hazır'**
+  String roomLobbyReady(String ready);
+
+  /// No description provided for @roomCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda kodu'**
+  String get roomCodeLabel;
+
+  /// No description provided for @roomCopyLink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Linki kopyala'**
+  String get roomCopyLink;
+
+  /// No description provided for @roomLinkCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Link kopyalandı'**
+  String get roomLinkCopied;
+
+  /// No description provided for @roomLinkCopyFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Link kopyalanamadı. Kodu elle paylaş.'**
+  String get roomLinkCopyFailed;
+
+  /// No description provided for @roomWhatsApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp\'ta paylaş'**
+  String get roomWhatsApp;
+
+  /// No description provided for @roomWhatsAppShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp'**
+  String get roomWhatsAppShort;
+
+  /// No description provided for @roomInvite.
+  ///
+  /// In tr, this message translates to:
+  /// **'PastPin\'de odama gel! Kod: {code} {link}'**
+  String roomInvite(String code, String link);
+
+  /// No description provided for @roomShowQr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karekodu göster'**
+  String get roomShowQr;
+
+  /// No description provided for @roomQr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karekod'**
+  String get roomQr;
+
+  /// No description provided for @roomClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get roomClose;
+
+  /// No description provided for @roomStatusOwner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda sahibi'**
+  String get roomStatusOwner;
+
+  /// No description provided for @roomStatusReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır'**
+  String get roomStatusReady;
+
+  /// No description provided for @roomStatusGuest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir'**
+  String get roomStatusGuest;
+
+  /// No description provided for @roomStatusWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleniyor'**
+  String get roomStatusWaiting;
+
+  /// No description provided for @roomStatusOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı yok'**
+  String get roomStatusOffline;
+
+  /// No description provided for @roomYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen'**
+  String get roomYou;
+
+  /// No description provided for @roomInviteSeat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşını çağır'**
+  String get roomInviteSeat;
+
+  /// No description provided for @roomInviteSeatShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çağır'**
+  String get roomInviteSeatShort;
+
+  /// No description provided for @roomInviteSeatSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş koltuk, linki kopyala'**
+  String get roomInviteSeatSemantic;
+
+  /// No description provided for @roomSettingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun ayarları'**
+  String get roomSettingsTitle;
+
+  /// No description provided for @roomSettingsShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get roomSettingsShort;
+
+  /// No description provided for @roomSettingsChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar değişti.'**
+  String get roomSettingsChanged;
+
+  /// No description provided for @roomSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get roomSave;
+
+  /// No description provided for @roomSaving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor'**
+  String get roomSaving;
+
+  /// No description provided for @roomCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get roomCancel;
+
+  /// No description provided for @roomStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunu başlat'**
+  String get roomStart;
+
+  /// No description provided for @roomStartNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkesi beklemek zorunda değilsin'**
+  String get roomStartNote;
+
+  /// No description provided for @roomStartNeedsTwo.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 2 kişi gerekli'**
+  String get roomStartNeedsTwo;
+
+  /// No description provided for @roomReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırım'**
+  String get roomReady;
+
+  /// No description provided for @roomNotReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır değilim'**
+  String get roomNotReady;
+
+  /// No description provided for @roomLeave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan ayrıl'**
+  String get roomLeave;
+
+  /// No description provided for @roomLeaveShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıl'**
+  String get roomLeaveShort;
+
+  /// No description provided for @roomNameNotUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" bu odada kullanılamıyor. Adın şimdilik {current}.'**
+  String roomNameNotUsed(String name, String current);
+
+  /// No description provided for @roomNowOwner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artık oda sahibi sensin.'**
+  String get roomNowOwner;
+
+  /// No description provided for @roomKickSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} adlı oyuncuyu çıkar'**
+  String roomKickSemantic(String name);
+
+  /// No description provided for @roomEditMe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adını ve avatarını değiştir'**
+  String get roomEditMe;
+
+  /// No description provided for @roomKickTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} odadan çıkarılsın mı?'**
+  String roomKickTitle(String name);
+
+  /// No description provided for @roomKickBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odaya yeniden giremez.'**
+  String get roomKickBody;
+
+  /// No description provided for @roomKickConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan çıkar'**
+  String get roomKickConfirm;
+
+  /// No description provided for @roomIdentityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadaki adın ve avatarın'**
+  String get roomIdentityTitle;
+
+  /// No description provided for @roomIdentityName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadaki adın'**
+  String get roomIdentityName;
+
+  /// No description provided for @roomConnecting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya giriliyor'**
+  String get roomConnecting;
+
+  /// No description provided for @roomReconnecting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu, yeniden bağlanılıyor'**
+  String get roomReconnecting;
+
+  /// No description provided for @roomNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odayı bulamadık'**
+  String get roomNotFoundTitle;
+
+  /// No description provided for @roomNotFoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış olabilir ya da oda kapanmıştır.'**
+  String get roomNotFoundBody;
+
+  /// No description provided for @roomFullTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda dolu'**
+  String get roomFullTitle;
+
+  /// No description provided for @roomFullBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odada 10 kişi var. Biri ayrılırsa girebilirsin.'**
+  String get roomFullBody;
+
+  /// No description provided for @roomAttemptsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biraz bekle'**
+  String get roomAttemptsTitle;
+
+  /// No description provided for @roomAttemptsMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla yanlış kod denendi. {count} dakika sonra tekrar deneyebilirsin.'**
+  String roomAttemptsMinutes(int count);
+
+  /// No description provided for @roomAttemptsSeconds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla yanlış kod denendi. {count} saniye sonra tekrar deneyebilirsin.'**
+  String roomAttemptsSeconds(int count);
+
+  /// No description provided for @roomAttemptsOver.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi tekrar deneyebilirsin.'**
+  String get roomAttemptsOver;
+
+  /// No description provided for @roomOtherTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten bir odadasın'**
+  String get roomOtherTitle;
+
+  /// No description provided for @roomOtherBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodlu odadasın. Buraya geçersen oradan ayrılırsın.'**
+  String roomOtherBody(String code);
+
+  /// No description provided for @roomOtherBodyGame.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodlu odada oyunun sürüyor. Buraya geçersen oyunun yarıda kalır.'**
+  String roomOtherBodyGame(String code);
+
+  /// No description provided for @roomOtherCreateBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} kodlu odadasın. Yeni oda kurarsan oradan ayrılırsın.'**
+  String roomOtherCreateBody(String code);
+
+  /// No description provided for @roomOtherSwitch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odaya geç'**
+  String get roomOtherSwitch;
+
+  /// No description provided for @roomOtherBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski odama dön'**
+  String get roomOtherBack;
+
+  /// No description provided for @roomRunningTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun sürüyor'**
+  String get roomRunningTitle;
+
+  /// No description provided for @roomRunningBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitince seni kendiliğinden içeri alacağız. Bu sayfayı açık tut.'**
+  String get roomRunningBody;
+
+  /// No description provided for @roomFilledTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda doldu'**
+  String get roomFilledTitle;
+
+  /// No description provided for @roomFilledBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun bitti ama yer kalmadı.'**
+  String get roomFilledBody;
+
+  /// No description provided for @roomKickedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan çıkarıldın'**
+  String get roomKickedTitle;
+
+  /// No description provided for @roomKickedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda sahibi seni çıkardı. Bu odaya yeniden giremezsin.'**
+  String get roomKickedBody;
+
+  /// No description provided for @roomClosedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda kapandı'**
+  String get roomClosedTitle;
+
+  /// No description provided for @roomClosedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odanın süresi doldu.'**
+  String get roomClosedBody;
+
+  /// No description provided for @roomLeftTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odadan ayrıldın'**
+  String get roomLeftTitle;
+
+  /// No description provided for @roomLeftBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir sekmede bu odadan ayrıldın.'**
+  String get roomLeftBody;
+
+  /// No description provided for @roomAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın değişti'**
+  String get roomAccountTitle;
+
+  /// No description provided for @roomAccountBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odaya diğer hesabınla girmiştin.'**
+  String get roomAccountBody;
+
+  /// No description provided for @roomAccountEnter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesapla gir'**
+  String get roomAccountEnter;
+
+  /// No description provided for @roomSignedOutTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumun kapandı'**
+  String get roomSignedOutTitle;
+
+  /// No description provided for @roomSignedOutBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam etmek için odaya yeniden gir.'**
+  String get roomSignedOutBody;
+
+  /// No description provided for @roomEnterAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden gir'**
+  String get roomEnterAgain;
+
+  /// No description provided for @roomFailedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya girilemedi'**
+  String get roomFailedTitle;
+
+  /// No description provided for @roomRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get roomRetry;
+
+  /// No description provided for @roomOtherRoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka oda'**
+  String get roomOtherRoom;
+
+  /// No description provided for @roomCreateNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni oda kur'**
+  String get roomCreateNew;
+
+  /// No description provided for @roomBackIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Odaya dön'**
+  String get roomBackIn;
+
+  /// No description provided for @roomStartedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun başladı'**
+  String get roomStartedTitle;
+
+  /// No description provided for @roomStartedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun ekranı hazırlanıyor. Oda seni bekliyor.'**
+  String get roomStartedBody;
 }
 
 class _AppLocalizationsDelegate

@@ -119,7 +119,7 @@ IMAGE_DIRS = ("", "icons")
 
 # Pages the Flutter app serves (rewritten to /app = app.html); links to them
 # are fine.
-APP_ROUTES = ("oyna", "gunluk", "giris", "profil", "admin", "oyun")
+APP_ROUTES = ("oyna", "gunluk", "giris", "profil", "admin", "oyun", "oda")
 
 # Cloudflare Pages serves this for every unknown path (status 404).
 NOT_FOUND = "404.html"

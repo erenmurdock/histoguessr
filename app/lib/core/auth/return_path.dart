@@ -3,6 +3,7 @@ const String defaultReturnPath = '/oyna';
 
 final RegExp _visibleAscii = RegExp(r'^[\x21-\x7E]+$');
 final RegExp _gamePath = RegExp(r'^/oyun/[A-Za-z0-9-]{1,64}$');
+final RegExp _roomPath = RegExp(r'^/oda(/[A-HJKMNP-TV-Z2-9]{6})?$');
 final RegExp _adminImagePath = RegExp(
   r'^/admin/gorsel/(yeni|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$',
 );
@@ -10,7 +11,8 @@ final RegExp _adminImagePath = RegExp(
 /// Turns an untrusted `?donus=` value into an in-app path (A7.1a, S1).
 ///
 /// Only known app paths pass (`/oyna`, `/gunluk`, `/profil`, `/admin`,
-/// `/admin/gorsel/yeni|<uuid>`, `/oyun/<id>`); the result is
+/// `/admin/gorsel/yeni|<uuid>`, `/oyun/<id>`,
+/// `/oda`, `/oda/<code>`); the result is
 /// rebuilt from the match, so no query, fragment, host or scheme survives.
 /// Anything else (absolute URLs, `//host`, backslashes, any percent encoding,
 /// control characters, `/giris…` which would loop) gives [defaultReturnPath].
@@ -31,7 +33,11 @@ String sanitizeReturnPath(String? raw) {
       path == '/admin') {
     return path;
   }
-  if (_gamePath.hasMatch(path) || _adminImagePath.hasMatch(path)) return path;
+  if (_gamePath.hasMatch(path) ||
+      _roomPath.hasMatch(path) ||
+      _adminImagePath.hasMatch(path)) {
+    return path;
+  }
   return defaultReturnPath;
 }
 

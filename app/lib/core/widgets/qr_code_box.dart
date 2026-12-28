@@ -15,7 +15,20 @@ import '../theme/app_sizes.dart';
 /// The module size is a whole number of pixels so the code stays crisp; the
 /// box is exactly `moduleSize * (modules + 2 * quietZone)` px square.
 class QrCodeBox extends StatelessWidget {
-  const QrCodeBox({super.key, required this.data, required this.semanticLabel});
+  const QrCodeBox({
+    super.key,
+    required this.data,
+    required this.semanticLabel,
+    this.minSize = AppSizes.qrSize,
+    this.maxSize,
+  });
+
+  /// At least this wide ...
+  final double minSize;
+
+  /// ... or, when set, at most this wide (a small code next to other things:
+  /// the caller offers a large one, A13.5).
+  final double? maxSize;
 
   /// The payload (for TOTP: the `otpauth://` URI). Never logged.
   final String data;
@@ -35,9 +48,13 @@ class QrCodeBox extends StatelessWidget {
       data: data,
       errorCorrectLevel: QrErrorCorrectLevel.M,
     );
-    final module = moduleSizeFor(qr.moduleCount);
+    final all = qr.moduleCount + 2 * AppSizes.qrQuietZoneModules;
+    final max = maxSize;
+    final module = max == null
+        ? moduleSizeFor(qr.moduleCount, minSize: minSize)
+        : math.max(1, max ~/ all);
     final quiet = (module * AppSizes.qrQuietZoneModules).toDouble();
-    final side = module * (qr.moduleCount + 2 * AppSizes.qrQuietZoneModules);
+    final side = module * all;
     return Semantics(
       image: true,
       label: semanticLabel,

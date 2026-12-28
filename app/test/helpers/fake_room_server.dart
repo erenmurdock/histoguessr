@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:histoguessr/core/api/supabase_room_api.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
@@ -57,7 +58,11 @@ class RoomWorld {
     now = end;
   }
 
-  static Future<void> _settle() => Future<void>.delayed(Duration.zero);
+  /// Lets answers arrive; widget tests pump a frame instead (their clock is
+  /// not the real one).
+  Future<void> Function() settle = () => Future<void>.delayed(Duration.zero);
+
+  Future<void> _settle() => settle();
 
   /// Runs until [done], in small steps.
   Future<void> until(bool Function() done, {Duration max = _minute}) async {
@@ -70,8 +75,21 @@ class RoomWorld {
 
   static const _minute = Duration(minutes: 2);
 
-  RoomClient open(String user, {String? code, FakeAuthGateway? auth}) {
-    final client = RoomClient(this, user, code ?? server.code, auth: auth);
+  /// [page]: the test shows a real page and sets [RoomClient.container] to
+  /// its container; without it the client runs its controller alone.
+  RoomClient open(
+    String user, {
+    String? code,
+    FakeAuthGateway? auth,
+    bool page = false,
+  }) {
+    final client = RoomClient(
+      this,
+      user,
+      code ?? server.code,
+      auth: auth,
+      page: page,
+    );
     clients.add(client);
     return client;
   }
@@ -96,29 +114,35 @@ class RoomWorld {
 /// One browser tab: a real controller and a real [SupabaseRoomApi] on top of a
 /// connection that can be slow, lose things or be gone.
 class RoomClient {
-  RoomClient(this.world, this.user, String code, {FakeAuthGateway? auth})
-    : auth = auth ?? FakeAuthGateway(userId: user) {
+  RoomClient(
+    this.world,
+    this.user,
+    String code, {
+    FakeAuthGateway? auth,
+    bool page = false,
+  }) : auth = auth ?? FakeAuthGateway(userId: user) {
     provider = roomControllerProvider(code);
-    container = ProviderContainer(
-      overrides: [
-        roomApiProvider.overrideWithValue(SupabaseRoomApi(_rpc)),
-        authGatewayProvider.overrideWithValue(this.auth),
-        roomElapsedProvider.overrideWithValue(() => world.now - slept),
-        clockProvider.overrideWithValue(
-          () => throw StateError('the device clock must not be used'),
-        ),
-        tickSchedulerProvider.overrideWithValue(world._tick),
-        roomWakeProvider.overrideWithValue((onWake) {
-          wake = onWake;
-          return () => wake = null;
-        }),
-        roomBellProvider.overrideWithValue(bell),
-      ],
-    );
+    if (page) return;
+    container = ProviderContainer(overrides: overrides);
     container.listen(provider, (_, next) {
       history.add(next);
     }, fireImmediately: true);
   }
+
+  late final List<Override> overrides = [
+    roomApiProvider.overrideWithValue(SupabaseRoomApi(_rpc)),
+    authGatewayProvider.overrideWithValue(auth),
+    roomElapsedProvider.overrideWithValue(() => world.now - slept),
+    clockProvider.overrideWithValue(
+      () => throw StateError('the device clock must not be used'),
+    ),
+    tickSchedulerProvider.overrideWithValue(world._tick),
+    roomWakeProvider.overrideWithValue((onWake) {
+      wake = onWake;
+      return () => wake = null;
+    }),
+    roomBellProvider.overrideWithValue(bell),
+  ];
 
   final RoomWorld world;
   final String user;
@@ -207,13 +231,26 @@ class FakeBell implements RoomBell {
 }
 
 class _Player {
-  _Player(this.user, this.seat, this.joinNo, this.seen);
+  _Player(
+    this.user,
+    this.seat,
+    this.joinNo,
+    this.seen, {
+    String? name,
+    int? avatarId,
+    this.guest = true,
+    this.ready = false,
+  }) : name = name ?? user,
+       avatarId = avatarId ?? seat;
 
   final String user;
   final int seat;
   final int joinNo;
   DateTime seen;
-  bool ready = false;
+  String name;
+  int avatarId;
+  final bool guest;
+  bool ready;
 
   /// kicked | closed | left | moved
   String? gone;
@@ -291,13 +328,37 @@ class FakeRoomServer {
 
   // ------------------------------------------------- what other people do
 
-  void enter(String user) {
+  /// Name, avatar and account of somebody who comes in later, by user.
+  final Map<String, ({String name, int avatarId, bool guest})> people = {};
+
+  /// Names that belong to an account and names nobody may use.
+  final Set<String> takenNames = {}, reservedNames = {};
+
+  void enter(
+    String user, {
+    String? name,
+    int? avatarId,
+    bool? guest,
+    bool ready = false,
+  }) {
     final used = {for (final p in _here) p.seat};
     var seat = 1;
     while (used.contains(seat)) {
       seat++;
     }
-    _people.add(_Player(user, seat, ++_joins, _now()));
+    final known = people[user];
+    _people.add(
+      _Player(
+        user,
+        seat,
+        ++_joins,
+        _now(),
+        name: name ?? known?.name,
+        avatarId: avatarId ?? known?.avatarId,
+        guest: guest ?? known?.guest ?? true,
+        ready: ready,
+      ),
+    );
     ownerSeat ??= seat;
     version++;
   }
@@ -453,7 +514,8 @@ class FakeRoomServer {
   }
 
   Object? _answer(String user, String function, Map<String, dynamic> params) {
-    if (function == 'join_room') return _join(user, params['p_code'] as String);
+    if (function == 'join_room') return _join(user, params);
+    if (function == 'create_room') return _create(user, params);
     if (params['p_room_id'] != roomId) _raise('P0002', 'room_not_found');
     final me = _of(user);
     if (function == 'get_room_state') {
@@ -500,10 +562,7 @@ class FakeRoomServer {
       case 'update_room_settings':
         owner();
         lobby();
-        eraIds = (params['p_era_ids'] as List<String>?) ?? [];
-        regionId = params['p_region_id'] as String?;
-        kind = params['p_kind'] as String?;
-        limit = params['p_round_time_limit_seconds'] as int;
+        _settings(params);
         version++;
       case 'kick_room_player':
         owner();
@@ -537,6 +596,19 @@ class FakeRoomServer {
         if (phase == 'finished') reopen();
       case 'set_room_identity':
         lobby();
+        if (!me.guest) _raise('55000', 'not_guest');
+        final name = params['p_display_name'] as String?;
+        if (name != null) {
+          if (reservedNames.contains(name)) {
+            _raise('22023', 'nickname_reserved');
+          }
+          if (takenNames.contains(name) ||
+              _here.any((p) => p != me && p.name == name)) {
+            _raise('55000', 'nickname_taken');
+          }
+          me.name = name;
+        }
+        me.avatarId = params['p_avatar_id'] as int? ?? me.avatarId;
         version++;
       default:
         throw StateError('unknown function $function');
@@ -544,8 +616,31 @@ class FakeRoomServer {
     return _state(me, null);
   }
 
-  Object? _join(String user, String typed) {
-    if (typed != code || closed) return {'status': 'not_found'};
+  void _settings(Map<String, dynamic> params) {
+    eraIds = (params['p_era_ids'] as List<String>?) ?? [];
+    regionId = params['p_region_id'] as String?;
+    kind = params['p_kind'] as String?;
+    limit = params['p_round_time_limit_seconds'] as int;
+  }
+
+  /// A new room in the place of this one (the server has only one).
+  Object? _create(String user, Map<String, dynamic> params) {
+    if (_of(user) != null && params['p_leave_current'] != true) {
+      return {'status': 'in_other_room', 'code': code, 'phase': phase};
+    }
+    _people.clear();
+    _joins = 0;
+    ownerSeat = null;
+    closed = false;
+    phase = 'lobby';
+    phaseEndsAt = null;
+    _settings(params);
+    enter(user);
+    return _state(_of(user)!, null);
+  }
+
+  Object? _join(String user, Map<String, dynamic> params) {
+    if (params['p_code'] != code || closed) return {'status': 'not_found'};
     final me = _of(user);
     if (me != null) {
       me.seen = _now();
@@ -597,9 +692,9 @@ class FakeRoomServer {
           {
             'seat': p.seat,
             'join_no': p.joinNo,
-            'display_name': p.user,
-            'avatar_id': p.seat,
-            'is_guest': true,
+            'display_name': p.name,
+            'avatar_id': p.avatarId,
+            'is_guest': p.guest,
             'ready': p.ready,
           },
       ],
@@ -614,9 +709,9 @@ class FakeRoomServer {
       for (final p in _inGame)
         {
           'seat': p.seat,
-          'display_name': p.user,
-          'avatar_id': p.seat,
-          'is_guest': true,
+          'display_name': p.name,
+          'avatar_id': p.avatarId,
+          'is_guest': p.guest,
           'left': p.gone != null,
         },
     ],

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../core/widgets/game_skeleton.dart';
 import '../l10n/app_localizations.dart';
 import '../core/auth/return_path.dart';
+import '../core/room/room_code.dart';
 import '../features/admin/admin_gate.dart';
 import '../features/admin/admin_images_screen.dart';
 import '../features/admin/admin_mfa_screen.dart';
@@ -18,6 +19,8 @@ import '../features/play_setup/play_setup_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile_setup/nickname_setup_guard.dart';
 import '../features/profile_setup/profile_setup_screen.dart';
+import '../features/room/room_entry_screen.dart';
+import '../features/room/room_screen.dart';
 import 'session_gate.dart';
 import 'supabase_gate.dart';
 
@@ -51,6 +54,11 @@ abstract final class AppRoutes {
   static const String adminBulk = '/admin/gorsel/toplu';
   static String adminImage(String id) => '/admin/gorsel/$id';
   static String game(String gameId) => '/oyun/$gameId';
+
+  /// Friends' room (A13.5): set one up or type a code; the room itself.
+  /// Linked from nowhere until A13.12.
+  static const String rooms = '/oda';
+  static String room(String code) => '/oda/$code';
 
   /// The game with the phone's map full screen (A12.4b).
   static String gameMap(String gameId) => '/oyun/$gameId?harita=1';
@@ -171,6 +179,33 @@ GoRouter buildRouter({
         path: AppRoutes.loginCallback,
         builder: (context, state) =>
             guarded(const AuthCallbackScreen(), needsSession: false),
+      ),
+      GoRoute(
+        path: AppRoutes.rooms,
+        builder: (context, state) => guarded(
+          const NicknameSetupGuard(
+            location: AppRoutes.rooms,
+            child: RoomEntryScreen(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/oda/:code',
+        // "abc-234" becomes "ABC234", so one room has one address.
+        redirect: (context, state) {
+          final typed = state.pathParameters['code']!;
+          final code = parseRoomCode(typed);
+          return code == null || code == typed ? null : AppRoutes.room(code);
+        },
+        builder: (context, state) {
+          final code = state.pathParameters['code']!;
+          return guarded(
+            NicknameSetupGuard(
+              location: AppRoutes.room(code),
+              child: RoomScreen(key: ValueKey('room-$code'), code: code),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/oyun/:gameId',

@@ -74,6 +74,17 @@ void main() {
       return answer;
     }
 
+    const settings = {
+      'p_era_ids': null,
+      'p_region_id': null,
+      'p_kind': null,
+      'p_round_time_limit_seconds': 60,
+    };
+    ask('owner', 'create_room', {...settings, 'p_leave_current': false});
+    ask('owner', 'create_room', {...settings, 'p_leave_current': true});
+    server.enter('friend');
+    ask('owner', 'set_room_identity', {'p_avatar_id': 3});
+
     Object? state() => ask('owner', 'get_room_state');
     state();
     ask('owner', 'get_room_state', {'p_known_version': server.version});
@@ -117,6 +128,7 @@ void main() {
         'accepted',
         'in_progress',
         'not_found',
+        'in_other_room',
         'kicked',
         'closed',
       ]),

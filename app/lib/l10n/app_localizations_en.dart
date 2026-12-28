@@ -3067,4 +3067,370 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginFilmTitle => 'Don\'t lose your games';
+
+  @override
+  String get roomNav => 'With friends';
+
+  @override
+  String get roomCreateTitle => 'Create a room';
+
+  @override
+  String get roomCreateSubtitle =>
+      'Up to 10 people, the same 5 photos for everyone';
+
+  @override
+  String get roomCreate => 'Create the room';
+
+  @override
+  String get roomCreating => 'Creating the room';
+
+  @override
+  String get roomTime30s => '30 seconds';
+
+  @override
+  String get roomTime1m => '1 minute';
+
+  @override
+  String get roomTime2m => '2 minutes';
+
+  @override
+  String get roomKindAiShort => 'AI';
+
+  @override
+  String get roomFewPhotos => 'Not enough photos for this choice. Widen it.';
+
+  @override
+  String get roomCodeTitle => 'Have a code?';
+
+  @override
+  String get roomCodeHint => 'Type the 6 characters your friend sent';
+
+  @override
+  String get roomCodeRejected => 'Codes never contain that character';
+
+  @override
+  String get roomCodeField => 'Room code, 6 characters';
+
+  @override
+  String get roomEnter => 'Join the room';
+
+  @override
+  String get roomLookTitle => 'This is how you will look';
+
+  @override
+  String get roomNameLabel => 'Your name in the room';
+
+  @override
+  String get roomChangeAvatar => 'Change avatar';
+
+  @override
+  String get roomChange => 'Change';
+
+  @override
+  String get roomFromProfile => 'From your profile';
+
+  @override
+  String get roomLobby => 'Lobby';
+
+  @override
+  String roomLobbyCount(int max, String here, String ready) {
+    return '$here of $max are here, $ready ready';
+  }
+
+  @override
+  String roomLobbyCountNoneReady(int max, String here) {
+    return '$here of $max are here, nobody is ready yet';
+  }
+
+  @override
+  String roomLobbyHere(int here) {
+    String _temp0 = intl.Intl.pluralLogic(
+      here,
+      locale: localeName,
+      other: '$here people are here',
+      one: '1 person is here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomLobbyReady(String ready) {
+    return '$ready ready';
+  }
+
+  @override
+  String get roomCodeLabel => 'Room code';
+
+  @override
+  String get roomCopyLink => 'Copy the link';
+
+  @override
+  String get roomLinkCopied => 'Link copied';
+
+  @override
+  String get roomLinkCopyFailed =>
+      'The link could not be copied. Share the code instead.';
+
+  @override
+  String get roomWhatsApp => 'Share on WhatsApp';
+
+  @override
+  String get roomWhatsAppShort => 'WhatsApp';
+
+  @override
+  String roomInvite(String code, String link) {
+    return 'Join my room on PastPin! Code: $code $link';
+  }
+
+  @override
+  String get roomShowQr => 'Show the QR code';
+
+  @override
+  String get roomQr => 'QR code';
+
+  @override
+  String get roomClose => 'Close';
+
+  @override
+  String get roomStatusOwner => 'Host';
+
+  @override
+  String get roomStatusReady => 'Ready';
+
+  @override
+  String get roomStatusGuest => 'Guest';
+
+  @override
+  String get roomStatusWaiting => 'Not ready';
+
+  @override
+  String get roomStatusOffline => 'Offline';
+
+  @override
+  String get roomYou => 'You';
+
+  @override
+  String get roomInviteSeat => 'Invite a friend';
+
+  @override
+  String get roomInviteSeatShort => 'Invite';
+
+  @override
+  String get roomInviteSeatSemantic => 'Empty seat, copy the link';
+
+  @override
+  String get roomSettingsTitle => 'Game settings';
+
+  @override
+  String get roomSettingsShort => 'Settings';
+
+  @override
+  String get roomSettingsChanged => 'The settings changed.';
+
+  @override
+  String get roomSave => 'Save';
+
+  @override
+  String get roomSaving => 'Saving';
+
+  @override
+  String get roomCancel => 'Cancel';
+
+  @override
+  String get roomStart => 'Start the game';
+
+  @override
+  String get roomStartNote => 'You do not have to wait for everyone';
+
+  @override
+  String get roomStartNeedsTwo => 'At least 2 players are needed';
+
+  @override
+  String get roomReady => 'I\'m ready';
+
+  @override
+  String get roomNotReady => 'I\'m not ready';
+
+  @override
+  String get roomLeave => 'Leave the room';
+
+  @override
+  String get roomLeaveShort => 'Leave';
+
+  @override
+  String roomNameNotUsed(String name, String current) {
+    return '\"$name\" cannot be used in this room. For now you are $current.';
+  }
+
+  @override
+  String get roomNowOwner => 'You are the host now.';
+
+  @override
+  String roomKickSemantic(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get roomEditMe => 'Change your name and avatar';
+
+  @override
+  String roomKickTitle(String name) {
+    return 'Remove $name from the room?';
+  }
+
+  @override
+  String get roomKickBody => 'They cannot come back to this room.';
+
+  @override
+  String get roomKickConfirm => 'Remove';
+
+  @override
+  String get roomIdentityTitle => 'Your name and avatar in the room';
+
+  @override
+  String get roomIdentityName => 'Your name in the room';
+
+  @override
+  String get roomConnecting => 'Entering the room';
+
+  @override
+  String get roomReconnecting => 'Connection lost, reconnecting';
+
+  @override
+  String get roomNotFoundTitle => 'We could not find this room';
+
+  @override
+  String get roomNotFoundBody =>
+      'The code may be wrong, or the room has closed.';
+
+  @override
+  String get roomFullTitle => 'The room is full';
+
+  @override
+  String get roomFullBody =>
+      'There are 10 people in this room. You can join when somebody leaves.';
+
+  @override
+  String get roomAttemptsTitle => 'Wait a moment';
+
+  @override
+  String roomAttemptsMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return 'Too many wrong codes were tried. You can try again in $_temp0.';
+  }
+
+  @override
+  String roomAttemptsSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return 'Too many wrong codes were tried. You can try again in $_temp0.';
+  }
+
+  @override
+  String get roomAttemptsOver => 'You can try again now.';
+
+  @override
+  String get roomOtherTitle => 'You are already in a room';
+
+  @override
+  String roomOtherBody(String code) {
+    return 'You are in room $code. Joining this one takes you out of it.';
+  }
+
+  @override
+  String roomOtherBodyGame(String code) {
+    return 'Your game in room $code is still running. Joining this one ends it for you.';
+  }
+
+  @override
+  String roomOtherCreateBody(String code) {
+    return 'You are in room $code. Creating a new one takes you out of it.';
+  }
+
+  @override
+  String get roomOtherSwitch => 'Join this room';
+
+  @override
+  String get roomOtherBack => 'Back to my room';
+
+  @override
+  String get roomRunningTitle => 'A game is running';
+
+  @override
+  String get roomRunningBody =>
+      'We will let you in when it ends. Keep this page open.';
+
+  @override
+  String get roomFilledTitle => 'The room filled up';
+
+  @override
+  String get roomFilledBody => 'The game ended, but there is no seat left.';
+
+  @override
+  String get roomKickedTitle => 'You were removed';
+
+  @override
+  String get roomKickedBody =>
+      'The host removed you. You cannot join this room again.';
+
+  @override
+  String get roomClosedTitle => 'The room has closed';
+
+  @override
+  String get roomClosedBody => 'This room\'s time is up.';
+
+  @override
+  String get roomLeftTitle => 'You left the room';
+
+  @override
+  String get roomLeftBody => 'You left this room in another tab.';
+
+  @override
+  String get roomAccountTitle => 'Your account changed';
+
+  @override
+  String get roomAccountBody => 'You joined this room with your other account.';
+
+  @override
+  String get roomAccountEnter => 'Join with this account';
+
+  @override
+  String get roomSignedOutTitle => 'You are signed out';
+
+  @override
+  String get roomSignedOutBody => 'Join the room again to go on.';
+
+  @override
+  String get roomEnterAgain => 'Join again';
+
+  @override
+  String get roomFailedTitle => 'Could not enter the room';
+
+  @override
+  String get roomRetry => 'Try again';
+
+  @override
+  String get roomOtherRoom => 'Another room';
+
+  @override
+  String get roomCreateNew => 'Create a new room';
+
+  @override
+  String get roomBackIn => 'Back to the room';
+
+  @override
+  String get roomStartedTitle => 'The game has started';
+
+  @override
+  String get roomStartedBody =>
+      'The game screen is being built. The room is waiting for you.';
 }

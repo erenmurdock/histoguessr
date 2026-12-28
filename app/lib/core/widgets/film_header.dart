@@ -23,7 +23,10 @@ bool isPhonePage(BuildContext context) =>
     MediaQuery.sizeOf(context).width < AppPageSizes.wideBreakpoint;
 
 /// Which destination of [FilmHeader] is the current page.
-enum FilmNav { play, daily, profile, none }
+///
+/// [room] (A13.5) also draws "With friends" as the current page; no other
+/// page shows that entry until rooms are public (A13.12).
+enum FilmNav { play, daily, profile, none, room }
 
 /// Dark top bar of the A12.4b pages: PastPin (the static home page), "Play",
 /// "Daily" and the account control on film, with a row of film holes below.
@@ -68,21 +71,45 @@ class FilmHeader extends ConsumerWidget {
                       color: AppColors.onDock,
                       onTap: ref.read(openHomeProvider),
                     ),
+                    if (phone && current == FilmNav.room) ...[
+                      const SizedBox(width: AppSpacing.s12),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            l.roomNav,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppPageText.display(
+                              AppPageSizes.headerTitlePhone,
+                              color: AppColors.roundDone,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     // Shrinks instead of running out of the bar (large
                     // system text on a narrow phone).
                     Flexible(
+                      fit: phone && current == FilmNav.room
+                          ? FlexFit.tight
+                          : FlexFit.loose,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerRight,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            link(l.playNavPlay, FilmNav.play, AppRoutes.play),
-                            link(
-                              l.playNavDaily,
-                              FilmNav.daily,
-                              AppRoutes.daily,
-                            ),
+                            if (!phone || current != FilmNav.room) ...[
+                              link(l.playNavPlay, FilmNav.play, AppRoutes.play),
+                              if (current == FilmNav.room)
+                                link(l.roomNav, FilmNav.room, AppRoutes.rooms),
+                              link(
+                                l.playNavDaily,
+                                FilmNav.daily,
+                                AppRoutes.daily,
+                              ),
+                            ],
                             SizedBox(
                               width: phone ? AppSpacing.s8 : AppSpacing.s14,
                             ),

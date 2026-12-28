@@ -3036,4 +3036,405 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get loginFilmTitle => 'Oyunların kaybolmasın';
+
+  @override
+  String get roomNav => 'Arkadaşlarla';
+
+  @override
+  String get roomCreateTitle => 'Oda kur';
+
+  @override
+  String get roomCreateSubtitle => 'En fazla 10 kişi, herkese aynı 5 fotoğraf';
+
+  @override
+  String get roomCreate => 'Odayı kur';
+
+  @override
+  String get roomCreating => 'Oda kuruluyor';
+
+  @override
+  String get roomTime30s => '30 saniye';
+
+  @override
+  String get roomTime1m => '1 dakika';
+
+  @override
+  String get roomTime2m => '2 dakika';
+
+  @override
+  String get roomKindAiShort => 'AI';
+
+  @override
+  String get roomFewPhotos =>
+      'Bu seçimle yeterli fotoğraf yok. Seçimi genişlet.';
+
+  @override
+  String get roomCodeTitle => 'Kodun mu var?';
+
+  @override
+  String get roomCodeHint => 'Arkadaşının gönderdiği 6 karakteri yaz';
+
+  @override
+  String get roomCodeRejected => 'Bu karakter kodlarda kullanılmaz';
+
+  @override
+  String get roomCodeField => 'Oda kodu, 6 karakter';
+
+  @override
+  String get roomEnter => 'Odaya gir';
+
+  @override
+  String get roomLookTitle => 'Odada böyle görüneceksin';
+
+  @override
+  String get roomNameLabel => 'Odada görünecek adın';
+
+  @override
+  String get roomChangeAvatar => 'Avatarı değiştir';
+
+  @override
+  String get roomChange => 'Değiştir';
+
+  @override
+  String get roomFromProfile => 'Profilinden geliyor';
+
+  @override
+  String get roomLobby => 'Lobi';
+
+  @override
+  String roomLobbyCount(int max, String here, String ready) {
+    String _temp0 = intl.Intl.selectLogic(here, {
+      '0': '0\'ı',
+      '1': '1\'i',
+      '2': '2\'si',
+      '3': '3\'ü',
+      '4': '4\'ü',
+      '5': '5\'i',
+      '6': '6\'sı',
+      '7': '7\'si',
+      '8': '8\'i',
+      '9': '9\'u',
+      '10': '10\'u',
+      'other': '$here',
+    });
+    String _temp1 = intl.Intl.selectLogic(ready, {
+      '0': '0\'ı',
+      '1': '1\'i',
+      '2': '2\'si',
+      '3': '3\'ü',
+      '4': '4\'ü',
+      '5': '5\'i',
+      '6': '6\'sı',
+      '7': '7\'si',
+      '8': '8\'i',
+      '9': '9\'u',
+      '10': '10\'u',
+      'other': '$ready',
+    });
+    return '$max kişiden $_temp0 burada, $_temp1 hazır';
+  }
+
+  @override
+  String roomLobbyCountNoneReady(int max, String here) {
+    String _temp0 = intl.Intl.selectLogic(here, {
+      '0': '0\'ı',
+      '1': '1\'i',
+      '2': '2\'si',
+      '3': '3\'ü',
+      '4': '4\'ü',
+      '5': '5\'i',
+      '6': '6\'sı',
+      '7': '7\'si',
+      '8': '8\'i',
+      '9': '9\'u',
+      '10': '10\'u',
+      'other': '$here',
+    });
+    return '$max kişiden $_temp0 burada, henüz hazır olan yok';
+  }
+
+  @override
+  String roomLobbyHere(int here) {
+    return '$here kişi burada';
+  }
+
+  @override
+  String roomLobbyReady(String ready) {
+    String _temp0 = intl.Intl.selectLogic(ready, {
+      '0': '0\'ı',
+      '1': '1\'i',
+      '2': '2\'si',
+      '3': '3\'ü',
+      '4': '4\'ü',
+      '5': '5\'i',
+      '6': '6\'sı',
+      '7': '7\'si',
+      '8': '8\'i',
+      '9': '9\'u',
+      '10': '10\'u',
+      'other': '$ready',
+    });
+    return '$_temp0 hazır';
+  }
+
+  @override
+  String get roomCodeLabel => 'Oda kodu';
+
+  @override
+  String get roomCopyLink => 'Linki kopyala';
+
+  @override
+  String get roomLinkCopied => 'Link kopyalandı';
+
+  @override
+  String get roomLinkCopyFailed => 'Link kopyalanamadı. Kodu elle paylaş.';
+
+  @override
+  String get roomWhatsApp => 'WhatsApp\'ta paylaş';
+
+  @override
+  String get roomWhatsAppShort => 'WhatsApp';
+
+  @override
+  String roomInvite(String code, String link) {
+    return 'PastPin\'de odama gel! Kod: $code $link';
+  }
+
+  @override
+  String get roomShowQr => 'Karekodu göster';
+
+  @override
+  String get roomQr => 'Karekod';
+
+  @override
+  String get roomClose => 'Kapat';
+
+  @override
+  String get roomStatusOwner => 'Oda sahibi';
+
+  @override
+  String get roomStatusReady => 'Hazır';
+
+  @override
+  String get roomStatusGuest => 'Misafir';
+
+  @override
+  String get roomStatusWaiting => 'Bekleniyor';
+
+  @override
+  String get roomStatusOffline => 'Bağlantı yok';
+
+  @override
+  String get roomYou => 'Sen';
+
+  @override
+  String get roomInviteSeat => 'Arkadaşını çağır';
+
+  @override
+  String get roomInviteSeatShort => 'Çağır';
+
+  @override
+  String get roomInviteSeatSemantic => 'Boş koltuk, linki kopyala';
+
+  @override
+  String get roomSettingsTitle => 'Oyun ayarları';
+
+  @override
+  String get roomSettingsShort => 'Ayarlar';
+
+  @override
+  String get roomSettingsChanged => 'Ayarlar değişti.';
+
+  @override
+  String get roomSave => 'Kaydet';
+
+  @override
+  String get roomSaving => 'Kaydediliyor';
+
+  @override
+  String get roomCancel => 'Vazgeç';
+
+  @override
+  String get roomStart => 'Oyunu başlat';
+
+  @override
+  String get roomStartNote => 'Herkesi beklemek zorunda değilsin';
+
+  @override
+  String get roomStartNeedsTwo => 'En az 2 kişi gerekli';
+
+  @override
+  String get roomReady => 'Hazırım';
+
+  @override
+  String get roomNotReady => 'Hazır değilim';
+
+  @override
+  String get roomLeave => 'Odadan ayrıl';
+
+  @override
+  String get roomLeaveShort => 'Ayrıl';
+
+  @override
+  String roomNameNotUsed(String name, String current) {
+    return '\"$name\" bu odada kullanılamıyor. Adın şimdilik $current.';
+  }
+
+  @override
+  String get roomNowOwner => 'Artık oda sahibi sensin.';
+
+  @override
+  String roomKickSemantic(String name) {
+    return '$name adlı oyuncuyu çıkar';
+  }
+
+  @override
+  String get roomEditMe => 'Adını ve avatarını değiştir';
+
+  @override
+  String roomKickTitle(String name) {
+    return '$name odadan çıkarılsın mı?';
+  }
+
+  @override
+  String get roomKickBody => 'Bu odaya yeniden giremez.';
+
+  @override
+  String get roomKickConfirm => 'Odadan çıkar';
+
+  @override
+  String get roomIdentityTitle => 'Odadaki adın ve avatarın';
+
+  @override
+  String get roomIdentityName => 'Odadaki adın';
+
+  @override
+  String get roomConnecting => 'Odaya giriliyor';
+
+  @override
+  String get roomReconnecting => 'Bağlantı koptu, yeniden bağlanılıyor';
+
+  @override
+  String get roomNotFoundTitle => 'Bu odayı bulamadık';
+
+  @override
+  String get roomNotFoundBody => 'Kod yanlış olabilir ya da oda kapanmıştır.';
+
+  @override
+  String get roomFullTitle => 'Oda dolu';
+
+  @override
+  String get roomFullBody =>
+      'Bu odada 10 kişi var. Biri ayrılırsa girebilirsin.';
+
+  @override
+  String get roomAttemptsTitle => 'Biraz bekle';
+
+  @override
+  String roomAttemptsMinutes(int count) {
+    return 'Çok fazla yanlış kod denendi. $count dakika sonra tekrar deneyebilirsin.';
+  }
+
+  @override
+  String roomAttemptsSeconds(int count) {
+    return 'Çok fazla yanlış kod denendi. $count saniye sonra tekrar deneyebilirsin.';
+  }
+
+  @override
+  String get roomAttemptsOver => 'Şimdi tekrar deneyebilirsin.';
+
+  @override
+  String get roomOtherTitle => 'Zaten bir odadasın';
+
+  @override
+  String roomOtherBody(String code) {
+    return '$code kodlu odadasın. Buraya geçersen oradan ayrılırsın.';
+  }
+
+  @override
+  String roomOtherBodyGame(String code) {
+    return '$code kodlu odada oyunun sürüyor. Buraya geçersen oyunun yarıda kalır.';
+  }
+
+  @override
+  String roomOtherCreateBody(String code) {
+    return '$code kodlu odadasın. Yeni oda kurarsan oradan ayrılırsın.';
+  }
+
+  @override
+  String get roomOtherSwitch => 'Bu odaya geç';
+
+  @override
+  String get roomOtherBack => 'Eski odama dön';
+
+  @override
+  String get roomRunningTitle => 'Oyun sürüyor';
+
+  @override
+  String get roomRunningBody =>
+      'Bitince seni kendiliğinden içeri alacağız. Bu sayfayı açık tut.';
+
+  @override
+  String get roomFilledTitle => 'Oda doldu';
+
+  @override
+  String get roomFilledBody => 'Oyun bitti ama yer kalmadı.';
+
+  @override
+  String get roomKickedTitle => 'Odadan çıkarıldın';
+
+  @override
+  String get roomKickedBody =>
+      'Oda sahibi seni çıkardı. Bu odaya yeniden giremezsin.';
+
+  @override
+  String get roomClosedTitle => 'Oda kapandı';
+
+  @override
+  String get roomClosedBody => 'Bu odanın süresi doldu.';
+
+  @override
+  String get roomLeftTitle => 'Odadan ayrıldın';
+
+  @override
+  String get roomLeftBody => 'Başka bir sekmede bu odadan ayrıldın.';
+
+  @override
+  String get roomAccountTitle => 'Hesabın değişti';
+
+  @override
+  String get roomAccountBody => 'Bu odaya diğer hesabınla girmiştin.';
+
+  @override
+  String get roomAccountEnter => 'Bu hesapla gir';
+
+  @override
+  String get roomSignedOutTitle => 'Oturumun kapandı';
+
+  @override
+  String get roomSignedOutBody => 'Devam etmek için odaya yeniden gir.';
+
+  @override
+  String get roomEnterAgain => 'Yeniden gir';
+
+  @override
+  String get roomFailedTitle => 'Odaya girilemedi';
+
+  @override
+  String get roomRetry => 'Tekrar dene';
+
+  @override
+  String get roomOtherRoom => 'Başka oda';
+
+  @override
+  String get roomCreateNew => 'Yeni oda kur';
+
+  @override
+  String get roomBackIn => 'Odaya dön';
+
+  @override
+  String get roomStartedTitle => 'Oyun başladı';
+
+  @override
+  String get roomStartedBody => 'Oyun ekranı hazırlanıyor. Oda seni bekliyor.';
 }

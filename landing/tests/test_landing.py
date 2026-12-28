@@ -448,7 +448,8 @@ class DeploymentFiles(unittest.TestCase):
             self.assertEqual(get(page, csp), [render_headers.STATIC_CSP], page)
             self.assertEqual(get(page, "Cache-Control"), ["no-cache"], page)
         for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
-                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc"):
+                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc",
+                      "/oda", "/oda/ABC234"):
             [policy] = get(route, csp)
             self.assertIn("'wasm-unsafe-eval'", policy, route)
             self.assertEqual(get(route, "Cache-Control"), ["no-cache"], route)
@@ -493,7 +494,8 @@ class DeploymentFiles(unittest.TestCase):
 
         csp = "content-security-policy"
         for route in ("/app", "/oyna", "/gunluk", "/giris", "/giris/donus",
-                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc"):
+                      "/profil", "/admin", "/admin/gorsel/yeni", "/oyun/abc",
+                      "/oda", "/oda/ABC234"):
             resp = get(route)
             self.assertEqual((resp.status, resp.file), (200, "app.html"), route)
             [policy] = resp.headers[csp]
@@ -527,7 +529,7 @@ class DeploymentFiles(unittest.TestCase):
             self.assertEqual((dst, status), ("/app", "200"), src)
         sources = {r[0] for r in rules}
         for route in ("/oyna", "/gunluk", "/giris", "/giris/*", "/profil",
-                      "/admin", "/admin/*", "/oyun/*"):
+                      "/admin", "/admin/*", "/oyun/*", "/oda", "/oda/*"):
             self.assertIn(route, sources)
         self.assertNotIn("/", sources)
 
@@ -701,6 +703,7 @@ class LegalPages(unittest.TestCase):
                 "histoguessr.merge_ticket.v1",
                 "histoguessr.onboarding_tour.v1",
                 "histoguessr.pending_code.v1",
+                "histoguessr.room_identity.v1",
             },
             "a new browser storage key: update gizlilik.html and this test",
         )

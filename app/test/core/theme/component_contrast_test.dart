@@ -29,7 +29,14 @@ import 'package:histoguessr/core/widgets/phone_action_row.dart';
 import 'package:histoguessr/core/widgets/phone_tabs.dart';
 import 'package:histoguessr/core/widgets/phone_top_bar.dart';
 import 'package:histoguessr/core/widgets/pool_badge.dart';
+import 'package:histoguessr/core/widgets/app_confirm_dialog.dart';
+import 'package:histoguessr/core/widgets/room_code_board.dart';
+import 'package:histoguessr/core/widgets/room_code_input.dart';
+import 'package:histoguessr/core/widgets/room_identity_card.dart';
+import 'package:histoguessr/core/widgets/room_seats.dart';
+import 'package:histoguessr/core/widgets/room_settings_card.dart';
 import 'package:histoguessr/core/widgets/round_boxes.dart';
+import 'package:histoguessr/core/widgets/select_button.dart';
 import 'package:histoguessr/core/widgets/segmented_control.dart';
 import 'package:histoguessr/core/widgets/segmented_tabs.dart';
 import 'package:histoguessr/core/widgets/select_chip.dart';
@@ -361,6 +368,220 @@ void main() {
                 asideCount: 2,
               ),
             ),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('A13.5 room pieces', () {
+    Widget on(Color ground, Widget child, [double width = 400, double? h]) =>
+        _subject(
+          ColoredBox(
+            color: ground,
+            child: SizedBox(width: width, height: h, child: child),
+          ),
+        );
+
+    for (final light in [false, true]) {
+      testWidgets('RoomCodeForm onLight=$light', (tester) async {
+        final form = on(
+          light ? AppColors.surface : AppColors.dock,
+          RoomCodeForm(
+            title: 'Kodun mu var?',
+            hint: 'Arkadaşının gönderdiği 6 karakteri yaz',
+            rejectedText: 'Bu karakter kodlarda kullanılmaz',
+            fieldLabel: 'Oda kodu',
+            actionLabel: 'Odaya gir',
+            onSubmit: (_) {},
+            onLight: light,
+          ),
+        );
+        await _check(tester, 'RoomCodeForm', form);
+        // Also with characters in the boxes and the warning.
+        await tester.enterText(
+          find.byKey(const ValueKey('room-code-field')),
+          'k7m0',
+        );
+        await tester.pump();
+        _expectReadable(
+          tester,
+          find.byKey(const ValueKey('subject')),
+          'RoomCodeForm, typed',
+        );
+      });
+    }
+
+    testWidgets('RoomCodeBoard', (tester) async {
+      await _check(
+        tester,
+        'RoomCodeBoard',
+        on(
+          AppColors.surface,
+          const RoomCodeBoard(
+            code: 'K7M3PX',
+            label: 'Oda kodu',
+            leafHeight: 82,
+          ),
+        ),
+      );
+    });
+
+    for (final phone in [false, true]) {
+      for (final hover in [false, true]) {
+        testWidgets('RoomPlayerCard phone=$phone hover=$hover', (tester) async {
+          await _check(
+            tester,
+            'RoomPlayerCard',
+            on(
+              AppColors.film,
+              RoomPlayerCard(
+                seat: 2,
+                name: 'Defne',
+                status: 'Hazır',
+                avatarId: 4,
+                ready: true,
+                owner: false,
+                connected: true,
+                semanticLabel: 'Defne',
+                phone: phone,
+                action: RoomCardAction.remove,
+                onTap: () {},
+              ),
+              phone ? 86 : 206,
+              phone ? 147 : 280,
+            ),
+            hover: hover,
+          );
+        });
+
+        testWidgets('RoomEmptySeat phone=$phone hover=$hover', (tester) async {
+          await _check(
+            tester,
+            'RoomEmptySeat',
+            on(
+              AppColors.film,
+              RoomEmptySeat(
+                label: 'Çağır',
+                semanticLabel: 'Boş koltuk',
+                onTap: () {},
+                phone: phone,
+              ),
+              phone ? 86 : 206,
+              phone ? 147 : 280,
+            ),
+            hover: hover,
+          );
+        });
+      }
+    }
+
+    for (final (outlined, on1) in [
+      (false, true),
+      (true, true),
+      (false, false),
+    ]) {
+      for (final hover in [false, true]) {
+        testWidgets('RoomActionButton outlined=$outlined on=$on1 $hover', (
+          tester,
+        ) async {
+          await _check(
+            tester,
+            'RoomActionButton',
+            on(
+              AppColors.film,
+              RoomActionButton(
+                label: 'Oyunu başlat',
+                note: 'En az 2 kişi gerekli',
+                onPressed: on1 ? () {} : null,
+                height: 84,
+                fontSize: 36,
+                outlined: outlined,
+              ),
+            ),
+            hover: hover,
+          );
+        });
+      }
+    }
+
+    for (final compact in [false, true]) {
+      testWidgets('RoomSettingsCard compact=$compact', (tester) async {
+        await _check(
+          tester,
+          'RoomSettingsCard',
+          on(
+            AppColors.film,
+            RoomSettingsCard(
+              title: 'Oyun ayarları',
+              rows: const [('Tur süresi', '1 dakika'), ('Bölge', 'Dünya')],
+              compactLines: compact ? const ['1 dakika, Dünya'] : null,
+              changeLabel: 'Değiştir',
+              onChange: () {},
+            ),
+            400,
+            300,
+          ),
+        );
+      });
+    }
+
+    testWidgets('RoomIdentityCard and row, SelectButton', (tester) async {
+      await _check(
+        tester,
+        'RoomIdentityCard',
+        on(
+          AppColors.background,
+          RoomIdentityCard(
+            title: 'Odada böyle görüneceksin',
+            avatarId: 5,
+            name: 'Ada',
+            nameLabel: 'Ad',
+            note: 'Profilinden geliyor',
+            changeLabel: 'Değiştir',
+            errorText: 'En az 3 karakter olmalı.',
+            onChange: () {},
+          ),
+          415,
+          320,
+        ),
+      );
+      await _check(
+        tester,
+        'RoomIdentityRow',
+        on(
+          AppColors.surface,
+          RoomIdentityRow(
+            avatarId: 5,
+            name: 'Ada',
+            nameLabel: 'Odada görünecek adın',
+            changeLabel: 'Değiştir',
+            onChange: () {},
+          ),
+        ),
+      );
+      await _check(
+        tester,
+        'SelectButton',
+        on(
+          AppColors.surface,
+          SelectButton(label: 'Bölge', value: 'Dünya', onTap: () {}),
+          180,
+        ),
+      );
+    });
+
+    testWidgets('AppConfirmDialog', (tester) async {
+      await _check(
+        tester,
+        'AppConfirmDialog',
+        _subject(
+          const AppConfirmDialog(
+            title: 'Defne odadan çıkarılsın mı?',
+            body: 'Bu odaya yeniden giremez.',
+            confirmLabel: 'Odadan çıkar',
+            otherLabel: 'Vazgeç',
+            danger: true,
           ),
         ),
       );

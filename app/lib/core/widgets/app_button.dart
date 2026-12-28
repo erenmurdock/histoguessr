@@ -29,6 +29,9 @@ enum AppButtonVariant {
   /// Light text and edge on film (A12.4b top bar).
   outlineDark,
 
+  /// Navy fill on white ("Copy the link" in a room, A13.5).
+  navy,
+
   /// Dark fill on white ("Continue with Google", A12.4b).
   dark,
 }
@@ -338,6 +341,11 @@ class AppButton extends StatelessWidget {
         hovered ? AppColors.dockRaised : null,
         AppColors.onDock,
         hovered ? AppColors.onDockMuted : AppColors.track,
+      ),
+      AppButtonVariant.navy => (
+        hovered ? AppColors.dockRaised : AppColors.dock,
+        AppColors.onDock,
+        null,
       ),
       AppButtonVariant.dark => (
         hovered ? AppColors.dock : AppColors.onAccent,

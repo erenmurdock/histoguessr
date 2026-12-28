@@ -1746,5 +1746,216 @@
   "legalTermsShort": "Koşullar",
   "legalPrivacyShort": "Gizlilik",
   "legalKvkkShort": "KVKK",
-  "loginFilmTitle": "Oyunların kaybolmasın"
+  "loginFilmTitle": "Oyunların kaybolmasın",
+  "roomNav": "Arkadaşlarla",
+  "roomCreateTitle": "Oda kur",
+  "roomCreateSubtitle": "En fazla 10 kişi, herkese aynı 5 fotoğraf",
+  "roomCreate": "Odayı kur",
+  "roomCreating": "Oda kuruluyor",
+  "roomTime30s": "30 saniye",
+  "roomTime1m": "1 dakika",
+  "roomTime2m": "2 dakika",
+  "roomKindAiShort": "AI",
+  "roomFewPhotos": "Bu seçimle yeterli fotoğraf yok. Seçimi genişlet.",
+  "roomCodeTitle": "Kodun mu var?",
+  "roomCodeHint": "Arkadaşının gönderdiği 6 karakteri yaz",
+  "roomCodeRejected": "Bu karakter kodlarda kullanılmaz",
+  "roomCodeField": "Oda kodu, 6 karakter",
+  "roomEnter": "Odaya gir",
+  "roomLookTitle": "Odada böyle görüneceksin",
+  "roomNameLabel": "Odada görünecek adın",
+  "roomChangeAvatar": "Avatarı değiştir",
+  "roomChange": "Değiştir",
+  "roomFromProfile": "Profilinden geliyor",
+  "roomLobby": "Lobi",
+  "roomLobbyCount": "{max} kişiden {here, select, 0{0'ı} 1{1'i} 2{2'si} 3{3'ü} 4{4'ü} 5{5'i} 6{6'sı} 7{7'si} 8{8'i} 9{9'u} 10{10'u} other{{here}}} burada, {ready, select, 0{0'ı} 1{1'i} 2{2'si} 3{3'ü} 4{4'ü} 5{5'i} 6{6'sı} 7{7'si} 8{8'i} 9{9'u} 10{10'u} other{{ready}}} hazır",
+  "@roomLobbyCount": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      },
+      "ready": {
+        "type": "String"
+      }
+    }
+  },
+  "roomLobbyCountNoneReady": "{max} kişiden {here, select, 0{0'ı} 1{1'i} 2{2'si} 3{3'ü} 4{4'ü} 5{5'i} 6{6'sı} 7{7'si} 8{8'i} 9{9'u} 10{10'u} other{{here}}} burada, henüz hazır olan yok",
+  "@roomLobbyCountNoneReady": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "here": {
+        "type": "String"
+      }
+    }
+  },
+  "roomLobbyHere": "{here} kişi burada",
+  "@roomLobbyHere": {
+    "placeholders": {
+      "here": {
+        "type": "int"
+      }
+    }
+  },
+  "roomLobbyReady": "{ready, select, 0{0'ı} 1{1'i} 2{2'si} 3{3'ü} 4{4'ü} 5{5'i} 6{6'sı} 7{7'si} 8{8'i} 9{9'u} 10{10'u} other{{ready}}} hazır",
+  "@roomLobbyReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      }
+    }
+  },
+  "roomCodeLabel": "Oda kodu",
+  "roomCopyLink": "Linki kopyala",
+  "roomLinkCopied": "Link kopyalandı",
+  "roomLinkCopyFailed": "Link kopyalanamadı. Kodu elle paylaş.",
+  "roomWhatsApp": "WhatsApp'ta paylaş",
+  "roomWhatsAppShort": "WhatsApp",
+  "roomInvite": "PastPin'de odama gel! Kod: {code} {link}",
+  "@roomInvite": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "roomShowQr": "Karekodu göster",
+  "roomQr": "Karekod",
+  "roomClose": "Kapat",
+  "roomStatusOwner": "Oda sahibi",
+  "roomStatusReady": "Hazır",
+  "roomStatusGuest": "Misafir",
+  "roomStatusWaiting": "Bekleniyor",
+  "roomStatusOffline": "Bağlantı yok",
+  "roomYou": "Sen",
+  "roomInviteSeat": "Arkadaşını çağır",
+  "roomInviteSeatShort": "Çağır",
+  "roomInviteSeatSemantic": "Boş koltuk, linki kopyala",
+  "roomSettingsTitle": "Oyun ayarları",
+  "roomSettingsShort": "Ayarlar",
+  "roomSettingsChanged": "Ayarlar değişti.",
+  "roomSave": "Kaydet",
+  "roomSaving": "Kaydediliyor",
+  "roomCancel": "Vazgeç",
+  "roomStart": "Oyunu başlat",
+  "roomStartNote": "Herkesi beklemek zorunda değilsin",
+  "roomStartNeedsTwo": "En az 2 kişi gerekli",
+  "roomReady": "Hazırım",
+  "roomNotReady": "Hazır değilim",
+  "roomLeave": "Odadan ayrıl",
+  "roomLeaveShort": "Ayrıl",
+  "roomNameNotUsed": "\"{name}\" bu odada kullanılamıyor. Adın şimdilik {current}.",
+  "@roomNameNotUsed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "roomNowOwner": "Artık oda sahibi sensin.",
+  "roomKickSemantic": "{name} adlı oyuncuyu çıkar",
+  "@roomKickSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomEditMe": "Adını ve avatarını değiştir",
+  "roomKickTitle": "{name} odadan çıkarılsın mı?",
+  "@roomKickTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomKickBody": "Bu odaya yeniden giremez.",
+  "roomKickConfirm": "Odadan çıkar",
+  "roomIdentityTitle": "Odadaki adın ve avatarın",
+  "roomIdentityName": "Odadaki adın",
+  "roomConnecting": "Odaya giriliyor",
+  "roomReconnecting": "Bağlantı koptu, yeniden bağlanılıyor",
+  "roomNotFoundTitle": "Bu odayı bulamadık",
+  "roomNotFoundBody": "Kod yanlış olabilir ya da oda kapanmıştır.",
+  "roomFullTitle": "Oda dolu",
+  "roomFullBody": "Bu odada 10 kişi var. Biri ayrılırsa girebilirsin.",
+  "roomAttemptsTitle": "Biraz bekle",
+  "roomAttemptsMinutes": "Çok fazla yanlış kod denendi. {count} dakika sonra tekrar deneyebilirsin.",
+  "@roomAttemptsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomAttemptsSeconds": "Çok fazla yanlış kod denendi. {count} saniye sonra tekrar deneyebilirsin.",
+  "@roomAttemptsSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomAttemptsOver": "Şimdi tekrar deneyebilirsin.",
+  "roomOtherTitle": "Zaten bir odadasın",
+  "roomOtherBody": "{code} kodlu odadasın. Buraya geçersen oradan ayrılırsın.",
+  "@roomOtherBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOtherBodyGame": "{code} kodlu odada oyunun sürüyor. Buraya geçersen oyunun yarıda kalır.",
+  "@roomOtherBodyGame": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOtherCreateBody": "{code} kodlu odadasın. Yeni oda kurarsan oradan ayrılırsın.",
+  "@roomOtherCreateBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOtherSwitch": "Bu odaya geç",
+  "roomOtherBack": "Eski odama dön",
+  "roomRunningTitle": "Oyun sürüyor",
+  "roomRunningBody": "Bitince seni kendiliğinden içeri alacağız. Bu sayfayı açık tut.",
+  "roomFilledTitle": "Oda doldu",
+  "roomFilledBody": "Oyun bitti ama yer kalmadı.",
+  "roomKickedTitle": "Odadan çıkarıldın",
+  "roomKickedBody": "Oda sahibi seni çıkardı. Bu odaya yeniden giremezsin.",
+  "roomClosedTitle": "Oda kapandı",
+  "roomClosedBody": "Bu odanın süresi doldu.",
+  "roomLeftTitle": "Odadan ayrıldın",
+  "roomLeftBody": "Başka bir sekmede bu odadan ayrıldın.",
+  "roomAccountTitle": "Hesabın değişti",
+  "roomAccountBody": "Bu odaya diğer hesabınla girmiştin.",
+  "roomAccountEnter": "Bu hesapla gir",
+  "roomSignedOutTitle": "Oturumun kapandı",
+  "roomSignedOutBody": "Devam etmek için odaya yeniden gir.",
+  "roomEnterAgain": "Yeniden gir",
+  "roomFailedTitle": "Odaya girilemedi",
+  "roomRetry": "Tekrar dene",
+  "roomOtherRoom": "Başka oda",
+  "roomCreateNew": "Yeni oda kur",
+  "roomBackIn": "Odaya dön",
+  "roomStartedTitle": "Oyun başladı",
+  "roomStartedBody": "Oyun ekranı hazırlanıyor. Oda seni bekliyor."
 }

@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_sizes.dart';
 
-/// Paints a 1px dashed rounded border on top of [child].
+/// Paints a dashed ([strokeWidth], 1px) rounded border on top of [child].
 class DashedBorder extends StatelessWidget {
   const DashedBorder({
     super.key,
     required this.color,
     required this.radius,
     required this.child,
+    this.strokeWidth = AppSizes.borderWidth,
   });
+
+  final double strokeWidth;
 
   final Color color;
   final double radius;
@@ -18,7 +21,11 @@ class DashedBorder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      foregroundPainter: DashedBorderPainter(color: color, radius: radius),
+      foregroundPainter: DashedBorderPainter(
+        color: color,
+        radius: radius,
+        strokeWidth: strokeWidth,
+      ),
       child: child,
     );
   }

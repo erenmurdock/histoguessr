@@ -91,6 +91,14 @@
   Content-Security-Policy: __APP_CSP__
   Cache-Control: no-cache
 
+/oda
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
+/oda/*
+  Content-Security-Policy: __APP_CSP__
+  Cache-Control: no-cache
+
 # Flutter output: no file name carries a hash, so revalidate every time
 # (ETag: an unchanged file costs a 304, not the body).
 /flutter_bootstrap.js

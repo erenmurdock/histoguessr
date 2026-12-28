@@ -461,7 +461,7 @@ class SiteRules(Base):
         self.assertIn("Sitemap", errors)
 
     def test_sitemap_may_not_list_app_routes(self):
-        for route in ("oyna", "gunluk", "giris", "profil", "admin"):
+        for route in ("oyna", "gunluk", "giris", "profil", "admin", "oda"):
             with self.subTest(route):
                 site = self.fresh()
                 edit(

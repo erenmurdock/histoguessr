@@ -58,6 +58,11 @@ String maskPath(String path) {
     final s = segments[i];
     if (s.isEmpty) continue;
     final prev = i > 0 ? segments[i - 1] : '';
+    if (prev == 'oda') {
+      // A room code lets anybody in.
+      segments[i] = ':kod';
+      continue;
+    }
     final afterGame = prev == 'oyun';
     final afterAdminImage =
         prev == 'gorsel' && s != 'yeni' && s != 'toplu' && i >= 2;

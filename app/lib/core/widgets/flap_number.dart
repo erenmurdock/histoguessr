@@ -69,6 +69,21 @@ class FlapSpec {
   /// Colour of '.' and ':' (they sit on the ground, not on a leaf).
   final Color separatorColor;
 
+  /// The same leaves in navy, for a board on white (room code, A13.5).
+  FlapSpec get navy => FlapSpec(
+    leafWidth: leafWidth,
+    leafHeight: leafHeight,
+    separatorWidth: separatorWidth,
+    gap: gap,
+    radius: radius,
+    leafColor: AppColors.dock,
+    textStyle: textStyle.copyWith(color: AppColors.onDock),
+    splitColor: AppColors.film,
+    splitThickness: splitThickness,
+    separatorColor: separatorColor,
+    splitBehind: splitBehind,
+  );
+
   /// [leafHeight] overrides the role's height (equal-column roles only).
   /// The digits are sized from the leaf height for every role: the same
   /// digit-to-leaf ratio ([AppTextStyles.flapDigitShare]) everywhere.
@@ -290,7 +305,11 @@ class FlapNumber extends StatefulWidget {
     this.stagger = Duration.zero,
     this.blank = false,
     this.animate = true,
+    this.navy = false,
   });
+
+  /// Navy leaves with white text, for a white ground.
+  final bool navy;
 
   /// Length of one leaf turn; [AppMotion.flapTurnFast] for a board that runs
   /// through values quickly (A12.3 year spin): every turn ends before the
@@ -434,11 +453,12 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final spec = FlapSpec.of(
+    final light = FlapSpec.of(
       widget.size,
       separatorColor: widget.separatorColor,
       leafHeight: widget.leafHeight,
     );
+    final spec = widget.navy ? light.navy : light;
     final shift = flapDigitShift(spec.textStyle.fontSize!);
     final children = <Widget>[];
     final shown = _shown;

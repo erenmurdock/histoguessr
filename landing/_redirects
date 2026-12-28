@@ -12,3 +12,5 @@
 /admin     /app       200
 /admin/*   /app       200
 /oyun/*    /app       200
+/oda       /app       200
+/oda/*     /app       200

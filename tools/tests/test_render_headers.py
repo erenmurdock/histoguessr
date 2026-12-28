@@ -143,13 +143,13 @@ class Render(unittest.TestCase):
         text = rh.active_text(rh.render(TEMPLATE, rh.origins_from_defines(DEFINES)))
         self.assertNotIn("__", text)
         self.assertEqual(text.count(rh.STATIC_CSP), 8)  # 7 pages + 404.html
-        self.assertEqual(text.count("Content-Security-Policy:"), 8 + 9)
+        self.assertEqual(text.count("Content-Security-Policy:"), 8 + 11)
 
     def test_report_only(self):
         text = rh.render(
             TEMPLATE, rh.origins_from_defines(DEFINES), report_only=True
         )
-        self.assertEqual(text.count("Content-Security-Policy-Report-Only:"), 17)
+        self.assertEqual(text.count("Content-Security-Policy-Report-Only:"), 19)
         self.assertNotIn("  Content-Security-Policy:", text)
 
     def test_lines_fit_the_pages_limit(self):

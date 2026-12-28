@@ -20,6 +20,7 @@ abstract final class AppPageSizes {
   static const double headerHeightPhone = 58;
   static const double logo = 32;
   static const double logoPhone = 28;
+  static const double headerTitlePhone = 24;
   static const double navText = 16;
   static const double navTextPhone = 15;
   static const double navPadding = 14;

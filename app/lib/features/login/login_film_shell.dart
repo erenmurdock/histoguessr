@@ -20,7 +20,13 @@ class LoginFilmShell extends ConsumerWidget {
     required this.child,
     this.onClose,
     this.footer,
+    this.filmTitle,
+    this.filmText,
   });
+
+  /// Under the photo; the sign-in texts by default.
+  final String? filmTitle;
+  final String? filmText;
 
   final Widget child;
   final VoidCallback? onClose;
@@ -85,12 +91,12 @@ class LoginFilmShell extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l.loginFilmTitle,
+                  filmTitle ?? l.loginFilmTitle,
                   style: AppPageText.display(52, color: AppColors.onDock),
                 ),
                 const SizedBox(height: AppSpacing.s8),
                 Text(
-                  l.loginSubtitle,
+                  filmText ?? l.loginSubtitle,
                   style: AppPageText.body(19, color: AppColors.roundDone),
                 ),
               ],
