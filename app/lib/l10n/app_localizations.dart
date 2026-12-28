@@ -2074,6 +2074,84 @@ abstract class AppLocalizations {
   /// **'Bu avatar seçilemiyor.'**
   String get errorAvatarInvalid;
 
+  /// No description provided for @errorRoomNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda bulunamadı ya da artık bu odada değilsin.'**
+  String get errorRoomNotFound;
+
+  /// No description provided for @errorPlayerNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oyuncu artık odada değil.'**
+  String get errorPlayerNotFound;
+
+  /// No description provided for @errorNotRoomOwner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu yalnız oda sahibi yapabilir.'**
+  String get errorNotRoomOwner;
+
+  /// No description provided for @errorRoomNotInLobby.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun başladı; bunu lobide yapabilirsin.'**
+  String get errorRoomNotInLobby;
+
+  /// No description provided for @errorRoomIsClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oda kapandı.'**
+  String get errorRoomIsClosed;
+
+  /// No description provided for @errorNotGuest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın var: adını ve avatarını profilinden değiştirebilirsin.'**
+  String get errorNotGuest;
+
+  /// No description provided for @errorCannotKickSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendini odadan çıkaramazsın; odadan ayrılabilirsin.'**
+  String get errorCannotKickSelf;
+
+  /// No description provided for @errorRoomCreateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısa sürede çok fazla oda açtın. Biraz bekleyip tekrar dene.'**
+  String get errorRoomCreateLimited;
+
+  /// No description provided for @errorRoomUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an oda açılamadı. Tekrar dene.'**
+  String get errorRoomUnavailable;
+
+  /// No description provided for @errorNotEnoughPlayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunu başlatmak için en az 2 bağlı oyuncu gerekir.'**
+  String get errorNotEnoughPlayers;
+
+  /// No description provided for @errorRoomExpiring.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu odanın süresi dolmak üzere. Yeni bir oda aç.'**
+  String get errorRoomExpiring;
+
+  /// No description provided for @errorTooEarly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonucu birkaç saniye sonra geçebilirsin.'**
+  String get errorTooEarly;
+
+  /// No description provided for @errorInvalidReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır bilgisi geçersiz.'**
+  String get errorInvalidReady;
+
   /// No description provided for @profileLanguage.
   ///
   /// In tr, this message translates to:

@@ -96,6 +96,18 @@ class JsonReader {
   List<JsonReader> optObjects(String key) =>
       _json[key] == null ? const [] : objects(key);
 
+  /// List of whole numbers (room seats).
+  List<int> integers(String key) {
+    final v = _json[key];
+    if (v is! List) return _fail(key, 'liste');
+    return [
+      for (var i = 0; i < v.length; i++)
+        v[i] is num && v[i] == (v[i] as num).truncateToDouble()
+            ? (v[i] as num).toInt()
+            : _fail('$key[$i]', 'tamsayı'),
+    ];
+  }
+
   /// List of strings; null is an empty list.
   List<String> strings(String key) {
     final v = _json[key];

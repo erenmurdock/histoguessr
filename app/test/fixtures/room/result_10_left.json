@@ -1,0 +1,404 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "game": {
+  "image": {
+   "kind": "ai",
+   "width": 1600,
+   "height": 1000,
+   "storage_key": "833738cfbaf459153bcc19055bfbc258.webp"
+  },
+  "answer": {
+   "lat": 41.01,
+   "lng": 28.97,
+   "author": null,
+   "license": null,
+   "ai_model": "sample-model",
+   "year_max": 1960,
+   "year_min": 1952,
+   "source_url": null,
+   "ai_generated_on": "2026-01-02",
+   "result_title_en": "Sample title",
+   "result_title_tr": "Örnek başlık",
+   "location_label_en": "Sample city",
+   "location_label_tr": "Örnek şehir",
+   "acceptance_radius_km": 5
+  },
+  "ends_at": "2026-12-28T06:32:24.113486+03:00",
+  "game_no": 1,
+  "players": [
+   {
+    "left": false,
+    "seat": 1,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif6316"
+   },
+   {
+    "left": false,
+    "seat": 2,
+    "is_guest": false,
+    "avatar_id": 7,
+    "display_name": "Pusula"
+   },
+   {
+    "left": false,
+    "seat": 3,
+    "is_guest": true,
+    "avatar_id": 6,
+    "display_name": "Kâşif1812"
+   },
+   {
+    "left": false,
+    "seat": 4,
+    "is_guest": true,
+    "avatar_id": 1,
+    "display_name": "Kâşif0212"
+   },
+   {
+    "left": false,
+    "seat": 5,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif9455"
+   },
+   {
+    "left": false,
+    "seat": 6,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif8377"
+   },
+   {
+    "left": false,
+    "seat": 7,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif0336"
+   },
+   {
+    "left": false,
+    "seat": 8,
+    "is_guest": true,
+    "avatar_id": 8,
+    "display_name": "Kâşif3882"
+   },
+   {
+    "left": false,
+    "seat": 9,
+    "is_guest": true,
+    "avatar_id": 12,
+    "display_name": "Kâşif7749"
+   },
+   {
+    "left": true,
+    "seat": 10,
+    "is_guest": true,
+    "avatar_id": 9,
+    "display_name": "Kâşif8713"
+   }
+  ],
+  "results": [
+   {
+    "seat": 1,
+    "guess": {
+     "lat": 41.1,
+     "lng": 29.5,
+     "year": 1951
+    },
+    "timed_out": false,
+    "year_error": 1,
+    "year_score": 4881,
+    "distance_km": 45.5532475193036,
+    "round_score": 9748,
+    "location_score": 4867
+   },
+   {
+    "seat": 2,
+    "guess": {
+     "lat": 41.2,
+     "lng": 29.5,
+     "year": 1952
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 49.176141339700074,
+    "round_score": 9855,
+    "location_score": 4855
+   },
+   {
+    "seat": 3,
+    "guess": {
+     "lat": 41.3,
+     "lng": 29.5,
+     "year": 1953
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 54.852258802713926,
+    "round_score": 9837,
+    "location_score": 4837
+   },
+   {
+    "seat": 4,
+    "guess": {
+     "lat": 41.4,
+     "lng": 29.5,
+     "year": 1954
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 62.020404832804005,
+    "round_score": 9813,
+    "location_score": 4813
+   },
+   {
+    "seat": 5,
+    "guess": {
+     "lat": 41.5,
+     "lng": 29.5,
+     "year": 1955
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 70.22516526590694,
+    "round_score": 9787,
+    "location_score": 4787
+   },
+   {
+    "seat": 6,
+    "guess": {
+     "lat": 41.6,
+     "lng": 29.5,
+     "year": 1956
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 79.14480373792138,
+    "round_score": 9759,
+    "location_score": 4759
+   },
+   {
+    "seat": 7,
+    "guess": {
+     "lat": 41.7,
+     "lng": 29.5,
+     "year": 1957
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 88.56358722320715,
+    "round_score": 9729,
+    "location_score": 4729
+   },
+   {
+    "seat": 8,
+    "guess": {
+     "lat": 41.8,
+     "lng": 29.5,
+     "year": 1958
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 98.33819657664492,
+    "round_score": 9698,
+    "location_score": 4698
+   },
+   {
+    "seat": 9,
+    "guess": {
+     "lat": 41.9,
+     "lng": 29.5,
+     "year": 1959
+    },
+    "timed_out": false,
+    "year_error": 0,
+    "year_score": 5000,
+    "distance_km": 108.37239376776154,
+    "round_score": 9667,
+    "location_score": 4667
+   }
+  ],
+  "skip_from": "2026-12-28T06:32:19.113486+03:00",
+  "standings": [
+   {
+    "rank": 1,
+    "seat": 6,
+    "total_score": 18377,
+    "previous_rank": 1
+   },
+   {
+    "rank": 2,
+    "seat": 5,
+    "total_score": 18158,
+    "previous_rank": 2
+   },
+   {
+    "rank": 3,
+    "seat": 4,
+    "total_score": 17901,
+    "previous_rank": 3
+   },
+   {
+    "rank": 4,
+    "seat": 3,
+    "total_score": 17594,
+    "previous_rank": 4
+   },
+   {
+    "rank": 5,
+    "seat": 2,
+    "total_score": 17257,
+    "previous_rank": 5
+   },
+   {
+    "rank": 6,
+    "seat": 1,
+    "total_score": 16799,
+    "previous_rank": 6
+   },
+   {
+    "rank": 7,
+    "seat": 7,
+    "total_score": 10220,
+    "previous_rank": 10
+   },
+   {
+    "rank": 8,
+    "seat": 8,
+    "total_score": 10191,
+    "previous_rank": 9
+   },
+   {
+    "rank": 9,
+    "seat": 9,
+    "total_score": 10161,
+    "previous_rank": 8
+   },
+   {
+    "rank": 10,
+    "seat": 10,
+    "total_score": 496,
+    "previous_rank": 7
+   }
+  ],
+  "round_count": 5,
+  "round_number": 2,
+  "closest_seats": [
+   1
+  ]
+ },
+ "room": {
+  "code": "9SB94S",
+  "kind": "party",
+  "phase": "result",
+  "room_id": "fa5ab867-940f-4739-89a8-f92c67688957",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  },
+  {
+   "seat": 2,
+   "ready": false,
+   "join_no": 2,
+   "is_guest": false,
+   "avatar_id": 7,
+   "display_name": "Pusula"
+  },
+  {
+   "seat": 3,
+   "ready": false,
+   "join_no": 3,
+   "is_guest": true,
+   "avatar_id": 6,
+   "display_name": "Kâşif1812"
+  },
+  {
+   "seat": 4,
+   "ready": false,
+   "join_no": 4,
+   "is_guest": true,
+   "avatar_id": 1,
+   "display_name": "Kâşif0212"
+  },
+  {
+   "seat": 5,
+   "ready": false,
+   "join_no": 5,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif9455"
+  },
+  {
+   "seat": 6,
+   "ready": false,
+   "join_no": 6,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif8377"
+  },
+  {
+   "seat": 7,
+   "ready": false,
+   "join_no": 7,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif0336"
+  },
+  {
+   "seat": 8,
+   "ready": false,
+   "join_no": 8,
+   "is_guest": true,
+   "avatar_id": 8,
+   "display_name": "Kâşif3882"
+  },
+  {
+   "seat": 9,
+   "ready": false,
+   "join_no": 9,
+   "is_guest": true,
+   "avatar_id": 12,
+   "display_name": "Kâşif7749"
+  }
+ ],
+ "version": 36,
+ "connected": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:14.210058+03:00"
+}

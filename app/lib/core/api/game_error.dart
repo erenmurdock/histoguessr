@@ -54,6 +54,19 @@ sealed class GameError implements Exception {
     'nickname_rate_limited': NicknameRateLimited.new,
     'nickname_check_limited': NicknameCheckLimited.new,
     'avatar_invalid': AvatarInvalid.new,
+    'room_not_found': RoomNotFound.new,
+    'player_not_found': PlayerNotFound.new,
+    'not_room_owner': NotRoomOwner.new,
+    'room_not_in_lobby': RoomNotInLobby.new,
+    'room_closed': RoomIsClosed.new,
+    'not_guest': NotGuest.new,
+    'cannot_kick_self': CannotKickSelf.new,
+    'room_create_limited': RoomCreateLimited.new,
+    'room_unavailable': RoomUnavailable.new,
+    'not_enough_players': NotEnoughPlayers.new,
+    'room_expiring': RoomExpiring.new,
+    'too_early': TooEarly.new,
+    'invalid_ready': InvalidReady.new,
   };
 
   /// A8.3 admin image authoring codes -> their SQLSTATE. All of them are one
@@ -339,6 +352,74 @@ class NicknameCheckLimited extends GameError {
 /// The avatar number is not 1-12 (A11.0a).
 class AvatarInvalid extends GameError {
   const AvatarInvalid() : super('avatar_invalid', sqlState: '22023');
+}
+
+// Room mode (A13.1 - A13.3).
+
+/// No such room, or the caller is not (any more) in it: the server gives the
+/// same answer.
+class RoomNotFound extends GameError {
+  const RoomNotFound() : super('room_not_found', sqlState: 'P0002');
+}
+
+/// The player to remove has left already.
+class PlayerNotFound extends GameError {
+  const PlayerNotFound() : super('player_not_found', sqlState: 'P0002');
+}
+
+/// Only the owner may do this.
+class NotRoomOwner extends GameError {
+  const NotRoomOwner() : super('not_room_owner', sqlState: '55000');
+}
+
+/// A lobby action while a game is on.
+class RoomNotInLobby extends GameError {
+  const RoomNotInLobby() : super('room_not_in_lobby', sqlState: '55000');
+}
+
+/// The room is closed for good.
+class RoomIsClosed extends GameError {
+  const RoomIsClosed() : super('room_closed', sqlState: '55000');
+}
+
+/// A member with an account keeps the profile name and avatar.
+class NotGuest extends GameError {
+  const NotGuest() : super('not_guest', sqlState: '55000');
+}
+
+/// The owner tried to remove themselves.
+class CannotKickSelf extends GameError {
+  const CannotKickSelf() : super('cannot_kick_self', sqlState: '55000');
+}
+
+/// Ten rooms in one hour already.
+class RoomCreateLimited extends GameError {
+  const RoomCreateLimited() : super('room_create_limited', sqlState: '55000');
+}
+
+/// No free room code was found.
+class RoomUnavailable extends GameError {
+  const RoomUnavailable() : super('room_unavailable', sqlState: '55000');
+}
+
+/// Starting needs two connected players.
+class NotEnoughPlayers extends GameError {
+  const NotEnoughPlayers() : super('not_enough_players', sqlState: '55000');
+}
+
+/// A game would outlive the 6 hours of the room.
+class RoomExpiring extends GameError {
+  const RoomExpiring() : super('room_expiring', sqlState: '55000');
+}
+
+/// The result can be skipped only after 5 seconds.
+class TooEarly extends GameError {
+  const TooEarly() : super('too_early', sqlState: '55000');
+}
+
+/// `set_room_ready` without a value.
+class InvalidReady extends GameError {
+  const InvalidReady() : super('invalid_ready', sqlState: '22023');
 }
 
 /// No connection / timeout; the request may or may not have reached the server.

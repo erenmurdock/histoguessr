@@ -1194,6 +1194,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorAvatarInvalid => 'Bu avatar seçilemiyor.';
 
   @override
+  String get errorRoomNotFound =>
+      'Oda bulunamadı ya da artık bu odada değilsin.';
+
+  @override
+  String get errorPlayerNotFound => 'Bu oyuncu artık odada değil.';
+
+  @override
+  String get errorNotRoomOwner => 'Bunu yalnız oda sahibi yapabilir.';
+
+  @override
+  String get errorRoomNotInLobby => 'Oyun başladı; bunu lobide yapabilirsin.';
+
+  @override
+  String get errorRoomIsClosed => 'Bu oda kapandı.';
+
+  @override
+  String get errorNotGuest =>
+      'Hesabın var: adını ve avatarını profilinden değiştirebilirsin.';
+
+  @override
+  String get errorCannotKickSelf =>
+      'Kendini odadan çıkaramazsın; odadan ayrılabilirsin.';
+
+  @override
+  String get errorRoomCreateLimited =>
+      'Kısa sürede çok fazla oda açtın. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get errorRoomUnavailable => 'Şu an oda açılamadı. Tekrar dene.';
+
+  @override
+  String get errorNotEnoughPlayers =>
+      'Oyunu başlatmak için en az 2 bağlı oyuncu gerekir.';
+
+  @override
+  String get errorRoomExpiring =>
+      'Bu odanın süresi dolmak üzere. Yeni bir oda aç.';
+
+  @override
+  String get errorTooEarly => 'Sonucu birkaç saniye sonra geçebilirsin.';
+
+  @override
+  String get errorInvalidReady => 'Hazır bilgisi geçersiz.';
+
+  @override
   String get profileLanguage => 'Dil';
 
   @override

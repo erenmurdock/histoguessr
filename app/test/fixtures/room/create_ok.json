@@ -1,0 +1,38 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "room": {
+  "code": "44WGSM",
+  "kind": "party",
+  "phase": "lobby",
+  "room_id": "41b1b8e8-7146-43e3-bf6b-b232c3c10afc",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  }
+ ],
+ "version": 2,
+ "connected": [
+  1
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:09.456011+03:00"
+}

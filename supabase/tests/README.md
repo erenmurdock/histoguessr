@@ -492,6 +492,15 @@ Notlar:
   - Temizlik: süren oda ilerletiliyor T8.04 · erken siliyor T8.07 Ş · geç siliyor T8.08 Ş · bozuk oda hemen siliniyor T8.14 · hiç silinmiyor T8.16 · bozuk oda turu durduruyor T8 (betik yarıda kalır) · her turda audit T8.10 · aynı hata her turda T8.15 · kaybolan kopya sayılmıyor T8.12 · etkin sayaçlar siliniyor T8.18 · kapsam yok sayılıyor T8.11 · parti sınırı yok T8.11 · kilitli odayı bekliyor H5.1 H7.1 · oyuncuyu bekliyor H6.1 · kilitsiz kopya H7.1
   - Yetki ve cron: oyuncu çağırabiliyor Ş · iş kapalı C T1.01 Ş · başka işin geçmişi siliniyor C T3.03
 
+## A13.4 gerçek oda yanıtları (yalnız yerel)
+
+Yeni migration yok; dev'de çalıştırılacak bir şey yok. `a13_4_room_samples.py` yerel, boş bir veritabanında (tüm migration'lar uygulanmış) 2 ve 10 kişilik oda oynatır ve 12 oda RPC'sinin ham yanıtlarını `app/test/fixtures/room/` klasörüne yazar (36 dosya, ~10 sn). Dart testleri modelleri ve sahte sunucuyu bunlarla denetler; dosyalar elle düzenlenmez.
+
+- Üret: `python supabase\tests\a13_4_room_samples.py --port <port> --db <veritabanı>`
+- Karşılaştır (dosya yazmaz): sonuna `--check` → `36 compared, 0 differ`. Alan adı ya da tip değiştiyse `FAIL <dosya>` yazar; o zaman önce Dart modelleri gözden geçirilir, sonra örnekler yeniden üretilir.
+- Kimlik, kod, ad ve zamanlar her üretimde değişir; bu yüzden gereksiz yere yeniden üretme.
+- Betik yalnız bu bilgisayara bağlanır ve kendi satırlarını siler. `room_unavailable` hatası üretilemez (20 oda kodunun art arda dolu çıkması gerekir).
+
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
 Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.

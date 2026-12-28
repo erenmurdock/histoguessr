@@ -1,0 +1,139 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "game": {
+  "image": {
+   "kind": "real",
+   "width": 1600,
+   "height": 1000,
+   "storage_key": "c3694189bac990c8e94c3f882d82d5a5.webp"
+  },
+  "answer": {
+   "lat": 41.01,
+   "lng": 28.97,
+   "author": "Sample author",
+   "license": "CC BY 4.0",
+   "ai_model": null,
+   "year_max": 1951,
+   "year_min": 1951,
+   "source_url": "https://example.org/photo",
+   "ai_generated_on": null,
+   "result_title_en": "Sample title",
+   "result_title_tr": "Örnek başlık",
+   "location_label_en": "Sample city",
+   "location_label_tr": "Örnek şehir",
+   "acceptance_radius_km": 5
+  },
+  "ends_at": "2026-12-28T06:32:20.165409+03:00",
+  "game_no": 1,
+  "players": [
+   {
+    "left": false,
+    "seat": 1,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif6316"
+   },
+   {
+    "left": false,
+    "seat": 2,
+    "is_guest": false,
+    "avatar_id": 7,
+    "display_name": "Pusula"
+   }
+  ],
+  "results": [
+   {
+    "seat": 1,
+    "guess": {
+     "lat": 41.5,
+     "lng": 29.25,
+     "year": 1955
+    },
+    "timed_out": false,
+    "year_error": 4,
+    "year_score": 4125,
+    "distance_km": 59.3003385569632,
+    "round_score": 8947,
+    "location_score": 4822
+   },
+   {
+    "seat": 2,
+    "guess": {
+     "lat": -33.86,
+     "lng": 151.2,
+     "year": 1990
+    },
+    "timed_out": false,
+    "year_error": 39,
+    "year_score": 14,
+    "distance_km": 14945.78122208659,
+    "round_score": 14,
+    "location_score": 0
+   }
+  ],
+  "skip_from": "2026-12-28T06:32:15.165409+03:00",
+  "standings": [
+   {
+    "rank": 1,
+    "seat": 1,
+    "total_score": 8947,
+    "previous_rank": null
+   },
+   {
+    "rank": 2,
+    "seat": 2,
+    "total_score": 14,
+    "previous_rank": null
+   }
+  ],
+  "round_count": 5,
+  "round_number": 1,
+  "closest_seats": [
+   1
+  ]
+ },
+ "room": {
+  "code": "44WGSM",
+  "kind": "party",
+  "phase": "result",
+  "room_id": "41b1b8e8-7146-43e3-bf6b-b232c3c10afc",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  },
+  {
+   "seat": 2,
+   "ready": true,
+   "join_no": 2,
+   "is_guest": false,
+   "avatar_id": 7,
+   "display_name": "Pusula"
+  }
+ ],
+ "version": 9,
+ "connected": [
+  1,
+  2
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:10.217756+03:00"
+}

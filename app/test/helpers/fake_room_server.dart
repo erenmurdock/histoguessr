@@ -1,0 +1,745 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:histoguessr/core/api/supabase_room_api.dart';
+import 'package:histoguessr/core/providers.dart';
+import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/room/room_bell.dart';
+import 'package:histoguessr/features/room/room_controller.dart';
+import 'package:histoguessr/features/room/room_providers.dart';
+import 'package:histoguessr/features/room/room_state.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
+import 'fake_auth_gateway.dart';
+
+Duration ms(int n) => Duration(milliseconds: n);
+Duration sec(num n) => Duration(milliseconds: (n * 1000).round());
+
+/// Time for the room tests: nothing happens except in [run].
+class RoomWorld {
+  RoomWorld() {
+    server = FakeRoomServer(() => serverStart.add(now));
+  }
+
+  static final serverStart = DateTime.utc(2027, 1, 1, 12);
+
+  Duration now = Duration.zero;
+  final _events = <(Duration, int, void Function())>[];
+  int _no = 0;
+  late final FakeRoomServer server;
+  final List<RoomClient> clients = [];
+
+  /// Repeating ticks that are still running.
+  int ticking = 0;
+
+  void after(Duration wait, void Function() action) =>
+      _events.add((now + wait, _no++, action));
+
+  Future<void> run(Duration time) async {
+    final end = now + time;
+    await _settle();
+    while (true) {
+      (Duration, int, void Function())? next;
+      for (final e in _events) {
+        if (e.$1 > end) continue;
+        if (next == null ||
+            e.$1 < next.$1 ||
+            e.$1 == next.$1 && e.$2 < next.$2) {
+          next = e;
+        }
+      }
+      if (next == null) break;
+      _events.remove(next);
+      now = next.$1;
+      next.$3();
+      await _settle();
+    }
+    now = end;
+  }
+
+  static Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
+  /// Runs until [done], in small steps.
+  Future<void> until(bool Function() done, {Duration max = _minute}) async {
+    final end = now + max;
+    while (!done()) {
+      if (now >= end) throw StateError('did not happen within $max');
+      await run(ms(50));
+    }
+  }
+
+  static const _minute = Duration(minutes: 2);
+
+  RoomClient open(String user, {String? code, FakeAuthGateway? auth}) {
+    final client = RoomClient(this, user, code ?? server.code, auth: auth);
+    clients.add(client);
+    return client;
+  }
+
+  void Function() _tick(void Function() onTick) {
+    var on = true;
+    ticking++;
+    void again() {
+      if (!on) return;
+      onTick();
+      after(ms(250), again);
+    }
+
+    after(ms(250), again);
+    return () {
+      if (on) ticking--;
+      on = false;
+    };
+  }
+}
+
+/// One browser tab: a real controller and a real [SupabaseRoomApi] on top of a
+/// connection that can be slow, lose things or be gone.
+class RoomClient {
+  RoomClient(this.world, this.user, String code, {FakeAuthGateway? auth})
+    : auth = auth ?? FakeAuthGateway(userId: user) {
+    provider = roomControllerProvider(code);
+    container = ProviderContainer(
+      overrides: [
+        roomApiProvider.overrideWithValue(SupabaseRoomApi(_rpc)),
+        authGatewayProvider.overrideWithValue(this.auth),
+        roomElapsedProvider.overrideWithValue(() => world.now - slept),
+        clockProvider.overrideWithValue(
+          () => throw StateError('the device clock must not be used'),
+        ),
+        tickSchedulerProvider.overrideWithValue(world._tick),
+        roomWakeProvider.overrideWithValue((onWake) {
+          wake = onWake;
+          return () => wake = null;
+        }),
+        roomBellProvider.overrideWithValue(bell),
+      ],
+    );
+    container.listen(provider, (_, next) {
+      history.add(next);
+    }, fireImmediately: true);
+  }
+
+  final RoomWorld world;
+  final String user;
+  final FakeAuthGateway auth;
+  late final NotifierProvider<RoomController, RoomState> provider;
+  late final ProviderContainer container;
+  final FakeBell bell = FakeBell();
+  final List<RoomState> history = [];
+
+  /// Server functions called, with the time.
+  final List<(String, Duration)> calls = [];
+  void Function()? wake;
+
+  // The connection.
+  Duration up = ms(40);
+  Duration down = ms(40);
+  bool offline = false;
+
+  /// Requests that vanish without any answer (functions by name).
+  final Set<String> swallow = {};
+
+  /// Requests that arrive but whose answer is lost (functions by name).
+  final Set<String> loseReply = {};
+
+  /// Extra time for the next answer of a function.
+  final Map<String, Duration> slowReply = {};
+
+  /// Time the computer slept (its timer stood still).
+  Duration slept = Duration.zero;
+
+  /// Open requests right now, and the most there ever were.
+  final Map<String, int> open = {}, mostOpen = {};
+
+  RoomController get room => container.read(provider.notifier);
+  RoomState get state => container.read(provider);
+  RoomActive get active => state as RoomActive;
+
+  int count(String function) => calls.where((c) => c.$1 == function).length;
+
+  void close() => container.dispose();
+
+  Future<dynamic> _rpc(String function, Map<String, dynamic> params) {
+    calls.add((function, world.now));
+    final result = Completer<dynamic>();
+    final n = open[function] = (open[function] ?? 0) + 1;
+    if (n > (mostOpen[function] ?? 0)) mostOpen[function] = n;
+    void finish(void Function() how) {
+      open[function] = open[function]! - 1;
+      how();
+    }
+
+    if (offline) {
+      world.after(
+        ms(20),
+        () => finish(() => result.completeError(TimeoutException('offline'))),
+      );
+      return result.future;
+    }
+    if (swallow.contains(function)) return result.future;
+    world.after(up, () {
+      Object? reply;
+      sb.PostgrestException? error;
+      try {
+        reply = world.server.call(user, function, params);
+      } on sb.PostgrestException catch (e) {
+        error = e;
+      }
+      if (loseReply.contains(function)) return;
+      world.after(down + (slowReply.remove(function) ?? Duration.zero), () {
+        finish(
+          () => error == null
+              ? result.complete(reply)
+              : result.completeError(error),
+        );
+      });
+    });
+    return result.future;
+  }
+}
+
+class FakeBell implements RoomBell {
+  final events = StreamController<RoomBellEvent>.broadcast();
+
+  @override
+  Stream<RoomBellEvent> listen(String roomId) => events.stream;
+}
+
+class _Player {
+  _Player(this.user, this.seat, this.joinNo, this.seen);
+
+  final String user;
+  final int seat;
+  final int joinNo;
+  DateTime seen;
+  bool ready = false;
+
+  /// kicked | closed | left | moved
+  String? gone;
+}
+
+class _Guess {
+  _Guess(this.year, this.lat, this.lng, this.at);
+
+  final int? year;
+  final double? lat;
+  final double? lng;
+  final DateTime at;
+}
+
+class _Round {
+  _Round(this.number, this.startedAt, this.deadlineAt);
+
+  final int number;
+  final DateTime startedAt;
+  final DateTime deadlineAt;
+  DateTime? closedAt;
+  final Map<_Player, _Guess> guesses = {};
+}
+
+/// The rules of A13.1 / A13.2 as far as the client can see them. Its answers
+/// are compared with the real ones in `fake_room_server_test.dart`.
+class FakeRoomServer {
+  FakeRoomServer(this._now) {
+    enter('owner');
+  }
+
+  /// Values that must never be in the state of an open round.
+  static const secretYear = 1987;
+  static const secretPlace = 'Gizli Yer';
+  static const secretScore = 7321;
+
+  final DateTime Function() _now;
+  final String code = 'ABC234';
+  final String roomId = '11111111-2222-4333-8444-555555555555';
+  int version = 1;
+  String phase = 'lobby';
+  DateTime? phaseEndsAt;
+  int? ownerSeat;
+  int limit = 60;
+  List<String> eraIds = [];
+  String? regionId;
+  String? kind;
+  int gameNo = 0;
+  bool closed = false;
+  int _joins = 0;
+  final List<_Player> _people = [];
+  List<_Player> _inGame = [];
+  final List<_Round> _rounds = [];
+
+  /// Adds answers and scores to the open round (a broken server).
+  bool leaky = false;
+
+  /// Next answers that break the contract.
+  int garbled = 0;
+
+  /// Next answers for `join_room`, instead of the real one.
+  final List<Map<String, dynamic>> joinAnswers = [];
+
+  /// Raised instead of the real answer, by function.
+  final Map<String, sb.PostgrestException> errors = {};
+
+  /// Last raw answer by function.
+  final Map<String, Object?> lastAnswer = {};
+
+  /// Last parameters by function.
+  final Map<String, Map<String, dynamic>> lastParams = {};
+
+  /// Guesses that were stored: user, round, year.
+  final List<(String, int, int?)> stored = [];
+
+  // ------------------------------------------------- what other people do
+
+  void enter(String user) {
+    final used = {for (final p in _here) p.seat};
+    var seat = 1;
+    while (used.contains(seat)) {
+      seat++;
+    }
+    _people.add(_Player(user, seat, ++_joins, _now()));
+    ownerSeat ??= seat;
+    version++;
+  }
+
+  void leave(String user, [String how = 'left']) {
+    final p = _of(user)!;
+    p.gone = how;
+    version++;
+    if (ownerSeat == p.seat) {
+      ownerSeat = _here.isEmpty ? null : _here.first.seat;
+    }
+    if (_here.isEmpty) closed = true;
+    _advance();
+  }
+
+  void close() {
+    for (final p in _here.toList()) {
+      p.gone = 'closed';
+    }
+    closed = true;
+    version++;
+  }
+
+  void start() {
+    gameNo++;
+    _rounds.clear();
+    _inGame = _here.toList();
+    phase = 'countdown';
+    phaseEndsAt = _now().add(sec(3));
+    version++;
+  }
+
+  void guess(
+    String user, {
+    int? year = 1950,
+    double lat = 40,
+    double lng = 30,
+  }) {
+    _advance();
+    _store(
+      _of(user)!,
+      year,
+      year == null ? null : lat,
+      year == null ? null : lng,
+    );
+  }
+
+  void reopen() {
+    phase = 'lobby';
+    phaseEndsAt = null;
+    for (final p in _here) {
+      p.ready = false;
+    }
+    version++;
+  }
+
+  /// [user] stays connected although it has no controller.
+  void seen(String user) => _of(user)!.seen = _now();
+
+  int get round => _rounds.isEmpty ? 0 : _rounds.last.number;
+
+  // -------------------------------------------------------------- the rules
+
+  Iterable<_Player> get _here => _people.where((p) => p.gone == null);
+
+  _Player? _of(String user) {
+    for (final p in _here) {
+      if (p.user == user) return p;
+    }
+    return null;
+  }
+
+  Never _raise(String state, String code) =>
+      throw sb.PostgrestException(message: code, code: state);
+
+  /// Applies every step that is due, at its written time.
+  void _advance() {
+    while (!closed) {
+      final now = _now();
+      final open = phase == 'playing' ? _rounds.last : null;
+      final everybody =
+          open != null &&
+          _inGame.where((p) => p.gone == null).every(open.guesses.containsKey);
+      if (open != null && everybody) {
+        _closeRound(open, now);
+        continue;
+      }
+      final due = phaseEndsAt;
+      if (due == null || due.isAfter(now)) break;
+      switch (phase) {
+        case 'countdown':
+          _openRound(1, due);
+        case 'playing':
+          _closeRound(open!, due);
+        case 'result' when _rounds.length < 5:
+          _openRound(_rounds.length + 1, due);
+        case 'result':
+          phase = 'finished';
+          phaseEndsAt = due.add(const Duration(minutes: 15));
+          version++;
+        case 'finished':
+          close();
+      }
+    }
+  }
+
+  void _openRound(int number, DateTime at) {
+    final r = _Round(number, at, at.add(sec(3 + limit)));
+    _rounds.add(r);
+    phase = 'playing';
+    phaseEndsAt = r.deadlineAt.add(sec(2));
+    version++;
+  }
+
+  void _closeRound(_Round r, DateTime at) {
+    for (final p in _inGame) {
+      r.guesses.putIfAbsent(p, () => _Guess(null, null, null, at));
+    }
+    r.closedAt = at;
+    phase = 'result';
+    phaseEndsAt = at.add(sec(10));
+    version++;
+  }
+
+  void _store(_Player p, int? year, double? lat, double? lng) {
+    final r = phase == 'playing' ? _rounds.last : null;
+    if (r == null) _raise('55000', 'round_closed');
+    if (r.guesses.containsKey(p)) _raise('55000', 'round_already_guessed');
+    if (year == null && _now().isBefore(r.deadlineAt)) {
+      _raise('22023', 'guess_incomplete');
+    }
+    r.guesses[p] = _Guess(year, lat, lng, _now());
+    stored.add((p.user, r.number, year));
+    version++;
+    _advance();
+  }
+
+  // --------------------------------------------------------------- requests
+
+  Object? call(String user, String function, Map<String, dynamic> params) {
+    lastParams[function] = params;
+    final error = errors[function];
+    if (error != null) throw error;
+    _advance();
+    final answer = function == 'join_room' && joinAnswers.isNotEmpty
+        ? joinAnswers.removeAt(0)
+        : _answer(user, function, params);
+    if (garbled > 0) {
+      garbled--;
+      return {'status': 'ok', 'unchanged': false};
+    }
+    return lastAnswer[function] = answer;
+  }
+
+  Object? _answer(String user, String function, Map<String, dynamic> params) {
+    if (function == 'join_room') return _join(user, params['p_code'] as String);
+    if (params['p_room_id'] != roomId) _raise('P0002', 'room_not_found');
+    final me = _of(user);
+    if (function == 'get_room_state') {
+      if (me == null) {
+        final last = _people.where((p) => p.user == user).lastOrNull;
+        if (last?.gone == 'kicked') return {'status': 'kicked'};
+        if (last?.gone == 'closed') return {'status': 'closed'};
+        _raise('P0002', 'room_not_found');
+      }
+      me.seen = _now();
+      return _state(me, params['p_known_version'] as int?);
+    }
+    if (function == 'leave_room') {
+      if (me != null) leave(user);
+      return {'status': 'left'};
+    }
+    if (closed) _raise('55000', 'room_closed');
+    if (me == null) _raise('P0002', 'room_not_found');
+    me.seen = _now();
+    void owner() {
+      if (ownerSeat != me.seat) _raise('55000', 'not_room_owner');
+    }
+
+    void lobby() {
+      if (phase != 'lobby') _raise('55000', 'room_not_in_lobby');
+    }
+
+    switch (function) {
+      case 'submit_room_guess':
+        if (phase != 'playing' || _rounds.last.number != params['p_round']) {
+          _raise('55000', 'round_closed');
+        }
+        _store(
+          me,
+          params['p_year'] as int?,
+          params['p_lat'] as double?,
+          params['p_lng'] as double?,
+        );
+        return {'accepted': true};
+      case 'set_room_ready':
+        lobby();
+        me.ready = params['p_ready'] as bool;
+        version++;
+      case 'update_room_settings':
+        owner();
+        lobby();
+        eraIds = (params['p_era_ids'] as List<String>?) ?? [];
+        regionId = params['p_region_id'] as String?;
+        kind = params['p_kind'] as String?;
+        limit = params['p_round_time_limit_seconds'] as int;
+        version++;
+      case 'kick_room_player':
+        owner();
+        lobby();
+        final target = _here
+            .where(
+              (p) =>
+                  p.seat == params['p_seat'] && p.joinNo == params['p_join_no'],
+            )
+            .firstOrNull;
+        if (target == null) _raise('P0002', 'player_not_found');
+        leave(target.user, 'kicked');
+      case 'start_room':
+        owner();
+        lobby();
+        if (_here.where(_connected).length < 2) {
+          _raise('55000', 'not_enough_players');
+        }
+        start();
+      case 'skip_room_result':
+        owner();
+        if (phase == 'result' && _rounds.last.number == params['p_round']) {
+          if (_now().isBefore(_rounds.last.closedAt!.add(sec(5)))) {
+            _raise('55000', 'too_early');
+          }
+          phaseEndsAt = _now();
+          _advance();
+        }
+      case 'reopen_room':
+        owner();
+        if (phase == 'finished') reopen();
+      case 'set_room_identity':
+        lobby();
+        version++;
+      default:
+        throw StateError('unknown function $function');
+    }
+    return _state(me, null);
+  }
+
+  Object? _join(String user, String typed) {
+    if (typed != code || closed) return {'status': 'not_found'};
+    final me = _of(user);
+    if (me != null) {
+      me.seen = _now();
+      return _state(me, null);
+    }
+    if (_people.any((p) => p.user == user && p.gone == 'kicked')) {
+      return {'status': 'kicked'};
+    }
+    if (phase != 'lobby') return {'status': 'in_progress'};
+    if (_here.length >= 10) return {'status': 'full'};
+    enter(user);
+    return _state(_of(user)!, null);
+  }
+
+  // ---------------------------------------------------------------- answers
+
+  static String _time(DateTime t) =>
+      t.toIso8601String().replaceFirst('Z', '+00:00');
+
+  bool _connected(_Player p) => _now().difference(p.seen) < sec(25);
+
+  Map<String, dynamic> _state(_Player me, int? known) => {
+    'status': 'ok',
+    'unchanged': known == version,
+    'version': version,
+    'server_now': _time(_now()),
+    'connected': [
+      for (final p in _here)
+        if (p == me || _connected(p)) p.seat,
+    ],
+    if (known != version) ...{
+      'room': {
+        'room_id': roomId,
+        'code': code,
+        'kind': 'party',
+        'phase': phase,
+        'max_players': 10,
+        'owner_seat': ownerSeat,
+        'settings': {
+          'era_ids': eraIds,
+          'region_id': regionId,
+          'kind': kind,
+          'round_time_limit_seconds': limit,
+        },
+      },
+      'me': {'seat': me.seat},
+      'players': [
+        for (final p in _here)
+          {
+            'seat': p.seat,
+            'join_no': p.joinNo,
+            'display_name': p.user,
+            'avatar_id': p.seat,
+            'is_guest': true,
+            'ready': p.ready,
+          },
+      ],
+      if (phase != 'lobby') 'game': _game(me),
+    },
+  };
+
+  Map<String, dynamic> _game(_Player me) => {
+    'game_no': gameNo,
+    'round_count': 5,
+    'players': [
+      for (final p in _inGame)
+        {
+          'seat': p.seat,
+          'display_name': p.user,
+          'avatar_id': p.seat,
+          'is_guest': true,
+          'left': p.gone != null,
+        },
+    ],
+    ...switch (phase) {
+      'countdown' => {'starts_at': _time(phaseEndsAt!)},
+      'playing' => _playing(me, _rounds.last),
+      'result' => {
+        'round_number': _rounds.last.number,
+        'image': _image(_rounds.last.number),
+        'skip_from': _time(_rounds.last.closedAt!.add(sec(5))),
+        'ends_at': _time(phaseEndsAt!),
+        'standings': _standings(_rounds.length, previous: true),
+        ..._result(_rounds.last, false),
+      },
+      _ => {
+        'ends_at': _time(phaseEndsAt!),
+        'rounds': [
+          for (final r in _rounds)
+            {
+              'round_number': r.number,
+              'image': _image(r.number),
+              'story': {
+                'story_tr': 'Hikâye',
+                'story_en': null,
+                'story_source_url': null,
+              },
+              ..._result(r, true),
+            },
+        ],
+        'standings': _standings(5, time: true),
+      },
+    },
+  };
+
+  Map<String, dynamic> _playing(_Player me, _Round r) {
+    final mine = r.guesses[me];
+    return {
+      'round_number': r.number,
+      'image': {..._image(r.number), if (leaky) 'result_title_tr': secretPlace},
+      'started_at': _time(r.startedAt),
+      'deadline_at': _time(r.deadlineAt),
+      'submitted_seats': [for (final p in r.guesses.keys) p.seat],
+      'my_guess': mine == null
+          ? null
+          : {
+              'year': mine.year,
+              'lat': mine.lat,
+              'lng': mine.lng,
+              if (leaky) 'round_score': secretScore,
+            },
+      'standings': _standings(r.number - 1),
+      if (leaky) ...{
+        ..._result(r, true),
+        'ends_at': _time(phaseEndsAt!),
+        'round_score': secretScore,
+      },
+    };
+  }
+
+  Map<String, dynamic> _image(int n) => {
+    'storage_key': '${n.toString().padLeft(32, '0')}.webp',
+    'kind': 'real',
+    'width': 1600,
+    'height': 1000,
+  };
+
+  Map<String, dynamic> _result(_Round r, bool time) => {
+    'answer': {
+      'year_min': secretYear,
+      'year_max': secretYear,
+      'lat': 12.3456,
+      'lng': 65.4321,
+      'acceptance_radius_km': 5,
+      'location_label_tr': secretPlace,
+      'location_label_en': secretPlace,
+      'result_title_tr': secretPlace,
+      'result_title_en': secretPlace,
+      'source_url': null,
+      'author': null,
+      'license': null,
+      'ai_model': null,
+      'ai_generated_on': null,
+    },
+    'results': [
+      for (final MapEntry(key: p, value: g) in r.guesses.entries)
+        {
+          'seat': p.seat,
+          'guess': g.year == null
+              ? null
+              : {'year': g.year, 'lat': g.lat, 'lng': g.lng},
+          'timed_out': g.year == null,
+          'year_score': g.year == null ? 0 : 4000,
+          'location_score': g.year == null ? 0 : secretScore - 4000,
+          'round_score': g.year == null ? 0 : secretScore,
+          'year_error': g.year == null ? null : 5,
+          'distance_km': g.year == null ? null : 12.5,
+          if (time) 'time_ms': 1000,
+        },
+    ],
+    'closest_seats': [
+      for (final MapEntry(key: p, value: g) in r.guesses.entries)
+        if (g.year != null) p.seat,
+    ],
+  };
+
+  List<Map<String, dynamic>> _standings(
+    int rounds, {
+    bool previous = false,
+    bool time = false,
+  }) => [
+    if (rounds > 0)
+      for (final (i, p) in _inGame.indexed)
+        {
+          'seat': p.seat,
+          'total_score':
+              secretScore *
+              _rounds
+                  .take(rounds)
+                  .where((r) => r.guesses[p]?.year != null)
+                  .length,
+          'rank': i + 1,
+          if (previous) 'previous_rank': rounds == 1 ? null : i + 1,
+          if (time) 'time_ms': 5000,
+        },
+  ];
+}

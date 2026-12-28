@@ -1,0 +1,196 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "game": {
+  "game_no": 1,
+  "players": [
+   {
+    "left": false,
+    "seat": 1,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif6316"
+   },
+   {
+    "left": false,
+    "seat": 2,
+    "is_guest": false,
+    "avatar_id": 7,
+    "display_name": "Pusula"
+   },
+   {
+    "left": false,
+    "seat": 3,
+    "is_guest": true,
+    "avatar_id": 6,
+    "display_name": "Kâşif1812"
+   },
+   {
+    "left": false,
+    "seat": 4,
+    "is_guest": true,
+    "avatar_id": 1,
+    "display_name": "Kâşif0212"
+   },
+   {
+    "left": false,
+    "seat": 5,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif9455"
+   },
+   {
+    "left": false,
+    "seat": 6,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif8377"
+   },
+   {
+    "left": false,
+    "seat": 7,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif0336"
+   },
+   {
+    "left": false,
+    "seat": 8,
+    "is_guest": true,
+    "avatar_id": 8,
+    "display_name": "Kâşif3882"
+   },
+   {
+    "left": false,
+    "seat": 9,
+    "is_guest": true,
+    "avatar_id": 12,
+    "display_name": "Kâşif7749"
+   },
+   {
+    "left": false,
+    "seat": 10,
+    "is_guest": true,
+    "avatar_id": 9,
+    "display_name": "Kâşif8713"
+   }
+  ],
+  "starts_at": "2026-12-28T06:32:15.692386+03:00",
+  "round_count": 5
+ },
+ "room": {
+  "code": "9SB94S",
+  "kind": "party",
+  "phase": "countdown",
+  "room_id": "fa5ab867-940f-4739-89a8-f92c67688957",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  },
+  {
+   "seat": 2,
+   "ready": false,
+   "join_no": 2,
+   "is_guest": false,
+   "avatar_id": 7,
+   "display_name": "Pusula"
+  },
+  {
+   "seat": 3,
+   "ready": false,
+   "join_no": 3,
+   "is_guest": true,
+   "avatar_id": 6,
+   "display_name": "Kâşif1812"
+  },
+  {
+   "seat": 4,
+   "ready": false,
+   "join_no": 4,
+   "is_guest": true,
+   "avatar_id": 1,
+   "display_name": "Kâşif0212"
+  },
+  {
+   "seat": 5,
+   "ready": false,
+   "join_no": 5,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif9455"
+  },
+  {
+   "seat": 6,
+   "ready": false,
+   "join_no": 6,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif8377"
+  },
+  {
+   "seat": 7,
+   "ready": false,
+   "join_no": 7,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif0336"
+  },
+  {
+   "seat": 8,
+   "ready": false,
+   "join_no": 8,
+   "is_guest": true,
+   "avatar_id": 8,
+   "display_name": "Kâşif3882"
+  },
+  {
+   "seat": 9,
+   "ready": false,
+   "join_no": 9,
+   "is_guest": true,
+   "avatar_id": 12,
+   "display_name": "Kâşif7749"
+  },
+  {
+   "seat": 10,
+   "ready": false,
+   "join_no": 10,
+   "is_guest": true,
+   "avatar_id": 9,
+   "display_name": "Kâşif8713"
+  }
+ ],
+ "version": 12,
+ "connected": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:12.692386+03:00"
+}

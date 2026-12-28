@@ -1,0 +1,128 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "game": {
+  "image": {
+   "kind": "ai",
+   "width": 1600,
+   "height": 1000,
+   "storage_key": "833738cfbaf459153bcc19055bfbc258.webp"
+  },
+  "answer": {
+   "lat": 41.01,
+   "lng": 28.97,
+   "author": null,
+   "license": null,
+   "ai_model": "sample-model",
+   "year_max": 1960,
+   "year_min": 1952,
+   "source_url": null,
+   "ai_generated_on": "2026-01-02",
+   "result_title_en": "Sample title",
+   "result_title_tr": "Örnek başlık",
+   "location_label_en": "Sample city",
+   "location_label_tr": "Örnek şehir",
+   "acceptance_radius_km": 5
+  },
+  "ends_at": "2026-12-28T06:32:20.233779+03:00",
+  "game_no": 1,
+  "players": [
+   {
+    "left": false,
+    "seat": 1,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif6316"
+   },
+   {
+    "left": false,
+    "seat": 2,
+    "is_guest": false,
+    "avatar_id": 7,
+    "display_name": "Pusula"
+   }
+  ],
+  "results": [
+   {
+    "seat": 1,
+    "guess": null,
+    "timed_out": true,
+    "year_error": null,
+    "year_score": 0,
+    "distance_km": null,
+    "round_score": 0,
+    "location_score": 0
+   },
+   {
+    "seat": 2,
+    "guess": null,
+    "timed_out": true,
+    "year_error": null,
+    "year_score": 0,
+    "distance_km": null,
+    "round_score": 0,
+    "location_score": 0
+   }
+  ],
+  "skip_from": "2026-12-28T06:32:15.233779+03:00",
+  "standings": [
+   {
+    "rank": 1,
+    "seat": 1,
+    "total_score": 8947,
+    "previous_rank": 1
+   },
+   {
+    "rank": 2,
+    "seat": 2,
+    "total_score": 14,
+    "previous_rank": 2
+   }
+  ],
+  "round_count": 5,
+  "round_number": 2,
+  "closest_seats": []
+ },
+ "room": {
+  "code": "44WGSM",
+  "kind": "party",
+  "phase": "result",
+  "room_id": "41b1b8e8-7146-43e3-bf6b-b232c3c10afc",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  },
+  {
+   "seat": 2,
+   "ready": true,
+   "join_no": 2,
+   "is_guest": false,
+   "avatar_id": 7,
+   "display_name": "Pusula"
+  }
+ ],
+ "version": 11,
+ "connected": [
+  1
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:10.290985+03:00"
+}

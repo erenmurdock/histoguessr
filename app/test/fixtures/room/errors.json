@@ -1,0 +1,147 @@
+[
+ {
+  "rpc": "create_room",
+  "code": "42501",
+  "message": "not_authenticated"
+ },
+ {
+  "rpc": "create_room",
+  "code": "22023",
+  "message": "invalid_era"
+ },
+ {
+  "rpc": "create_room",
+  "code": "22023",
+  "message": "invalid_region"
+ },
+ {
+  "rpc": "create_room",
+  "code": "22023",
+  "message": "invalid_kind"
+ },
+ {
+  "rpc": "create_room",
+  "code": "22023",
+  "message": "invalid_time_limit"
+ },
+ {
+  "rpc": "start_room",
+  "code": "55000",
+  "message": "not_enough_players"
+ },
+ {
+  "rpc": "get_room_state",
+  "code": "P0002",
+  "message": "room_not_found"
+ },
+ {
+  "rpc": "start_room",
+  "code": "55000",
+  "message": "not_room_owner"
+ },
+ {
+  "rpc": "kick_room_player",
+  "code": "55000",
+  "message": "cannot_kick_self"
+ },
+ {
+  "rpc": "kick_room_player",
+  "code": "P0002",
+  "message": "player_not_found"
+ },
+ {
+  "rpc": "set_room_identity",
+  "code": "55000",
+  "message": "not_guest"
+ },
+ {
+  "rpc": "set_room_identity",
+  "code": "55000",
+  "message": "nickname_taken"
+ },
+ {
+  "rpc": "set_room_identity",
+  "code": "22023",
+  "message": "nickname_invalid"
+ },
+ {
+  "rpc": "set_room_identity",
+  "code": "22023",
+  "message": "nickname_reserved"
+ },
+ {
+  "rpc": "set_room_identity",
+  "code": "22023",
+  "message": "avatar_invalid"
+ },
+ {
+  "rpc": "set_room_ready",
+  "code": "22023",
+  "message": "invalid_ready"
+ },
+ {
+  "rpc": "start_room",
+  "code": "55000",
+  "message": "not_enough_images"
+ },
+ {
+  "rpc": "start_room",
+  "code": "55000",
+  "message": "room_expiring"
+ },
+ {
+  "rpc": "set_room_ready",
+  "code": "55000",
+  "message": "room_not_in_lobby"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "55000",
+  "message": "round_closed"
+ },
+ {
+  "rpc": "reopen_room",
+  "code": "55000",
+  "message": "game_not_finished"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "22023",
+  "message": "guess_incomplete"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "22023",
+  "message": "invalid_year"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "22023",
+  "message": "invalid_latitude"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "22023",
+  "message": "invalid_longitude"
+ },
+ {
+  "rpc": "submit_room_guess",
+  "code": "55000",
+  "message": "round_already_guessed"
+ },
+ {
+  "rpc": "skip_room_result",
+  "code": "55000",
+  "message": "too_early"
+ },
+ {
+  "rpc": "set_room_ready",
+  "code": "55000",
+  "message": "room_closed"
+ },
+ {
+  "rpc": "create_room",
+  "code": "55000",
+  "message": "room_create_limited"
+ }
+]

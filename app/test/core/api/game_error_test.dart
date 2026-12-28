@@ -31,6 +31,20 @@ void main() {
     'not_enough_images': ('55000', NotEnoughImages),
     'round_unavailable': ('55000', RoundUnavailable),
     'mode_not_supported': ('55000', ModeNotSupported),
+    // A13.4 room mode.
+    'room_not_found': ('P0002', RoomNotFound),
+    'player_not_found': ('P0002', PlayerNotFound),
+    'not_room_owner': ('55000', NotRoomOwner),
+    'room_not_in_lobby': ('55000', RoomNotInLobby),
+    'room_closed': ('55000', RoomIsClosed),
+    'not_guest': ('55000', NotGuest),
+    'cannot_kick_self': ('55000', CannotKickSelf),
+    'room_create_limited': ('55000', RoomCreateLimited),
+    'room_unavailable': ('55000', RoomUnavailable),
+    'not_enough_players': ('55000', NotEnoughPlayers),
+    'room_expiring': ('55000', RoomExpiring),
+    'too_early': ('55000', TooEarly),
+    'invalid_ready': ('22023', InvalidReady),
   };
 
   for (final e in table.entries) {

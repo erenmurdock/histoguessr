@@ -1,0 +1,85 @@
+{
+ "me": {
+  "seat": 1
+ },
+ "game": {
+  "image": {
+   "kind": "real",
+   "width": 1600,
+   "height": 1000,
+   "storage_key": "c3694189bac990c8e94c3f882d82d5a5.webp"
+  },
+  "game_no": 1,
+  "players": [
+   {
+    "left": false,
+    "seat": 1,
+    "is_guest": true,
+    "avatar_id": 2,
+    "display_name": "Kâşif6316"
+   },
+   {
+    "left": false,
+    "seat": 2,
+    "is_guest": false,
+    "avatar_id": 7,
+    "display_name": "Pusula"
+   }
+  ],
+  "my_guess": {
+   "lat": 41.5,
+   "lng": 29.25,
+   "year": 1955
+  },
+  "standings": [],
+  "started_at": "2026-12-28T06:32:09.926218+03:00",
+  "deadline_at": "2026-12-28T06:33:12.926218+03:00",
+  "round_count": 5,
+  "round_number": 1,
+  "submitted_seats": [
+   1
+  ]
+ },
+ "room": {
+  "code": "44WGSM",
+  "kind": "party",
+  "phase": "playing",
+  "room_id": "41b1b8e8-7146-43e3-bf6b-b232c3c10afc",
+  "settings": {
+   "kind": null,
+   "era_ids": [
+    "a139_e"
+   ],
+   "region_id": null,
+   "round_time_limit_seconds": 60
+  },
+  "owner_seat": 1,
+  "max_players": 10
+ },
+ "status": "ok",
+ "players": [
+  {
+   "seat": 1,
+   "ready": false,
+   "join_no": 1,
+   "is_guest": true,
+   "avatar_id": 2,
+   "display_name": "Kâşif6316"
+  },
+  {
+   "seat": 2,
+   "ready": true,
+   "join_no": 2,
+   "is_guest": false,
+   "avatar_id": 7,
+   "display_name": "Pusula"
+  }
+ ],
+ "version": 7,
+ "connected": [
+  1,
+  2
+ ],
+ "unchanged": false,
+ "server_now": "2026-12-28T06:32:10.147966+03:00"
+}

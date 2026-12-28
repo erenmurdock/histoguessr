@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'api/game_api.dart';
+import 'api/room_api.dart';
 import 'api/supabase_game_api.dart';
+import 'api/supabase_room_api.dart';
 import 'auth/auth_gateway.dart';
 import 'auth/auth_service.dart';
 import 'auth/login_intent_storage.dart';
@@ -149,6 +151,11 @@ final callbackUriProvider = Provider<Uri>((ref) => Uri.base);
 
 final gameApiProvider = Provider<GameApi>(
   (ref) => SupabaseGameApi.fromClient(ref.watch(supabaseClientProvider)),
+);
+
+/// The 12 room RPCs (A13.4); tests override it.
+final roomApiProvider = Provider<RoomApi>(
+  (ref) => SupabaseRoomApi.fromClient(ref.watch(supabaseClientProvider)),
 );
 
 final imageUrlBuilderProvider = Provider<ImageUrlBuilder>(

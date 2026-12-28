@@ -1,0 +1,4 @@
+{
+ "status": "too_many_attempts",
+ "retry_after_seconds": 600
+}

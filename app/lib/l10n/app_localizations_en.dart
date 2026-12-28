@@ -1194,6 +1194,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorAvatarInvalid => 'This avatar cannot be chosen.';
 
   @override
+  String get errorRoomNotFound => 'Room not found, or you are no longer in it.';
+
+  @override
+  String get errorPlayerNotFound => 'This player is no longer in the room.';
+
+  @override
+  String get errorNotRoomOwner => 'Only the room owner can do this.';
+
+  @override
+  String get errorRoomNotInLobby =>
+      'The game has started; you can do this in the lobby.';
+
+  @override
+  String get errorRoomIsClosed => 'This room is closed.';
+
+  @override
+  String get errorNotGuest =>
+      'You have an account: change your name and avatar in your profile.';
+
+  @override
+  String get errorCannotKickSelf =>
+      'You cannot remove yourself; you can leave the room.';
+
+  @override
+  String get errorRoomCreateLimited =>
+      'You opened too many rooms in a short time. Wait a little and try again.';
+
+  @override
+  String get errorRoomUnavailable =>
+      'A room could not be opened right now. Try again.';
+
+  @override
+  String get errorNotEnoughPlayers =>
+      'At least 2 connected players are needed to start.';
+
+  @override
+  String get errorRoomExpiring =>
+      'This room is about to expire. Open a new one.';
+
+  @override
+  String get errorTooEarly => 'You can skip the result in a few seconds.';
+
+  @override
+  String get errorInvalidReady => 'The ready mark is not valid.';
+
+  @override
   String get profileLanguage => 'Language';
 
   @override
