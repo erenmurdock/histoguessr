@@ -8,6 +8,9 @@ Run against the DEV project only, after supabase/dev_seed/a3_4_dev_seed.sql:
     $env:SUPABASE_PUBLISHABLE_KEY = '<publishable key>'
     python supabase\\tests\\api\\a3_4_api_cheat_check.py
 
+Section l) (room mode) needs the A13.1-A13.3 migrations and plays one whole room game
+with two guests (about 1 minute).
+
 Only the Python standard library is used. The key is read from the environment, never
 written to disk and never printed (at most its first 6 characters). A secret /
 service_role key is refused immediately.
@@ -755,6 +758,187 @@ def sec_h_timeout(A, state):
     check("h10 no second guess after timeout", is_err(r, "55000", "round_already_guessed"), r.brief())
 
 
+ROOM_PRIVATE_TABLES = ["rooms", "room_players", "room_games", "room_rounds", "room_guesses",
+                       "room_game_players", "room_attempts", "room_reactions"]
+ROOM_PRIVATE_FUNCS = ["room_state_view", "room_game_view", "room_round_result", "room_round_story",
+                      "room_close_round", "room_step", "room_copy_results", "room_purge", "cleanup_rooms"]
+ROOM_PLAYING_KEYS = {"game_no", "round_count", "players", "round_number", "image", "started_at",
+                     "deadline_at", "submitted_seats", "my_guess", "standings"}
+
+
+def room_open_leaks(r):
+    """Leaks in a room answer while the round is open. The caller's own guess is
+    the only place where a year / coordinates are allowed."""
+    if not r.ok or not isinstance(r.json, dict):
+        return [r.brief()]
+    obj = json.loads(json.dumps(r.json))
+    game = obj.get("game")
+    if isinstance(game, dict):
+        game.pop("my_guess", None)
+    iss = leaks(obj, r.raw)
+    for key in ("results", "closest_seats", "story", "rounds", "time_ms", "user_id", "channel_key"):
+        if f'"{key}"' in r.raw:
+            iss.append(f"key '{key}'")
+    return iss
+
+
+def wait_room(room_id, user, phase, round_number=None, timeout=20):
+    """Polls once a second, as the client does without Realtime."""
+    end = time.monotonic() + timeout
+    while True:
+        r = rpc("get_room_state", {"p_room_id": room_id}, user["token"])
+        j = r.json if r.ok and isinstance(r.json, dict) else {}
+        if (j.get("room") or {}).get("phase") == phase and (
+                round_number is None or j["game"].get("round_number") == round_number):
+            return r
+        if time.monotonic() > end:
+            return r
+        time.sleep(1)
+
+
+def sec_l_rooms(A, B):
+    """A13: while a round is open nobody gets the answer or a score, on any path.
+    Then the game is finished and each player has only the own copy."""
+    section("l) room mode (A13.1-A13.3)")
+    guess = {"p_year": 1900, "p_lat": 41.0, "p_lng": 29.0}
+    r = rpc("create_room", {"p_round_time_limit_seconds": 60}, A["token"])
+    if not check("l1 guest A opens a room", r.ok and (r.json or {}).get("status") == "ok", r.brief()):
+        return
+    room, code = r.json["room"]["room_id"], r.json["room"]["code"]
+    A["rooms"] = [room]
+    rx = rpc("get_room_state", {"p_room_id": room}, B["token"])
+    rg = rpc("get_room_state", {"p_room_id": str(uuid.uuid4())}, B["token"])
+    check("l2 B is not in the room: P0002, exactly like a room that does not exist",
+          is_err(rx, "P0002", "room_not_found") and err_body_sig(rx) == err_body_sig(rg), rx.brief())
+    r = rpc("join_room", {"p_code": code}, B["token"])
+    if not check("l3 B joins with the code", r.ok and (r.json or {}).get("status") == "ok", r.brief()):
+        return
+    check("l4 lobby: no user id of anybody", A["id"] not in r.raw and B["id"] not in r.raw, r.brief())
+    check("l5 B is not the owner and cannot start",
+          is_err(rpc("start_room", {"p_room_id": room}, B["token"]), "55000", "not_room_owner"))
+    r = rpc("start_room", {"p_room_id": room}, A["token"])
+    ok = r.ok and r.json["room"]["phase"] == "countdown"
+    if not check("l6 A starts: countdown, no photo yet", ok and "storage_key" not in r.raw
+                 and not room_open_leaks(r), r.brief()):
+        return
+
+    # ---- round 1 is open -------------------------------------------------
+    r = wait_room(room, A, "playing", 1)
+    if not check("l7 round 1 opens", r.ok and r.json["room"]["phase"] == "playing", r.brief()):
+        return
+    iss = room_open_leaks(r)
+    check("l8 open round, A before the guess: no answer, no score", not iss, "; ".join(iss))
+    check("l9 open round: exactly the planned keys", keys_eq(r.json["game"], ROOM_PLAYING_KEYS), sorted(r.json["game"]))
+    check("l10 the photo key is opaque", bool(STORAGE_KEY_RE.match(r.json["game"]["image"]["storage_key"])))
+    r = rpc("submit_room_guess", {"p_room_id": room, "p_round": 1, **guess}, A["token"])
+    check("l11 A submits: the answer is exactly {accepted: true}", r.ok and r.json == {"accepted": True}, r.brief())
+    r = rpc("submit_room_guess", {"p_room_id": room, "p_round": 1, **guess}, A["token"])
+    check("l12 second guess refused, without data",
+          is_err(r, "55000", "round_already_guessed") and not r.json.get("details") and not r.json.get("hint"), r.brief())
+    r = rpc("submit_room_guess", {"p_room_id": room, "p_round": 2, **guess}, B["token"])
+    check("l13 guess for a round that is not open refused", is_err(r, "55000", "round_closed"), r.brief())
+    r = rpc("skip_room_result", {"p_room_id": room, "p_round": 1}, A["token"])
+    iss = room_open_leaks(r)
+    check("l14 the owner cannot skip out of an open round",
+          r.ok and r.json["room"]["phase"] == "playing" and not iss, "; ".join(iss))
+    for u in (A, B):
+        n = u["label"]
+        for name, args in (("get_room_state", {"p_room_id": room}), ("join_room", {"p_code": code})):
+            r = rpc(name, args, u["token"])
+            iss = room_open_leaks(r)
+            check(f"l15 {name} by {n} after A's guess: no answer, no score", not iss, "; ".join(iss))
+            check(f"l16 {name} by {n}: round still open, A's seat marked",
+                  r.ok and r.json["room"]["phase"] == "playing" and r.json["game"]["submitted_seats"] == [1], r.brief())
+            mine = r.json["game"]["my_guess"] if r.ok else "?"
+            check(f"l17 {name} by {n}: only the own guess", mine == ({"year": 1900, "lat": 41.0, "lng": 29.0} if u is A else None), mine)
+        for name, args, sql, msg in (
+                ("start_round", {"p_game_id": room}, "P0002", "game_not_found"),
+                ("resume_game", {"p_game_id": room}, "P0002", "game_not_found"),
+                ("get_game_summary", {"p_game_id": room}, "P0002", "game_not_found"),
+                ("reveal_hint", {"p_round_id": room}, "P0002", "round_not_found"),
+                ("submit_guess", {"p_round_id": room, **guess}, "P0002", "round_not_found"),
+                ("export_my_data", {}, "55000", "not_permanent"),
+                ("get_profile_overview", {}, "55000", "not_permanent")):
+            r = rpc(name, args, u["token"])
+            check(f"l18 {name} by {n} gives nothing about the room", is_err(r, sql, msg), r.brief())
+        r = rest_get("games", "?select=*&is_room=eq.true", u["token"])
+        check(f"l19 {n} has no room game row while the game runs", r.ok and r.json == [], r.brief())
+        for t in ROOM_PRIVATE_TABLES:
+            for headers in ({"Accept-Profile": "private"}, None):
+                r = rest_get(t, "?select=*", u["token"], headers=headers)
+                check(f"l20 {t} not readable by {n} ({'private' if headers else 'public'})",
+                      r.status >= 400 and r.code in ("PGRST106", "PGRST205", "42501"), r.brief())
+    for fn in ROOM_PRIVATE_FUNCS:
+        r = rpc(fn, {}, A["token"], headers={"Content-Profile": "private"})
+        check(f"l21 private.{fn} not callable via API",
+              r.status >= 400 and r.code in ("PGRST106", "PGRST202", "42501"), r.brief())
+        r = rpc(fn, {}, A["token"])
+        check(f"l22 {fn} does not exist in public", r.status >= 400 and r.code in ("PGRST202", "42501"), r.brief())
+    r = rpc("get_room_state", {"p_room_id": room})
+    check("l23 room state without a session -> rejected", r.status in (401, 403) and r.code == "42501", r.brief())
+
+    # ---- all five rounds -------------------------------------------------
+    for n in range(1, 6):
+        if n > 1:
+            r = wait_room(room, A, "playing", n)
+            iss = room_open_leaks(r)
+            check(f"l24 round {n} open: no answer, no score of this round", not iss, "; ".join(iss))
+            r = rpc("submit_room_guess", {"p_room_id": room, "p_round": n, **guess}, A["token"])
+            check(f"l25 round {n}: A accepted", r.json == {"accepted": True}, r.brief())
+        r = rpc("submit_room_guess", {"p_room_id": room, "p_round": n, "p_year": 1950, "p_lat": 0.0, "p_lng": 0.0}, B["token"])
+        check(f"l26 round {n}: the LAST guess also gets only {{accepted: true}}", r.ok and r.json == {"accepted": True}, r.brief())
+        r = rpc("get_room_state", {"p_room_id": room}, B["token"])
+        ok = r.ok and r.json["room"]["phase"] == "result" and r.json["game"]["round_number"] == n
+        # Without this the scans above would prove nothing.
+        check(f"l27 round {n} closed: now the answer and both scores are there",
+              ok and "year_min" in r.json["game"]["answer"] and len(r.json["game"]["results"]) == 2, r.brief())
+        check(f"l28 round {n} result: no story yet, no internal fields, no user id",
+              ok and all(k not in r.raw for k in ('"story', '"ai_prompt"', '"internal_title"', A["id"], B["id"])), r.brief())
+        if not ok:
+            return
+        if n == 1:
+            r = rpc("skip_room_result", {"p_room_id": room, "p_round": 1}, B["token"])
+            check("l29 B cannot skip the result", is_err(r, "55000", "not_room_owner"), r.brief())
+            r = rpc("skip_room_result", {"p_room_id": room, "p_round": 1}, A["token"])
+            check("l30 not even the owner in the first 5 s", is_err(r, "55000", "too_early"), r.brief())
+        time.sleep(5.2)
+        rpc("skip_room_result", {"p_room_id": room, "p_round": n}, A["token"])
+
+    # ---- finished: one private copy per player -----------------------------
+    r = wait_room(room, A, "finished")
+    if not check("l31 the game is finished", r.ok and r.json["room"]["phase"] == "finished", r.brief()):
+        return
+    total = {s["seat"]: s["total_score"] for s in r.json["game"]["standings"]}
+    ids = {}
+    for u, seat in ((A, 1), (B, 2)):
+        n = u["label"]
+        r = rest_get("games", "?select=*&is_room=eq.true", u["token"])
+        ok = r.ok and isinstance(r.json, list) and len(r.json) == 1
+        if not check(f"l32 {n} sees exactly one room game, the own one", ok and r.json[0]["user_id"] == u["id"], r.brief()):
+            continue
+        g = r.json[0]
+        ids[n] = g["id"]
+        u["games"].append(g["id"])
+        check(f"l33 {n}: the copy is a finished Free Play game with the room's total",
+              g["mode"] == "free" and g["status"] == "completed" and g["total_score"] == total[seat], f"{g['total_score']} / {total}")
+        r = rpc("get_game_summary", {"p_game_id": g["id"]}, u["token"])
+        check(f"l34 {n}: the summary has 5 rounds that add up",
+              r.ok and len(r.json["rounds"]) == 5
+              and sum(x["score"]["round_score"] for x in r.json["rounds"]) == total[seat], r.brief())
+        r = http("PATCH", f"/rest/v1/games?id=eq.{g['id']}", u["token"], body={"is_room": False})
+        check(f"l35 {n} cannot change is_room", is_err(r, "42501"), r.brief())
+    if len(ids) == 2:
+        r = rpc("get_game_summary", {"p_game_id": ids["A"]}, B["token"])
+        check("l36 B cannot open A's copy", is_err(r, "P0002", "game_not_found"), r.brief())
+        r = rest_get("games", f"?select=*&id=eq.{ids['A']}", B["token"])
+        check("l37 B cannot read A's copy via REST", r.ok and r.json == [], r.brief())
+    for u in (A, B):
+        rpc("leave_room", {"p_room_id": room}, u["token"])
+    r = rpc("get_room_state", {"p_room_id": room}, A["token"])
+    check("l38 after leaving nothing can be read any more", is_err(r, "P0002", "room_not_found")
+          or (r.ok and r.json == {"status": "closed"}), r.brief())
+
+
 def main():
     load_key()
     state = {"seed_hits": 0}
@@ -772,6 +956,7 @@ def main():
         sec_g_openapi(A)
         sec_i_admin(A)
         sec_k_nickname(A)
+        sec_l_rooms(A, B)
         check("seed images were actually served (leak scan was meaningful)", state["seed_hits"] >= 1,
               "run supabase/dev_seed/a3_4_dev_seed.sql first")
         sec_h_timeout(A, state)
@@ -790,10 +975,16 @@ def main():
                 print(f"    game {g}")
             for rid in dict.fromkeys(u["rounds"]):
                 print(f"    round {rid}")
+            for room in u.get("rooms", []):
+                print(f"    room {room}")
         if users:
             ids = ", ".join(f"'{u['id']}'" for u in users)
             print("\nOptional SQL Editor cleanup of these users (cascades to profile, games, rounds, guesses):")
             print(f"  delete from auth.users where id in ({ids});")
+            rooms = ", ".join(f"'{room}'" for u in users for room in u.get("rooms", []))
+            if rooms:
+                print("\nBefore a3_4_dev_seed_cleanup.sql (the room still points at seed photos; it would go by itself after 12 hours):")
+                print(f"  delete from private.rooms where id in ({rooms});")
     return 1 if failed else 0
 
 

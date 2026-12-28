@@ -33,7 +33,7 @@ HistoGuessr yalnızca web sitesi olarak çalışan bir tahmin oyunudur. Oyuncu t
 - `supabase/ops/` – elle çalıştırılan tek seferlik SQL (migration değil; `a12_5_rename_source_credit.sql`: kaynak metninde HistoGuessr → PastPin)
 - `supabase/tests/api/` – gerçek HTTP API üzerinden hile denemesi (`a3_4_api_cheat_check.py`, yalnızca Python stdlib; publishable anahtar ortam değişkeniyle, service_role asla)
 - `docs/security/` – hile kontrol listesi (`anti-cheat-checklist.md`)
-- `docs/ops/` – kurulum/işletim belgeleri (`a10_3_canli_kurulum.md`: canlı ortam runbook'u [pastpin.app, kapalı beta], yedekleme, içerik taşıma tasarımı; `a8_3_upload_setup.md`: R2 jetonu, sırlar, `admin-upload` dağıtımı, sorun giderme; `a10_6_guest_cleanup.md`: misafir temizliği dry run, pg_cron kurma/kapatma, izleme; `a10_7_hardening.md`: `wrangler pages dev` ile başlık denemesi, CSP ihlali, Lighthouse, axe)
+- `docs/ops/` – kurulum/işletim belgeleri (`a10_3_canli_kurulum.md`: canlı ortam runbook'u [pastpin.app, kapalı beta], yedekleme, içerik taşıma tasarımı; `a8_3_upload_setup.md`: R2 jetonu, sırlar, `admin-upload` dağıtımı, sorun giderme; `a10_6_guest_cleanup.md`: misafir temizliği dry run, pg_cron kurma/kapatma, izleme; `a13_3_room_cleanup.md`: oda temizliği işi, izleme; `a10_7_hardening.md`: `wrangler pages dev` ile başlık denemesi, CSP ihlali, Lighthouse, axe)
 - `app/web/vendor/maplibre-gl/<sürüm>/` (MapLibre GL JS, kendi alanımızdan), `app/web/vendor/sentry/<sürüm>/` (Sentry JS SDK + yönlendirme betiği) ve `app/web/flutter-fonts/` (motorun Roboto yedek yazı tipi); ikisi de `SHA256SUMS` ile denetlenir, `.gitattributes`'ta `-text` (CRLF dönüşümü yok)
 - `supabase/functions/` – Edge Functions (A8.3b `admin-upload/`, A8.5 `admin-file-cleanup/`, ortak `_shared/`); sırlar `supabase/functions/.env.dev` (git dışı, kullanıcı doldurur, Claude açmaz), şablon `env.dev.template`
 - `app/config/` – `dev.example.json`, `prod.example.json` (boş şablonlar, aynı anahtarlar); `dev.local.json`, `prod.local.json` git dışı (A5.3a, A10.3a)
@@ -80,11 +80,11 @@ Migration'lar: `supabase/migrations/`. Kontrol betikleri: `supabase/tests/`. Tü
 - `image_hints` – GİZLİ: görsel başına 1–3 numaralı ipucu kartı (tr/en).
 - `daily_challenges` – tarih başına bir Günlük Meydan Okuma.
 - `daily_challenge_images` – günün sıralı 5 görseli.
-- `games` – bir oyuncunun 5 turluk oyunu (günlük ya da serbest), filtreler, durum ve toplam puan.
+- `games` – bir oyuncunun 5 turluk oyunu (günlük ya da serbest), filtreler, durum ve toplam puan; `is_room` = bitmiş oda oyununun kopyası (A13.3).
 - `game_era_filters` – serbest oyunda seçilen dönemler (satır yoksa tüm dönemler).
 - `rounds` – oyunun turları; görsel, başlangıç, son tahmin zamanı, sunucunun verdiği ipucu sayısı.
 - `guesses` – tur başına tek tahmin ve sunucuda hesaplanan puanlar.
-- `private.rooms`, `room_players`, `room_games`, `room_rounds`, `room_guesses`, `room_reactions`, `room_attempts`, `room_game_players` – oda modu (A13.1, A13.2); istemciye tamamen kapalı, bkz. "Oda modu, sunucu" bölümleri.
+- `private.rooms`, `room_players`, `room_games`, `room_rounds`, `room_guesses`, `room_reactions`, `room_attempts`, `room_game_players` – oda modu (A13.1–A13.3); istemciye tamamen kapalı, bkz. "Oda modu, sunucu" bölümleri.
 - public.rls_auto_enable() Supabase'in otomatik RLS fonksiyonudur (event trigger); EXECUTE yetkisi foundation migration'da kapatıldı.
 
 ### Erişim matrisi (A2.2)
@@ -156,12 +156,12 @@ Bağlayıcı plan: `docs/design/a13_plan.md`. A13.1 = tablolar + lobi. `start_ro
 - KURALLAR (yeni oda fonksiyonu da uyar): kilit sırası profil → oda(lar) `id` sırasıyla → oyuncu; oda kilidinden sonra `clock_timestamp()`, `now()` ASLA (assert denetler); yazan her çağrı `room_lock_member` ile başlar; `get_room_state` yalnız vade varsa kilitler; bağlılık damgası en son, ≤ 5 sn'de bir, `SKIP LOCKED`.
 - Süreler tek satırlık `private.room_*` sabitleri: bağlı 25 sn, lobi ömrü son görülme/eylem + 30 dk (açık sayfa uzatır), oda en çok 6 saat, sessiz sahip 5 dk (oyunda 60 sn) sonra en eski bağlı oyuncuya geçer (geri dönmez); bağlı kimse yoksa `owner_seat` boş, ilk dönen alır. Kapanış zamanı fark edildiği an değil, dolduğu andır.
 - Ad: üye profil adını korur, çakışan misafir otomatik ad alır, ikinci üye " 2". Misafirin odadaki adı profile yazılmaz.
-- A13.3'e kadar açık: oda satırları silinmez, süresi dolan oda ancak bir istek gelince kapanır; hesabı silinen oyuncunun satırı gider ama oda sürümü artmaz. A13.7: çıkarmada `channel_key` yenilenmeli.
+- Silme ve terk edilmiş odaların kapanması: A13.3. A13.7: çıkarmada `channel_key` yenilenmeli.
 - Testler: `supabase/tests/a13_1_room_lobby_tests.sql`, `a13_1_schema_check.sql`, `a13_1_room_race.py` (gerçek bağlantılı yarışlar, YALNIZ localhost). README "A13.1 kuru deneme ve test sırası" (bilerek kırılan eski satırlar dahil).
 
 ## Oda modu, oyun akışı (A13.2)
 
-Migration'lar: `20261229110000_a13_2_room_engine.sql`, `20261229110100_a13_2_room_game_rpcs.sql`, `20261229110200_a13_2_security_assert.sql` (YAZILDI, gönderilmedi; yalnız dev). Public RPC sayısı 40 (36 + 4). A13.1'in public fonksiyonları değişmedi.
+Migration'lar: `20261229110000_a13_2_room_engine.sql`, `20261229110100_a13_2_room_game_rpcs.sql`, `20261229110200_a13_2_security_assert.sql` (dev'e gönderildi; yalnız dev). Public RPC sayısı 40 (36 + 4). A13.1'in public fonksiyonları değişmedi.
 - EN KRİTİK KURAL: tur açıkken hiçbir yanıtta ve `room_guesses` sütunlarında cevap ya da puan yok. Kapılar görünümlerin İÇİNDE, faza güvenilmez: fotoğraf yalnız `started_at` dolu (`room_round_image`), cevap/puan yalnız `closed_at` dolu (`room_round_result`, `room_standings`), hikâye yalnız `finished_at` dolu (`room_round_story`). Puanı yazan tek yer `private.room_close_round` (`score_round_with_scale`, D = odanın bölgesi).
 - RPC'ler: `start_room(oda)` (sahip, ≥ 2 bağlı; `not_enough_players`, `not_enough_images`, `room_expiring`), `submit_room_guess(oda, tur, yıl, enlem, boylam)` → HER ZAMAN yalnız `{accepted: true}` (`round_closed`, `round_already_guessed`, `guess_incomplete`, `invalid_*`; üçü boş = "süre doldu", yalnız son tarihten sonra), `skip_room_result(oda, tur)` (sahip, ≥ 5 sn: `too_early`; eski tur numarası bir şey değiştirmez), `reopen_room(oda)` (sahip, bitişten lobiye; lobideyken etkisiz; `game_not_finished`).
 - Zamanlayıcı YOK: `room_advance` vadesi gelen adımları sırayla ve YAZILI zamanlarıyla uygular (`room_next_step_at`, `room_step`); kendi "görüldü" damgası en son yazılır, bu yüzden kimin ne sıklıkla sorduğu sonucu değiştirmez (test T9). Süreler tek satırlık sabitler: geri sayım 3 sn, yükleme payı 3 sn, tolerans 2 sn, sonuç 10 sn, atlama 5 sn, bitiş ekranı sabit 15 dk.
@@ -170,8 +170,57 @@ Migration'lar: `20261229110000_a13_2_room_engine.sql`, `20261229110100_a13_2_roo
 - Sıralama: puan, sonra toplam süre (fotoğraf açılışından; boş tur = tam süre), yine eşitse aynı sıra. Yanıt: A13.1 alanları + `game` (lobide anahtar YOK); alanlar plandaki tabloda ve testte `t_shape`.
 - Fotoğraf seçimi `room_pick_images`: günlük set hariç; önce bu odada kullanılmamış, sonra katılımcılardan en az kişinin gördüğü.
 - Kilit sırası profil → oda → oyuncu satırları (`for key share`, id sırasıyla) → tahminler → günlük set kilidi.
-- A13.3'e kadar açık: `games`'e kopya yok, `image_in_use` odayı bilmiyor (süren odadaki görselin cevabı değiştirilebilir), hesap silme oda sürümünü ilk istekte artırır.
 - Testler: `supabase/tests/a13_2_room_game_tests.sql`, `a13_2_schema_check.sql`, `a13_2_room_race.py` (YALNIZ localhost). README "A13.2 kuru deneme ve test sırası".
+
+## Oda modu, bağlantılar ve temizlik (A13.3)
+
+Migration'lar: `20261229120000_a13_3_room_links.sql`, `20261229120100_a13_3_room_cleanup.sql`, `20261229120200_a13_3_security_assert.sql`, `20261229120300_a13_3_room_cleanup_cron.sql` (YAZILDI, gönderilmedi; yalnız dev). Public RPC sayısı 40 kaldı. İşletim: `docs/ops/a13_3_room_cleanup.md`.
+- Kopya: oda oyunu bitince her oyuncuya `games.is_room = true`, `mode = 'free'`, `status = 'completed'` bir oyun yazılır (tek yazan `private.room_copy_results`; `finished` geçişiyle aynı işlem). Alan: hesabı duran, en az bir gerçek tahmini olan, ayrılmamış ya da 5. turun kapanışından SONRA ayrılmış oyuncu (`room_copies_due`, kesin büyük). Herkes 5. sonuçta ayrılırsa `room_close` oyunu bitirip kopyalar.
+- Çift kopyayı `room_game_players.copied_at` engeller. `games`'te (kişi, oda oyunu) tekilliği bilerek yok: A7.2 aktarımını bozardı. Her oyuncu kendi alt işleminde yazılır; hata odayı durdurmaz, temizlik işi yeniden dener.
+- Ayarlar `room_games`'ten okunur (o oyunun ayarı), `rooms`'tan DEĞİL. Kopyanın `updated_at`'i bitiş zamanıdır (geç yazılan kopya misafiri taze göstermez).
+- `get_profile_overview.recent[]` ve `export_my_data.games[]` `is_room` taşır; `get_game_summary` ve `resume_game` TAŞIMAZ (istemci kendi `games` satırından okur).
+- `delete_account_cascade`: profil → `auth.users` satırı TÜR koşuluyla → etkin oda (`room_advance` + `room_remove_player`) → DELETE. `guest_last_activity` odada görülmeyi sayar; `cleanup_guest_accounts_run` silmeden hemen önce yeniden bakar (`changed`). `image_in_use` kapanmamış odaların fotoğraflarını sayar.
+- `private.cleanup_rooms(parti = 100, kapsam)`: ≥ 1 dk gecikmiş odaları ilerletir, eksik kopyaları dener, kapanalı 12 saat olanı siler (`room_closed_retention`), bozuk odayı 30 saatte zorla siler. Kilitli odayı beklemez. Oda silinmeden önce misafirin izi `profiles.updated_at`'e yazılır. Audit yalnız sorun varsa (`room_cleanup.problem`). Cron `histoguessr-room-cleanup`, 5 dakikada bir; iş olmadan da oyun oynanır.
+- Kabul edilen sınır: oyun biterken başka hesaba aktarılan misafirin kopyası misafir hesabında kalabilir.
+- Testler: `supabase/tests/a13_3_room_links_tests.sql`, `a13_3_schema_check.sql`, `a13_3_cron_tests.sql`, `a13_3_room_race.py` (YALNIZ localhost); API betiği `l)`. README "A13.3 kuru deneme ve test sırası".
+
+## Oda modu, istemci sözleşmesi (A13.1–A13.3; A13.4 bunu kullanır)
+
+12 RPC, yalnız `authenticated` (misafir dahil), hepsi `jsonb` döner. "Durum" = aşağıdaki oda yanıtı. Zaman, puan ve sıra istemciden GÖNDERİLMEZ.
+
+| RPC | Girdi | Dönüş | Kendi hata kodları |
+|---|---|---|---|
+| `create_room` | `p_era_ids text[]`, `p_region_id`, `p_kind` (null = hepsi), `p_round_time_limit_seconds` 30/60/120 (varsayılan 60), `p_leave_current bool` | durum ya da `{status:'in_other_room', code, phase}` | `invalid_era/region/kind/time_limit`, `room_create_limited`, `room_unavailable` |
+| `join_room` | `p_code`, `p_leave_current` | durum ya da `{status}` (aşağıda) | — |
+| `get_room_state` | `p_room_id`, `p_known_version int` | durum, `{status:'kicked'}`, `{status:'closed'}` | `room_not_found` |
+| `update_room_settings` | `p_room_id`, `p_era_ids`, `p_region_id`, `p_kind`, `p_round_time_limit_seconds` (dördü birden değişir) | durum | sahip + lobi, filtre kodları |
+| `set_room_identity` | `p_room_id`, `p_display_name`, `p_avatar_id` (null = aynı) | durum | lobi, `not_guest`, `nickname_invalid/reserved/taken`, `avatar_invalid` |
+| `set_room_ready` | `p_room_id`, `p_ready` | durum | lobi, `invalid_ready` |
+| `kick_room_player` | `p_room_id`, `p_seat`, `p_join_no` | durum | sahip + lobi, `player_not_found`, `cannot_kick_self` |
+| `leave_room` | `p_room_id` | `{status:'left'}` (tekrarı zararsız) | `room_not_found` |
+| `start_room` | `p_room_id` | durum (`countdown`) | sahip + lobi, `not_enough_players` (≥ 2 bağlı), `not_enough_images`, `room_expiring` |
+| `submit_room_guess` | `p_room_id`, `p_round`, `p_year`, `p_lat`, `p_lng` | yalnız `{accepted: true}`; ardından `get_room_state` sorulur | `round_closed`, `round_already_guessed`, `guess_incomplete`, `invalid_year/latitude/longitude` |
+| `skip_room_result` | `p_room_id`, `p_round` (bakılan sonuç) | durum | `not_room_owner`, `too_early` |
+| `reopen_room` | `p_room_id` | durum (`lobby`) | `not_room_owner`, `game_not_finished` |
+
+- SQLSTATE: `42501 not_authenticated`; `P0002` `room_not_found`, `player_not_found`; `22023` `invalid_*`, `guess_incomplete`, `avatar_invalid`, `nickname_invalid`, `nickname_reserved`; geri kalan hepsi `55000`. "sahip" = `not_room_owner`, "lobi" = `room_not_in_lobby`. `p_room_id` alan her yazma ayrıca `room_not_found` ve `room_closed` verebilir (`leave_room` hariç).
+- `join_room` durumları: `not_found`, `too_many_attempts` (+ `retry_after_seconds`), `kicked`, `in_progress`, `full`, `in_other_room` (+ `code`, `phase`; onayla `p_leave_current: true`). Zaten üye olan aynı kodla durumu alır (yenileme, yeniden bağlanma).
+- Durum, her zaman: `status:'ok'`, `unchanged`, `version`, `server_now`, `connected` (koltuk listesi). `p_known_version` = `version` ise YALNIZ bunlar gelir (`unchanged: true`).
+- Durum, değiştiyse ek olarak: `room {room_id, code, kind, phase, max_players, owner_seat|null, settings {era_ids [] = hepsi, region_id|null, kind|null, round_time_limit_seconds}}`, `me {seat}`, `players[] {seat, join_no, display_name, avatar_id, is_guest, ready}` (şu an odada olanlar), lobi dışında `game`.
+- `game`, her evrede: `game_no`, `round_count`, `players[] {seat, display_name, avatar_id, is_guest, left}` (oyunun katılımcıları; adlar buradan, ayrılanlar dahil). Evreye göre ek:
+
+| `phase` | `game` alanları |
+|---|---|
+| `lobby` | `game` anahtarı yok |
+| `countdown` | `starts_at` |
+| `playing` | `round_number`, `image {storage_key, kind, width, height}`, `started_at`, `deadline_at`, `submitted_seats[]`, `my_guess {year, lat, lng}`\|null, `standings[] {seat, total_score, rank}` (önceki turlar; 1. turda boş) |
+| `result` | `round_number`, `image`, `skip_from`, `ends_at`, `answer` (tek kişilikteki cevap alanları), `results[] {seat, guess\|null, timed_out, year_score, location_score, round_score, year_error\|null, distance_km\|null}`, `closest_seats[]`, `standings[] {…, previous_rank\|null}` |
+| `finished` | `ends_at`, `rounds[] {round_number, image, story\|null {story_tr, story_en, story_source_url}, answer, results[] {…, time_ms}, closest_seats[]}`, `standings[] {seat, total_score, rank, time_ms}` |
+
+- Süreler: geri sayım 3 sn; tur = 3 sn yükleme payı + seçilen süre (`deadline_at` payı içerir), sunucu 2 sn daha tolere eder; sonuç 10 sn, sahip 5 sn'den sonra geçebilir (`skip_from`); bitiş ekranı 15 dk, sonra oda KAPANIR; bağlı sayılma 25 sn; sessiz sahip lobide 5 dk, oyunda 60 sn sonra devredilir; lobi 30 dk, oda en çok 6 saat.
+- Sorgulama: 2 sn'de bir `get_room_state(oda, son version)` ve ayrıca bildirilen zamanlarda (`starts_at`, `deadline_at` + 2 sn, `ends_at`). Geçişi yapan bu isteklerdir. Saat farkı her yanıttaki `server_now`'dan. Süre dolunca boş tahmin (`null, null, null`) yalnız `deadline_at`'ten SONRA kabul edilir (`guess_incomplete`); göndermek şart değildir, tur kendisi kapanır.
+- Aynı tahmini yeniden göndermek (ağ hatası) `round_already_guessed` verir = kabul edilmiş say; `round_closed` = durumu yeniden oku.
+- Oyun bitince oyuncunun kendi kopyası REST `games`'te `is_room = true` satırıdır; `/oyun/<id>` oyun sonu ekranı onunla açılır. Kopyanın kimliği oda yanıtında YOK.
 
 ## Puanlama (değiştirmeden önce kullanıcıya sor)
 
@@ -901,8 +950,9 @@ Dev'deki yayındaki görseller canlıya taşınır (runbook Seçenek A). İşlet
 - A8.6 – Admin yükleme sınırı yükseltildi (saatte 60 → 1000, açık rezervasyon 20 → 200): `20261227100000_a8_6_upload_limits.sql` dev'e ve canlıya gönderildi (README "A8.6 kuru deneme ve test sırası"). `adminBulkStopLimit` metni (TR/EN) hâlâ "saatte 60" der: Dart'a dokunulmadı.
 - A3.5 (dal: a3-5-yil-puani) – Yıl puanı eğrisi yumuşatıldı: bkz. "Puanlama". Migration `20261228100000_a3_5_year_score_curve.sql` dev'e ve canlıya gönderildi (README "A3.5 kuru deneme ve test sırası"); vektörler 77 + 92, `landing/home.js` ve örnek tur puanı (8.197) güncellendi. Yerelde PostgreSQL 18 ile testler temiz (`a3_1` 126, `a3_2` 125 + 210, `a3_3` 99, `a5_5` 45, `a11_1` 114). Dart'a dokunulmadı.
 - A13.1 (dal: a13-oda-modu) – Oda ve lobi sunucusu yazıldı: bkz. "Oda modu, sunucu (A13.1)". Migration'lar dev'e gönderildi, testleri geçti (yalnız dev). Yerelde PostgreSQL 18 (taklit `auth`) ile lobi testleri 291/291, yarışlar 27/27, şema 0 sorun/105, 23 bozuk varyant yakalandı. Dart'a dokunulmadı.
-- A13.2 (dal: a13-oda-modu) – Oda oyun akışı sunucusu yazıldı: bkz. "Oda modu, oyun akışı (A13.2)". Migration'lar gönderilmedi (yalnız dev'e gidecek). Yerelde PostgreSQL 18 (taklit `auth`) ile oyun testleri 218/218, yarışlar 82/82, şema 0 sorun/136, 45 bozuk varyant yakalandı; A13.1 ve eski testlerde yalnız beklenen sayı satırları kırık. Dart'a dokunulmadı.
-- Sıradaki parça: A13.2'nin dev'e gönderilmesi, sonra A13.3 (mevcut koda bağlantılar ve oda temizliği); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
+- A13.2 (dal: a13-oda-modu) – Oda oyun akışı sunucusu yazıldı: bkz. "Oda modu, oyun akışı (A13.2)". Migration'lar dev'e gönderildi, testleri geçti (yalnız dev). Yerelde PostgreSQL 18 (taklit `auth`) ile oyun testleri 218/218, yarışlar 82/82, şema 0 sorun/136, 45 bozuk varyant yakalandı; A13.1 ve eski testlerde yalnız beklenen sayı satırları kırık. Dart'a dokunulmadı.
+- A13.3 (dal: a13-oda-modu) – Oda: mevcut koda bağlantılar ve temizlik yazıldı: bkz. "Oda modu, bağlantılar ve temizlik (A13.3)" ve "Oda modu, istemci sözleşmesi". Migration'lar gönderilmedi (yalnız dev'e gidecek). Yerelde PostgreSQL 18 (taklit `auth` ve `pg_cron`) ile bağlantı testleri 102/102, cron 11/11, yarışlar 96/96, şema 0 sorun/162, 47 bozuk varyant yakalandı; API betiğinin `l)` bölümü sahte HTTP katmanıyla 130/130. Gerçek pg_cron ve gerçek HTTP denenmedi. Dart'a dokunulmadı.
+- Sıradaki parça: A13.3'ün dev'e gönderilmesi, sonra A13.4 (oda modunun Dart katmanı); A10.3d'nin kullanıcı tarafından uygulanması (kopyalama + içe aktarma + doğrulama + 4b yedeği); A12.3 harita düzeltmelerinin (yükleme örtüsü, küçük sonuç haritası, yeni tur örtüsü) gerçek oyunda tarayıcıda denenmesi
 
 ## Bilinen eksikler ve açık sorular
 

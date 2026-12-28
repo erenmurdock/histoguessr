@@ -31,14 +31,14 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a11_0a_profile_identity_tests.sql` | Takma ad + avatar: normalize vektörleri, biçim kuralları, Türkçe harflerle benzersizlik, blok listesi (her terim, contains/exact, parça ve sondaki rakam kuralı, 87 masum ad, kabul edilen sınırlar), 30 günde 3 değişiklik, otomatik misafir adı, yetkiler (misafir, sahte JWT, anon/service_role, doğrudan sütun yazımı), `check_nickname` şekli/sızıntı/hız sınırı, aktarma uyumu, backfill `updated_at`'i değiştirmez, silinen hesabın adı serbest kalır | A11.0a gönderildikten sonra | `A11.0a profile identity tests: N passed, 0 failed, 0 skipped` |
 | `a8_5_schema_check.sql` | A8.5 sonrası: 3 yeni admin RPC'si (özellikler, yalnız authenticated), private silme adımı kapalı, `private.file_cleanup_queue` (RLS, politika ve istemci yetkisi yok, anahtar biçimi CHECK), denetim indeksi, `images` FK'leri (turlar/günlük RESTRICT, cevap CASCADE, yükleme SET NULL), 9 politika, authenticated'ın çalıştırabildiği tam 28 RPC | A8.5 gönderildikten sonra | İlk satır `00 SUMMARY … 0 problem(s)` |
 | `a8_5_draft_delete_tests.sql` | Taslak silme: 3 RPC × 12 aktör reddi, temiz taslak silinir (cevap/ipucu/hikâye/yükleme kaydı gider, anahtar kuyruğa, denetim yalnız kimlik + sayı), aynı dosya/başlık yeniden yüklenebilir, reddedilenler (yayınlanmış, yayınlanıp geri alınmış, arşivli, incelemede, audit'siz, yükleme kaydı yok, turda kullanılmış), olmayan id, çift silme, toplu kısmi başarı, geçersiz dizi, değiştirilmiş dosyanın tüm anahtarları, kuyruk RPC'leri, yetkiler, kilit sırası | A8.5 gönderildikten sonra | `A8.5 draft delete tests: N passed, 0 failed, 0 skipped` |
-| `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
+| `api/a3_4_api_cheat_check.py` | Gerçek HTTP API (Auth + PostgREST) üzerinden hile denemesi: iki anonim kullanıcı, gizli tablolar, yazma yasağı, anon/private erişimi, serbest oyun + günlük akışı, cevap sızıntısı taraması, başkasının kimlikleri, OpenAPI, süre aşımı (~35 sn bekler), bir oda oyunu (`l)`, A13.3 gerekir). **SQL Editor'de değil, PowerShell'de** çalışır; aşağıdaki "A3.4" bölümüne bakın | A3.3 push edilip seed çalıştırıldıktan sonra | `N passed, 0 failed` |
 
 ## A3.4 API hile denemesi
 
 Bu betik dev projesindeki gerçek API'ye istek atar (yalnızca Python standart kütüphanesi). Anahtarı dosyaya yazmaz, ekrana basmaz (en çok ilk 6 karakter). `sb_secret_…` öneki ya da JWT'de `role=service_role` görürse hemen reddeder (çıkış kodu 2). Hiçbir yerde service_role anahtarı kullanılmaz. **Yalnızca `histoguessr-dev`'e karşı çalıştırın.**
 
 Ön koşullar:
-- A3.3'e kadar tüm migration'lar dev'e gönderilmiş olmalı.
+- A13.3'e kadar tüm migration'lar dev'e gönderilmiş olmalı (`l)` bölümü oda RPC'lerini kullanır).
 - Dashboard → Authentication → Sign In / Providers → **Anonymous sign-ins açık**, **CAPTCHA (Turnstile) kapalı** (dev'de; canlıda A5'te açılacak).
 - Python 3 (stdlib yeterli); ek paket kurulmaz.
 
@@ -54,9 +54,9 @@ Sıra:
    Remove-Item Env:SUPABASE_URL, Env:SUPABASE_PUBLISHABLE_KEY
    ```
 
-   Anahtarı panelden kopyalayın (API Keys → Publishable). Komutu yapıştırdıktan sonra PowerShell geçmişinde kalmaması için yeni bir pencerede çalıştırıp pencereyi kapatın. Beklenen son satır: `N passed, 0 failed` (çıkış kodu 0). Süre ≈ 1 dk (30 sn'lik tur süresi dolana kadar bekler). Anonim giriş IP başına saatlik sınıra tabidir; betik her çalışmada 2 anonim kullanıcı açar.
+   Anahtarı panelden kopyalayın (API Keys → Publishable). Komutu yapıştırdıktan sonra PowerShell geçmişinde kalmaması için yeni bir pencerede çalıştırıp pencereyi kapatın. Beklenen son satır: `N passed, 0 failed` (çıkış kodu 0). Süre ≈ 2–3 dk (oda oyunu ~1 dk; 30 sn'lik tur süresi dolana kadar bekler). Anonim giriş IP başına saatlik sınıra tabidir; betik her çalışmada 2 anonim kullanıcı açar.
 3. **Anonim kullanıcıları temizleyin.** Betik sonunda kullanıcı, oyun ve tur kimliklerini ve yapıştırılabilir bir `delete from auth.users where id in (…)` satırını listeler. İsterseniz SQL Editor'de çalıştırın (profil, oyun, tur ve tahminler cascade ile gider). Bu adım seed temizliğinden önce ya da sonra yapılabilir.
-4. **Seed temizliği** (SQL Editor): `supabase/dev_seed/a3_4_dev_seed_cleanup.sql`. Seed görsellerini, bunları kullanan oyunları, günlük setleri ve görselleri siler; son sorgu `0 | 0 | 0 | 0` döndürmelidir. Not: betik bugünün günlük setini oluşturur; set seed görseli içeriyorsa temizlik onu da siler (sonraki ilk istekte yeniden üretilir).
+4. **Seed temizliği** (SQL Editor): önce betiğin yazdığı `delete from private.rooms …` satırı (oda seed görsellerine bağlıdır), sonra `supabase/dev_seed/a3_4_dev_seed_cleanup.sql`. Seed görsellerini, bunları kullanan oyunları, günlük setleri ve görselleri siler; son sorgu `0 | 0 | 0 | 0` döndürmelidir. Not: betik bugünün günlük setini oluşturur; set seed görseli içeriyorsa temizlik onu da siler (sonraki ilk istekte yeniden üretilir).
 
 Bir satır `FAIL` verirse çıktının tamamını saklayın; hile kontrol listesi: `docs/security/anti-cheat-checklist.md`.
 
@@ -445,6 +445,52 @@ Notlar:
   - Tahmin: boş tahmin erken kabul T3.04 · ikinci tahmin denetimi yok T3.14
   - Fotoğraf: görülmüş önemsiz T6.17 · odada kullanılmış önemsiz T6.22 · günlük set dışlanmıyor T6.20 · günün seti sabitlenmiyor G8.1 T6.21
   - Yetki: sahip denetimi yok T1.owner.skip · tek kişiyle başlıyor T2.01 · sahip olmayan tekrar oynatıyor T6.11 · lobiye dönüşte hazır kalıyor T6.12 · anon çağırabiliyor A Ş T1 · tablo istemciye açık A Ş T1 · RLS kapalı A Ş T1.rls
+
+## A13.3 kuru deneme ve test sırası (oda: mevcut koda bağlantılar ve temizlik)
+
+Yalnız dev projesi. Ön koşullar: A13.2 dev'e gönderilmiş; pg_cron panelden açık (A10.6b'den beri açık olmalı; yoksa yalnız son dosya `A13.3 needs the pg_cron extension…` hatasıyla durur). Yeni migration'lar:
+- `20261229120000_a13_3_room_links.sql`
+- `20261229120100_a13_3_room_cleanup.sql`
+- `20261229120200_a13_3_security_assert.sql`
+- `20261229120300_a13_3_room_cleanup_cron.sql`
+
+Kuru deneme (push öncesi, SQL Editor), iki ayrı çalıştırma:
+1. Yeni pencereye sırasıyla: `begin;` satırı, dört migration'ın içeriği (ad sırasıyla), `a13_3_room_links_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK). Yerelde ~13 sn sürer. Beklenen: Messages'da `A13.3 security assertion passed.`, sonra hata olarak `A13.3 room links tests: 102 passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`.
+2. Aynısı `a13_3_cron_tests.sql` ile: `A13.3 cron tests: 11 passed, 0 failed.`.
+3. Rollback kontrolü (ayrı çalıştırma): `select to_regprocedure('private.cleanup_rooms(integer, uuid[])') is null and not exists (select 1 from cron.job where jobname = 'histoguessr-room-cleanup');` → `true`.
+
+Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz.
+
+Gönderme (`<DEV_REF>` = dev projesinin kimliği):
+1. `supabase db push --remote=<DEV_REF> --dry-run` → listede YALNIZ yukarıdaki 4 A13.3 dosyası olmalı. **Başka bir dosya çıkarsa DUR, push yapma**, listeyi bana ilet.
+2. `supabase db push --remote=<DEV_REF>`
+3. `a13_3_schema_check.sql` → ilk satır `00 SUMMARY … 0 problem(s) in 162 checks`.
+4. `a13_3_room_links_tests.sql` → 102 passed; `a13_3_cron_tests.sql` → 11 passed.
+5. Regresyon: `a13_2_room_game_tests` 218 passed; `a13_1_room_lobby_tests` 290 passed, 1 failed (T13.05); `a7_2` 54 passed; `a7_3` 94 passed, 2 failed (aşağıda); `a11_1` 114 passed.
+6. API betiği (seed ile, "A3.4 API hile denemesi"): yeni `l)` bölümü iki misafirle bir oda oyununu baştan sona oynar (130 kontrol, betiğe ~1 dk ekler). Seed temizliğinden ÖNCE betiğin yazdığı `delete from private.rooms …` satırını çalıştır, yoksa temizlik oda turları yüzünden durur.
+7. 10 dakika sonra `docs/ops/a13_3_room_cleanup.md` 4: son çalışmalar `succeeded`.
+
+Yarış testi (yalnız yerel, boş veritabanı): `python supabase\tests\a13_3_room_race.py --port <port> --db <veritabanı>` → `A13.3 room link races: 96 passed, 0 failed`.
+
+BİLEREK kırılan eski satırlar (dosyalara dokunulmadı):
+- `a7_3_profile_tests` T2.12 ve T6.09: yanıtta yeni `is_room` alanı.
+- `a10_6b_cron_tests` T1.08 ve `a10_6b_schema_check` "no other histoguessr-% job": artık iki iş var.
+- `a13_1_schema_check` "27 room helpers" ve `a13_2_schema_check` "48 room helpers": şimdi 52.
+- RPC sayısı 40 kaldığı için A13.2 listesindeki sayı satırları değişmedi. Bunların dışında kırılan satır HATADIR.
+
+Notlar:
+- Testler başta tüm oda satırlarını işlem İÇİNDE siler, sondaki hata geri getirir. O sürede dev'de açık odaların istekleri bekler.
+- Dev'de bitmiş ama silinmemiş oda oyunları varsa kopyaları ilk temizlik turunda yazılır.
+- Yerelde (PostgreSQL 18, taklit `auth`, taklit `pg_cron`) denendi. pg_cron'suz kurulumda ilk üç migration uygulandı, yalnız cron dosyası durdu, `cleanup_rooms()` çalıştı. Gerçek pg_cron'un tetiklemesi ve API betiğinin gerçek HTTP üzerinden `l)` bölümü denenmedi; bölüm yerelde veritabanına bağlı sahte bir HTTP katmanıyla 130/130 geçti, bilerek sızdıran bir sürümde 11 satır kırıldı.
+- Değişen 9 eski fonksiyonda yalnız A13.3 satırları eklendi (diff ile bakıldı): `room_start_game`, `room_step`, `room_close`, `get_profile_overview`, `export_my_data`, `guest_last_activity`, `delete_account_cascade`, `cleanup_guest_accounts_run`, `image_in_use`.
+- 47 bozuk varyant denendi (depoda değil), hepsi yakalandı (T = bağlantı testi, C = cron testi, H = yarış, Ş = şema kontrolü):
+  - Kopya: `copied_at` yazılmıyor T1.16 · `copied_at`'e bakılmıyor T1.16 · 5. turu kapatan ayrılan kopya alıyor T3.06 · her ayrılan alıyor T3.02 · tahminsiz alıyor T3.02 · kopya hatası odayı durduruyor T2 (betik yarıda kalır) · ayar başlangıçta saklanmıyor T2.04 · ayar odadan okunuyor T2.10 · bitişte kopya yok T1.03 · herkes ayrılınca kopya yok T3.08 · yarım oyun da bitiyor T3.09 · mesafesiz tahmin aynen T3.12 · tarih taze T1.04 · dönem filtresi yok T1.08 · `is_room` yok T1.03 · başarısız kopya yeniden denenmiyor T2.09
+  - Yanıtlar: profilde `is_room` yok T1.08 · dışa aktarmada yok T1.02 T1.14 · `is_room` her oyunda olabiliyor T9.01 Ş
+  - Hesap silme: tür koşulu geç T5.02 · odadan çıkmıyor T5.04 · oda ilerletilmiyor T5.11 · oda kilidi yok H1.5
+  - Etkinlik: oda sayılmıyor T6.01 · silinen odadan iz kalmıyor T6.04 · dönen misafir siliniyor H8.2
+  - Görsel: açık odada serbest T7.02 · hep kilitli T7.05
+  - Temizlik: süren oda ilerletiliyor T8.04 · erken siliyor T8.07 Ş · geç siliyor T8.08 Ş · bozuk oda hemen siliniyor T8.14 · hiç silinmiyor T8.16 · bozuk oda turu durduruyor T8 (betik yarıda kalır) · her turda audit T8.10 · aynı hata her turda T8.15 · kaybolan kopya sayılmıyor T8.12 · etkin sayaçlar siliniyor T8.18 · kapsam yok sayılıyor T8.11 · parti sınırı yok T8.11 · kilitli odayı bekliyor H5.1 H7.1 · oyuncuyu bekliyor H6.1 · kilitsiz kopya H7.1
+  - Yetki ve cron: oyuncu çağırabiliyor Ş · iş kapalı C T1.01 Ş · başka işin geçmişi siliniyor C T3.03
 
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
