@@ -359,6 +359,56 @@ Push sonrası: kullanıcı `supabase db push --remote` → `a3_1_scoring_tests.s
 - Yıl eğrisinin özellik testleri P08 (−2999..2026 her yıl, seçilmiş hatalar) ve P09 (her 100. yıl, 0–400 hata): hata 0 → 5000, hata büyüdükçe artmaz, hep 0–5000. Python betiği aynısını ~543.000 noktada denetler.
 - Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: kuru deneme ve push sonrası yukarıdaki sayılar; geri alma sonrası eski eğri. Şema dökümü farkı yalnız fonksiyonun iki sabiti ve üs satırı; sahip, ACL, öznitelik ve imzalar aynı. Eski/yeni 40.992 girdide karşılaştırıldı: konum, ceza, `year_error`, `distance_km` farkı 0. Saklı puan satırları migration öncesi/sonrası aynı. Assert yedi bozuk varyantı yakaladı.
 
+## A13.1 kuru deneme ve test sırası (oda ve lobi)
+
+Yalnız dev projesi. Ön koşul: A3.5'e kadar tüm migration'lar gönderilmiş olmalı (assert 28 + 8 RPC bekler). Yeni migration'lar: `20261229100000_a13_1_room_tables.sql`, `20261229100100_a13_1_room_rpcs.sql`, `20261229100200_a13_1_security_assert.sql`.
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, üç migration'ın içeriği (ad sırasıyla), `a13_1_room_lobby_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK). Tek seferde çalıştır.
+2. Beklenen: hata olarak `A13.1 room lobby tests: 291 passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A13.1 security assertion passed.`. Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz.
+3. Rollback kontrolü (ayrı çalıştırma): `select to_regclass('private.rooms') is null and to_regprocedure('public.join_room(text, boolean)') is null;` → `true`.
+
+Gönderme:
+1. `supabase db push --remote --dry-run` → listede YALNIZ yukarıdaki 3 A13.1 dosyası olmalı. **Başka bir dosya çıkarsa DUR, push yapma**, listeyi bana ilet.
+2. `supabase db push --remote`
+3. `a13_1_schema_check.sql` → ilk satır `00 SUMMARY … 0 problem(s) in 105 checks`.
+4. `a13_1_room_lobby_tests.sql` → 291 passed.
+
+Yarış testi (yalnız yerel PostgreSQL; localhost dışını reddeder, kendi satırlarını siler): `python supabase\tests\a13_1_room_race.py --port <port> --db <veritabanı>` → `A13.1 room races: 27 passed, 0 failed`.
+
+Dev'de isteğe bağlı elle kilit denemesi (iki SQL Editor sekmesi, iki farklı misafir uuid'si; push sonrası):
+
+```sql
+-- Sekme 1: önce oda kurar, sonra oda kilidini 15 sn tutar.
+begin;
+select set_config('request.jwt.claims', '{"sub":"<kullanıcı-1-uuid>","role":"authenticated"}', true);
+set local role authenticated;
+select public.create_room();          -- yanıttaki room.code'u not et
+commit;
+-- sonra yine sekme 1:
+begin;
+select 1 from private.rooms where code = '<KOD>' and closed_at is null for update;
+select pg_sleep(15);
+commit;
+-- Sekme 2 (sekme 1 beklerken): ~15 sn bekler, sonra {"status": "ok", ...} döner:
+begin;
+select set_config('request.jwt.claims', '{"sub":"<kullanıcı-2-uuid>","role":"authenticated"}', true);
+set local role authenticated;
+select public.join_room('<KOD>');
+commit;
+-- Temizlik: delete from private.rooms where code = '<KOD>';
+```
+
+BİLEREK kırılan eski satırlar (dosyalara dokunulmadı; 28 yerine 36 RPC):
+- Şema kontrolleri: `a8_5_schema_check` "11 rpc count" ve "07 fk" (`images`'a beşinci yabancı anahtar: `room_rounds`, RESTRICT); `a10_6b_schema_check` "04 public … 28"; `a10_6_schema_check` "08 public … 28"; `a11_0a_schema_check` "08 public … 28"; `a11_1_schema_check` "09 rpc count".
+- Testler: `a8_3_authoring_tests` T9.02, `a8_5_draft_delete_tests` T8.01, `a10_6_guest_cleanup_tests` T11.04.
+- Daha önce de kırık olan eski kontroller (`a2_1`, `a2_2`, `a3_2`, `a3_3` şema kontrolleri) 8 yeni RPC için 8'er satır daha gösterir; `a5_5`, `a7_2`, `a7_3`, `a8_1`, `a8_2`, `a8_3` şema kontrollerinin zaten kırık sayı satırı 28 yerine 36 der. Bunların dışında kırılan satır HATADIR.
+
+Notlar:
+- Test başta tüm oda satırlarını işlem İÇİNDE siler, sondaki hata geri getirir. O birkaç saniyede dev'de açık odaların istekleri bekler.
+- Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: yukarıdaki sayılar; A13.1 öncesi 114 fonksiyonun gövdesi ve yetkisi ile eski tabloların sütunları birebir aynı.
+- 23 bozuk varyant ve yakalayan testler (S = lobi testi, R = yarış, A = assert, Ş = şema kontrolü): istemciye tablo yetkisi S T1.table, A, Ş · anon'a RPC S T1.create_room.anon, A, Ş · RLS kapalı S T1.rls, A, Ş · oda kilidi yok (join) R1.2, R1.4, R3.1, A · (eylemler) R5.2, R5.3, A · kişi sınırı yok S T4.02, T4.08, R1.2 · sahiplik yok S T7.07, T8.01, T9.09 · üyelik yok (okuma) S T1.get_room_state.* · (eylem) S T1.set_room_ready.* vb. · `not_found` yerine hata S T3.06–T3.09, A · çıkarılan dönüyor S T8.09–T8.12 · `now()` S T2.05, T11.11, R5.2, R5.3, A · hızlı yolda kilit R4.1, A · yanıtta `user_id` S T2.01, T13.01, A · tek oda indeksi yok S T4.12, A, Ş · `join_no` yok S T8.05 · eski oda kapanmıyor (create) S T12.01, T12.02, A · (join) S T12.03, T12.04, A · çıkarılma her odada geçerli S T8.11 · damga kilit bekliyor R4.4, A · odalar id sırasıyla kilitlenmiyor R3.1 · profil kilidi yok R2.2 · ad indeksi yok S T6.06, T6.07, R6.2, A, Ş.
+
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
 Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.
