@@ -8,10 +8,10 @@ Tüm betikler Supabase Dashboard → SQL Editor'de, ilgili migration'lar `supaba
 | `a2_1_constraint_tests.sql` | Tablo içi kısıtlar (CHECK, FK, UNIQUE) | A2.1'den sonra her zaman (A2.2 sonrası da) | `A2.1 constraint tests: 63 passed, 0 failed` |
 | `a2_2_schema_check.sql` | A2.2 sonrası şema: erişim matrisi (policy, tablo ve sütun yetkileri birebir), private şema, trigger'lar, profil eksiksizliği | A2.2 gönderildikten sonra, A3.2'den önce | İlk satır `00 SUMMARY … OK` (A3.2 sonrası bkz. notlar) |
 | `a2_2_rls_tests.sql` | Gerçek RLS davranışı (A, B, misafir, anon), otomatik profil, yayın/günlük/dönem filtresi kuralları | A2.2 gönderildikten sonra | `A2.2 RLS tests: N passed, 0 failed, 0 skipped` |
-| `a3_1_scoring_vectors.py` | Puan formülünün bağımsız Python (yalnızca stdlib) uygulaması; beklenen değerleri `a3_1_scoring_tests.sql` (33 vektör, D = 1500) ve `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 33 vektör D = 1500 ile) içindeki üretilmiş bloklara yazar | Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` | `up to date, 33 vectors + 48 scaled vectors` |
-| `a3_1_scoring_tests.sql` | `private.score_round` / `private.haversine_km`: beklenen değerler, özellikler, geçersiz girdi (22023), anon/authenticated/service_role çağıramaz (42501) | A3.1 gönderildikten sonra (A3.2 sonrası da: `score_round` artık sarmalayıcı, sonuçlar aynı kalmalı) | `A3.1 scoring tests: 80 passed, 0 failed, 0 skipped` |
+| `a3_1_scoring_vectors.py` | Puan formülünün bağımsız Python (yalnızca stdlib) uygulaması; beklenen değerleri `a3_1_scoring_tests.sql` (77 vektör, D = 1500) ve `a3_2_scoring_scale_tests.sql` (D'li 15 vektör + 77 vektör D = 1500 ile) içindeki üretilmiş bloklara yazar | Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` | `up to date, 77 vectors + 92 scaled vectors` |
+| `a3_1_scoring_tests.sql` | `private.score_round` / `private.haversine_km`: beklenen değerler, özellikler, geçersiz girdi (22023), anon/authenticated/service_role çağıramaz (42501) | A3.1 gönderildikten sonra (A3.2 sonrası da: `score_round` artık sarmalayıcı, sonuçlar aynı kalmalı; A3.5'ten beri yeni yıl eğrisini bekler) | `A3.1 scoring tests: 126 passed, 0 failed, 0 skipped` |
 | `a3_2_schema_check.sql` | A3.2 sonrası şema: A2.2 kontrollerinin tamamı + 5 RPC yalnızca authenticated'a açık, `regions.scoring_scale_km`, puan fonksiyonları | A3.2 gönderildikten sonra (`a2_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
-| `a3_2_scoring_scale_tests.sql` | `private.score_round_with_scale` (D girdi): üretilmiş vektörler, `score_round` = `score_round_with_scale(…, 1500)` (768 girdi), geçersiz D (22023), bölge değerleri ve CHECK, istemci/service_role çağıramaz (42501) | A3.2 gönderildikten sonra | `A3.2 scoring scale tests: 81 passed, 0 failed, 0 skipped` |
+| `a3_2_scoring_scale_tests.sql` | `private.score_round_with_scale` (D girdi): üretilmiş vektörler, `score_round` = `score_round_with_scale(…, 1500)` (768 girdi), geçersiz D (22023), bölge değerleri ve CHECK, istemci/service_role çağıramaz (42501) | A3.5 gönderildikten sonra (yeni yıl eğrisini bekler) | `A3.2 scoring scale tests: 125 passed, 0 failed, 0 skipped` |
 | `a3_3_schema_check.sql` | A3.3 sonrası şema: `a3_2_schema_check` kontrollerinin tamamı + 7 RPC yalnızca authenticated'a açık, Günlük yardımcıları (İstanbul tarihi, 120 sn, tek-günlük indeksi) | A3.3 gönderildikten sonra (`a3_2_schema_check.sql` yerine) | İlk satır `00 SUMMARY … OK` |
 | `a3_3_daily_rpc_tests.sql` | Günlük Meydan Okuma: tarih sınırları, set üretimi (tek kez, aynı sıra, hiç kullanılmamış öncelikli), tek deneme, ipucu yok, 120 sn + tolerans, D = 1500, serbest oyundan dışlama ve set önce oluşturma, `get_daily_status` anahtar kümesi/sızıntı, yetkiler, misafir, yayında < 5 görsel, admin'in günü, kural 4 (İstanbul) | A3.3 gönderildikten sonra | `A3.3 daily RPC tests: 99 passed, 0 failed, 0 skipped` |
 | `a3_2_game_rpc_tests.sql` | 5 oyun RPC'si: iki kullanıcıyla hile denemeleri, cevap sızıntısı (yanıt alanları birebir + gizli işaretçiler), tek tahmin, sunucu süresi (tolerans, zaman aşımı, terk edilen tur), sıra, görsel seçimi, sayım ↔ oluşturma tutarlılığı, girdi doğrulama, yetkiler | A3.2 gönderildikten sonra | `A3.2 game RPC tests: 210 passed, 0 failed, 0 skipped` |
@@ -340,6 +340,24 @@ Push sonrası: kullanıcı `supabase db push --remote` → `a8_3_authoring_tests
 
 - `a8_3_authoring_tests.sql` T2b/T2c yeni sınırları bekler (199/999 kayıtta bir rezervasyon daha geçer, 200/1000'de `too_many_uploads`); A8.6 gönderilmeden çalıştırılırsa `T2b.00` ve `T2c.00` FAIL verir.
 - Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: kuru deneme ve push sonrası `348 passed, 0 failed`, geri alma sonrası eski sınır; migration iki kez uygulandı; gövde farkı yalnız sınır satırı, yetkiler aynı; `a8_5` 89, şema kontrolü yukarıdaki gibi.
+
+## A3.5 kuru deneme ve test sırası (yıl puanı eğrisi)
+
+Yeni migration: `20261228100000_a3_5_year_score_curve.sql` (yalnız `private.score_round_with_scale` içindeki yıl puanı: k = max(12, (2026 − orta) × 0,10), üs = x·√x; içinde assert; yeni fonksiyon/tablo/yetki yok, RPC sayısı 28 kalır). Kayıtlı `guesses`/`games` puanlarına dokunmaz.
+
+Yerelde, push'tan önce: `python supabase\tests\a3_1_scoring_vectors.py --check` → `year curve ok: …` ve `up to date, 77 vectors + 92 scaled vectors`.
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni bir sorgu penceresine sırasıyla yapıştır: `begin;` satırı, `20261228100000_a3_5_year_score_curve.sql` içeriği, `a3_1_scoring_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK).
+2. Tamamını tek seferde çalıştır.
+3. Beklenen: hata olarak `A3.1 scoring tests: 126 passed, 0 failed, 0 skipped. (Intentional error: everything is rolled back.)`; Messages'da önce `A3.5 assertion passed.` görünür. Başka bir hata ya da `FAIL` satırı görülürse push yapılmaz.
+4. Rollback kontrolü (ayrı çalıştırma): `select prosrc ~ 'c_k_min constant double precision := 12' from pg_proc where proname = 'score_round_with_scale' and pronamespace = 'private'::regnamespace;` → `false` (push sonrası `true`).
+
+Push sonrası: kullanıcı `supabase db push --remote` → `a3_1_scoring_tests.sql` (126) → `a3_2_scoring_scale_tests.sql` (125) → `a3_2_game_rpc_tests.sql` (210) → `a3_3_daily_rpc_tests.sql` (99) → `a5_5_game_summary_tests.sql` (45) → `a11_1_round_result_tests.sql` (114).
+
+- `a3_1_scoring_tests.sql` ve `a3_2_scoring_scale_tests.sql` artık yeni eğriyi bekler; A3.5 gönderilmemiş veritabanında yıl vektörleri FAIL verir. Yukarıdaki eski bölümlerdeki 80/81 ve 33/48 sayıları A3.5 öncesine aittir.
+- Yıl eğrisinin özellik testleri P08 (−2999..2026 her yıl, seçilmiş hatalar) ve P09 (her 100. yıl, 0–400 hata): hata 0 → 5000, hata büyüdükçe artmaz, hep 0–5000. Python betiği aynısını ~543.000 noktada denetler.
+- Yerelde (PostgreSQL 18, taklit `auth`, A10.6b hariç) denendi: kuru deneme ve push sonrası yukarıdaki sayılar; geri alma sonrası eski eğri. Şema dökümü farkı yalnız fonksiyonun iki sabiti ve üs satırı; sahip, ACL, öznitelik ve imzalar aynı. Eski/yeni 40.992 girdide karşılaştırıldı: konum, ceza, `year_error`, `distance_km` farkı 0. Saklı puan satırları migration öncesi/sonrası aynı. Assert yedi bozuk varyantı yakaladı.
 
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 

@@ -99,8 +99,8 @@ def js_round(x: float) -> int:
 
 
 def expected_score(answer: int, guess: int) -> int:
-    k = max(5.0, (2026 - answer) * 0.05)
-    return js_round(5000 * math.exp(-abs(guess - answer) / k))
+    k = max(12.0, (2026 - answer) * 0.10)
+    return js_round(5000 * math.exp(-((abs(guess - answer) / k) ** 1.5)))
 
 
 @unittest.skipUnless(NODE, "node is not installed")
@@ -118,22 +118,22 @@ class HomeScriptCore(unittest.TestCase):
         )
         cls.out = json.loads(done.stdout.strip().splitlines()[-1])
 
-    def test_k_has_a_floor_of_5_and_grows_with_age(self):
-        # 1973: 53 * 0.05 = 2.65 -> 5; 1930: 96 * 0.05 = 4.8 -> 5;
-        # 1900: 126 * 0.05 = 6.3 (older photos are scored more leniently).
+    def test_k_has_a_floor_of_12_and_grows_with_age(self):
+        # 1973: 53 * 0.10 = 5.3 -> 12; 1930: 96 * 0.10 = 9.6 -> 12;
+        # 1900: 126 * 0.10 = 12.6 (older photos are scored more leniently).
         k = self.out["k"]
-        self.assertEqual(k[0], 5)
-        self.assertEqual(k[1], 5)
-        self.assertEqual(k[2], 5)
-        self.assertAlmostEqual(k[3], 6.3)
-        self.assertEqual(k[4], 5)
+        self.assertEqual(k[0], 12)
+        self.assertEqual(k[1], 12)
+        self.assertEqual(k[2], 12)
+        self.assertAlmostEqual(k[3], 12.6)
+        self.assertEqual(k[4], 12)
 
     def test_scores_match_the_game_formula(self):
         pairs = [(1973, 1968), (1973, 1973), (1973, 1950), (1973, 1900),
                  (1930, 1950), (2026, 2025), (1973, 1978)]
         self.assertEqual(self.out["scores"], [expected_score(a, g) for a, g in pairs])
-        # The design's example: answer 1973, guess 1968 -> 1.839 points.
-        self.assertEqual(self.out["scores"][0], 1839)
+        # Answer 1973, guess 1968: 5 years off -> 3.821 points (A3.5 curve).
+        self.assertEqual(self.out["scores"][0], 3821)
         self.assertEqual(self.out["scores"][1], 5000)
         # Off by the same amount either way.
         self.assertEqual(self.out["scores"][0], self.out["scores"][6])

@@ -8,14 +8,14 @@ Renk ve yazı kuralları: `docs/design/pastpin/TASARIM.md`.
 1. **Mini oyun** (film #0C1530): başlık "Bu fotoğraf hangi yıl çekildi?", üstte ve altta film delikleri (adım 34 px, delik 16×12). Solda beyaz çerçeveli fotoğraf, sağda lacivert kart: 4 yaprak, 1900–2026 kaydırıcı, "Tahmin et".
    Tahminden sonra: doğru yıl yapraklarda döner, "N yıl fark", puan çubuğu, fotoğrafın üstünde yer · yıl ve kaynak, "Gerçek oyuna geç" (→ /oyna) ve "Bir fotoğraf daha" (yalnız ilk fotoğrafta).
 2. **Her fotoğraf kendini ele verir** (#E6EBF4): Berlin fotoğrafı üstünde 3 işaret + 3 açıklama + kaynak satırı.
-3. **İğneni bırak, mesafeni gör** (beyaz): örnek puan 6.878 ve harita (524 km).
+3. **İğneni bırak, mesafeni gör** (beyaz): örnek puan 8.197 (A3.5 yıl eğrisiyle; ekran görüntülerinde eski 6.878) ve harita (524 km).
 4. **Nasıl oynamak istersin?** (#172A5C): Günlük oyun (→ /gunluk, gerçek geri sayım) ve Serbest oyun (→ /oyna).
 5. **Sonucunu at, cevabı ele verme** (#E6EBF4): örnek skor kartı.
 6. **İlk kare seni bekliyor** + alt bilgi.
 
 ## Mini oyun kuralları
 - Sıra: New York (1973), Sidney (1930). Başlangıç yılı 1950.
-- Puan oyundaki formülle: k = max(5, (2026 − yıl) × 0,05), puan = round(5000 × e^(−fark / k)).
+- Puan oyundaki formülle: k = max(12, (2026 − yıl) × 0,10), x = fark / k, puan = round(5000 × e^(−x·√x)) (A3.5; ekran görüntüleri eski eğriyi gösterir).
 - Yorum: 0 "Tam isabet!", ≤3 "Çok yaklaştın!", ≤12 "Fena değil.", üstü "Zor kareydi. Oyunda ipuçların da var."
 - Tamamen tarayıcıda çalışır: sunucuya istek, çerez, kayıt yok.
 - Bu üç fotoğraf OYUN HAVUZUNA GİRMEZ (cevapları burada yazıyor).
