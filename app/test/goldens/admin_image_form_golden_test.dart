@@ -65,8 +65,12 @@ Future<FormEnv> _open(
   return env;
 }
 
-Future<void> _golden(String name) =>
-    expectLater(find.byType(MaterialApp), matchesGoldenFile('$name.png'));
+Future<void> _golden(WidgetTester tester, String name) async {
+  // Decoded outside the fake clock: without this the photo shows only when an
+  // earlier test has left it in the image cache.
+  await precacheImages(tester);
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile('$name.png'));
+}
 
 void main() {
   setUpAll(loadGoldenFonts);
@@ -76,7 +80,7 @@ void main() {
       final env = FormEnv();
       await env.open(tester, size: size);
       await env.settleMore(tester);
-      await _golden('admin_form_new_$suffix');
+      await _golden(tester, 'admin_form_new_$suffix');
     });
 
     testWidgets('admin_form_real_$suffix', (tester) async {
@@ -92,7 +96,7 @@ void main() {
         ),
         size,
       );
-      await _golden('admin_form_real_$suffix');
+      await _golden(tester, 'admin_form_real_$suffix');
     });
 
     testWidgets('admin_form_ai_$suffix', (tester) async {
@@ -113,7 +117,7 @@ void main() {
         ),
         size,
       );
-      await _golden('admin_form_ai_$suffix');
+      await _golden(tester, 'admin_form_ai_$suffix');
     });
 
     testWidgets('admin_form_locked_$suffix', (tester) async {
@@ -127,7 +131,7 @@ void main() {
         ),
         size,
       );
-      await _golden('admin_form_locked_$suffix');
+      await _golden(tester, 'admin_form_locked_$suffix');
     });
 
     testWidgets('admin_form_conflict_$suffix', (tester) async {
@@ -140,7 +144,7 @@ void main() {
       await typeInto(tester, 'Başlık', 'Galata Köprüsü (düzeltildi)');
       await tapButton(tester, 'Taslak olarak kaydet');
       await env.settleMore(tester);
-      await _golden('admin_form_conflict_$suffix');
+      await _golden(tester, 'admin_form_conflict_$suffix');
     });
 
     testWidgets('admin_form_archived_$suffix', (tester) async {
@@ -149,7 +153,7 @@ void main() {
         makeAdminDetail(archived: true, hints: _hints, answerJson: _answer()),
         size,
       );
-      await _golden('admin_form_archived_$suffix');
+      await _golden(tester, 'admin_form_archived_$suffix');
     });
   }
 }

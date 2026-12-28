@@ -7,7 +7,7 @@ import 'package:histoguessr/core/api/models/guess_models.dart';
 import 'package:histoguessr/core/api/models/resume_models.dart';
 
 import '../../helpers/fake_game_api.dart';
-import '../../helpers/golden_helpers.dart' show loadGoldenFonts;
+import '../../helpers/golden_helpers.dart' show loadGoldenFonts, precacheImages;
 import '../../helpers/tap_target_audit.dart';
 import '../game_over/game_over_test_env.dart' show FakeShareActions;
 import 'guess_test_app.dart';
@@ -42,10 +42,15 @@ void _resumeWith(GuessTestEnv env, GuessResult result) {
   );
 }
 
+/// Plays the result sequence to its end. The photo is decoded for real first:
+/// the fake clock never waits for the decoder, and the light band of a frame
+/// without its photo (FilmWaitSweep) repeats for ever, so pumpAndSettle would
+/// only end when an earlier test had left the photo in the image cache.
 Future<void> _finish(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 10));
   }
+  await precacheImages(tester);
   await tester.pump(const Duration(seconds: 2));
   await tester.pump(const Duration(milliseconds: 50));
 }
