@@ -582,16 +582,19 @@ begin
     end if;
   end;
 
-  -- T2b rate limits (per admin)
+  -- T2b / T2c rate limits (per admin; A8.6: 200 open, 1000 per hour)
   begin
     v_step := 'T2b';
     select count(*) into v_n from private.image_uploads
     where created_by = pg_temp.uid('ADM') and used_at is null and expires_at > now();
     insert into private.image_uploads (storage_key, created_by, created_at, expires_at)
     select md5('a83-open-' || g) || '.webp', pg_temp.uid('ADM'), now() - interval '2 hours', now() + interval '22 hours'
-    from generate_series(1, greatest(0, 20 - v_n)) g;
+    from generate_series(1, greatest(0, 199 - v_n)) g;
     v_r := pg_temp.reserve();
-    v_checks := v_checks || pg_temp.mk('T2b.01', '20 open reservations: 55000:too_many_uploads',
+    v_checks := v_checks || pg_temp.mk('T2b.00', '199 open reservations: one more is allowed',
+      pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
+    v_r := pg_temp.reserve();
+    v_checks := v_checks || pg_temp.mk('T2b.01', '200 open reservations: 55000:too_many_uploads',
       pg_temp.err(v_r) = '55000:too_many_uploads', pg_temp.err(v_r));
     v_r := pg_temp.reserve('ADMB2');
     v_checks := v_checks || pg_temp.mk('T2b.02', 'the limit is per admin: another admin can still reserve',
@@ -605,14 +608,19 @@ begin
 
   begin
     v_step := 'T2c';
+    select count(*) into v_n from private.image_uploads
+    where created_by = pg_temp.uid('ADM') and created_at > now() - interval '1 hour';
     insert into private.image_uploads (storage_key, created_by, created_at, expires_at, completed_at,
                                        width, height, bytes_full, bytes_thumb, sha256, used_at)
     select md5('a83-hour-' || g) || '.webp', pg_temp.uid('ADM'), now() - interval '10 minutes',
            now() - interval '10 minutes' + interval '24 hours', now(), 1600, 1000, 10, 10,
            sha256(convert_to('a83-hour-' || g, 'utf8')), now()
-    from generate_series(1, 60) g;
+    from generate_series(1, greatest(0, 999 - v_n)) g;
     v_r := pg_temp.reserve();
-    v_checks := v_checks || pg_temp.mk('T2c.01', '60 reservations in the last hour (all used): 55000:too_many_uploads',
+    v_checks := v_checks || pg_temp.mk('T2c.00', '999 reservations in the last hour: one more is allowed',
+      pg_temp.err(v_r) = 'ok', pg_temp.err(v_r));
+    v_r := pg_temp.reserve();
+    v_checks := v_checks || pg_temp.mk('T2c.01', '1000 reservations in the last hour: 55000:too_many_uploads',
       pg_temp.err(v_r) = '55000:too_many_uploads', pg_temp.err(v_r));
     raise exception using errcode = 'P0001', message = '__a83_done__';
   exception when others then

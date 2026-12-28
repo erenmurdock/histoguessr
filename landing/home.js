@@ -16,15 +16,17 @@
   var DAY = 86400;
   var ISTANBUL_OFFSET = 3 * 3600; // Turkey has kept UTC+3 all year since 2016
 
-  /** k of the game's year score: max(5, (2026 - year) * 0.05). */
+  /** k of the game's year score (A3.5): max(12, (2026 - year) * 0.10). */
   function scoreK(year) {
-    return Math.max(5, (CURRENT_YEAR - year) * 0.05);
+    return Math.max(12, (CURRENT_YEAR - year) * 0.10);
   }
 
-  /** The game's year score for a one-year answer: round(5000 * e^(-diff / k)). */
+  /** The game's year score for a one-year answer, with x = diff / k:
+   *  round(5000 * e^(-(x * sqrt(x)))). */
   function roundScore(answer, guess) {
     var diff = Math.abs(guess - answer);
-    return Math.round(MAX_POINTS * Math.exp(-diff / scoreK(answer)));
+    var x = diff / scoreK(answer);
+    return Math.round(MAX_POINTS * Math.exp(-(x * Math.sqrt(x))));
   }
 
   function verdict(diff) {
