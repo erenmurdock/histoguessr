@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>PastPin oda modu TGiris</title>
+<style>
+
+body{margin:0}
+
+
+*{box-sizing:border-box;margin:0;padding:0}button{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:inherit}a{color:inherit;text-decoration:none}a:hover{opacity:.85}button:focus-visible,a:focus-visible{outline:3px solid #637BB8;outline-offset:2px}
+.scr{font:500 16px/1.4 Barlow;color:#111D3F;background:#E6EBF4;min-height:844px;display:flex;flex-direction:column}
+h1,h2,h3,.c{font-family:'Barlow Condensed';font-weight:700;line-height:1}
+.w{width:100%;padding:0 48px}
+header{background:#0C1530;color:#fff}
+header .w{height:66px;display:flex;align-items:center;gap:30px}
+.logo{font:700 32px/1 'Barlow Condensed';margin-right:auto}
+nav{display:flex;gap:28px;font-weight:600;align-items:center}nav .cur{border-bottom:3px solid #F6C445;padding:4px 0}
+.out{border:2px solid #637BB8;border-radius:7px;padding:8px 16px;font-weight:600}
+.holes{height:28px;background:#0C1530 radial-gradient(#0000,#0000);position:relative}
+.holes:before{content:"";position:absolute;inset:8px 0;background:url('img/hole.svg') repeat-x}
+.card{background:#fff;border-radius:8px;padding:18px 22px}
+.navy{background:#172A5C;color:#fff}.film{background:#0C1530;color:#fff}
+.sub{color:#475480;font-weight:500}.navy .sub,.film .sub{color:#A9C3E6}
+.btn{border-radius:8px;font:700 30px/1 'Barlow Condensed';display:flex;align-items:center;justify-content:center;height:68px;background:#F6C445;color:#111D3F;white-space:nowrap}
+.btn.n{background:#2A407C;color:#fff;font-size:22px;height:56px}.btn.o{background:#fff;border:2px solid #7C8AAB;font-size:21px;height:50px}
+.fl{display:flex;gap:6px}.fl i{font:700 1em/1 'Barlow Condensed';font-style:normal;background:#fff;color:#111D3F;border-radius:5px;flex:1;display:flex;align-items:center;justify-content:center;position:relative;height:1.12em;min-width:.62em}
+.fl i:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#CDD4E3}.fl i span{position:relative}
+.fl i.p{background:none;color:inherit;flex:0 0 .3em;min-width:0}.fl i.p:before{display:none}
+.tiles{display:grid;gap:8px}.tile{border:2px solid #B4C0D8;border-radius:7px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;font-size:17px;line-height:1.15;text-align:center;background:#fff}
+.tile small{font-size:13.5px;font-weight:500;color:#475480}.on{background:#F6C445;border-color:#111D3F}.on small{color:#111D3F}
+.sq{display:grid;grid-template-columns:44px repeat(5,1fr);gap:6px;align-items:center;font-weight:600;font-size:14px}.sq u{height:34px;border-radius:4px}
+.a{background:#F6C445}.b{background:#A9C3E6}.d{background:#5A72B0}.e{background:#34416B}
+.bar{height:9px;border-radius:9px;background:#D3DAE8;overflow:hidden}.bar s{display:block;height:100%;background:#172A5C;border-radius:9px}
+.fr{border:4px solid #fff;border-radius:7px;overflow:hidden;background:#172A5C}
+.fr img{display:block;width:100%;height:100%;object-fit:cover}
+main{flex:1;display:flex;flex-direction:column}
+.w{padding:0 18px}header .w{height:58px;gap:14px}.logo{font-size:28px}nav{gap:14px;font-size:15px}.out{padding:7px 11px}.scr{font-size:15.5px}.hm{display:none!important}.card{padding:16px}
+.scr{background:#172A5C;overflow:hidden}.tb{height:52px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;flex:none}.tr{display:flex;gap:4px}.tr u{width:25px;height:28px;border-radius:4px;font:700 18px/28px 'Barlow Condensed';text-align:center;text-decoration:none}.dk{display:flex;gap:2px}.dk i{font:700 21px/28px 'Barlow Condensed';font-style:normal;background:#0C1530;color:#fff;width:18px;text-align:center;border-radius:3px}.dk .p{width:8px}.tm{background:#F6C445;border-radius:5px;padding:6px 10px;font:700 22px/1 'Barlow Condensed'}
+.ph{flex:1;min-height:0;position:relative;background:#0C1530;overflow:hidden}.ph>img{width:100%;height:100%;object-fit:cover;object-position:56% 50%;display:block}.ib{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center}
+.pn{flex:none;padding:10px 16px 18px}.tabs{display:flex;background:#2A407C;border-radius:8px;padding:4px}.tabs b{flex:1;height:40px;border-radius:6px;font:700 21px/40px 'Barlow Condensed';text-align:center;color:#fff}.tabs .s{background:#fff;color:#111D3F}
+.bx{height:178px;margin-top:10px}.yr{display:flex;align-items:center;gap:10px;color:#fff}.yr b{font:700 23px/1 'Barlow Condensed'}.yr .fl{flex:1}.yr .fl i{height:66px}.sl{height:36px;position:relative}.sl:before{content:"";position:absolute;left:0;right:0;top:14px;height:8px;border-radius:9px;background:#637BB8}.sl s{position:absolute;left:83%;top:0;width:24px;height:36px;background:#F6C445;border:4px solid #fff;border-radius:5px}
+.lb{position:relative;height:18px;font-weight:600;font-size:13.5px;color:#fff}.lb span{position:absolute;transform:translateX(-50%)}.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.st button{background:#2A407C;border-radius:6px;height:44px;line-height:44px;text-align:center;color:#fff;font-size:17px}
+.ac{display:flex;gap:10px;margin-top:12px}.ac .hb{width:58px;height:56px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font:700 22px/1 'Barlow Condensed'}.ac .btn{flex:1;height:56px;font-size:29px}
+.mp{position:relative;overflow:hidden;border-radius:6px;background:#9CC4FF}.mp>img{position:absolute;max-width:none}.mp>div,.lab{position:absolute}.pin{transform:translate(-50%,-100%)}.lab{border:2px solid #111D3F;border-radius:5px;padding:3px 8px;font-size:13px;font-weight:700;white-space:nowrap;color:#111D3F}
+.bx{height:226px}.yr .fl{font-size:84px!important}.yr .fl i{height:92px}.sl{margin-top:12px!important}.st{margin-top:12px}.st button{height:48px;line-height:48px}
+.sl s{left:calc(90.7% - 12px)!important}.st button{font-weight:700}.wb2{position:absolute;right:12px;width:46px;height:46px;border-radius:7px;background:#fff!important;border:2px solid #7C8AAB!important;color:#111D3F;font:700 26px/1 Barlow!important;display:flex;align-items:center;justify-content:center}.tabs a{flex:1;height:40px;border-radius:6px;font:700 21px/40px 'Barlow Condensed';text-align:center;color:#fff}.tabs .s{color:#111D3F!important}
+.scr{position:relative;width:100%;height:844px;min-height:0;overflow:hidden}.scr{width:390px}.hh{display:flex;align-items:baseline;gap:10px}.hh .rt{margin-left:auto}.av{border-radius:50%;overflow:hidden;background:#A9C3E6;flex:none;position:relative;display:block}.av img{position:absolute;left:-6%;top:2%;width:112%}
+.sm{font-weight:600;font-size:14px;color:#475480}.cn{font-family:'Barlow Condensed';font-weight:700;line-height:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}.scr{background:#0C1530;position:relative;width:390px;height:844px;min-height:0;overflow:hidden}
+
+</style>
+<body>
+<div class="scr"><div style="height:58px;flex:none;background:#0C1530;color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px"><a class="cn" href="TGiris.dc.html" style="font-size:28px">PastPin</a><span class="cn" style="font-size:24px;color:#A9C3E6">Arkadaşlarla</span><span style="margin-left:auto"><a href="#" style="border:2px solid #637BB8;border-radius:7px;padding:8px 12px;font-weight:600;font-size:15px">Giriş yap</a></span></div><div class="holes" style="flex:none"></div>
+<section class="navy" style="flex:none;padding:18px 16px 20px"><h1 style="font-size:32px">Kodun mu var?</h1><p class="sub" style="margin:5px 0 13px">Arkadaşının gönderdiği 6 karakteri yaz</p><div role="group" aria-label="Oda kodu, 6 karakter" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px"><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#fff;color:#111D3F">K</div><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#fff;color:#111D3F">7</div><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#fff;color:#111D3F">M</div><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#2A407C;border:2px solid #A9C3E6;color:#fff">|</div><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#2A407C"></div><div class="cn" style="height:64px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#2A407C"></div></div><a class="btn" href="TLobi.dc.html" style="background:#fff;margin-top:12px;height:56px;font-size:27px">Odaya gir</a></section>
+<section style="flex:1;background:#fff;padding:18px 16px;display:flex;flex-direction:column;gap:13px"><div><h1 style="font-size:32px">Oda kur</h1><p class="sub" style="margin-top:5px">En fazla 10 kişi, herkese aynı 5 fotoğraf</p></div>
+<div><h2 style="font-size:23px;margin-bottom:8px">Tur süresi</h2><div class="tiles" style="grid-template-columns:repeat(3,1fr)"><button class="tile" style="min-height:52px;font-size:16px">30 saniye</button><button class="tile on" style="min-height:52px;font-size:16px">1 dakika</button><button class="tile" style="min-height:52px;font-size:16px">2 dakika</button></div></div>
+<div><h2 style="font-size:23px;margin-bottom:8px">Fotoğraf türü</h2><div class="tiles" style="grid-template-columns:repeat(3,1fr)"><button class="tile on" style="min-height:52px;font-size:16px">Hepsi</button><button class="tile" style="min-height:52px;font-size:16px">Gerçek</button><button class="tile" style="min-height:52px;font-size:16px">AI</button></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button style="text-align:left;border:2px solid #B4C0D8;border-radius:7px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;min-height:58px"><span><span class="sm" style="display:block;font-size:13.5px">Bölge</span><b style="font-size:17px">Dünya</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><button style="text-align:left;border:2px solid #B4C0D8;border-radius:7px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;min-height:58px"><span><span class="sm" style="display:block;font-size:13.5px">Dönem</span><b style="font-size:17px">Tüm dönemler</b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+<div style="display:flex;align-items:center;gap:12px;background:#E6EBF4;border-radius:8px;padding:9px 12px"><span class="av" style="width:52px;height:52px;"><img data-src="/_blob/a41925a407a3cf1722a35e10b4d71ab3" alt="" src="img/av05.webp"></span><div style="flex:1;line-height:1.25"><span class="sm" style="font-size:13.5px">Odada görünecek adın</span><br><b style="font-size:18px">Eren</b></div><button style="font-weight:600;text-decoration:underline;height:44px">Değiştir</button></div>
+<a class="btn" href="TLobi.dc.html" style="margin-top:auto;height:64px;font-size:33px;flex:none">Odayı kur</a></section></div>
+</body></html>
