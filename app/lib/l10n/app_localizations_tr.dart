@@ -3433,8 +3433,271 @@ class AppLocalizationsTr extends AppLocalizations {
   String get roomBackIn => 'Odaya dön';
 
   @override
-  String get roomStartedTitle => 'Oyun başladı';
+  String get roomGetReady => 'Hazır ol!';
 
   @override
-  String get roomStartedBody => 'Oyun ekranı hazırlanıyor. Oda seni bekliyor.';
+  String get roomFirstPhoto => 'İlk fotoğraf geliyor';
+
+  @override
+  String roomCountPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fotoğraf',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roomCountSeconds => 'saniye her tur';
+
+  @override
+  String roomCountMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dakika her tur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomCountPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'oyuncu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomGuessedCount(int done, int all) {
+    return '$done / $all';
+  }
+
+  @override
+  String get roomGuessedWord => 'tahmin etti';
+
+  @override
+  String roomGuessedSemantic(int done, int all) {
+    return '$all kişiden $done kişi tahmin etti';
+  }
+
+  @override
+  String roomFaceSemantic(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get roomClock => 'Süre';
+
+  @override
+  String get roomSentTitle => 'Tahminin gönderildi';
+
+  @override
+  String get roomTimeUpBody => 'Bu tur tahmin göndermedin';
+
+  @override
+  String roomLeftToGuess(String count) {
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': 'Bir kişi kaldı',
+      '2': 'İki kişi kaldı',
+      '3': 'Üç kişi kaldı',
+      '4': 'Dört kişi kaldı',
+      '5': 'Beş kişi kaldı',
+      '6': 'Altı kişi kaldı',
+      '7': 'Yedi kişi kaldı',
+      '8': 'Sekiz kişi kaldı',
+      '9': 'Dokuz kişi kaldı',
+      'other': '$count kişi kaldı',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get roomAnswerAfter => 'Cevap onlardan sonra';
+
+  @override
+  String get roomThinking => 'düşünüyor';
+
+  @override
+  String get roomNoConnection => 'bağlantı yok';
+
+  @override
+  String get roomResultComing => 'Sonuç geliyor';
+
+  @override
+  String get roomNext => 'Sıradaki';
+
+  @override
+  String get roomNextFinish => 'Bitiş';
+
+  @override
+  String roomNextSemantic(String label, int seconds) {
+    return '$label: $seconds saniye';
+  }
+
+  @override
+  String roomClosestOne(String name, String km) {
+    return 'En yakın: $name, $km km';
+  }
+
+  @override
+  String roomClosestTwo(String first, String second, String km) {
+    return 'En yakın: $first ve $second, $km km';
+  }
+
+  @override
+  String roomClosestMany(int count, String km) {
+    return 'En yakın: $count kişi, $km km';
+  }
+
+  @override
+  String get roomNobodyGuessed => 'Bu turda kimse tahmin etmedi';
+
+  @override
+  String roomRoundPoints(String points) {
+    return 'Bu tur $points puan aldın';
+  }
+
+  @override
+  String get roomRoundNoPoints => 'Bu tur puan alamadın';
+
+  @override
+  String roomPlaceNumber(int rank) {
+    return '$rank.';
+  }
+
+  @override
+  String roomPlaceSemantic(int rank) {
+    return 'Sıralamadaki yerin: $rank';
+  }
+
+  @override
+  String get roomRanking => 'Sıralama';
+
+  @override
+  String get roomTotal => 'Toplam';
+
+  @override
+  String get roomThisRoundSmall => 'bu tur';
+
+  @override
+  String get roomGone => 'Ayrıldı';
+
+  @override
+  String get roomNoAnswer => 'Cevap gösterilemiyor';
+
+  @override
+  String get roomSkip => 'Şimdi geç';
+
+  @override
+  String roomMovedUp(int count) {
+    return '$count sıra yükseldi';
+  }
+
+  @override
+  String roomMovedDown(int count) {
+    return '$count sıra düştü';
+  }
+
+  @override
+  String get roomMovedNone => 'yeri aynı';
+
+  @override
+  String roomRowSemantic(int rank, String name, String gained, String total) {
+    return '$rank. $name, bu tur $gained puan, toplam $total puan';
+  }
+
+  @override
+  String roomFinalSemantic(int rank, String name, String total) {
+    return '$rank. $name, $total puan';
+  }
+
+  @override
+  String get roomResultMapSemantic =>
+      'Sonuç haritası: doğru yer ve herkesin tahmini';
+
+  @override
+  String roomWinner(String name) {
+    return 'Kazanan $name!';
+  }
+
+  @override
+  String roomWinnersTwo(String first, String second) {
+    return 'Kazananlar $first ve $second!';
+  }
+
+  @override
+  String get roomTie => 'Berabere!';
+
+  @override
+  String get roomRounds => 'Tur tur';
+
+  @override
+  String get roomShareResult => 'Sonucu paylaş';
+
+  @override
+  String get roomShareHeading => 'PastPin · Arkadaşlarla';
+
+  @override
+  String get roomStories => 'Fotoğrafların hikâyesi';
+
+  @override
+  String get roomNoStory => 'Bu fotoğrafın hikâyesi yok';
+
+  @override
+  String get roomPlayAgain => 'Tekrar oyna';
+
+  @override
+  String roomPlayAgainWait(String name) {
+    return '$name tekrar başlatınca lobiye döneceksin';
+  }
+
+  @override
+  String get roomOwnerAway => 'Oda sahibi bekleniyor';
+
+  @override
+  String get roomTitleTimeTraveler => 'Zaman Yolcusu';
+
+  @override
+  String get roomTitleTimeTravelerWhy => 'Yılda en çok puan';
+
+  @override
+  String get roomTitleCompass => 'Pusula';
+
+  @override
+  String get roomTitleCompassWhy => 'Konumda en çok puan';
+
+  @override
+  String get roomTitleSharpshooter => 'Keskin Nişancı';
+
+  @override
+  String get roomTitleSharpshooterWhy => 'Tek turda en yakın tahmin';
+
+  @override
+  String get roomTitleLightning => 'Şimşek';
+
+  @override
+  String get roomTitleLightningWhy => 'En hızlı tahminler';
+
+  @override
+  String get roomTitleComeback => 'Geri Dönüş';
+
+  @override
+  String get roomTitleComebackWhy => 'En çok sıra atlayan';
+
+  @override
+  String get roomTitleSteady => 'İstikrarlı';
+
+  @override
+  String get roomTitleSteadyWhy => 'Turları birbirine en yakın';
+
+  @override
+  String get roomLeaveGameTitle => 'Oyundan ayrılmak istiyor musun?';
+
+  @override
+  String get roomLeaveGameBody =>
+      'Oyun bitmeden geri dönemezsin. Puanın sıralamada kalır.';
 }

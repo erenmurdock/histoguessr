@@ -9,6 +9,7 @@ import 'package:histoguessr/core/widgets/answer_card.dart';
 import 'package:histoguessr/core/widgets/guess_side_panel.dart';
 import 'package:histoguessr/core/widgets/story_card.dart';
 import 'package:histoguessr/core/theme/app_colors.dart';
+import 'package:histoguessr/core/theme/app_room_theme.dart';
 import 'package:histoguessr/core/widgets/admin_check_cell.dart';
 import 'package:histoguessr/core/widgets/admin_form_field.dart';
 import 'package:histoguessr/core/widgets/admin_sidebar.dart';
@@ -32,15 +33,22 @@ import 'package:histoguessr/core/widgets/pool_badge.dart';
 import 'package:histoguessr/core/widgets/app_confirm_dialog.dart';
 import 'package:histoguessr/core/widgets/room_code_board.dart';
 import 'package:histoguessr/core/widgets/room_code_input.dart';
+import 'package:histoguessr/core/widgets/room_guessed_strip.dart';
 import 'package:histoguessr/core/widgets/room_identity_card.dart';
+import 'package:histoguessr/core/widgets/room_podium.dart';
+import 'package:histoguessr/core/widgets/room_ranking_list.dart';
 import 'package:histoguessr/core/widgets/room_seats.dart';
 import 'package:histoguessr/core/widgets/room_settings_card.dart';
+import 'package:histoguessr/core/widgets/room_status_card.dart';
+import 'package:histoguessr/core/widgets/room_waiting_tiles.dart';
 import 'package:histoguessr/core/widgets/round_boxes.dart';
+import 'package:histoguessr/features/room/game/room_game_actions.dart';
 import 'package:histoguessr/core/widgets/select_button.dart';
 import 'package:histoguessr/core/widgets/segmented_control.dart';
 import 'package:histoguessr/core/widgets/segmented_tabs.dart';
 import 'package:histoguessr/core/widgets/select_chip.dart';
 import 'package:histoguessr/core/widgets/status_badge.dart';
+import 'package:histoguessr/l10n/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/test_helpers.dart';
@@ -180,6 +188,12 @@ Future<void> _check(
 
 Widget _subject(Widget child) =>
     KeyedSubtree(key: const ValueKey('subject'), child: child);
+
+Widget _localized(Widget child) => Localizations(
+  locale: const Locale('tr'),
+  delegates: AppLocalizations.localizationsDelegates,
+  child: child,
+);
 
 void main() {
   test('compositing helper', () {
@@ -584,6 +598,232 @@ void main() {
             danger: true,
           ),
         ),
+      );
+    });
+  });
+
+  group('A13.6 room pieces', () {
+    Future<void> on(
+      WidgetTester tester,
+      String name,
+      Color ground,
+      Widget child, [
+      double width = 400,
+      double? height,
+    ]) => _check(
+      tester,
+      name,
+      _subject(
+        ColoredBox(
+          color: ground,
+          child: SizedBox(width: width, height: height, child: child),
+        ),
+      ),
+    );
+
+    testWidgets('who has guessed', (tester) async {
+      final faces = [
+        for (var i = 1; i <= 3; i++)
+          RoomGuessFace(
+            seat: i,
+            avatarId: i,
+            guessed: i == 1,
+            connected: i != 3,
+            semanticLabel: 'Defne',
+          ),
+      ];
+      await on(
+        tester,
+        'RoomGuessedStrip',
+        AppColors.film,
+        RoomGuessedStrip(
+          faces: faces,
+          count: '1 / 3',
+          word: 'tahmin etti',
+          semanticLabel: '1 / 3 tahmin etti',
+          maxWidth: 500,
+        ),
+        500,
+        60,
+      );
+    });
+
+    for (final urgent in [false, true]) {
+      testWidgets('RoomStatusCard urgent=$urgent', (tester) async {
+        await on(
+          tester,
+          'RoomStatusCard',
+          AppColors.film,
+          RoomStatusCard(
+            round: 3,
+            roundCount: 5,
+            roundsSemantic: 'Tur 3 / 5',
+            clock: RoomClock(
+              label: 'Süre',
+              text: '0:09',
+              semanticLabel: 'Süre',
+              urgent: urgent,
+            ),
+            height: 74,
+            horizontalPadding: 16,
+          ),
+          415,
+        );
+        await on(
+          tester,
+          'RoomPhoneBar',
+          AppColors.film,
+          RoomPhoneBar(
+            round: 3,
+            roundCount: 5,
+            roundsSemantic: 'Tur 3 / 5',
+            text: '1 / 3',
+            clock: RoomClock(
+              label: 'Sıradaki',
+              text: '0:09',
+              semanticLabel: 'Sıradaki',
+              urgent: urgent,
+              phone: true,
+            ),
+          ),
+          390,
+        );
+      });
+    }
+
+    testWidgets('RoomWaitingTiles', (tester) async {
+      for (final height in [AppRoomSizes.waitTile, AppRoomSizes.waitTileLow]) {
+        await on(
+          tester,
+          'RoomWaitingTiles',
+          AppColors.dock,
+          RoomWaitingTiles(
+            tileHeight: height,
+            people: const [
+              (
+                seat: 1,
+                avatarId: 2,
+                name: 'Defne',
+                status: 'düşünüyor',
+                connected: true,
+              ),
+              (
+                seat: 2,
+                avatarId: 3,
+                name: 'Can',
+                status: 'bağlantı yok',
+                connected: false,
+              ),
+            ],
+          ),
+          380,
+        );
+      }
+    });
+
+    for (final phone in [false, true]) {
+      testWidgets('RoomRankingList phone=$phone', (tester) async {
+        await on(
+          tester,
+          'RoomRankingList',
+          AppColors.surface,
+          RoomRankingList(
+            phone: phone,
+            rowHeight: 56,
+            entries: [
+              for (final me in [true, false])
+                for (final (i, moved) in const [2, -1, 0, null].indexed)
+                  RoomRankingEntry(
+                    seat: i + (me ? 1 : 5),
+                    rank: i + 1,
+                    name: 'Defne',
+                    avatarId: 4,
+                    note: '517 km',
+                    moved: moved,
+                    gained: '+8.197',
+                    total: '24.310',
+                    isMe: me,
+                    faded: false,
+                    semanticLabel: 'Defne',
+                  ),
+            ],
+          ),
+          400,
+          460,
+        );
+      });
+
+      testWidgets('RoomFinishList and RoomPodium phone=$phone', (tester) async {
+        await on(
+          tester,
+          'RoomFinishList',
+          AppColors.surface,
+          RoomFinishList(
+            phone: phone,
+            minRow: 56,
+            entries: [
+              for (final me in [true, false])
+                RoomFinishEntry(
+                  id: '$me',
+                  number: 4,
+                  title: 'Defne',
+                  note: 'Şimşek',
+                  value: '24.310',
+                  semanticLabel: 'Defne',
+                  avatarId: 4,
+                  isMe: me,
+                ),
+            ],
+          ),
+          400,
+          160,
+        );
+        await on(
+          tester,
+          'RoomPodium',
+          AppColors.film,
+          RoomPodium(
+            phone: phone,
+            places: [
+              for (final rank in const [2, 1, 3])
+                RoomPodiumPlace(
+                  seat: rank,
+                  rank: rank,
+                  label: 'Defne',
+                  avatarId: 4,
+                  total: '24.310',
+                  title: rank == 3 ? null : 'Pusula',
+                  why: rank == 3 ? null : 'Konumda en çok puan',
+                  gone: rank == 3 ? 'Ayrıldı' : null,
+                  semanticLabel: 'Defne',
+                ),
+            ],
+          ),
+          phone ? 390 : 780,
+          phone ? 380 : 520,
+        );
+      });
+    }
+
+    testWidgets('connection bar, error and leave button', (tester) async {
+      await on(
+        tester,
+        'RoomConnectionBar',
+        AppColors.film,
+        _localized(const RoomConnectionBar(height: 40)),
+      );
+      await on(
+        tester,
+        'RoomErrorBox',
+        AppColors.film,
+        const RoomErrorBox(text: 'Bağlantı kurulamadı.'),
+      );
+      await on(
+        tester,
+        'RoomLeaveIcon',
+        AppColors.film,
+        _localized(RoomLeaveIcon(onPressed: () {})),
+        44,
       );
     });
   });

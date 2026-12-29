@@ -84,6 +84,21 @@ class FlapSpec {
     splitBehind: splitBehind,
   );
 
+  /// The same leaves in the marker's colour: the last seconds (A13.6).
+  FlapSpec get urgent => FlapSpec(
+    leafWidth: leafWidth,
+    leafHeight: leafHeight,
+    separatorWidth: separatorWidth,
+    gap: gap,
+    radius: radius,
+    leafColor: AppColors.marker,
+    textStyle: textStyle.copyWith(color: AppColors.onMarker),
+    splitColor: splitColor,
+    splitThickness: splitThickness,
+    separatorColor: AppColors.danger,
+    splitBehind: splitBehind,
+  );
+
   /// [leafHeight] overrides the role's height (equal-column roles only).
   /// The digits are sized from the leaf height for every role: the same
   /// digit-to-leaf ratio ([AppTextStyles.flapDigitShare]) everywhere.
@@ -306,10 +321,14 @@ class FlapNumber extends StatefulWidget {
     this.blank = false,
     this.animate = true,
     this.navy = false,
+    this.urgent = false,
   });
 
   /// Navy leaves with white text, for a white ground.
   final bool navy;
+
+  /// Leaves in the marker's colour: the last seconds (A13.6).
+  final bool urgent;
 
   /// Length of one leaf turn; [AppMotion.flapTurnFast] for a board that runs
   /// through values quickly (A12.3 year spin): every turn ends before the
@@ -458,7 +477,11 @@ class _FlapNumberState extends State<FlapNumber> with TickerProviderStateMixin {
       separatorColor: widget.separatorColor,
       leafHeight: widget.leafHeight,
     );
-    final spec = widget.navy ? light.navy : light;
+    final spec = widget.urgent
+        ? light.urgent
+        : widget.navy
+        ? light.navy
+        : light;
     final shift = flapDigitShift(spec.textStyle.fontSize!);
     final children = <Widget>[];
     final shown = _shown;

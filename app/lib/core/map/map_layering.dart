@@ -6,6 +6,11 @@
 /// label. Inside the symbol layer the sort key (`zIndex`) decides: a higher
 /// key is drawn on top; symbols may overlap freely.
 abstract final class MapLayering {
+  /// The guesses of a friends' room, mine over the others (A13.6); the
+  /// answer is over all of them.
+  static const int playerPinZ = -2;
+  static const int myPinZ = -1;
+
   /// Pins (guess, answer).
   static const int pinZ = 0;
 

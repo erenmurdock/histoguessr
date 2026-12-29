@@ -5770,17 +5770,401 @@ abstract class AppLocalizations {
   /// **'Odaya dön'**
   String get roomBackIn;
 
-  /// No description provided for @roomStartedTitle.
+  /// No description provided for @roomGetReady.
   ///
   /// In tr, this message translates to:
-  /// **'Oyun başladı'**
-  String get roomStartedTitle;
+  /// **'Hazır ol!'**
+  String get roomGetReady;
 
-  /// No description provided for @roomStartedBody.
+  /// No description provided for @roomFirstPhoto.
   ///
   /// In tr, this message translates to:
-  /// **'Oyun ekranı hazırlanıyor. Oda seni bekliyor.'**
-  String get roomStartedBody;
+  /// **'İlk fotoğraf geliyor'**
+  String get roomFirstPhoto;
+
+  /// No description provided for @roomCountPhotos.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{fotoğraf}}'**
+  String roomCountPhotos(int count);
+
+  /// No description provided for @roomCountSeconds.
+  ///
+  /// In tr, this message translates to:
+  /// **'saniye her tur'**
+  String get roomCountSeconds;
+
+  /// No description provided for @roomCountMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{dakika her tur}}'**
+  String roomCountMinutes(int count);
+
+  /// No description provided for @roomCountPlayers.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{oyuncu}}'**
+  String roomCountPlayers(int count);
+
+  /// No description provided for @roomGuessedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {all}'**
+  String roomGuessedCount(int done, int all);
+
+  /// No description provided for @roomGuessedWord.
+  ///
+  /// In tr, this message translates to:
+  /// **'tahmin etti'**
+  String get roomGuessedWord;
+
+  /// No description provided for @roomGuessedSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{all} kişiden {done} kişi tahmin etti'**
+  String roomGuessedSemantic(int done, int all);
+
+  /// No description provided for @roomFaceSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: {status}'**
+  String roomFaceSemantic(String name, String status);
+
+  /// No description provided for @roomClock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get roomClock;
+
+  /// No description provided for @roomSentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahminin gönderildi'**
+  String get roomSentTitle;
+
+  /// No description provided for @roomTimeUpBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur tahmin göndermedin'**
+  String get roomTimeUpBody;
+
+  /// No description provided for @roomLeftToGuess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, select, 1{Bir kişi kaldı} 2{İki kişi kaldı} 3{Üç kişi kaldı} 4{Dört kişi kaldı} 5{Beş kişi kaldı} 6{Altı kişi kaldı} 7{Yedi kişi kaldı} 8{Sekiz kişi kaldı} 9{Dokuz kişi kaldı} other{{count} kişi kaldı}}'**
+  String roomLeftToGuess(String count);
+
+  /// No description provided for @roomAnswerAfter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap onlardan sonra'**
+  String get roomAnswerAfter;
+
+  /// No description provided for @roomThinking.
+  ///
+  /// In tr, this message translates to:
+  /// **'düşünüyor'**
+  String get roomThinking;
+
+  /// No description provided for @roomNoConnection.
+  ///
+  /// In tr, this message translates to:
+  /// **'bağlantı yok'**
+  String get roomNoConnection;
+
+  /// No description provided for @roomResultComing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç geliyor'**
+  String get roomResultComing;
+
+  /// No description provided for @roomNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıradaki'**
+  String get roomNext;
+
+  /// No description provided for @roomNextFinish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş'**
+  String get roomNextFinish;
+
+  /// No description provided for @roomNextSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label}: {seconds} saniye'**
+  String roomNextSemantic(String label, int seconds);
+
+  /// No description provided for @roomClosestOne.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yakın: {name}, {km} km'**
+  String roomClosestOne(String name, String km);
+
+  /// No description provided for @roomClosestTwo.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yakın: {first} ve {second}, {km} km'**
+  String roomClosestTwo(String first, String second, String km);
+
+  /// No description provided for @roomClosestMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yakın: {count} kişi, {km} km'**
+  String roomClosestMany(int count, String km);
+
+  /// No description provided for @roomNobodyGuessed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu turda kimse tahmin etmedi'**
+  String get roomNobodyGuessed;
+
+  /// No description provided for @roomRoundPoints.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur {points} puan aldın'**
+  String roomRoundPoints(String points);
+
+  /// No description provided for @roomRoundNoPoints.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tur puan alamadın'**
+  String get roomRoundNoPoints;
+
+  /// No description provided for @roomPlaceNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}.'**
+  String roomPlaceNumber(int rank);
+
+  /// No description provided for @roomPlaceSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralamadaki yerin: {rank}'**
+  String roomPlaceSemantic(int rank);
+
+  /// No description provided for @roomRanking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama'**
+  String get roomRanking;
+
+  /// No description provided for @roomTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get roomTotal;
+
+  /// No description provided for @roomThisRoundSmall.
+  ///
+  /// In tr, this message translates to:
+  /// **'bu tur'**
+  String get roomThisRoundSmall;
+
+  /// No description provided for @roomGone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıldı'**
+  String get roomGone;
+
+  /// No description provided for @roomNoAnswer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cevap gösterilemiyor'**
+  String get roomNoAnswer;
+
+  /// No description provided for @roomSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi geç'**
+  String get roomSkip;
+
+  /// No description provided for @roomMovedUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sıra yükseldi'**
+  String roomMovedUp(int count);
+
+  /// No description provided for @roomMovedDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} sıra düştü'**
+  String roomMovedDown(int count);
+
+  /// No description provided for @roomMovedNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'yeri aynı'**
+  String get roomMovedNone;
+
+  /// No description provided for @roomRowSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}. {name}, bu tur {gained} puan, toplam {total} puan'**
+  String roomRowSemantic(int rank, String name, String gained, String total);
+
+  /// No description provided for @roomFinalSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank}. {name}, {total} puan'**
+  String roomFinalSemantic(int rank, String name, String total);
+
+  /// No description provided for @roomResultMapSemantic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç haritası: doğru yer ve herkesin tahmini'**
+  String get roomResultMapSemantic;
+
+  /// No description provided for @roomWinner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazanan {name}!'**
+  String roomWinner(String name);
+
+  /// No description provided for @roomWinnersTwo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazananlar {first} ve {second}!'**
+  String roomWinnersTwo(String first, String second);
+
+  /// No description provided for @roomTie.
+  ///
+  /// In tr, this message translates to:
+  /// **'Berabere!'**
+  String get roomTie;
+
+  /// No description provided for @roomRounds.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tur tur'**
+  String get roomRounds;
+
+  /// No description provided for @roomShareResult.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonucu paylaş'**
+  String get roomShareResult;
+
+  /// No description provided for @roomShareHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'PastPin · Arkadaşlarla'**
+  String get roomShareHeading;
+
+  /// No description provided for @roomStories.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafların hikâyesi'**
+  String get roomStories;
+
+  /// No description provided for @roomNoStory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu fotoğrafın hikâyesi yok'**
+  String get roomNoStory;
+
+  /// No description provided for @roomPlayAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar oyna'**
+  String get roomPlayAgain;
+
+  /// No description provided for @roomPlayAgainWait.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} tekrar başlatınca lobiye döneceksin'**
+  String roomPlayAgainWait(String name);
+
+  /// No description provided for @roomOwnerAway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oda sahibi bekleniyor'**
+  String get roomOwnerAway;
+
+  /// No description provided for @roomTitleTimeTraveler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaman Yolcusu'**
+  String get roomTitleTimeTraveler;
+
+  /// No description provided for @roomTitleTimeTravelerWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yılda en çok puan'**
+  String get roomTitleTimeTravelerWhy;
+
+  /// No description provided for @roomTitleCompass.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pusula'**
+  String get roomTitleCompass;
+
+  /// No description provided for @roomTitleCompassWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumda en çok puan'**
+  String get roomTitleCompassWhy;
+
+  /// No description provided for @roomTitleSharpshooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keskin Nişancı'**
+  String get roomTitleSharpshooter;
+
+  /// No description provided for @roomTitleSharpshooterWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek turda en yakın tahmin'**
+  String get roomTitleSharpshooterWhy;
+
+  /// No description provided for @roomTitleLightning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimşek'**
+  String get roomTitleLightning;
+
+  /// No description provided for @roomTitleLightningWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'En hızlı tahminler'**
+  String get roomTitleLightningWhy;
+
+  /// No description provided for @roomTitleComeback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri Dönüş'**
+  String get roomTitleComeback;
+
+  /// No description provided for @roomTitleComebackWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok sıra atlayan'**
+  String get roomTitleComebackWhy;
+
+  /// No description provided for @roomTitleSteady.
+  ///
+  /// In tr, this message translates to:
+  /// **'İstikrarlı'**
+  String get roomTitleSteady;
+
+  /// No description provided for @roomTitleSteadyWhy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turları birbirine en yakın'**
+  String get roomTitleSteadyWhy;
+
+  /// No description provided for @roomLeaveGameTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyundan ayrılmak istiyor musun?'**
+  String get roomLeaveGameTitle;
+
+  /// No description provided for @roomLeaveGameBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun bitmeden geri dönemezsin. Puanın sıralamada kalır.'**
+  String get roomLeaveGameBody;
 }
 
 class _AppLocalizationsDelegate

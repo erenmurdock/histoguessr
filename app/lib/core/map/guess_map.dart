@@ -4,6 +4,7 @@ import 'caption_layout.dart';
 import 'geo_point.dart';
 import 'map_overlay.dart';
 import 'nearest_place.dart';
+import 'player_pins.dart';
 
 /// Look of the acceptance-radius ring (A8.3c-2a: the admin form draws a
 /// calmer ring than the result view). Null in [GuessMapConfig] = the game's
@@ -30,7 +31,16 @@ class GuessMapConfig {
     this.attributionTop = false,
     this.attributionRightInset = 0,
     this.worldCamera,
+    this.attributionEnd = false,
+    this.playerStyle = PlayerPinStyle.desktop,
   });
+
+  /// The attribution sits at the right edge (A13.6: the answer card owns the
+  /// bottom left corner of the room's result map).
+  final bool attributionEnd;
+
+  /// Measures of the [GuessMapOverlay.players] pins.
+  final PlayerPinStyle playerStyle;
 
   /// Opening view without a region ([initialBounds] null) for a map of the
   /// given size; null = the whole-world view (the desktop map).

@@ -1,6 +1,7 @@
 import 'geo_circle.dart';
 import 'geo_point.dart';
 import 'mercator_line.dart';
+import 'player_pins.dart';
 
 /// Result view data: where the answer is, and the optional accepted radius.
 class WhereResult {
@@ -36,7 +37,13 @@ class GuessMapOverlay {
     this.guessLabel,
     this.correctLabel,
     this.distanceLabel,
+    this.players = const [],
   });
+
+  /// Everybody's guess in a friends' room (A13.6), the closest first. Empty =
+  /// the map of a single player, with [guess], [linePath] and their captions.
+  /// With players those stay null: my own guess is one of the pins.
+  final List<PlayerPin> players;
 
   final GeoPoint? guess;
   final GeoPoint? correct;
@@ -63,7 +70,7 @@ class GuessMapOverlay {
   final String? correctLabel;
   final String? distanceLabel;
 
-  bool get isResult => correct != null;
+  bool get isResult => correct != null || players.isNotEmpty;
 }
 
 /// Pure state -> overlay mapping, shared by the real map and test fakes.

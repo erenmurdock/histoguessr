@@ -275,6 +275,9 @@ class _Round {
   final Map<_Player, _Guess> guesses = {};
 }
 
+/// Points for the year and the place, and how far off both were.
+typedef FakeScore = ({int year, int place, int yearError, double km});
+
 /// The rules of A13.1 / A13.2 as far as the client can see them. Its answers
 /// are compared with the real ones in `fake_room_server_test.dart`.
 class FakeRoomServer {
@@ -307,6 +310,16 @@ class FakeRoomServer {
 
   /// Adds answers and scores to the open round (a broken server).
   bool leaky = false;
+
+  /// Points of a guess by user and round; null = everybody has [secretScore].
+  /// The standings then follow the totals, equal totals share a place.
+  FakeScore Function(String user, int round)? scoring;
+
+  /// The round's answer row is gone.
+  bool noAnswer = false;
+
+  /// Written over the round's answer.
+  Map<String, dynamic> Function(int round)? answers;
 
   /// Next answers that break the contract.
   int garbled = 0;
@@ -778,23 +791,44 @@ class FakeRoomServer {
     'height': 1000,
   };
 
+  FakeScore _score(_Player p, _Round r) => r.guesses[p]?.year == null
+      ? (year: 0, place: 0, yearError: 0, km: 0)
+      : scoring?.call(p.user, r.number) ??
+            (year: 4000, place: secretScore - 4000, yearError: 5, km: 12.5);
+
+  List<int> _closest(_Round r) {
+    final km = {
+      for (final MapEntry(key: p, value: g) in r.guesses.entries)
+        if (g.year != null) p.seat: _score(p, r).km,
+    };
+    if (km.isEmpty || noAnswer) return [];
+    final best = km.values.reduce((a, b) => a < b ? a : b);
+    return [
+      for (final MapEntry(:key, :value) in km.entries)
+        if (value == best) key,
+    ];
+  }
+
   Map<String, dynamic> _result(_Round r, bool time) => {
-    'answer': {
-      'year_min': secretYear,
-      'year_max': secretYear,
-      'lat': 12.3456,
-      'lng': 65.4321,
-      'acceptance_radius_km': 5,
-      'location_label_tr': secretPlace,
-      'location_label_en': secretPlace,
-      'result_title_tr': secretPlace,
-      'result_title_en': secretPlace,
-      'source_url': null,
-      'author': null,
-      'license': null,
-      'ai_model': null,
-      'ai_generated_on': null,
-    },
+    'answer': noAnswer
+        ? null
+        : {
+            'year_min': secretYear,
+            'year_max': secretYear,
+            'lat': 12.3456,
+            'lng': 65.4321,
+            'acceptance_radius_km': 5,
+            'location_label_tr': secretPlace,
+            'location_label_en': secretPlace,
+            'result_title_tr': secretPlace,
+            'result_title_en': secretPlace,
+            'source_url': null,
+            'author': null,
+            'license': null,
+            'ai_model': null,
+            'ai_generated_on': null,
+            ...?answers?.call(r.number),
+          },
     'results': [
       for (final MapEntry(key: p, value: g) in r.guesses.entries)
         {
@@ -803,38 +837,48 @@ class FakeRoomServer {
               ? null
               : {'year': g.year, 'lat': g.lat, 'lng': g.lng},
           'timed_out': g.year == null,
-          'year_score': g.year == null ? 0 : 4000,
-          'location_score': g.year == null ? 0 : secretScore - 4000,
-          'round_score': g.year == null ? 0 : secretScore,
-          'year_error': g.year == null ? null : 5,
-          'distance_km': g.year == null ? null : 12.5,
+          'year_score': _score(p, r).year,
+          'location_score': _score(p, r).place,
+          'round_score': _score(p, r).year + _score(p, r).place,
+          'year_error': g.year == null || noAnswer
+              ? null
+              : _score(p, r).yearError,
+          'distance_km': g.year == null || noAnswer ? null : _score(p, r).km,
           if (time) 'time_ms': 1000,
         },
     ],
-    'closest_seats': [
-      for (final MapEntry(key: p, value: g) in r.guesses.entries)
-        if (g.year != null) p.seat,
-    ],
+    'closest_seats': _closest(r),
   };
 
   List<Map<String, dynamic>> _standings(
     int rounds, {
     bool previous = false,
     bool time = false,
-  }) => [
-    if (rounds > 0)
-      for (final (i, p) in _inGame.indexed)
+  }) {
+    if (rounds == 0) return [];
+    int total(_Player p, int n) => _rounds
+        .take(n)
+        .map((r) => _score(p, r).year + _score(p, r).place)
+        .fold(0, (a, b) => a + b);
+    int? rank(_Player p, int n) => n == 0
+        ? null
+        : scoring == null
+        ? _inGame.indexOf(p) + 1
+        : _inGame.where((o) => total(o, n) > total(p, n)).length + 1;
+    final people = _inGame.toList()
+      ..sort((a, b) {
+        final byRank = rank(a, rounds)!.compareTo(rank(b, rounds)!);
+        return byRank != 0 ? byRank : a.seat.compareTo(b.seat);
+      });
+    return [
+      for (final p in people)
         {
           'seat': p.seat,
-          'total_score':
-              secretScore *
-              _rounds
-                  .take(rounds)
-                  .where((r) => r.guesses[p]?.year != null)
-                  .length,
-          'rank': i + 1,
-          if (previous) 'previous_rank': rounds == 1 ? null : i + 1,
+          'total_score': total(p, rounds),
+          'rank': rank(p, rounds),
+          if (previous) 'previous_rank': rank(p, rounds - 1),
           if (time) 'time_ms': 5000,
         },
-  ];
+    ];
+  }
 }

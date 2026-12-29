@@ -866,8 +866,13 @@ void main() {
   });
 
   test('no device clock and no timer of its own in the room code', () {
-    for (final f in Directory('lib/features/room').listSync()) {
-      final code = File(f.path).readAsStringSync();
+    final files = Directory('lib/features/room')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .toList();
+    expect(files.where((f) => f.path.contains('room_game_view')), isNotEmpty);
+    for (final f in files) {
+      final code = f.readAsStringSync();
       expect(code, isNot(contains('DateTime.now')), reason: f.path);
       expect(code, isNot(contains('clockProvider')), reason: f.path);
       expect(code, isNot(matches(r'\bTimer\b')), reason: f.path);

@@ -12,12 +12,12 @@ const double resultCaptionGap = 6;
 
 /// Width and height of a caption pill for [text] (same style and padding as
 /// `buildPillPng`).
-Size captionPillSize(String text) {
+Size captionPillSize(String text, {double fontSize = 13}) {
   final p = TextPainter(
     text: TextSpan(
       text: text,
       style: AppTextStyles.tiny.copyWith(
-        fontSize: 13,
+        fontSize: fontSize,
         fontWeight: FontWeight.w700,
       ),
     ),

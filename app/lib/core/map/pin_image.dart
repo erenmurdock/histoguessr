@@ -147,6 +147,8 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
   Color borderColor = AppColors.borderStrong,
   Color fillColor = AppColors.surface,
   double pixelRatio = 2,
+  double fontSize = 13,
+  double borderWidth = 1,
 }) async {
   const padX = 8.0;
   const padY = 4.0;
@@ -154,7 +156,7 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
     text: TextSpan(
       text: text,
       style: AppTextStyles.tiny.copyWith(
-        fontSize: 13,
+        fontSize: fontSize,
         fontWeight: FontWeight.w700,
         color: textColor,
       ),
@@ -182,7 +184,7 @@ Future<({Uint8List bytes, ui.Size size})> buildPillPng(
     ui.Paint()
       ..color = borderColor
       ..style = ui.PaintingStyle.stroke
-      ..strokeWidth = 1
+      ..strokeWidth = borderWidth
       ..isAntiAlias = true,
   );
   painter.paint(canvas, ui.Offset(padX + 1, padY + 1));

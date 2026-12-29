@@ -110,6 +110,9 @@ enum PhotoControlsPlacement {
   /// A column at the bottom left with an icon-only fit button (guessing,
   /// while the enlarged map covers the right side of the photo).
   bottomLeftColumn,
+
+  /// One row at the bottom right (rooms, A13.6).
+  bottomRight,
 }
 
 /// The photo of the desktop guess screen (A12.2), drawn inside its frame:
@@ -312,6 +315,11 @@ class _PhotoStageState extends State<PhotoStage> {
                   PhotoControlsPlacement.topRight => Positioned(
                     right: inset,
                     top: inset,
+                    child: _controls(fit),
+                  ),
+                  PhotoControlsPlacement.bottomRight => Positioned(
+                    right: inset,
+                    bottom: inset,
                     child: _controls(fit),
                   ),
                   _ => Positioned(

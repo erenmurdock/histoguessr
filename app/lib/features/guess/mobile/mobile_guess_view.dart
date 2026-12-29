@@ -152,79 +152,14 @@ class _MobileGuessViewState extends State<MobileGuessView> {
   );
 
   Widget _when(PhoneGuessMetrics m) {
-    final l = widget.yearLabels;
-    final scale = YearScale(widget.maxYear);
-    final y = scale.clampYear(widget.year);
-    final shown = displayYear(y);
-
-    Widget step(String text, String semantic, int delta) {
-      final next = scale.stepYear(y, delta);
-      return Expanded(
-        child: AppButton(
-          label: text,
-          semanticLabel: semantic,
-          variant: AppButtonVariant.dock,
-          size: AppButtonSize.stepPhone,
-          height: m.stepHeight,
-          fullWidth: true,
-          onPressed: next == y ? null : () => widget.onYearChanged(next),
-        ),
-      );
-    }
-
-    final group = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              width: AppSizes.phoneEraWidth,
-              child: Text(
-                shown.era == YearEra.bc ? l.bc : l.ad,
-                key: const ValueKey('phone-era'),
-                style: AppTextStyles.phoneEra,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s10),
-            Expanded(
-              child: FlapNumber(
-                key: const ValueKey('phone-year-flaps'),
-                text: '${shown.number}',
-                minSlots: 4,
-                size: FlapSize.phoneCompact,
-                leafHeight: m.yearFlap,
-                semanticLabel: widget.yearFlapSemantic(l.format(y)),
-                turnDuration: widget.fastYearFlaps
-                    ? AppMotion.flapTurnFast
-                    : AppMotion.flapTurn,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: m.gapAboveSlider),
-        DockYearSlider(
-          year: y,
-          maxYear: widget.maxYear,
-          onChanged: widget.onYearChanged,
-          labels: l,
-          phone: true,
-        ),
-        SizedBox(height: m.gapBelowSlider),
-        Row(
-          children: [
-            step('−10', l.back10, -10),
-            const SizedBox(width: AppSpacing.s8),
-            step('−1', l.back1, -1),
-            const SizedBox(width: AppSpacing.s8),
-            step('+1', l.forward1, 1),
-            const SizedBox(width: AppSpacing.s8),
-            step('+10', l.forward10, 10),
-          ],
-        ),
-      ],
+    final group = PhoneYearPanel(
+      metrics: m,
+      year: widget.year,
+      maxYear: widget.maxYear,
+      onChanged: widget.onYearChanged,
+      labels: widget.yearLabels,
+      flapSemantic: widget.yearFlapSemantic,
+      fastFlaps: widget.fastYearFlaps,
     );
     final key = widget.tourYearKey;
     return key == null ? group : KeyedSubtree(key: key, child: group);
@@ -259,7 +194,7 @@ class _MobileGuessViewState extends State<MobileGuessView> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _PhoneMapFooter(
+              PhoneMapFooter(
                 placeText: widget.placeText,
                 expanded: expanded,
                 buttonLabel: expanded
@@ -480,10 +415,112 @@ class _MobileGuessViewState extends State<MobileGuessView> {
   }
 }
 
+/// The phone's "When?" controls (A12.4b): era and year leaves, the slider and
+/// the four steps. Also in friends' rooms (A13.6).
+class PhoneYearPanel extends StatelessWidget {
+  const PhoneYearPanel({
+    super.key,
+    required this.metrics,
+    required this.year,
+    required this.maxYear,
+    required this.onChanged,
+    required this.labels,
+    required this.flapSemantic,
+    this.fastFlaps = false,
+  });
+
+  final PhoneGuessMetrics metrics;
+  final int year;
+  final int maxYear;
+  final ValueChanged<int> onChanged;
+  final YearSliderLabels labels;
+  final String Function(String year) flapSemantic;
+  final bool fastFlaps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = labels;
+    final scale = YearScale(maxYear);
+    final y = scale.clampYear(year);
+    final shown = displayYear(y);
+
+    Widget step(String text, String semantic, int delta) {
+      final next = scale.stepYear(y, delta);
+      return Expanded(
+        child: AppButton(
+          label: text,
+          semanticLabel: semantic,
+          variant: AppButtonVariant.dock,
+          size: AppButtonSize.stepPhone,
+          height: metrics.stepHeight,
+          fullWidth: true,
+          onPressed: next == y ? null : () => onChanged(next),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: AppSizes.phoneEraWidth,
+              child: Text(
+                shown.era == YearEra.bc ? l.bc : l.ad,
+                key: const ValueKey('phone-era'),
+                style: AppTextStyles.phoneEra,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.s10),
+            Expanded(
+              child: FlapNumber(
+                key: const ValueKey('phone-year-flaps'),
+                text: '${shown.number}',
+                minSlots: 4,
+                size: FlapSize.phoneCompact,
+                leafHeight: metrics.yearFlap,
+                semanticLabel: flapSemantic(l.format(y)),
+                turnDuration: fastFlaps
+                    ? AppMotion.flapTurnFast
+                    : AppMotion.flapTurn,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: metrics.gapAboveSlider),
+        DockYearSlider(
+          year: y,
+          maxYear: maxYear,
+          onChanged: onChanged,
+          labels: l,
+          phone: true,
+        ),
+        SizedBox(height: metrics.gapBelowSlider),
+        Row(
+          children: [
+            step('−10', l.back10, -10),
+            const SizedBox(width: AppSpacing.s8),
+            step('−1', l.back1, -1),
+            const SizedBox(width: AppSpacing.s8),
+            step('+1', l.forward1, 1),
+            const SizedBox(width: AppSpacing.s8),
+            step('+10', l.forward10, 10),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// Bottom row over the phone's map (A12.4b): the place near the pin (or how
 /// to drop one) on a white label, and the full-screen / shrink button.
-class _PhoneMapFooter extends StatelessWidget {
-  const _PhoneMapFooter({
+class PhoneMapFooter extends StatelessWidget {
+  const PhoneMapFooter({
+    super.key,
     required this.placeText,
     required this.expanded,
     required this.buttonLabel,

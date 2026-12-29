@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/app_router.dart';
 import '../../core/api/game_error.dart';
+import '../../core/format/score_format.dart';
 import '../../core/room/room_code.dart';
 import '../../core/theme/app_page_theme.dart';
 import '../../core/theme/app_room_theme.dart';
@@ -17,6 +18,11 @@ import '../../core/widgets/room_code_input.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
 import '../game_over/game_over_providers.dart';
+import 'game/room_game_actions.dart';
+import 'game/room_game_view.dart';
+import 'game/room_ranking.dart';
+import 'game/room_share.dart';
+import 'game/room_stories_dialog.dart';
 import 'room_controller.dart';
 import 'room_identity_dialog.dart';
 import 'room_identity_storage.dart';
@@ -107,8 +113,7 @@ class _RoomState extends ConsumerState<_Room> {
   // ---- changes in the room ------------------------------------------------------
 
   void _onState(RoomState? before, RoomState now) {
-    if (_windowFits case final fits?
-        when !(now is RoomActive && now.phase is LobbyPhase && fits(now))) {
+    if (_windowFits case final fits? when !(now is RoomActive && fits(now))) {
       _closeWindows();
     }
     if (now is RoomEnded && now.reason == RoomEnd.left) return _toRooms();
@@ -183,7 +188,7 @@ class _RoomState extends ConsumerState<_Room> {
     return error;
   }
 
-  // ---- windows over the lobby ------------------------------------------------------
+  // ---- windows over the page ------------------------------------------------------
 
   Future<T?> _open<T>(
     bool Function(RoomActive room) fits,
@@ -208,7 +213,7 @@ class _RoomState extends ConsumerState<_Room> {
       error == null ? null : _l.messageFor(error);
 
   Future<void> _changeSettings(RoomActive room) => _open<bool>(
-    (now) => now.isOwner,
+    (now) => now.phase is LobbyPhase && now.isOwner,
     (_) => RoomSettingsDialog(
       settings: room.settings,
       onSave: (next) async =>
@@ -219,7 +224,9 @@ class _RoomState extends ConsumerState<_Room> {
   Future<void> _kick(RoomPlayer player) async {
     final l = _l;
     bool here(RoomActive now) =>
-        now.isOwner && now.players.any((p) => p.joinNo == player.joinNo);
+        now.phase is LobbyPhase &&
+        now.isOwner &&
+        now.players.any((p) => p.joinNo == player.joinNo);
     final yes = await _open<bool>(
       here,
       (_) => AppConfirmDialog(
@@ -236,7 +243,7 @@ class _RoomState extends ConsumerState<_Room> {
 
   Future<void> _editMe(RoomPlayer me) async {
     await _open<bool>(
-      (now) => true,
+      (now) => now.phase is LobbyPhase,
       (_) => RoomIdentityDialog(
         name: me.name,
         avatarId: me.avatarId,
@@ -272,7 +279,7 @@ class _RoomState extends ConsumerState<_Room> {
     final l = _l;
     final link = roomLink(ref.read(roomLinkBaseProvider), widget.code);
     return _open<void>(
-      (now) => true,
+      (now) => now.phase is LobbyPhase,
       (context) => PageDialog(
         title: l.roomQr,
         maxWidth: AppRoomSizes.confirmDialog,
@@ -359,13 +366,7 @@ class _RoomState extends ConsumerState<_Room> {
         ],
       ),
       final RoomActive s when s.phase is LobbyPhase => _lobby(s),
-      // Placeholder until the game screen (A13.6).
-      RoomActive(:final link) => RoomNotice(
-        title: _l.roomStartedTitle,
-        body: _l.roomStartedBody,
-        extraNote: link == RoomLink.reconnecting ? _l.roomReconnecting : null,
-        actions: [(label: _l.roomLeave, onPressed: () => _ctrl.leave())],
-      ),
+      final RoomActive s => RoomGameView(room: s, actions: _gameActions(s)),
     };
   }
 
@@ -388,6 +389,93 @@ class _RoomState extends ConsumerState<_Room> {
       },
     ),
   );
+
+  // ---- game ------------------------------------------------------------------------------
+
+  RoomGameActions _gameActions(RoomActive room) => RoomGameActions(
+    leave: () => unawaited(_leaveGame(room)),
+    setYear: _ctrl.setYear,
+    setPin: _ctrl.setPin,
+    submit: _ctrl.submitGuess,
+    skipResult: () => unawaited(_ctrl.skipResult()),
+    playAgain: () => unawaited(_ctrl.playAgain()),
+    copyResult: () => unawaited(_copyResult()),
+    whatsAppResult: () => unawaited(_whatsAppResult()),
+    openShare: () => unawaited(_openShare(room)),
+    openStories: () => unawaited(_openStories(room)),
+  );
+
+  /// Asks while the game runs: there is no way back into it.
+  Future<void> _leaveGame(RoomActive room) async {
+    if (room.phase is! FinishedPhase) {
+      final l = _l;
+      final yes = await _open<bool>(
+        (now) => now.phase is! LobbyPhase,
+        (_) => AppConfirmDialog(
+          title: l.roomLeaveGameTitle,
+          body: l.roomLeaveGameBody,
+          confirmLabel: l.roomLeaveShort,
+          otherLabel: l.roomCancel,
+          danger: true,
+        ),
+      );
+      if (!mounted || yes != true) return;
+    }
+    await _ctrl.leave();
+  }
+
+  Future<void> _openStories(RoomActive room) async {
+    final phase = room.phase;
+    if (phase is! FinishedPhase) return;
+    await _open<void>(
+      (now) => now.phase is FinishedPhase,
+      (_) => RoomStoriesDialog(rounds: phase.rounds),
+    );
+  }
+
+  Future<void> _openShare(RoomActive room) => _open<void>(
+    (now) => now.phase is FinishedPhase,
+    (_) => RoomShareDialog(actions: _gameActions(room)),
+  );
+
+  /// Names and totals; no answer and no code. Null when the game is gone.
+  String? _resultText() {
+    final room = _state;
+    if (room is! RoomActive) return null;
+    final phase = room.phase;
+    if (phase is! FinishedPhase) return null;
+    final lang = Localizations.localeOf(context).languageCode;
+    return buildRoomShareText(
+      heading: _l.roomShareHeading,
+      ranking: [
+        for (final r in finalRanking(room, phase))
+          (rank: r.rank, name: r.face.name, total: formatScore(r.total, lang)),
+      ],
+      site: ref.read(siteNameProvider),
+    );
+  }
+
+  Future<void> _copyResult() async {
+    final text = _resultText();
+    if (text == null) return;
+    var copied = true;
+    try {
+      await ref.read(shareActionsProvider).copyText(text);
+    } on Object {
+      copied = false;
+    }
+    if (mounted) _say(copied ? _l.gameOverCopied : _l.gameOverCopyFailed);
+  }
+
+  Future<void> _whatsAppResult() async {
+    final text = _resultText();
+    if (text == null) return;
+    try {
+      await ref.read(shareActionsProvider).openUrl(whatsAppLink(text));
+    } on Object {
+      // A blocked window: the text can still be copied.
+    }
+  }
 
   Widget _refused(RoomRefused s) {
     final other = (label: _l.roomOtherRoom, onPressed: _toRooms);

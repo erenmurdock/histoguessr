@@ -3428,9 +3428,274 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomBackIn => 'Back to the room';
 
   @override
-  String get roomStartedTitle => 'The game has started';
+  String get roomGetReady => 'Get ready!';
 
   @override
-  String get roomStartedBody =>
-      'The game screen is being built. The room is waiting for you.';
+  String get roomFirstPhoto => 'The first photo is coming';
+
+  @override
+  String roomCountPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'photos',
+      one: 'photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roomCountSeconds => 'seconds per round';
+
+  @override
+  String roomCountMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'minutes per round',
+      one: 'minute per round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomCountPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'players',
+      one: 'player',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roomGuessedCount(int done, int all) {
+    return '$done / $all';
+  }
+
+  @override
+  String get roomGuessedWord => 'guessed';
+
+  @override
+  String roomGuessedSemantic(int done, int all) {
+    return '$done of $all players guessed';
+  }
+
+  @override
+  String roomFaceSemantic(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get roomClock => 'Time';
+
+  @override
+  String get roomSentTitle => 'Your guess is in';
+
+  @override
+  String get roomTimeUpBody => 'You sent no guess this round';
+
+  @override
+  String roomLeftToGuess(String count) {
+    String _temp0 = intl.Intl.selectLogic(count, {
+      '1': 'One player left',
+      '2': 'Two players left',
+      '3': 'Three players left',
+      '4': 'Four players left',
+      '5': 'Five players left',
+      '6': 'Six players left',
+      '7': 'Seven players left',
+      '8': 'Eight players left',
+      '9': 'Nine players left',
+      'other': '$count players left',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get roomAnswerAfter => 'Then the answer';
+
+  @override
+  String get roomThinking => 'thinking';
+
+  @override
+  String get roomNoConnection => 'no connection';
+
+  @override
+  String get roomResultComing => 'The result is coming';
+
+  @override
+  String get roomNext => 'Next';
+
+  @override
+  String get roomNextFinish => 'Finish';
+
+  @override
+  String roomNextSemantic(String label, int seconds) {
+    return '$label: $seconds seconds';
+  }
+
+  @override
+  String roomClosestOne(String name, String km) {
+    return 'Closest: $name, $km km';
+  }
+
+  @override
+  String roomClosestTwo(String first, String second, String km) {
+    return 'Closest: $first and $second, $km km';
+  }
+
+  @override
+  String roomClosestMany(int count, String km) {
+    return 'Closest: $count players, $km km';
+  }
+
+  @override
+  String get roomNobodyGuessed => 'Nobody guessed this round';
+
+  @override
+  String roomRoundPoints(String points) {
+    return 'You got $points points this round';
+  }
+
+  @override
+  String get roomRoundNoPoints => 'No points for you this round';
+
+  @override
+  String roomPlaceNumber(int rank) {
+    return '$rank.';
+  }
+
+  @override
+  String roomPlaceSemantic(int rank) {
+    return 'Your place: $rank';
+  }
+
+  @override
+  String get roomRanking => 'Ranking';
+
+  @override
+  String get roomTotal => 'Total';
+
+  @override
+  String get roomThisRoundSmall => 'this round';
+
+  @override
+  String get roomGone => 'Left';
+
+  @override
+  String get roomNoAnswer => 'The answer cannot be shown';
+
+  @override
+  String get roomSkip => 'Go on now';
+
+  @override
+  String roomMovedUp(int count) {
+    return 'up $count';
+  }
+
+  @override
+  String roomMovedDown(int count) {
+    return 'down $count';
+  }
+
+  @override
+  String get roomMovedNone => 'same place';
+
+  @override
+  String roomRowSemantic(int rank, String name, String gained, String total) {
+    return '$rank. $name, $gained points this round, $total points in total';
+  }
+
+  @override
+  String roomFinalSemantic(int rank, String name, String total) {
+    return '$rank. $name, $total points';
+  }
+
+  @override
+  String get roomResultMapSemantic =>
+      'Result map: the right place and everybody\'s guess';
+
+  @override
+  String roomWinner(String name) {
+    return '$name wins!';
+  }
+
+  @override
+  String roomWinnersTwo(String first, String second) {
+    return '$first and $second win!';
+  }
+
+  @override
+  String get roomTie => 'It\'s a tie!';
+
+  @override
+  String get roomRounds => 'Round by round';
+
+  @override
+  String get roomShareResult => 'Share the result';
+
+  @override
+  String get roomShareHeading => 'PastPin · With friends';
+
+  @override
+  String get roomStories => 'The stories of the photos';
+
+  @override
+  String get roomNoStory => 'This photo has no story';
+
+  @override
+  String get roomPlayAgain => 'Play again';
+
+  @override
+  String roomPlayAgainWait(String name) {
+    return 'You return to the lobby when $name starts again';
+  }
+
+  @override
+  String get roomOwnerAway => 'Waiting for the room owner';
+
+  @override
+  String get roomTitleTimeTraveler => 'Time Traveller';
+
+  @override
+  String get roomTitleTimeTravelerWhy => 'Most points for the year';
+
+  @override
+  String get roomTitleCompass => 'Compass';
+
+  @override
+  String get roomTitleCompassWhy => 'Most points for the place';
+
+  @override
+  String get roomTitleSharpshooter => 'Sharpshooter';
+
+  @override
+  String get roomTitleSharpshooterWhy => 'The closest guess of all';
+
+  @override
+  String get roomTitleLightning => 'Lightning';
+
+  @override
+  String get roomTitleLightningWhy => 'The fastest guesses';
+
+  @override
+  String get roomTitleComeback => 'Comeback';
+
+  @override
+  String get roomTitleComebackWhy => 'Climbed the most places';
+
+  @override
+  String get roomTitleSteady => 'Steady';
+
+  @override
+  String get roomTitleSteadyWhy => 'The most even rounds';
+
+  @override
+  String get roomLeaveGameTitle => 'Do you want to leave the game?';
+
+  @override
+  String get roomLeaveGameBody =>
+      'You cannot come back until the game ends. Your points stay in the ranking.';
 }

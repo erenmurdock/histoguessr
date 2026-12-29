@@ -304,9 +304,10 @@ ResultCameraView _fitClearOfCorners({
   var pad = padding;
   var camera = fit(pad);
   final corners = reserved == null
-      ? const <(Rect, bool)>[]
-      : <(Rect, bool)>[
-          if (!reserved.topLeft.isEmpty) (Offset.zero & reserved.topLeft, true),
+      ? const <(Rect, bool, bool)>[]
+      : <(Rect, bool, bool)>[
+          if (!reserved.topLeft.isEmpty)
+            (Offset.zero & reserved.topLeft, true, false),
           if (!reserved.topRight.isEmpty)
             (
               Rect.fromLTWH(
@@ -316,6 +317,29 @@ ResultCameraView _fitClearOfCorners({
                 reserved.topRight.height,
               ),
               false,
+              false,
+            ),
+          if (!reserved.bottomLeft.isEmpty)
+            (
+              Rect.fromLTWH(
+                0,
+                map.height - reserved.bottomLeft.height,
+                reserved.bottomLeft.width,
+                reserved.bottomLeft.height,
+              ),
+              true,
+              true,
+            ),
+          if (!reserved.bottomRight.isEmpty)
+            (
+              Rect.fromLTWH(
+                map.width - reserved.bottomRight.width,
+                map.height - reserved.bottomRight.height,
+                reserved.bottomRight.width,
+                reserved.bottomRight.height,
+              ),
+              false,
+              true,
             ),
         ];
   if (corners.isEmpty || pins.isEmpty) return camera;
@@ -339,7 +363,7 @@ ResultCameraView _fitClearOfCorners({
   // A few rounds: each one moves the pins out of one corner more.
   for (var round = 0; round < 4 && !clear(camera); round++) {
     var changed = false;
-    for (final (rect, left) in corners) {
+    for (final (rect, left, low) in corners) {
       if (pins.every((p) => !pinBox(p, camera).overlaps(rect.inflate(edge)))) {
         continue;
       }
@@ -353,9 +377,14 @@ ResultCameraView _fitClearOfCorners({
                 map.width - rect.left + edge + pinWidth / 2,
               ),
             );
-      final down = pad.copyWith(
-        top: math.max(pad.top, rect.bottom + edge + pinHeight),
-      );
+      // Past the corner up or down: under a top one, over a bottom one.
+      final down = low
+          ? pad.copyWith(
+              bottom: math.max(pad.bottom, map.height - rect.top + edge),
+            )
+          : pad.copyWith(
+              top: math.max(pad.top, rect.bottom + edge + pinHeight),
+            );
       // The corner padding may exceed the usual share of the map.
       final a = fit(aside, share: 0.5);
       final d = fit(down, share: 0.75);

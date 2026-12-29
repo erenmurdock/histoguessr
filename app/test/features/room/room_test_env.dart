@@ -6,9 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/navigation/open_home.dart';
 import 'package:histoguessr/core/providers.dart';
+import 'package:histoguessr/core/storage/image_url_builder.dart';
 import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
+import 'package:histoguessr/features/guess/guess_providers.dart';
 import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/room/room_identity_storage.dart';
 import 'package:histoguessr/features/room/room_link.dart';
@@ -16,6 +18,7 @@ import 'package:histoguessr/l10n/app_localizations.dart';
 
 import '../../helpers/fake_auth_gateway.dart';
 import '../../helpers/fake_game_api.dart';
+import '../../helpers/fake_guess_map.dart';
 import '../../helpers/fake_room_server.dart';
 import '../game_over/game_over_test_env.dart' show FakeShareActions;
 
@@ -41,13 +44,15 @@ class RoomEnv {
     this.locale = const Locale('tr'),
     RoomIdentity identity = RoomIdentity.none,
     this.reduceMotion = false,
-  }) : identity = FakeRoomIdentityStorage(identity),
+    RoomWorld? world,
+  }) : world = world ?? RoomWorld(),
+       identity = FakeRoomIdentityStorage(identity),
        router = buildRouter(
          home: (_) => const Text('home page'),
          gate: (child) => child,
          initialLocation: location,
        ) {
-    client = world.open(
+    client = this.world.open(
       user,
       page: true,
       auth: FakeAuthGateway(
@@ -56,7 +61,7 @@ class RoomEnv {
         email: guest ? null : 'ada@example.test',
       ),
     );
-    world.server.people[user] = (
+    this.world.server.people[user] = (
       name: guest ? 'Kâşif 4821' : 'Ada Lovelace',
       avatarId: 5,
       guest: guest,
@@ -72,10 +77,20 @@ class RoomEnv {
   final bool reduceMotion;
   final FakeRoomIdentityStorage identity;
   final GoRouter router;
-  final RoomWorld world = RoomWorld();
+
+  /// The same person's page after a reload: the same room, nothing else kept.
+  factory RoomEnv.again(RoomEnv before) => RoomEnv(
+    user: before.user,
+    locale: before.locale,
+    identity: before.identity.stored,
+    world: before.world,
+  );
+
+  final RoomWorld world;
   late final RoomClient client;
   final FakeGameApi api = FakeGameApi();
   final FakeShareActions share = FakeShareActions();
+  final FakeMapProbe map = FakeMapProbe();
   int homeOpened = 0;
 
   FakeRoomServer get server => world.server;
@@ -87,6 +102,13 @@ class RoomEnv {
       gameApiProvider.overrideWithValue(api),
       openHomeProvider.overrideWithValue(() => homeOpened++),
       shareActionsProvider.overrideWithValue(share),
+      guessMapBuilderProvider.overrideWithValue(map.build),
+      guessImageProviderProvider.overrideWithValue(
+        (_) => const AssetImage('assets/photos/berlin-800.webp'),
+      ),
+      imageUrlBuilderProvider.overrideWithValue(
+        ImageUrlBuilder('https://img.example.test'),
+      ),
       roomIdentityStorageProvider.overrideWithValue(identity),
       roomLinkBaseProvider.overrideWithValue(Uri.parse('https://pastpin.app')),
       countDebounceProvider.overrideWithValue(Duration.zero),

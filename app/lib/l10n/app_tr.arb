@@ -1956,6 +1956,259 @@
   "roomOtherRoom": "Başka oda",
   "roomCreateNew": "Yeni oda kur",
   "roomBackIn": "Odaya dön",
-  "roomStartedTitle": "Oyun başladı",
-  "roomStartedBody": "Oyun ekranı hazırlanıyor. Oda seni bekliyor."
+  "roomGetReady": "Hazır ol!",
+  "roomFirstPhoto": "İlk fotoğraf geliyor",
+  "roomCountPhotos": "{count, plural, other{fotoğraf}}",
+  "@roomCountPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCountSeconds": "saniye her tur",
+  "roomCountMinutes": "{count, plural, other{dakika her tur}}",
+  "@roomCountMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomCountPlayers": "{count, plural, other{oyuncu}}",
+  "@roomCountPlayers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomGuessedCount": "{done} / {all}",
+  "@roomGuessedCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "roomGuessedWord": "tahmin etti",
+  "roomGuessedSemantic": "{all} kişiden {done} kişi tahmin etti",
+  "@roomGuessedSemantic": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "roomFaceSemantic": "{name}: {status}",
+  "@roomFaceSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "roomClock": "Süre",
+  "roomSentTitle": "Tahminin gönderildi",
+  "roomTimeUpBody": "Bu tur tahmin göndermedin",
+  "roomLeftToGuess": "{count, select, 1{Bir kişi kaldı} 2{İki kişi kaldı} 3{Üç kişi kaldı} 4{Dört kişi kaldı} 5{Beş kişi kaldı} 6{Altı kişi kaldı} 7{Yedi kişi kaldı} 8{Sekiz kişi kaldı} 9{Dokuz kişi kaldı} other{{count} kişi kaldı}}",
+  "@roomLeftToGuess": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "roomAnswerAfter": "Cevap onlardan sonra",
+  "roomThinking": "düşünüyor",
+  "roomNoConnection": "bağlantı yok",
+  "roomResultComing": "Sonuç geliyor",
+  "roomNext": "Sıradaki",
+  "roomNextFinish": "Bitiş",
+  "roomNextSemantic": "{label}: {seconds} saniye",
+  "@roomNextSemantic": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "roomClosestOne": "En yakın: {name}, {km} km",
+  "@roomClosestOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "roomClosestTwo": "En yakın: {first} ve {second}, {km} km",
+  "@roomClosestTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "roomClosestMany": "En yakın: {count} kişi, {km} km",
+  "@roomClosestMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "roomNobodyGuessed": "Bu turda kimse tahmin etmedi",
+  "roomRoundPoints": "Bu tur {points} puan aldın",
+  "@roomRoundPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "roomRoundNoPoints": "Bu tur puan alamadın",
+  "roomPlaceNumber": "{rank}.",
+  "@roomPlaceNumber": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "roomPlaceSemantic": "Sıralamadaki yerin: {rank}",
+  "@roomPlaceSemantic": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "roomRanking": "Sıralama",
+  "roomTotal": "Toplam",
+  "roomThisRoundSmall": "bu tur",
+  "roomGone": "Ayrıldı",
+  "roomNoAnswer": "Cevap gösterilemiyor",
+  "roomSkip": "Şimdi geç",
+  "roomMovedUp": "{count} sıra yükseldi",
+  "@roomMovedUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomMovedDown": "{count} sıra düştü",
+  "@roomMovedDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roomMovedNone": "yeri aynı",
+  "roomRowSemantic": "{rank}. {name}, bu tur {gained} puan, toplam {total} puan",
+  "@roomRowSemantic": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "gained": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "roomFinalSemantic": "{rank}. {name}, {total} puan",
+  "@roomFinalSemantic": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "roomResultMapSemantic": "Sonuç haritası: doğru yer ve herkesin tahmini",
+  "roomWinner": "Kazanan {name}!",
+  "@roomWinner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomWinnersTwo": "Kazananlar {first} ve {second}!",
+  "@roomWinnersTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "roomTie": "Berabere!",
+  "roomRounds": "Tur tur",
+  "roomShareResult": "Sonucu paylaş",
+  "roomShareHeading": "PastPin · Arkadaşlarla",
+  "roomStories": "Fotoğrafların hikâyesi",
+  "roomNoStory": "Bu fotoğrafın hikâyesi yok",
+  "roomPlayAgain": "Tekrar oyna",
+  "roomPlayAgainWait": "{name} tekrar başlatınca lobiye döneceksin",
+  "@roomPlayAgainWait": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomOwnerAway": "Oda sahibi bekleniyor",
+  "roomTitleTimeTraveler": "Zaman Yolcusu",
+  "roomTitleTimeTravelerWhy": "Yılda en çok puan",
+  "roomTitleCompass": "Pusula",
+  "roomTitleCompassWhy": "Konumda en çok puan",
+  "roomTitleSharpshooter": "Keskin Nişancı",
+  "roomTitleSharpshooterWhy": "Tek turda en yakın tahmin",
+  "roomTitleLightning": "Şimşek",
+  "roomTitleLightningWhy": "En hızlı tahminler",
+  "roomTitleComeback": "Geri Dönüş",
+  "roomTitleComebackWhy": "En çok sıra atlayan",
+  "roomTitleSteady": "İstikrarlı",
+  "roomTitleSteadyWhy": "Turları birbirine en yakın",
+  "roomLeaveGameTitle": "Oyundan ayrılmak istiyor musun?",
+  "roomLeaveGameBody": "Oyun bitmeden geri dönemezsin. Puanın sıralamada kalır."
 }

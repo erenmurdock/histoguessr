@@ -1,5 +1,6 @@
 import '../core/profile/nickname.dart';
 import '../features/play_setup/play_setup_state.dart';
+import '../features/room/game/room_titles.dart';
 import '../features/room/room_state.dart';
 import 'app_localizations.dart';
 import 'play_setup_l10n.dart';
@@ -31,6 +32,24 @@ extension RoomL10n on AppLocalizations {
       : p.ready
       ? roomStatusReady
       : roomStatusWaiting;
+
+  String roomTitle(RoomTitle title) => switch (title) {
+    RoomTitle.timeTraveler => roomTitleTimeTraveler,
+    RoomTitle.compass => roomTitleCompass,
+    RoomTitle.sharpshooter => roomTitleSharpshooter,
+    RoomTitle.lightning => roomTitleLightning,
+    RoomTitle.comeback => roomTitleComeback,
+    RoomTitle.steady => roomTitleSteady,
+  };
+
+  String roomTitleWhy(RoomTitle title) => switch (title) {
+    RoomTitle.timeTraveler => roomTitleTimeTravelerWhy,
+    RoomTitle.compass => roomTitleCompassWhy,
+    RoomTitle.sharpshooter => roomTitleSharpshooterWhy,
+    RoomTitle.lightning => roomTitleLightningWhy,
+    RoomTitle.comeback => roomTitleComebackWhy,
+    RoomTitle.steady => roomTitleSteadyWhy,
+  };
 
   String roomNameProblem(NicknameProblem problem) => switch (problem) {
     NicknameProblem.tooShort => identityNameTooShort,

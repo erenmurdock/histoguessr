@@ -15,6 +15,8 @@ class MapReservedAreas {
   const MapReservedAreas({
     this.topLeft = Size.zero,
     this.topRight = Size.zero,
+    this.bottomLeft = Size.zero,
+    this.bottomRight = Size.zero,
     this.bottom = 0,
     this.attribution = false,
   });
@@ -41,6 +43,10 @@ class MapReservedAreas {
 
   final Size topLeft;
   final Size topRight;
+
+  /// Cards over the bottom corners (A13.6, the room's result).
+  final Size bottomLeft;
+  final Size bottomRight;
   final double bottom;
 
   /// The result map's buttons as `WhereMapBox` places them (inset
@@ -85,6 +91,20 @@ class MapReservedAreas {
         0,
         topRight.width,
         topRight.height,
+      ),
+    if (!bottomLeft.isEmpty)
+      Rect.fromLTWH(
+        0,
+        map.height - bottomLeft.height,
+        bottomLeft.width,
+        bottomLeft.height,
+      ),
+    if (!bottomRight.isEmpty)
+      Rect.fromLTWH(
+        map.width - bottomRight.width,
+        map.height - bottomRight.height,
+        bottomRight.width,
+        bottomRight.height,
       ),
     if (bottom > 0) Rect.fromLTWH(0, map.height - bottom, map.width, bottom),
   ];

@@ -93,4 +93,154 @@ abstract final class AppRoomSizes {
   static const double optionsDialog = 1040;
   static const double qrDialog = 240;
   static const double confirmDialog = 460;
+
+  // ---- pins of the round's result (A13.6) ---------------------------------
+  static const double pinLine = 2;
+  static const double pinLineMine = 3;
+
+  /// In line widths, as the map takes them (7 and 6 px on a 2 px line).
+  static const double pinLineDash = 3.5;
+  static const double pinLineGap = 3;
+  static const double pinLeaderWidth = 2;
+  static const double pinDotRadius = 4;
+  static const double pinLabelBorder = 2;
+
+  // ---- game, result, finish (A13.6: Geri, Oyun, Bekle, Sonuc, Bitis, T*) ---
+
+  /// The last seconds, written in the marker's colour.
+  static const int urgentSeconds = 10;
+
+  /// "0:48" on the desktop's leaves.
+  static const double clockBoard = 98;
+
+  // Who has guessed.
+  static const double face = 44;
+  static const double faceSmall = 34;
+  static const double facePhone = 38;
+  static const double faceGap = 7;
+  static const double faceGapPhone = 5;
+  static const double faceRing = 3;
+  static const double faceRingIdle = 2;
+  static const double faceMark = 20;
+  static const double faceMarkPhone = 17;
+  static const double faceMarkOut = 4;
+  static const double faceIdleOpacity = 0.55;
+  static const double strip = 58;
+  static const double stripPhone = 56;
+  static const double stripWords = 76;
+
+  // Waiting for the others.
+  static const double sentFlap = 74;
+  static const double sentFlapPhone = 48;
+  static const double sentFlapAspect = 0.72;
+
+  /// Phone with few people left: the year across the whole width.
+  static const double sentBoardMin = 80;
+  static const double sentBoardMax = 140;
+
+  /// Title with place, "two people left" and the room around them (phone).
+  static const double sentWords = 142;
+  static const double sentPlace = 76;
+  static const double waitTile = 62;
+  static const double waitTileLow = 48;
+  static const double waitTileMax = 84;
+  static const double waitAvatar = 46;
+  static const double waitAvatarLow = 34;
+  static const double waitGap = 8;
+  static const double waitMapMin = 130;
+
+  // Result.
+  static const double roundCard = 72;
+  static const double roundCardLow = 58;
+  static const double roundBars = 112;
+  static const double roundFlapMin = 60;
+  static const double roundFlapMax = 140;
+  static const double roundFlapAspect = 0.62;
+  static const double rankHeader = 34;
+  static const double rankRow = 40;
+  static const double rankRowMax = 88;
+  static const double rankRowPhoneMax = 64;
+  static const double rankNumber = 30;
+  static const double rankNumberPhone = 24;
+  static const double rankAvatar = 36;
+  static const double rankAvatarPhone = 30;
+  static const double rankMove = 34;
+  static const double rankMovePhone = 30;
+  static const double rankGain = 58;
+  static const double rankGainPhone = 52;
+  static const double rankTotal = 66;
+  static const double rankTotalPhone = 56;
+  static const double skip = 72;
+  static const double skipLow = 54;
+  static const double skipPhone = 58;
+  static const double skipLandscape = 48;
+  static const double answerCard = 430;
+  static const double answerPhoto = 168;
+  static const double answerPhotoHeight = 112;
+  static const double answerPhotoLow = 132;
+  static const double answerPhotoHeightLow = 88;
+
+  /// The map's attribution stays readable under the cards over the map.
+  static const double mapFoot = 34;
+  static const double closest = 52;
+  static const double closestAvatar = 38;
+  static const double closestPhone = 40;
+  static const double closestAvatarPhone = 28;
+  static const double answerStrip = 76;
+  static const double answerStripPhoto = 84;
+  static const double answerStripPhotoHeight = 56;
+  static const double resultMapPhone = 0.35;
+
+  // Countdown.
+  static const double countBoard = 372;
+  static const double countBoardMax = 460;
+  static const double countBoardAspect = 0.78;
+  static const double countSplit = 5;
+  static const double countTitle = 138;
+  static const double countNumber = 104;
+  static const double countWord = 42;
+  static const double countSide = 40;
+  static const double countGap = 56;
+  static const double countCard = 178;
+  static const double countCardShare = 0.244;
+  static const double countCardMin = 100;
+  static const double countCardMaxWidth = 240;
+  static const double countCardMinWidth = 104;
+  static const double countCardName = 34;
+
+  // Finish. The podium is drawn for [podiumHeight] and scaled to its room.
+  static const double podiumHeight = 512;
+  static const double podiumHeightPhone = 366;
+  static const double podiumMaxScale = 1.4;
+
+  /// The phone's navy part (holes, title, podium) as designed; it may grow by
+  /// [podiumMaxScalePhone] before the rows under it do.
+  static const double finishStagePhone = 446;
+  static const double podiumMaxScalePhone = 1.15;
+  static const double podiumGap = 12;
+  static const double podiumGapPhone = 6;
+  static const double podiumSide = 34;
+  static const double podiumSidePhone = 10;
+  static const double podiumBlock = 380;
+  static const double podiumNameMin = 17;
+  static const double podiumScoreMin = 16;
+
+  /// By rank.
+  static const podiumBlockMinPhone = [98.0, 88.0, 80.0];
+  static const double finishTitle = 44;
+  static const double finishTitlePhone = 40;
+  static const double finishRow = 52;
+  static const double finishRowPhone = 46;
+  static const double finishAvatar = 40;
+  static const double finishAvatarPhone = 32;
+  static const double finishButton = 56;
+  static const double finishButtonPhone = 48;
+  static const double finishShare = 52;
+  static const double finishMain = 78;
+  static const double finishMainLow = 62;
+  static const double finishMainPhone = 60;
+  static const double storiesDialog = 720;
+  static const double storyPhoto = 200;
+  static const double storyPhotoHeight = 134;
+  static const double shareDialog = 420;
 }

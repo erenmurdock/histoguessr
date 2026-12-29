@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
@@ -11,6 +11,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_opacity.dart';
 import '../theme/app_radius.dart';
+import '../theme/app_room_theme.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -25,6 +26,8 @@ import 'mercator_line.dart';
 import 'nearest_place.dart';
 import 'pin_drop.dart';
 import 'pin_image.dart';
+import 'player_pin_image.dart';
+import 'player_pins.dart';
 import 'result_camera.dart';
 import 'pmtiles_protocol_stub.dart'
     if (dart.library.js_interop) 'pmtiles_protocol_web.dart';
@@ -351,6 +354,320 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     }
   }
 
+  // ---- everybody's guesses (A13.6) -------------------------------------------
+  //
+  // Nothing here is created or asked of the map while [GuessMapOverlay.players]
+  // is empty: the single player's map is exactly the one of A12.3.
+
+  static const _playerSource = 'room-lines-src';
+  static const _playerLines = 'room-lines';
+  static const _playerLeaders = 'room-leaders';
+  static const _playerDots = 'room-dots';
+
+  bool _playerLayers = false;
+
+  /// Avatar images already given to the map.
+  final Set<String> _playerImages = {};
+
+  final Map<int, _PlayerSymbols> _players = {};
+
+  /// Size of the map the camera was last fitted for.
+  Size? _playersFittedFor;
+
+  static String _pinImageName(PlayerPin p, {required bool pointer}) =>
+      'avatar-${p.avatarId}'
+      '${p.isMe ? '-me' : ''}${p.faded ? '-left' : ''}${pointer ? '' : '-disc'}';
+
+  Future<void> _addPlayerLayers(MapLibreMapController c) async {
+    if (_playerLayers) return;
+    _playerLayers = true;
+    final below = c.symbolManager?.layerIds.firstOrNull;
+    await c.addGeoJsonSource(_playerSource, _emptyCollection);
+    await c.addLineLayer(
+      _playerSource,
+      _playerLines,
+      const LineLayerProperties(
+        lineColor: ['get', 'color'],
+        lineWidth: ['get', 'width'],
+        lineDasharray: [AppRoomSizes.pinLineDash, AppRoomSizes.pinLineGap],
+      ),
+      belowLayerId: below,
+      filter: [
+        '==',
+        ['get', 'kind'],
+        'line',
+      ],
+    );
+    await c.addLineLayer(
+      _playerSource,
+      _playerLeaders,
+      LineLayerProperties(
+        lineColor: colorToHex(AppColors.textPrimary),
+        lineWidth: AppRoomSizes.pinLeaderWidth,
+      ),
+      belowLayerId: below,
+      filter: [
+        '==',
+        ['get', 'kind'],
+        'leader',
+      ],
+    );
+    await c.addCircleLayer(
+      _playerSource,
+      _playerDots,
+      CircleLayerProperties(
+        circleColor: colorToHex(AppColors.surface),
+        circleRadius: AppRoomSizes.pinDotRadius,
+        circleStrokeColor: colorToHex(AppColors.textPrimary),
+        circleStrokeWidth: AppRoomSizes.pinLeaderWidth,
+      ),
+      belowLayerId: below,
+      filter: [
+        '==',
+        ['get', 'kind'],
+        'dot',
+      ],
+    );
+  }
+
+  Future<void> _addPlayerImage(
+    MapLibreMapController c,
+    PlayerPin pin, {
+    required bool pointer,
+  }) async {
+    final name = _pinImageName(pin, pointer: pointer);
+    if (!_playerImages.add(name)) return;
+    await c.addImage(
+      name,
+      await buildPlayerPinPng(
+        avatarId: pin.avatarId,
+        style: widget.config.playerStyle,
+        isMe: pin.isMe,
+        faded: pin.faded,
+        pointer: pointer,
+      ),
+      false,
+      2,
+    );
+  }
+
+  /// A small label of the room's result map.
+  Future<({String name, Size size})> _playerLabel(
+    MapLibreMapController c,
+    String text, {
+    required bool isMe,
+  }) async {
+    final pill = await buildPillPng(
+      text,
+      textColor: isMe ? AppColors.onAccent : AppColors.textPrimary,
+      fillColor: isMe ? AppColors.accent : AppColors.surface,
+      borderColor: AppColors.textPrimary,
+      borderWidth: AppRoomSizes.pinLabelBorder,
+      fontSize: widget.config.playerStyle.labelSize,
+    );
+    final name = 'caption-${_imageCounter++}';
+    await c.addImage(name, pill.bytes, false, 2);
+    return (name: name, size: pill.size);
+  }
+
+  /// Replaces the avatars and labels; they stay invisible until
+  /// [_layoutPlayers] has placed them.
+  Future<void> _syncPlayers(MapLibreMapController c, GuessMapOverlay o) async {
+    for (final s in _players.values) {
+      await c.removeSymbol(s.head);
+      await c.removeSymbol(s.label);
+    }
+    _players.clear();
+    if (o.players.isEmpty) {
+      if (_playerLayers) {
+        await c.setGeoJsonSource(_playerSource, _emptyCollection);
+      }
+      return;
+    }
+    await _addPlayerLayers(c);
+    final points = unwrapPoints(o.correct, o.players.map((p) => p.point));
+    final first = o.correct == null ? 0 : 1;
+    for (final (i, p) in o.players.indexed) {
+      await _addPlayerImage(c, p, pointer: true);
+      final whole = await _playerLabel(c, p.label, isMe: p.isMe);
+      final short = p.shortLabel == null
+          ? null
+          : await _playerLabel(c, p.shortLabel!, isMe: p.isMe);
+      final at = points[first + i];
+      SymbolOptions hidden(String image, int z) => _pinSymbol(
+        _latLng(at),
+        image,
+        zIndex: z,
+        opacity: 0,
+      ).copyWith(const SymbolOptions(iconAnchor: 'center'));
+      _players[p.seat] = _PlayerSymbols(
+        pin: p,
+        at: at,
+        head: await c.addSymbol(
+          hidden(
+            _pinImageName(p, pointer: true),
+            p.isMe ? MapLayering.myPinZ : MapLayering.playerPinZ,
+          ),
+        ),
+        label: await c.addSymbol(hidden(whole.name, MapLayering.captionZ)),
+        whole: whole,
+        short: short,
+      );
+    }
+  }
+
+  /// The camera that shows everybody, at once: the round's result does not
+  /// move (A13.6).
+  Future<void> _fitPlayers(MapLibreMapController c, GuessMapOverlay o) async {
+    final size = (context.findRenderObject() as RenderBox?)?.size;
+    if (size == null || size.isEmpty) return;
+    _playersFittedFor = size;
+    final camera = fitPlayerCamera(
+      map: size,
+      correct: o.correct,
+      guesses: o.players.map((p) => p.point),
+      padding: widget.config.fitPadding ?? const EdgeInsets.all(_fitPadding),
+      style: widget.config.playerStyle,
+      reserved: widget.config.captionReserve,
+      maxZoom: _source == MapSource.pmtiles ? 7 : null,
+    );
+    await c.moveCamera(
+      CameraUpdate.newLatLngZoom(_latLng(camera.center), camera.zoom),
+    );
+  }
+
+  /// Avatars and labels where [placePlayerPins] puts them; again whenever
+  /// the camera stops.
+  Future<void> _layoutPlayers() async {
+    final c = _map;
+    final o = widget.config.overlay;
+    if (!mounted || c == null || !_styleReady || _players.isEmpty) return;
+    var size = (context.findRenderObject() as RenderBox?)?.size;
+    if (size == null || size.isEmpty) return;
+    if (_playersFittedFor != size) await _fitPlayers(c, o);
+    if (!mounted) return;
+    size = (context.findRenderObject() as RenderBox?)?.size ?? size;
+
+    final style = widget.config.playerStyle;
+    final shown = _players.values.toList();
+    final answer = o.correct;
+    final screen = await c.toScreenLocationBatch([
+      if (answer != null) _latLng(answer),
+      for (final p in shown) _latLng(p.at),
+    ]);
+    Offset at(int i) => Offset(screen[i].x.toDouble(), screen[i].y.toDouble());
+    final first = answer == null ? 0 : 1;
+    final answerLabel = _correctLabelSymbol;
+    final layout = placePlayerPins(
+      map: size,
+      style: style,
+      correctTip: answer == null ? null : at(0),
+      correctLabel: _captionSizes[answerLabel?.id],
+      reserved: widget.config.captionReserve?.rectsIn(size) ?? const [],
+      pins: [
+        for (final (i, p) in shown.indexed)
+          PinToPlace(
+            seat: p.pin.seat,
+            tip: at(first + i),
+            label: p.whole.size,
+            shortLabel: p.short?.size,
+            isMe: p.pin.isMe,
+          ),
+      ],
+    );
+
+    if (answer != null && layout.correctLabel != null) {
+      await _placeCaption(
+        answerLabel,
+        CaptionPlacement(layout.correctLabel!, CaptionSide.centre),
+        at(0),
+      );
+    }
+    final features = <Map<String, dynamic>>[];
+    Map<String, dynamic> feature(
+      String kind,
+      Map<String, dynamic> geometry, [
+      Map<String, dynamic> more = const {},
+    ]) => {
+      'type': 'Feature',
+      'properties': {
+        'kind': kind,
+        'color': colorToHex(AppColors.textPrimary),
+        'width': 1,
+        ...more,
+      },
+      'geometry': geometry,
+    };
+    for (final (i, p) in shown.indexed) {
+      final tip = at(first + i);
+      final head = layout.heads[p.pin.seat]!;
+      if (head.moved) await _addPlayerImage(c, p.pin, pointer: false);
+      await p.place(
+        c,
+        head: (
+          image: _pinImageName(p.pin, pointer: !head.moved),
+          offset: head.box.center - tip,
+        ),
+        label: switch (layout.labels[p.pin.seat]) {
+          null => null,
+          final l => (
+            image: l.short ? p.short!.name : p.whole.name,
+            offset: l.rect.center - tip,
+          ),
+        },
+      );
+      final here = [p.at.lng, p.at.lat];
+      if (answer != null) {
+        features.add(
+          feature(
+            'line',
+            {
+              'type': 'LineString',
+              'coordinates': [
+                here,
+                [answer.lng, answer.lat],
+              ],
+            },
+            {
+              'color': colorToHex(
+                p.pin.isMe ? AppColors.textPrimary : AppColors.track,
+              ),
+              'width': p.pin.isMe
+                  ? AppRoomSizes.pinLineMine
+                  : AppRoomSizes.pinLine,
+            },
+          ),
+        );
+      }
+      if (head.moved) {
+        final centre = await c.toLatLng(
+          math.Point(head.box.center.dx, head.box.center.dy),
+        );
+        features
+          ..add(
+            feature('leader', {
+              'type': 'LineString',
+              'coordinates': [
+                here,
+                [unwrapLongitude(centre.longitude, p.at.lng), centre.latitude],
+              ],
+            }),
+          )
+          ..add(feature('dot', {'type': 'Point', 'coordinates': here}));
+      }
+    }
+    // A redraw brings another idle event: only what changed is sent.
+    final drawn = features.toString();
+    if (drawn == _playerFeatures) return;
+    _playerFeatures = drawn;
+    await c.setGeoJsonSource(_playerSource, {
+      'type': 'FeatureCollection',
+      'features': features,
+    });
+  }
+
+  String? _playerFeatures;
+
   // ---- result captions (A12.2) ----------------------------------------------
 
   /// Logical size of each caption image, by symbol id.
@@ -373,6 +690,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     final reserve = widget.config.captionReserve;
     final o = widget.config.overlay;
     if (!mounted || c == null || !_styleReady) return;
+    if (o.players.isNotEmpty) return _layoutPlayers();
     if (reserve == null || !o.isResult) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || box.size.isEmpty) return;
@@ -630,6 +948,13 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
             _latLng(o.correct!),
             'pin-correct',
             opacity: _reveal >= 1 ? 1 : 0,
+          ).copyWith(
+            // The room's pin of the right place is larger (A13.6).
+            SymbolOptions(
+              iconSize: o.players.isEmpty
+                  ? 1
+                  : widget.config.playerStyle.correct.width / resultPinWidth,
+            ),
           ),
         );
         if (_reveal >= 1) _correctDropped = true;
@@ -662,7 +987,18 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         textColor: AppColors.onMarker,
         fillColor: AppColors.marker,
         borderColor: AppColors.onMarker,
+        fontSize: o.players.isEmpty
+            ? null
+            : widget.config.playerStyle.correctLabelSize,
       );
+    }
+    final playersChanged = !listEquals(
+      previous?.players ?? const [],
+      o.players,
+    );
+    if (playersChanged) {
+      _playerFeatures = null;
+      await _syncPlayers(c, o);
     }
     final midpoint = o.linePath == null ? null : lineMidpoint(o.linePath!);
     if (previous == null ||
@@ -697,7 +1033,18 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
 
     // Result view: fit everything once per result.
     var fitStarted = false;
-    if (o.isResult) {
+    if (o.players.isNotEmpty) {
+      if (playersChanged) {
+        _cameraDoneForOverlay = true;
+        // The map went from its card to the whole area in the frame that
+        // brought these pins: its canvas follows a moment later.
+        await SchedulerBinding.instance.endOfFrame;
+        if (!mounted) return;
+        await _fitPlayers(c, o);
+        await _layoutPlayers();
+        _scheduleCaptionLayout(now: false);
+      }
+    } else if (o.isResult) {
       if (!_cameraDoneForOverlay) {
         _cameraDoneForOverlay = true;
         fitStarted = o.fitBounds != null || o.focusPoint != null;
@@ -722,7 +1069,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     } else {
       _cameraDoneForOverlay = false;
     }
-    if (captionsChanged && o.isResult) {
+    if (captionsChanged && o.isResult && o.players.isEmpty) {
       _scheduleCaptionLayout(now: !fitStarted);
     }
   }
@@ -742,6 +1089,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     Color fillColor = AppColors.surface,
     Color borderColor = AppColors.borderStrong,
     int zIndex = MapLayering.captionZ,
+    double? fontSize,
   }) async {
     final c = _map;
     if (c == null) return null;
@@ -756,6 +1104,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       textColor: textColor,
       fillColor: fillColor,
       borderColor: borderColor,
+      fontSize: fontSize ?? 13,
     );
     final name = 'caption-${_imageCounter++}';
     await c.addImage(name, pill.bytes, false, 2);
@@ -1098,7 +1447,9 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
               bottom: widget.config.attributionTop ? null : AppSpacing.s4,
               child: IgnorePointer(
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: widget.config.attributionEnd
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(
@@ -1128,6 +1479,72 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
     );
   }
 }
+
+/// The two map symbols of a [PlayerPin] and where they were last put.
+class _PlayerSymbols {
+  _PlayerSymbols({
+    required this.pin,
+    required this.at,
+    required this.head,
+    required this.label,
+    required this.whole,
+    required this.short,
+  });
+
+  final PlayerPin pin;
+
+  /// The guess, its longitude on the same side of the world as the answer.
+  final GeoPoint at;
+  final Symbol head;
+  final Symbol label;
+  final ({String name, Size size}) whole;
+  final ({String name, Size size})? short;
+
+  _PlacedImage? _head;
+  _PlacedImage? _label;
+  bool _labelShown = false;
+
+  static bool _same(_PlacedImage? a, _PlacedImage b) =>
+      a != null && a.image == b.image && (a.offset - b.offset).distance < 0.5;
+
+  Future<void> place(
+    MapLibreMapController c, {
+    required _PlacedImage head,
+    required _PlacedImage? label,
+  }) async {
+    if (!_same(_head, head)) {
+      _head = head;
+      await c.updateSymbol(
+        this.head,
+        SymbolOptions(
+          iconImage: head.image,
+          iconOffset: head.offset,
+          iconOpacity: 1,
+        ),
+      );
+    }
+    if (label == null) {
+      if (_labelShown) {
+        _labelShown = false;
+        await c.updateSymbol(this.label, const SymbolOptions(iconOpacity: 0));
+      }
+      return;
+    }
+    if (_labelShown && _same(_label, label)) return;
+    _label = label;
+    _labelShown = true;
+    await c.updateSymbol(
+      this.label,
+      SymbolOptions(
+        iconImage: label.image,
+        iconOffset: label.offset,
+        iconOpacity: 1,
+      ),
+    );
+  }
+}
+
+typedef _PlacedImage = ({String image, Offset offset});
 
 class _Message extends StatelessWidget {
   const _Message(this.text);

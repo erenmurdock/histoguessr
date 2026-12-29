@@ -5,7 +5,6 @@ import 'package:histoguessr/app/app_router.dart';
 import 'package:histoguessr/core/auth/auth_gateway.dart';
 import 'package:histoguessr/core/widgets/room_seats.dart';
 import 'package:histoguessr/features/room/room_identity_storage.dart';
-import 'package:histoguessr/features/room/room_state.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../helpers/fake_room_server.dart';
@@ -44,7 +43,7 @@ void main() {
       expect(key('room-settings-change'), findsOneWidget);
       await env.tap(tester, key('room-start'));
       expect(env.client.count('start_room'), 1);
-      expect(find.text('Oyun başladı'), findsOneWidget);
+      expect(find.text('Hazır ol!'), findsOneWidget);
     });
 
     testWidgets('alone: the start button is off and says why', (tester) async {
@@ -208,7 +207,7 @@ void main() {
       await env.run(tester, sec(3));
       expect(find.text('Okyanusya'), findsNothing);
       expect(key('dialog-save'), findsNothing);
-      expect(find.text('Oyun başladı'), findsOneWidget);
+      expect(find.text('Hazır ol!'), findsOneWidget);
     });
 
     testWidgets('leaving goes back to the entry page', (tester) async {
@@ -537,17 +536,6 @@ void main() {
       expect(find.text('Odaya girilemedi'), findsOneWidget);
       await env.tap(tester, find.text('Tekrar dene'));
       expect(find.text('Lobi'), findsOneWidget);
-    });
-
-    testWidgets('the game: a placeholder that can be left', (tester) async {
-      final env = RoomEnv();
-      await env.open(tester);
-      env.server.start();
-      await env.run(tester, sec(3));
-      expect(find.text('Oyun başladı'), findsOneWidget);
-      expect(env.client.state, isA<RoomActive>());
-      await env.tap(tester, find.text('Odadan ayrıl'));
-      expect(env.path, AppRoutes.rooms);
     });
   });
 
