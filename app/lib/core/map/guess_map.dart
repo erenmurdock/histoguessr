@@ -43,7 +43,9 @@ class GuessMapConfig {
   final PlayerPinStyle playerStyle;
 
   /// Opening view without a region ([initialBounds] null) for a map of the
-  /// given size; null = the whole-world view (the desktop map).
+  /// given size (the game: `worldOpeningCamera`); null = a fixed world view
+  /// (the admin form). The map shows it anew when its size changes, unless
+  /// the player has moved the map or set a pin.
   final GuessCameraSnapshot Function(Size map)? worldCamera;
 
   /// The attribution sits at the top edge (A12.4b phone guess map: the place

@@ -38,7 +38,8 @@ double mercatorY(double lat) {
   return (1 - math.log(math.tan(math.pi / 4 + l / 2)) / math.pi) / 2;
 }
 
-double _latOf(double y) {
+/// Latitude of the world unit [y] ([mercatorY] the other way round).
+double latitudeOf(double y) {
   final n = math.pi * (1 - 2 * y);
   return math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
 }
@@ -162,7 +163,7 @@ ResultCameraView _clearOfAttribution({
     var lng = c.center.lng - dx / world * 360;
     lng = ((lng + 180) % 360 + 360) % 360 - 180;
     final y = (mercatorY(c.center.lat) - dy / world).clamp(0.0, 1.0);
-    return ResultCameraView(GeoPoint(_latOf(y), lng), c.zoom);
+    return ResultCameraView(GeoPoint(latitudeOf(y), lng), c.zoom);
   }
 
   final now = tips(camera);
@@ -486,7 +487,7 @@ ResultCameraView _fitCamera({
   final cy = y0 * world - topGap + h / 2;
   var lng = cx / world * 360 - 180;
   lng = ((lng + 180) % 360 + 360) % 360 - 180;
-  final lat = _latOf((cy / world).clamp(0.0, 1.0));
+  final lat = latitudeOf((cy / world).clamp(0.0, 1.0));
   return ResultCameraView(GeoPoint(lat, lng), zoom);
 }
 

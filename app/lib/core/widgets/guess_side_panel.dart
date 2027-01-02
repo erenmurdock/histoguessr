@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -288,7 +290,7 @@ class GuessStatusLabels {
   /// "Tur 2 / 5"
   final String rounds;
 
-  /// "Puan" (dropped when the row is short of room).
+  /// "Puan", always shown (beside the board or above it).
   final String scoreCaption;
   final String scoreSemantic;
   final String? timeSemantic;
@@ -364,26 +366,32 @@ class GuessStatusCard extends StatelessWidget {
 
   Widget _row(double width) {
     final timed = timeText != null;
-    double need(bool phoneBoxes, FlapSize flaps, bool captions) {
+    final captionWidth = _textWidth(
+      labels.scoreCaption,
+      AppTextStyles.overlayLabel,
+    );
+    double need(bool phoneBoxes, FlapSize flaps, bool above) {
+      final board = flapBoardWidth(scoreText, flaps, reserve: finalScoreText)!;
       var w = _boxesWidth(phoneBoxes) + _groupGap;
-      w += flapBoardWidth(scoreText, flaps, reserve: finalScoreText)!;
-      if (captions) {
-        w +=
-            _textWidth(labels.scoreCaption, AppTextStyles.overlayLabel) +
-            _captionGap;
-      }
+      w += above
+          ? math.max(board, captionWidth)
+          : board + _captionGap + captionWidth;
       if (timed) {
         w += _groupGap + TimeChip.widthFor(timeText!);
       }
       return w;
     }
 
-    const options = [
-      (false, FlapSize.small, true),
+    // The caption is always there: beside the board, or above it when the
+    // card is too narrow (small flaps then need the height for both).
+    final tall =
+        height >= AppSizes.flapSmallHeight + AppSizes.statusCaptionHeight;
+    final options = [
       (false, FlapSize.small, false),
-      (true, FlapSize.small, true),
       (true, FlapSize.small, false),
-      (true, FlapSize.phoneSmall, false),
+      if (tall) (false, FlapSize.small, true),
+      if (tall) (true, FlapSize.small, true),
+      (true, FlapSize.phoneSmall, true),
     ];
     var chosen = options.last;
     var fits = false;
@@ -394,26 +402,45 @@ class GuessStatusCard extends StatelessWidget {
         break;
       }
     }
-    final (phoneBoxes, flaps, captions) = chosen;
-    Widget caption(String text) => Padding(
-      padding: const EdgeInsets.only(right: _captionGap),
-      child: ExcludeSemantics(
-        child: Text(text, style: AppTextStyles.overlayLabel),
+    final (phoneBoxes, flaps, above) = chosen;
+    final caption = ExcludeSemantics(
+      child: Text(
+        labels.scoreCaption,
+        key: const ValueKey('score-caption'),
+        style: above
+            ? AppTextStyles.overlayLabel.copyWith(height: 1)
+            : AppTextStyles.overlayLabel,
+        maxLines: 1,
       ),
+    );
+    final board = FlapNumber(
+      key: const ValueKey('score-flaps'),
+      text: scoreText,
+      reserve: finalScoreText,
+      size: flaps,
+      separatorColor: AppColors.textPrimary,
+      semanticLabel: labels.scoreSemantic,
+      animate: animateScore,
     );
     final right = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (captions) caption(labels.scoreCaption),
-        FlapNumber(
-          key: const ValueKey('score-flaps'),
-          text: scoreText,
-          reserve: finalScoreText,
-          size: flaps,
-          separatorColor: AppColors.textPrimary,
-          semanticLabel: labels.scoreSemantic,
-          animate: animateScore,
-        ),
+        if (above)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: AppSizes.statusCaptionHeight,
+                child: Center(child: caption),
+              ),
+              board,
+            ],
+          )
+        else ...[
+          caption,
+          const SizedBox(width: _captionGap),
+          board,
+        ],
         if (timed) ...[
           const SizedBox(width: _groupGap),
           TimeChip(

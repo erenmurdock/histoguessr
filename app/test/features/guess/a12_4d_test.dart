@@ -92,7 +92,7 @@ void main() {
 
   group('1. phone map opening', () {
     for (final size in phones) {
-      testWidgets('no region: Europe, every round alike, ${_n(size)}', (
+      testWidgets('no region: the world, every round alike, ${_n(size)}', (
         tester,
       ) async {
         await open(tester, size);
@@ -102,8 +102,9 @@ void main() {
             env.probe.lastConfig!.worldCamera!(env.probe.sizes.last);
         expect(env.probe.lastConfig!.initialBounds, isNull);
         final first = opening();
-        expect(first.center.lat, phoneOpeningCenter.lat);
-        expect(first.center.lng, phoneOpeningCenter.lng);
+        final world = worldOpeningCamera(env.probe.sizes.last);
+        expect(first.center, world.center);
+        expect(first.zoom, world.zoom);
 
         // Full screen and back: the same map instance keeps its camera, no
         // reset and no stored camera is involved.
@@ -140,7 +141,7 @@ void main() {
       });
     }
 
-    testWidgets('a region game and the desktop map are unchanged', (
+    testWidgets('a region game is unchanged, the desktop opens alike (R1)', (
       tester,
     ) async {
       env.api.meta = const GameMeta(
@@ -154,7 +155,7 @@ void main() {
       env = GuessTestEnv();
       await tester.pumpWidget(const SizedBox());
       await open(tester, desktops.first);
-      expect(env.probe.lastConfig!.worldCamera, isNull);
+      expect(env.probe.lastConfig!.worldCamera, worldOpeningCamera);
       expect(env.probe.lastConfig!.initialBounds, isNull);
     });
   });

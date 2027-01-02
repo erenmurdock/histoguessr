@@ -256,6 +256,9 @@ class FakeGameApi implements GameApi {
   Object adminDetail = makeAdminDetail();
   final List<String> adminGetCalls = [];
 
+  /// The same per image id; [adminDetail] for the rest.
+  final Map<String, Object> adminDetails = {};
+
   /// Gate for `adminGetImage` (keeps the skeleton).
   Completer<void>? adminGetGate;
 
@@ -274,7 +277,7 @@ class FakeGameApi implements GameApi {
     adminGetCalls.add(imageId);
     final gate = adminGetGate;
     if (gate != null) await gate.future;
-    final v = adminDetail;
+    final v = adminDetails[imageId] ?? adminDetail;
     if (v is AdminImageDetail) return v;
     throw v;
   }
@@ -355,6 +358,12 @@ class FakeGameApi implements GameApi {
 
   /// Scripted failure of `adminSetImageStatus`; null = success.
   Object? adminSetStatusError;
+
+  /// The same per image id (bulk publish, R1).
+  final Map<String, Object> adminSetStatusErrors = {};
+
+  /// Holds `adminSetImageStatus` until completed.
+  Completer<void>? adminSetStatusGate;
   final List<({String id, int revision, String status})> adminSetStatusCalls =
       [];
 
@@ -366,7 +375,9 @@ class FakeGameApi implements GameApi {
   }) async {
     calls.add('adminSetImageStatus');
     adminSetStatusCalls.add((id: imageId, revision: revision, status: status));
-    final e = adminSetStatusError;
+    final gate = adminSetStatusGate;
+    if (gate != null) await gate.future;
+    final e = adminSetStatusErrors[imageId] ?? adminSetStatusError;
     if (e != null) throw e;
     final base = adminDetail as AdminImageDetail;
     final a = base.answer;
@@ -1120,8 +1131,10 @@ AdminImage makeAdminImage({
   int hints = 3,
   bool withAnswer = true,
   DateTime? archivedAt,
+  int revision = 1,
 }) => AdminImage(
   id: id,
+  revision: revision,
   kind: kind,
   status: status,
   eraId: 'nineteenth_century',

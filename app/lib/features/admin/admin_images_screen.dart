@@ -33,6 +33,7 @@ import '../../l10n/play_setup_l10n.dart';
 import '../guess/guess_providers.dart';
 import 'admin_providers.dart';
 import 'admin_shell.dart';
+import 'bulk_publish.dart';
 import 'draft_delete.dart';
 
 /// `/admin` (A8.1b, A8.2b): the admin frame with the "Image pool" page:
@@ -59,14 +60,23 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
 
-  /// A8.5: ids ticked for deletion (drafts only; cleared with every new page,
-  /// filter or search so a click never deletes something out of sight).
+  /// Ids ticked for publishing (R1) or deletion (A8.5): drafts only, cleared
+  /// with every new page, filter or search so a click never touches something
+  /// out of sight.
   final Set<String> _selected = {};
   bool _deleting = false;
 
   /// Result of the last delete (or its error), shown above the table.
   String? _deleteNotice;
   bool _deleteNoticeIsError = false;
+
+  /// R1: a running bulk publish (null = none), and the result of the last one.
+  ({int done, int total})? _publishing;
+  bool _stopPublishing = false;
+  PublishRunResult? _publishResult;
+
+  /// While something runs, the selection, the filters and the page stay put.
+  bool get _busy => _deleting || _publishing != null;
 
   @override
   void dispose() {
@@ -79,13 +89,20 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     _debounce?.cancel();
     _debounce = Timer(adminSearchDebounce, () {
       final next = text.trim();
-      if (!mounted || next == _query) return;
+      // Applied after the run instead (see [_publishSelected]).
+      if (!mounted || _busy || next == _query) return;
       setState(() {
         _query = next;
         _offset = 0;
         _selected.clear();
       });
     });
+  }
+
+  /// Text typed while something ran waits until it is over.
+  void _applyTypedSearch() {
+    final text = _searchController.text;
+    if (text.trim() != _query) _onSearchChanged(text);
   }
 
   void _setStatus(String? value) {
@@ -127,12 +144,17 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
     }
   }
 
-  void _toggle(String id) => setState(() {
+  void _toggle(String id) => _select(() {
     if (!_selected.remove(id)) _selected.add(id);
   });
 
-  /// Selects every deletable row of the page, or clears them all.
-  void _toggleAll(List<AdminImageRow> rows) => setState(() {
+  /// Changes the selection, unless a run is working on it.
+  void _select(VoidCallback change) {
+    if (!_busy) setState(change);
+  }
+
+  /// Selects every draft row of the page, or clears them all.
+  void _toggleAll(List<AdminImageRow> rows) => _select(() {
     final ids = [
       for (final r in rows)
         if (r.deletable) r.id,
@@ -145,7 +167,7 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
   });
 
   Future<void> _deleteSelected(AppLocalizations l) async {
-    if (_deleting || _selected.isEmpty) return;
+    if (_busy || _selected.isEmpty) return;
     final ids = _selected.toList();
     final ok = await showAdminConfirmDialog(
       context,
@@ -154,10 +176,11 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
       confirmLabel: l.adminDeleteConfirmAction,
       cancelLabel: l.adminFormCancel,
     );
-    if (!ok || !mounted) return;
+    if (!ok || !mounted || _busy) return;
     setState(() {
       _deleting = true;
       _deleteNotice = null;
+      _publishResult = null;
     });
     String? notice;
     var isError = false;
@@ -185,6 +208,55 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
       _deleteNoticeIsError = isError;
       if (clear) _selected.clear();
     });
+    _applyTypedSearch();
+  }
+
+  /// R1: publishes the ticked drafts of this page, one after the other.
+  Future<void> _publishSelected(
+    AppLocalizations l,
+    List<AdminImage> items,
+  ) async {
+    if (_busy || _selected.isEmpty) return;
+    final images = [
+      for (final i in items)
+        if (_selected.contains(i.id)) i,
+    ];
+    final ok = await showAdminConfirmDialog(
+      context,
+      title: l.adminPublishConfirmTitle,
+      body: l.adminPublishConfirmBody(images.length),
+      confirmLabel: l.adminPublishConfirmAction,
+      cancelLabel: l.adminFormCancel,
+      confirmDanger: false,
+    );
+    if (!ok || !mounted || _busy) return;
+    setState(() {
+      _publishing = (done: 0, total: images.length);
+      _stopPublishing = false;
+      _publishResult = null;
+      _deleteNotice = null;
+    });
+    final result = await publishDraftImages(
+      ProviderScope.containerOf(context, listen: false),
+      images,
+      // Leaving the page stops before the next image.
+      shouldStop: () => !mounted || _stopPublishing,
+      onProgress: (done) {
+        if (!mounted) return;
+        setState(() => _publishing = (done: done, total: images.length));
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _publishing = null;
+      _publishResult = result;
+      _selected
+        ..clear()
+        ..addAll(result.untried);
+    });
+    final stop = result.stoppedBy;
+    if (stop != null) _onError(stop);
+    _applyTypedSearch();
   }
 
   ImageProvider? _thumb(AdminImage image) {
@@ -294,32 +366,43 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
                 ? null
                 : AdminImagesTableSelection(
                     selected: _selected,
+                    enabled: !_busy,
                     onToggle: _toggle,
                     onToggleAll: () => _toggleAll(rows),
                     selectAllLabel: l.adminDeleteSelectAll,
                     rowLabel: l.adminDeleteSelectRow,
                   ),
-            selectionBar: _selected.isEmpty
+            selectionBar: _publishing != null
+                ? PublishProgress(
+                    done: _publishing!.done,
+                    total: _publishing!.total,
+                    stopping: _stopPublishing,
+                    onStop: () => setState(() => _stopPublishing = true),
+                  )
+                : _selected.isEmpty
                 ? null
                 : _SelectionBar(
                     count: _selected.length,
                     busy: _deleting,
+                    onPublish: () => _publishSelected(l, p.items),
                     onDelete: () => _deleteSelected(l),
                     onClear: () => setState(_selected.clear),
                   ),
-            notice: _deleteNotice == null
+            notice: _publishResult != null
+                ? PublishResultView(result: _publishResult!)
+                : _deleteNotice == null
                 ? null
                 : AdminNotice(
                     message: _deleteNotice!,
                     isError: _deleteNoticeIsError,
                   ),
-            onPrevious: p.hasPrevious
+            onPrevious: p.hasPrevious && !_busy
                 ? () => setState(() {
                     _offset = (p.offset - adminPageSize).clamp(0, p.total);
                     _selected.clear();
                   })
                 : null,
-            onNext: p.hasNext
+            onNext: p.hasNext && !_busy
                 ? () => setState(() {
                     _offset = p.offset + adminPageSize;
                     _selected.clear();
@@ -363,8 +446,8 @@ class _AdminImagesScreenState extends ConsumerState<AdminImagesScreen> {
             onSearchChanged: _onSearchChanged,
             status: _status,
             kind: _kind,
-            onStatus: _setStatus,
-            onKind: _setKind,
+            onStatus: _busy ? null : _setStatus,
+            onKind: _busy ? null : _setKind,
           ),
           const SizedBox(height: AppSpacing.s20),
           body,
@@ -461,8 +544,10 @@ class _FilterRow extends StatelessWidget {
   final ValueChanged<String> onSearchChanged;
   final String? status;
   final String? kind;
-  final ValueChanged<String?> onStatus;
-  final ValueChanged<String?> onKind;
+
+  /// null = disabled (a bulk run is under way).
+  final ValueChanged<String?>? onStatus;
+  final ValueChanged<String?>? onKind;
 
   @override
   Widget build(BuildContext context) {
@@ -501,7 +586,7 @@ class _FilterRow extends StatelessWidget {
                 label: l.adminStatusFilterLabel(v),
                 selected: status == v,
                 multi: true,
-                onTap: () => onStatus(v),
+                onTap: onStatus == null ? null : () => onStatus!(v),
               ),
           ]),
           // The divider only makes sense while both groups share one line.
@@ -517,7 +602,7 @@ class _FilterRow extends StatelessWidget {
                 label: l.adminKindFilterLabel(v),
                 selected: kind == v,
                 multi: true,
-                onTap: () => onKind(v),
+                onTap: onKind == null ? null : () => onKind!(v),
               ),
           ]),
         ],
@@ -638,24 +723,35 @@ class _PageBody extends StatelessWidget {
   }
 }
 
-/// "N selected | Delete selected | Clear" above the table (A8.5).
+/// "N selected | Publish | Clear ... Delete" above the table (A8.5, R1).
+/// Publishing is the filled button on the left; deleting is the red text with
+/// the bin, alone at the right end (on a narrow page on its own line).
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
     required this.count,
     required this.busy,
+    required this.onPublish,
     required this.onDelete,
     required this.onClear,
   });
 
   final int count;
   final bool busy;
+  final VoidCallback onPublish;
   final VoidCallback onDelete;
   final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Wrap(
+    final delete = AppButton(
+      label: busy ? l.adminDeleteBusy : l.adminDeleteSelected,
+      variant: AppButtonVariant.dangerText,
+      size: AppButtonSize.medium,
+      leadingIcon: LucideIcons.trash2,
+      onPressed: busy ? null : onDelete,
+    );
+    final rest = Wrap(
       spacing: AppSpacing.s12,
       runSpacing: AppSpacing.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -668,11 +764,9 @@ class _SelectionBar extends StatelessWidget {
           ),
         ),
         AppButton(
-          label: busy ? l.adminDeleteBusy : l.adminDeleteSelected,
-          variant: AppButtonVariant.dangerText,
+          label: l.adminPublishSelected,
           size: AppButtonSize.medium,
-          leadingIcon: LucideIcons.trash2,
-          onPressed: busy ? null : onDelete,
+          onPressed: busy ? null : onPublish,
         ),
         AppButton(
           label: l.adminDeleteClearSelection,
@@ -681,6 +775,25 @@ class _SelectionBar extends StatelessWidget {
           onPressed: busy ? null : onClear,
         ),
       ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          constraints.maxWidth >= AppSizes.adminStatPairBreakpoint
+          ? Row(
+              children: [
+                Expanded(child: rest),
+                const SizedBox(width: AppSpacing.s24),
+                delete,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                rest,
+                const SizedBox(height: AppSpacing.s8),
+                delete,
+              ],
+            ),
     );
   }
 }

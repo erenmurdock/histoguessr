@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/auth/account_marker.dart';
+import '../core/providers.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_text_styles.dart';
@@ -77,8 +82,35 @@ class _SupabaseGateState extends State<SupabaseGate> {
             ),
           );
         }
-        return widget.child;
+        return AccountMarkSync(child: widget.child);
       },
     );
   }
+}
+
+/// Keeps the mark for the static home page's menu in step with the session
+/// (R1, [AccountMarker]), as long as a page of the app is open.
+class AccountMarkSync extends ConsumerStatefulWidget {
+  const AccountMarkSync({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<AccountMarkSync> createState() => _AccountMarkSyncState();
+}
+
+class _AccountMarkSyncState extends ConsumerState<AccountMarkSync> {
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(authSnapshotProvider, (_, next) {
+      // While loading or after an error the session is unknown: no change.
+      if (next case AsyncData(:final value)) {
+        unawaited(ref.read(accountMarkerProvider).sync(value));
+      }
+    }, fireImmediately: true);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

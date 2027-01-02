@@ -18,6 +18,7 @@ import '../../core/widgets/skeleton_box.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/play_setup_l10n.dart';
 import '../../l10n/room_l10n.dart';
+import '../play_setup/filter_availability.dart';
 import '../play_setup/play_setup_controller.dart';
 import '../play_setup/play_setup_state.dart';
 import '../play_setup/pool_count_provider.dart';
@@ -36,7 +37,11 @@ class RoomOptions extends ConsumerWidget {
     required this.onChanged,
     required this.width,
     this.fill = false,
+    this.keep = PlaySetup.defaults,
   });
+
+  /// Choices that stay on offer even with few photos (the open room's own).
+  final PlaySetup keep;
 
   final RoomSetup setup;
   final ValueChanged<RoomSetup> onChanged;
@@ -73,15 +78,23 @@ class RoomOptions extends ConsumerWidget {
         ],
       );
     }
+    // Skeletons until it is known what is offered: nothing jumps later.
     final options = read.value;
+    final offered = watchOffered(ref);
+    final ready = offered == null ? null : options;
     return isPhonePage(context)
-        ? _phone(context, l, options)
-        : _wide(context, l, options);
+        ? _phone(context, l, ready, offered ?? FilterAvailability.all)
+        : _wide(context, l, ready, offered ?? FilterAvailability.all);
   }
 
   // ---- wide -----------------------------------------------------------------
 
-  Widget _wide(BuildContext context, AppLocalizations l, FilterOptions? o) {
+  Widget _wide(
+    BuildContext context,
+    AppLocalizations l,
+    FilterOptions? o,
+    FilterAvailability offered,
+  ) {
     final narrow = width < AppPageSizes.playNarrowCard;
     final row = narrow ? AppSizes.minTouchTarget : AppPageSizes.tileMinHeight;
     final text = narrow
@@ -90,7 +103,13 @@ class RoomOptions extends ConsumerWidget {
         ? AppPageSizes.tileTextTall
         : AppRoomSizes.tileText;
     final times = _times(l, row, text);
-    final kinds = _kinds(l, row, text);
+    final kinds = _kinds(l, offered, row, text);
+    final eraIds = offered.eras(o?.eraIds ?? const [], keep: keep.eraIds);
+    final most = narrow ? 4 : 7;
+    final columns = o == null ? most : evenColumns(eraIds.length + 1, most);
+    final eraRows = narrow && (o == null || eraIds.length + 1 > columns)
+        ? 2
+        : 1;
     final eras = _Question(
       title: l.playEraTitle,
       hint: l.playEraHint,
@@ -98,12 +117,12 @@ class RoomOptions extends ConsumerWidget {
       child: OptionGrid(
         semanticLabel: l.playEraTitle,
         fill: fill,
-        columns: narrow ? 4 : 7,
+        columns: columns,
         children: o == null
             ? _skeletons(7, row)
             : [
                 _allEras(l, row, text),
-                for (final id in o.eraIds) _era(l, id, o, row, text),
+                for (final id in eraIds) _era(l, id, o, row, text),
               ],
       ),
     );
@@ -147,32 +166,32 @@ class RoomOptions extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.s26),
-        Expanded(
-          child: _Question(
-            title: l.playKindTitle,
-            fill: fill,
-            child: OptionGrid(
-              semanticLabel: l.playKindTitle,
+        if (kinds.isNotEmpty) ...[
+          const SizedBox(width: AppSpacing.s26),
+          Expanded(
+            child: _Question(
+              title: l.playKindTitle,
               fill: fill,
-              columns: 3,
-              beside: times,
-              children: kinds,
+              child: OptionGrid(
+                semanticLabel: l.playKindTitle,
+                fill: fill,
+                columns: 3,
+                beside: times,
+                children: kinds,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
     const gap = SizedBox(height: AppSpacing.s12);
-    // Two rows of tiles weigh about twice as much as one.
-    Widget part(Widget child, {bool twoRows = false}) =>
-        fill ? Expanded(flex: twoRows ? 5 : 3, child: child) : child;
+    Widget part(Widget child, {int rows = 1}) =>
+        fill ? Expanded(flex: questionFlex(rows), child: child) : child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        part(eras, twoRows: narrow),
-        gap,
-        part(regions, twoRows: narrow),
+        if (o == null || eraIds.isNotEmpty) ...[part(eras, rows: eraRows), gap],
+        part(regions, rows: narrow ? 2 : 1),
         gap,
         part(last),
       ],
@@ -181,10 +200,17 @@ class RoomOptions extends ConsumerWidget {
 
   // ---- phone ----------------------------------------------------------------
 
-  Widget _phone(BuildContext context, AppLocalizations l, FilterOptions? o) {
+  Widget _phone(
+    BuildContext context,
+    AppLocalizations l,
+    FilterOptions? o,
+    FilterAvailability offered,
+  ) {
     const row = AppRoomSizes.tilePhone;
     const text = AppRoomSizes.tileTextPhone;
     const gap = SizedBox(height: AppSpacing.s12);
+    final kinds = _kinds(l, offered, row, text, short: true);
+    final eraIds = offered.eras(o?.eraIds ?? const [], keep: keep.eraIds);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,20 +220,27 @@ class RoomOptions extends ConsumerWidget {
           child: OptionGrid(
             semanticLabel: l.playTimeTitle,
             columns: 3,
-            children: _times(l, row, text),
+            // One question less: this one is larger.
+            children: _times(
+              l,
+              kinds.isEmpty ? AppRoomSizes.tilePhoneTall : row,
+              text,
+            ),
           ),
         ),
         gap,
-        _Question(
-          title: l.playKindTitle,
-          phone: true,
-          child: OptionGrid(
-            semanticLabel: l.playKindTitle,
-            columns: 3,
-            children: _kinds(l, row, text, short: true),
+        if (kinds.isNotEmpty) ...[
+          _Question(
+            title: l.playKindTitle,
+            phone: true,
+            child: OptionGrid(
+              semanticLabel: l.playKindTitle,
+              columns: 3,
+              children: kinds,
+            ),
           ),
-        ),
-        gap,
+          gap,
+        ],
         Row(
           children: [
             Expanded(
@@ -218,15 +251,17 @@ class RoomOptions extends ConsumerWidget {
                 onTap: o == null ? null : () => _openRegions(context, o),
               ),
             ),
-            const SizedBox(width: AppPageSizes.tileGap),
-            Expanded(
-              child: SelectButton(
-                key: const ValueKey('room-era'),
-                label: l.playEraTitle,
-                value: l.eraSummary(_play.eraIds),
-                onTap: o == null ? null : () => _openEras(context, o),
+            if (o == null || eraIds.isNotEmpty) ...[
+              const SizedBox(width: AppPageSizes.tileGap),
+              Expanded(
+                child: SelectButton(
+                  key: const ValueKey('room-era'),
+                  label: l.playEraTitle,
+                  value: l.eraSummary(_play.eraIds),
+                  onTap: o == null ? null : () => _openEras(context, o, eraIds),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ],
@@ -255,7 +290,11 @@ class RoomOptions extends ConsumerWidget {
         ),
       );
 
-  Future<void> _openEras(BuildContext context, FilterOptions o) {
+  Future<void> _openEras(
+    BuildContext context,
+    FilterOptions o,
+    List<String> eraIds,
+  ) {
     var current = this;
     return _openSheet(
       context,
@@ -281,8 +320,12 @@ class RoomOptions extends ConsumerWidget {
           return _Sheet(
             title: l.playEraTitle,
             hint: l.playEraHint,
-            leading: sheet._allEras(l, row, text),
-            tiles: [for (final id in o.eraIds) sheet._era(l, id, o, row, text)],
+            // Its own row, or beside the last of an odd number.
+            leading: eraIds.length.isEven ? sheet._allEras(l, row, text) : null,
+            tiles: [
+              if (eraIds.length.isOdd) sheet._allEras(l, row, text),
+              for (final id in eraIds) sheet._era(l, id, o, row, text),
+            ],
             closeLabel: l.roomClose,
             onClose: close,
           );
@@ -372,11 +415,12 @@ class RoomOptions extends ConsumerWidget {
 
   List<Widget> _kinds(
     AppLocalizations l,
+    FilterAvailability offered,
     double height,
     double text, {
     bool short = false,
   }) => [
-    for (final k in PlayKind.values)
+    for (final k in offered.kinds(keep: keep.kind))
       OptionTile(
         label: short && k == PlayKind.ai ? l.roomKindAiShort : l.kindName(k),
         selected: _play.kind == k,
@@ -385,6 +429,14 @@ class RoomOptions extends ConsumerWidget {
         onTap: () => _set(_play.copyWith(kind: k)),
       ),
   ];
+}
+
+/// What the pages offer; null until it is known.
+FilterAvailability? watchOffered(WidgetRef ref) {
+  final options = ref.watch(filterOptionsProvider).value;
+  return options == null
+      ? null
+      : ref.watch(filterAvailabilityProvider(availabilityKey(options))).value;
 }
 
 /// True when the server said that [setup] has too few photos for a game.

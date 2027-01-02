@@ -31,6 +31,7 @@ abstract final class AppRoomSizes {
   static const double createPhone = 64;
   static const double tileText = 17;
   static const double tilePhone = 52;
+  static const double tilePhoneTall = 64;
   static const double tileTextPhone = 16;
   static const double select = 58;
   static const double identityArea = 150;

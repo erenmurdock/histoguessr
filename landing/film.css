@@ -138,10 +138,10 @@
   background: var(--dock-raised);
 }
 
-/* ---- film strip: 8 x 3 cells. A cell is one photo with half a gap on each
+/* ---- film strip: 3 x 9 cells. A cell is one photo with half a gap on each
    side and its own two rows of holes (a whole number of them, "round"), so
    every cell looks the same at its edges: one loop is exactly one set of
-   three cells, whatever the photo size is. ---- */
+   nine cells, whatever the photo size is. ---- */
 .fh-film {
   --gap: 12px;
   --pitch: 33px;
@@ -155,17 +155,17 @@
 .fh-strip {
   --cell: calc(1.5 * var(--photo-h) + var(--gap));
   display: flex;
-  width: calc(24 * var(--cell));
+  width: calc(27 * var(--cell));
   /* Starts inside a photo, not at its edge. */
   margin-left: calc(-0.6 * var(--cell));
-  animation: fh-run 38s linear infinite;
+  animation: fh-run 114s linear infinite;
 }
 .fh-film:hover .fh-strip {
   animation-play-state: paused;
 }
 @keyframes fh-run {
   to {
-    transform: translateX(calc(-100% / 8));
+    transform: translateX(calc(-100% / 3));
   }
 }
 .fh-cell {
@@ -179,15 +179,49 @@
   height: var(--band);
   background: url("home/hole.svg") left center / var(--pitch) var(--band) round;
 }
-.fh-cell img {
-  display: block;
-  width: calc(100% - var(--gap));
+.fh-photo {
   height: var(--photo-h);
-  max-width: none;
   margin: 0 calc(var(--gap) / 2);
-  object-fit: cover;
+  overflow: hidden;
+  background: center / cover;
   border-radius: 3px;
 }
+.fh-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+/* STRIP PREVIEWS (make_strip_previews.py) */
+[data-photo="sidney"] {
+  background-image: url("data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAACwAQCdASoQAAsAA4BaJaQAAua0+3WAAP7qdEmrW73pycc5fwIdcCpMxrA2IoAA");
+}
+[data-photo="ny"] {
+  background-image: url("data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoQAAsAA4BaJagCdADCQtz/5AAA9ngMPByu6PgNJT7ByCkq9I05RrfiNJuvebaKjVlqOBLECs2+WE+yHnD7DbT6diFXq9S4AAA=");
+}
+[data-photo="strip-1"] {
+  background-image: url("data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADQAQCdASoQAAsAA4BaJZACdAEOQTvYAADeZriDdtiwI+BLMraTkJ35ZodtL3+YP3eQja1XJmbXO9znRJm4Jy5K9eAAAA==");
+}
+[data-photo="strip-2"] {
+  background-image: url("data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAwAgCdASoQAAsAA4BaJYgCdAEU9XGkzC+yAADyphY7Gcvsie62btt8fiD0zMwc+1oEwnxj7w3BVOA0GPK8dsMrqja0JNfmv/q3Rf2rCCm5hCAA");
+}
+[data-photo="berlin"] {
+  background-image: url("data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAsAA4BaJZQCdAD2Bi4bBEAA/pCSJmAr3qLYLeF2F6IZ0YJNfrnLJtJeEQzgAeeirTX7nAAAAA==");
+}
+[data-photo="strip-3"] {
+  background-image: url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoQAAsAA4BaJaACdADdSJmXjN7gAP6ZIwZVl/u2I9lwe+suraFqufWyuta0AC2s1BPgaXaZYAjXBVW85II3wgFEnWUXZ7MUjKJAAA==");
+}
+[data-photo="strip-4"] {
+  background-image: url("data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoQAAsAA4BaJYgCdAEOmQw6CVIAAP6myYaKaGryogkka0w1OMMl7KSZcun0XzlqWxxsByNdsV67QS45itAwZ3aAAAA=");
+}
+[data-photo="strip-5"] {
+  background-image: url("data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoQAAsAA4BaJYwCdADcXJsy1sQAAPyO3LmbNlp2U7TBCmFrGeTBbuis8wzusGbRKo621Lbi1VE8qfYxmessL6pY4H4AkX3Qhd7jBQJIOts95dSAAAA=");
+}
+[data-photo="strip-6"] {
+  background-image: url("data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADQAQCdASoQAAsAA4BaJYwAAlvVFA7IAAD++RhjvTnOyfHouH3vL+i+oRRd91OimH9GpxdaFHAAAA==");
+}
+/* END STRIP PREVIEWS */
 
 /* ---- steps ---- */
 .fh-steps {

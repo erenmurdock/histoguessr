@@ -186,6 +186,9 @@ abstract final class AppSizes {
   static const double desktopStatusHeight = 64;
   static const double desktopStatusHeightReduced = 56;
   static const double desktopStatusHeightTiny = 48;
+
+  /// Line of the "Puan" caption when it stands above the score board.
+  static const double statusCaptionHeight = 18;
   static const double desktopActionHeight = 80;
   static const double desktopActionHeightReduced = 64;
   static const double desktopActionHeightSmall = 56;

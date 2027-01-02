@@ -150,6 +150,9 @@
 /years.js
   Cache-Control: no-cache
 
+/account.js
+  Cache-Control: no-cache
+
 /home.js
   Cache-Control: no-cache
 

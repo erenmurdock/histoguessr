@@ -37,6 +37,7 @@
   <link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="film.css">
+  <script src="account.js" defer></script>
   <script src="years.js" defer></script>
 
   <script type="application/ld+json">
@@ -98,36 +99,41 @@
         </div>
       </section>
 
-      <!-- Decoration. Moves by CSS only; one loop is one set of three photos,
-           and the strip holds eight sets for wide, low windows. The three home
-           page photos never enter the game pool. Credits:
+      <!-- Decoration. Moves by CSS only; one loop is one set of nine photos,
+           and the strip holds three sets for wide, low windows. Every frame
+           starts with a blurred preview (film.css); the first two photos load
+           with the page, years.js adds the others shortly before they come in.
+           The nine photos never enter the game pool. Credits:
            /kaynaklar#ana-sayfa. -->
       <div class="fh-film" aria-hidden="true">
         <div class="fh-strip">
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="533" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="529" decoding="async" alt=""></div>
-          <div class="fh-cell"><img src="home/berlin-800.webp" srcset="home/berlin-800.webp 800w, home/berlin-1600.webp 1600w" sizes="(min-width: 900px) and (min-height: 600px) calc(150vh - 720px), (min-width: 900px) 450px, 375px" width="800" height="527" decoding="async" alt=""></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="sidney"><img src="home/sidney-800.webp" srcset="home/sidney-800.webp 800w, home/sidney-1600.webp 1600w" sizes="16x16" width="800" height="533" decoding="async" alt=""></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="ny"><img src="home/ny-800.webp" srcset="home/ny-800.webp 800w, home/ny-1600.webp 1600w" sizes="16x16" width="800" height="529" decoding="async" alt=""></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-1"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-2"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="berlin"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-3"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-4"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-5"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-6"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="sidney"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="ny"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-1"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-2"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="berlin"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-3"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-4"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-5"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-6"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="sidney"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="ny"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-1"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-2"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="berlin"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-3"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-4"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-5"></div></div>
+          <div class="fh-cell"><div class="fh-photo" data-photo="strip-6"></div></div>
         </div>
       </div>
     </div>

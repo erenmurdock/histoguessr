@@ -186,6 +186,25 @@ class StaticScripts(Base):
                     self.joined(self.prod(site).errors),
                 )
 
+    def test_account_script_may_read_only_its_one_key(self):
+        call = "win.localStorage.getItem('flutter.histoguessr.account.v1')"
+        for old, new in (
+            (call, "win.localStorage.getItem('sb-x-auth-token')"),
+            (call, call + " && win.localStorage.length"),
+            (call, call + " && " + call),
+            (call, "win.sessionStorage.getItem('flutter.histoguessr.account.v1')"),
+        ):
+            with self.subTest(new):
+                site = self.fresh()
+                edit(site / "account.js", old, new)
+                self.assertIn(
+                    "account.js: forbidden API", self.joined(self.prod(site).errors)
+                )
+        site = self.fresh()
+        with (site / "home.js").open("a", encoding="utf-8") as f:
+            f.write(f"\n{call};\n")
+        self.assertIn("home.js: forbidden API", self.joined(self.prod(site).errors))
+
     def test_third_party_srcset_is_an_error(self):
         site = make_clean_site(self.tmp)
         edit(site / "nasil-oynanir.html", 'srcset="home/ny-800.webp', 'srcset="https://cdn.example/ny.webp 800w, home/ny-800.webp')
@@ -203,7 +222,7 @@ class StaticScripts(Base):
         )
 
     def test_style_and_script_must_be_no_cache(self):
-        for name in ("styles.css", "film.css", "years.js", "home.js", "nojs.css"):
+        for name in ("styles.css", "film.css", "years.js", "account.js", "home.js", "nojs.css"):
             with self.subTest(name):
                 site = self.fresh()
                 edit(

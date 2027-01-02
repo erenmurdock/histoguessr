@@ -49,7 +49,7 @@ class HomeLayout(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
-                timeout=90,
+                timeout=120,
             )
         if done.returncode != 0:
             raise RuntimeError(done.stderr)
@@ -103,6 +103,21 @@ class HomeLayout(unittest.TestCase):
             self.assertEqual([s for _, s in start], [s for _, s in end])
             for (a, _), (b, _) in zip(start, end):
                 self.assertAlmostEqual(a, b, delta=0.25)
+
+    def test_no_photo_in_view_waits_for_its_load(self):
+        for m in self.each():
+            self.assertEqual(m["missing"], 0)
+
+    def test_first_load_is_what_is_in_view_then_two_frames_ahead(self):
+        phone, desktop = self.out["load"]["390"], self.out["load"]["1536"]
+        # Every photo fills its three frames together.
+        self.assertEqual(len(phone["first"]), 2 * 3)
+        self.assertEqual(set(phone["first"]), {"sidney", "ny"})
+        self.assertEqual(len(set(phone["later"])), 4)
+        self.assertLessEqual(len(set(desktop["first"])), 5)
+        self.assertEqual(
+            len(set(desktop["later"])), len(set(desktop["first"])) + 2
+        )
 
     def test_strip_reaches_past_the_window_at_the_loop_end(self):
         for m in self.each():

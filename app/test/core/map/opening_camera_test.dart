@@ -1,49 +1,126 @@
-import 'package:flutter/widgets.dart' show Offset, Size;
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/map/geo_point.dart';
+import 'package:histoguessr/core/map/guess_map.dart';
 import 'package:histoguessr/core/map/opening_camera.dart';
 import 'package:histoguessr/core/map/result_camera.dart';
 
-/// A12.4d: what the phone's small map shows when a game has no region.
+/// R1: what the guess map shows first when a game has no region.
 void main() {
-  const visible = <String, GeoPoint>{
-    'Ankara': GeoPoint(39.9, 32.9),
-    'Van': GeoPoint(38.5, 43.4),
+  const cities = <String, GeoPoint>{
+    'Reykjavik': GeoPoint(64.1, -21.9),
     'London': GeoPoint(51.5, -0.1),
-    'Berlin': GeoPoint(52.5, 13.4),
-    'Lisbon': GeoPoint(38.7, -9.1),
-    'Algiers': GeoPoint(36.8, 3.1),
+    'Ankara': GeoPoint(39.9, 32.9),
     'Cairo': GeoPoint(30, 31.2),
-    'Crete': GeoPoint(35.3, 24.9),
+    'Lagos': GeoPoint(6.5, 3.4),
+    'Cape Town': GeoPoint(-33.9, 18.4),
+    'Mumbai': GeoPoint(19.1, 72.9),
+    'Beijing': GeoPoint(39.9, 116.4),
+    'Tokyo': GeoPoint(35.7, 139.7),
+    'Sydney': GeoPoint(-33.9, 151.2),
+    'Auckland': GeoPoint(-36.8, 174.8),
+    'Anchorage': GeoPoint(61.2, -149.9),
+    'Los Angeles': GeoPoint(34.1, -118.2),
+    'New York': GeoPoint(40.7, -74),
+    'Mexico City': GeoPoint(19.4, -99.1),
+    'Lima': GeoPoint(-12, -77),
+    'Santiago': GeoPoint(-33.4, -70.7),
+    'Buenos Aires': GeoPoint(-34.6, -58.4),
   };
-  // Inner size of the small map: 360x740, 390x664, 390x844, a phone held
-  // sideways, a tablet.
+
+  double world(GuessCameraSnapshot c) => 512 * math.pow(2, c.zoom).toDouble();
+
+  // Small maps of phones and tablets, desktop cards (also the lowest), the
+  // enlarged desktop panel, full screens that are wider than high.
   for (final map in const [
+    Size(300, 180),
     Size(318, 216),
     Size(348, 174),
     Size(348, 216),
-    Size(300, 180),
     Size(700, 216),
+    Size(290, 120),
+    Size(383, 120),
+    Size(383, 145),
+    Size(470, 190),
+    Size(396, 260),
+    Size(780, 420),
+    Size(900, 420),
+    Size(1180, 560),
+    Size(844, 300),
   ]) {
-    test('$map: Europe, Turkey, the Mediterranean, North Africa', () {
-      final c = phoneOpeningCamera(map);
-      expect(c.center.lat, 42);
-      expect(c.center.lng, 22);
+    test('$map: every inhabited continent', () {
+      final c = worldOpeningCamera(map);
       final view = ResultCameraView(c.center, c.zoom);
-      for (final MapEntry(key: name, value: at) in visible.entries) {
-        final Offset p = projectOnResultCamera(at, view, map);
-        expect(p.dx, inInclusiveRange(4, map.width - 4), reason: name);
-        expect(p.dy, inInclusiveRange(4, map.height - 4), reason: name);
+      for (final MapEntry(key: name, value: at) in cities.entries) {
+        final p = projectOnResultCamera(at, view, map);
+        expect(p.dx, inInclusiveRange(0, map.width), reason: name);
+        expect(p.dy, inInclusiveRange(0, map.height), reason: name);
       }
-      // Not the old view (West Africa and the Atlantic in the middle).
-      final lagos = projectOnResultCamera(const GeoPoint(6.5, 3.4), view, map);
-      expect(lagos.dy, greaterThan(map.height));
+      // MapLibre takes this camera as it is: never higher than the world.
+      expect(world(c), greaterThanOrEqualTo(map.height - 0.01));
+      // As large as possible: one side is used up.
+      final high = world(c) * (mercatorY(-47) - mercatorY(68));
+      expect(
+        (world(c) - map.width).abs() < 0.5 || (high - map.height).abs() < 0.5,
+        isTrue,
+      );
     });
   }
 
-  test('a map without a size yet still opens on the centre', () {
-    final c = phoneOpeningCamera(Size.zero);
-    expect(c.center.lat, 42);
-    expect(c.zoom, inInclusiveRange(1, 2));
+  // The full-screen map of a phone held upright.
+  for (final map in const [Size(360, 560), Size(390, 700), Size(768, 900)]) {
+    test('$map: higher than wide, filled from top to bottom', () {
+      final c = worldOpeningCamera(map);
+      expect(world(c), closeTo(map.height, 0.01));
+      expect(c.center.lng, 10);
+      expect(c.center.lat, closeTo(0, 0.01));
+      final view = ResultCameraView(c.center, c.zoom);
+      for (final name in ['London', 'Ankara', 'Cairo', 'Lagos', 'Cape Town']) {
+        final p = projectOnResultCamera(cities[name]!, view, map);
+        expect(p.dx, inInclusiveRange(0, map.width), reason: name);
+        expect(p.dy, inInclusiveRange(0, map.height), reason: name);
+      }
+    });
+  }
+
+  test('a map without a size yet still gets a camera', () {
+    final c = worldOpeningCamera(Size.zero);
+    expect(c.zoom, 0);
+    expect(c.center.lng, 10);
+  });
+
+  group('the opening follows the size only until the player moves the map', () {
+    const a = GuessCameraSnapshot(GeoPoint(19, 10), -0.5);
+    const moved = GuessCameraSnapshot(GeoPoint(19, 14), -0.5);
+    const zoomed = GuessCameraSnapshot(GeoPoint(19, 10), 0.5);
+
+    test('untouched, moved, zoomed', () {
+      final w = OpeningWatch();
+      expect(w.untouched(a), isFalse, reason: 'not opened yet');
+      w.opened(a);
+      expect(w.untouched(a), isTrue);
+      expect(w.untouched(moved), isFalse);
+      expect(w.untouched(zoomed), isFalse);
+      expect(w.untouched(null), isFalse);
+    });
+
+    test('on the way to the new opening nothing counts as a touch', () {
+      final w = OpeningWatch()
+        ..opened(a)
+        ..expect();
+      expect(w.untouched(moved), isTrue);
+      w.opened(zoomed);
+      expect(w.untouched(a), isFalse);
+      expect(w.untouched(zoomed), isTrue);
+    });
+
+    test('somewhere else on purpose', () {
+      final w = OpeningWatch()
+        ..opened(a)
+        ..left();
+      expect(w.untouched(a), isFalse);
+    });
   });
 }

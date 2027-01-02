@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../captcha/captcha_provider.dart';
+import 'account_marker.dart';
 import 'auth_error.dart';
 import 'auth_gateway.dart';
 import 'login_intent_storage.dart';
@@ -17,12 +18,14 @@ class AuthService {
     this._captcha = const DisabledCaptcha(),
     this._tickets = const MergeTicketStorage(),
     this._pendingCodes,
+    this._accountMarker = const AccountMarker(),
   ]);
 
   final AuthGateway _gateway;
   final CaptchaProvider _captcha;
   final MergeTicketStorage _tickets;
   final PendingCodeStorage? _pendingCodes;
+  final AccountMarker _accountMarker;
 
   /// A fresh single-use token for ONE protected call (never reused, C2).
   Future<String?> _token(String action) => _captcha.getToken(action: action);
@@ -186,6 +189,7 @@ class AuthService {
   /// Signs out and starts a fresh guest session.
   Future<void> signOutToGuest() async {
     try {
+      unawaited(_accountMarker.clear());
       unawaited(_tickets.clear());
       _pendingCodes?.clear();
       await _gateway.signOut();

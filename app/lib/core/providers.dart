@@ -6,6 +6,7 @@ import 'api/game_api.dart';
 import 'api/room_api.dart';
 import 'api/supabase_game_api.dart';
 import 'api/supabase_room_api.dart';
+import 'auth/account_marker.dart';
 import 'auth/auth_gateway.dart';
 import 'auth/auth_service.dart';
 import 'auth/login_intent_storage.dart';
@@ -71,7 +72,13 @@ final authServiceProvider = Provider<AuthService>(
     ref.watch(captchaProvider),
     ref.watch(mergeTicketStorageProvider),
     ref.watch(pendingCodeStorageProvider),
+    ref.watch(accountMarkerProvider),
   ),
+);
+
+/// Tells the static home page that an account is signed in (R1).
+final accountMarkerProvider = Provider<AccountMarker>(
+  (ref) => const AccountMarker(),
 );
 
 /// The mailed code the user still has to type (A12.6), kept in this tab.

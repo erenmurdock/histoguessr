@@ -61,16 +61,23 @@ async function main() {
       run.pause();
       run.currentTime = t;
       return [...document.querySelectorAll('.fh-cell')]
-        .map((c) => ({ x: c.getBoundingClientRect().left, w: c.offsetWidth, src: c.firstElementChild.getAttribute('src') }))
+        .map((c) => ({ x: c.getBoundingClientRect().left, w: c.offsetWidth, src: c.firstElementChild.dataset.photo }))
         .filter((c) => c.x + c.w > 1 && c.x < innerWidth - 1)
         .map((c) => [Math.round(c.x * 10) / 10, c.src]);
     };
     const start = at(0);
-    const end = at(37999.999);
-    const film = box('.fh-film'), strip = box('.fh-strip'), photo = box('.fh-cell img');
+    const end = at(113999.999);
+    const film = box('.fh-film'), strip = box('.fh-strip'), photo = box('.fh-photo');
     const h1 = box('.fh-hero h1'), start_ = box('.fh-start');
+    // Photos in view at either end that are not loading yet.
+    const missing = [...document.querySelectorAll('.fh-photo')].filter((p) => {
+      const b = p.getBoundingClientRect();
+      return b.right > 0 && b.left < innerWidth && !p.querySelector('img');
+    }).length;
+    run.currentTime = 0;
     run.play();
     return {
+      missing,
       width: innerWidth, height: innerHeight,
       overflow: document.documentElement.scrollWidth - innerWidth,
       header: box('.fh-header').height,
@@ -88,9 +95,27 @@ async function main() {
   await motion('no-preference');
   const list = sizes.split(',').map((s) => s.split('x').map(Number));
   const out = { sizes: {} };
+  const seenPhotos = () => [...document.querySelectorAll('.fh-photo')]
+    .filter((p) => p.querySelector('img')).map((p) => p.dataset.photo);
+  const ready = async () => {
+    for (let i = 0; i < 50 && !(await evaluate(() => document.readyState === 'complete' && !!document.querySelector('.fh-film'))); i++) await sleep(100);
+  };
+  // What a phone and a desktop load at once, and two ticks later.
+  out.load = {};
+  for (const [w, h] of [[390, 844], [1536, 730]]) {
+    await resize(w, h);
+    await call('Page.navigate', { url: 'about:blank' });
+    await call('Page.navigate', { url: page });
+    await sleep(300);
+    await ready();
+    const first = await evaluate(seenPhotos);
+    await sleep(4600);
+    out.load[w] = { first, later: await evaluate(seenPhotos) };
+  }
   await resize(...list[0]);
   await call('Page.navigate', { url: page });
-  for (let i = 0; i < 50 && !(await evaluate(() => document.readyState === 'complete' && !!document.querySelector('.fh-film'))); i++) await sleep(100);
+  await sleep(300);
+  await ready();
   await evaluate(async () => { await document.fonts.ready; });
   // One page, resized: every size after the first also checks a live resize.
   for (const [w, h] of list) {

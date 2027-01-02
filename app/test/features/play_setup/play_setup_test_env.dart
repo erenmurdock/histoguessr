@@ -13,6 +13,7 @@ import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/play_setup/filter_availability.dart';
 import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 import 'package:histoguessr/features/play_setup/play_setup_storage.dart';
@@ -73,6 +74,7 @@ class PlayEnv {
     bool redirectHome = false,
     this.authGateway,
     this.captcha,
+    this.countsOptions = false,
   }) : storage = FakePlayStorage(saved) {
     router = buildRouter(
       home: (_) => const Text('home page'),
@@ -87,6 +89,10 @@ class PlayEnv {
   /// When set, the real auth providers run on this gateway (default: a guest
   /// snapshot is injected).
   final AuthGateway? authGateway;
+
+  /// true: eras and AI with few photos ([FakeGameApi.countFor]) are left out
+  /// as on the real page; false: everything is offered, without the counts.
+  final bool countsOptions;
 
   /// When set, replaces the (disabled) CAPTCHA provider.
   final CaptchaProvider? captcha;
@@ -115,6 +121,10 @@ class PlayEnv {
       authGatewayProvider.overrideWithValue(authGateway!),
     if (captcha != null) captchaProvider.overrideWithValue(captcha!),
     openHomeProvider.overrideWithValue(() => homeOpened++),
+    if (!countsOptions)
+      filterAvailabilityProvider.overrideWith(
+        (ref, _) => FilterAvailability.all,
+      ),
     playSetupStorageProvider.overrideWithValue(storage),
     shareActionsProvider.overrideWithValue(share),
     siteNameProvider.overrideWithValue('histoguessr.test'),

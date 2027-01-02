@@ -1378,7 +1378,7 @@
       }
     }
   },
-  "adminBulkStopLimit": "The upload limit is reached (60 per hour). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.",
+  "adminBulkStopLimit": "The upload limit is reached (1,000 per hour, 200 open at a time). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.",
   "adminBulkStopAuth": "The session or admin verification dropped. Sign in again and continue.",
   "adminBulkOrphan": "The file was uploaded but no record was created (orphan upload).",
   "adminBulkLeaveTitle": "The import is running",
@@ -1508,7 +1508,7 @@
   "adminImageErrorInvalidIds": "The selection to delete is not valid.",
   "adminImageErrorImageNotDeletable": "Only drafts that were never published and are not archived can be deleted.",
   "adminImageErrorImageInUse": "This image was used in a game or a daily set; it cannot be deleted.",
-  "adminDeleteSelectAll": "Select all deletable drafts",
+  "adminDeleteSelectAll": "Select all drafts",
   "adminDeleteSelectRow": "Select image {title}",
   "@adminDeleteSelectRow": {
     "placeholders": {
@@ -1563,6 +1563,58 @@
   },
   "adminDeleteNone": "No draft could be deleted.",
   "adminDeleteBusy": "Deleting…",
+  "adminPublishSelected": "Publish selected",
+  "adminPublishConfirmTitle": "Publish drafts?",
+  "adminPublishConfirmBody": "{count, plural, =1{1 draft will be published and start appearing in the game. If it does not meet the publishing rules it stays a draft.} other{{count} drafts will be published one by one and start appearing in the game. Those that do not meet the publishing rules stay drafts.}}",
+  "@adminPublishConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishConfirmAction": "Publish",
+  "adminPublishProgressLabel": "Publishing progress",
+  "adminPublishProgress": "{done} / {total}",
+  "@adminPublishProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishStop": "Stop",
+  "adminPublishStopping": "Stopping… (the current image finishes)",
+  "adminPublishDone": "{done} published.",
+  "@adminPublishDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishPartial": "{done} published, {failed} could not be published.",
+  "@adminPublishPartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishUntried": "{count, plural, =1{1 image was not tried and stays selected.} other{{count} images were not tried and stay selected.}}",
+  "@adminPublishUntried": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormDelete": "Delete permanently",
   "guessFitAll": "Show all",
   "guessFitFill": "Fill screen",

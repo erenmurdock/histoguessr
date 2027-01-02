@@ -11,8 +11,9 @@
   (the sitemap lists only static pages, never a noindex one), the app page
   (`app.html`) is noindex and the home page is not.
 * Static page scripts (A12.4a): only the analytics beacon and our own scripts
-  listed in STATIC_SCRIPTS (the home page's `years.js`, the how-to page's `home.js`), each `defer` and free of
-  network / storage / eval APIs (FORBIDDEN_JS); srcset candidates count as
+  listed in STATIC_SCRIPTS (the home page's `years.js`, the how-to page's `home.js`, `account.js` on
+  both), each `defer` and free of network / storage / eval APIs (FORBIDDEN_JS;
+  `account.js` may read the one key in ALLOWED_JS, once); srcset candidates count as
   requests; every local resource a static page loads must exist; root-level
   .css / .js files are no-cache.
 * Headers (A10.7): each request is answered the way Cloudflare Pages does
@@ -74,8 +75,13 @@ BEACON_TOKEN = re.compile(r'"token"\s*:\s*"[0-9a-f]{32}"')
 # site-relative). Each must be `defer` and must not touch the network or
 # storage (FORBIDDEN_JS). Every other <script src> on a static page is an error.
 STATIC_SCRIPTS = {
-    "index.html": frozenset({"years.js"}),
-    "nasil-oynanir.html": frozenset({"home.js"}),
+    "index.html": frozenset({"account.js", "years.js"}),
+    "nasil-oynanir.html": frozenset({"account.js", "home.js"}),
+}
+# R1: the one storage access of the static pages, in this exact form: "is an
+# account signed in" (no token, no id). Any other use stays an error.
+ALLOWED_JS = {
+    "account.js": "win.localStorage.getItem('flutter.histoguessr.account.v1')",
 }
 FORBIDDEN_JS = re.compile(
     r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource"
@@ -494,7 +500,8 @@ def _check_static_scripts(rel: str, page: _Page, site: Path, r: Report) -> None:
             r.error(f"{rel}: script {src} must be loaded with defer")
         path = site / name
         if path.is_file():
-            for m in sorted(set(FORBIDDEN_JS.findall(path.read_text("utf-8")))):
+            code = path.read_text("utf-8").replace(ALLOWED_JS.get(name, "\0"), "", 1)
+            for m in sorted(set(FORBIDDEN_JS.findall(code))):
                 r.error(f"{name}: forbidden API in a static page script: {m}")
 
 

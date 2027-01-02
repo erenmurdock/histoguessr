@@ -73,6 +73,7 @@ class AdminImageRow {
 class AdminImagesTableSelection {
   const AdminImagesTableSelection({
     required this.selected,
+    this.enabled = true,
     required this.onToggle,
     required this.onToggleAll,
     required this.selectAllLabel,
@@ -81,6 +82,9 @@ class AdminImagesTableSelection {
 
   /// Ids of the selected rows.
   final Set<String> selected;
+
+  /// false while a run works on the selection: the boxes are locked.
+  final bool enabled;
   final ValueChanged<String> onToggle;
 
   /// Selects every deletable row of the page, or clears them when all are
@@ -263,6 +267,7 @@ class AdminImagesTable extends StatelessWidget {
                     value: allSelected,
                     onTap: sel.onToggleAll,
                     label: sel.selectAllLabel,
+                    enabled: sel.enabled,
                   ),
           ),
         ),
@@ -291,6 +296,7 @@ class AdminImagesTable extends StatelessWidget {
                           value: sel.selected.contains(r.id),
                           onTap: r.deletable ? () => sel.onToggle(r.id) : null,
                           label: sel.rowLabel(r.title),
+                          enabled: sel.enabled,
                         ),
                   image: Row(
                     children: [

@@ -211,7 +211,7 @@ extension _MobileGuess on _GuessScreenState {
               attributionRightInset: expanded
                   ? AppSizes.mapAttributionTopInset
                   : 0,
-              worldCamera: phoneOpeningCamera,
+              worldCamera: worldOpeningCamera,
             ),
       mapBuilder: ref.watch(guessMapBuilderProvider),
       controller: _mapController,

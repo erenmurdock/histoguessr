@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/game_error.dart';
 import 'package:histoguessr/core/api/models/game_models.dart';
 import 'package:histoguessr/core/providers.dart';
+import 'package:histoguessr/features/play_setup/filter_availability.dart';
 import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/play_setup/play_setup_state.dart';
 
@@ -17,6 +18,9 @@ class _Rig {
       overrides: [
         gameApiProvider.overrideWithValue(api),
         playSetupStorageProvider.overrideWithValue(storage),
+        filterAvailabilityProvider.overrideWith(
+          (ref, _) => FilterAvailability.all,
+        ),
       ],
     );
     // Keep the autoDispose provider alive for the whole test.

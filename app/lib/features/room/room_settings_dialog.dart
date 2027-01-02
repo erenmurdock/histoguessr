@@ -72,6 +72,7 @@ class _RoomSettingsDialogState extends ConsumerState<RoomSettingsDialog> {
       children: [
         RoomOptions(
           setup: _setup,
+          keep: RoomSetup.of(widget.settings).play,
           width:
               math.min(
                 MediaQuery.sizeOf(context).width - 2 * AppSpacing.s18,

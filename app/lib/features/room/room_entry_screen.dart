@@ -224,55 +224,64 @@ class _RoomEntryScreenState extends ConsumerState<RoomEntryScreen> {
     return isPhonePage(context) ? _phone(own) : _wide(own);
   }
 
-  Widget _phone(MyProfileLook own) => FilmPage(
-    current: FilmNav.room,
-    color: AppColors.surface,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ColoredBox(
-          color: AppColors.dock,
-          child: PageFrame(
-            top: AppSpacing.s18,
-            bottom: AppSpacing.s20,
-            child: _codeForm(own, phone: true),
-          ),
-        ),
-        Expanded(
-          child: PageFrame(
-            top: AppSpacing.s18,
-            bottom: math.max(
-              AppSpacing.s12,
-              MediaQuery.paddingOf(context).bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _title(phone: true),
-                const SizedBox(height: AppSpacing.s12),
-                RoomOptions(
-                  setup: _setup,
-                  onChanged: _onSetup,
-                  width: _window.width,
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                RoomIdentityRow(
-                  avatarId: _avatarOf(own),
-                  name: own.guest ? _name.text : own.name,
-                  nameLabel: own.guest ? _l.roomNameLabel : _l.roomFromProfile,
-                  changeLabel: _l.roomChange,
-                  onChange: () => _editLook(own),
-                ),
-                const SizedBox(height: AppSpacing.s12),
-                const Spacer(),
-                ..._createPart(own, phone: true),
-              ],
+  Widget _phone(MyProfileLook own) {
+    // One question less: its height goes between all the parts, not into one
+    // gap above the button.
+    final spread = watchOffered(ref)?.kinds().isEmpty ?? false;
+    return FilmPage(
+      current: FilmNav.room,
+      color: AppColors.surface,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ColoredBox(
+            color: AppColors.dock,
+            child: PageFrame(
+              top: AppSpacing.s18,
+              bottom: AppSpacing.s20,
+              child: _codeForm(own, phone: true),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+          Expanded(
+            child: PageFrame(
+              top: AppSpacing.s18,
+              bottom: math.max(
+                AppSpacing.s12,
+                MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _title(phone: true),
+                  const SizedBox(height: AppSpacing.s12),
+                  if (spread) const Spacer(),
+                  RoomOptions(
+                    setup: _setup,
+                    onChanged: _onSetup,
+                    width: _window.width,
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  if (spread) const Spacer(),
+                  RoomIdentityRow(
+                    avatarId: _avatarOf(own),
+                    name: own.guest ? _name.text : own.name,
+                    nameLabel: own.guest
+                        ? _l.roomNameLabel
+                        : _l.roomFromProfile,
+                    changeLabel: _l.roomChange,
+                    onChange: () => _editLook(own),
+                  ),
+                  const SizedBox(height: AppSpacing.s12),
+                  const Spacer(),
+                  ..._createPart(own, phone: true),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _wide(MyProfileLook own) {
     final l = _l;

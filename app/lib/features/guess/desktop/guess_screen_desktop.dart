@@ -603,6 +603,7 @@ extension _DesktopGuess on _GuessScreenState {
               regionId: s.meta?.regionId,
               languageCode: lang,
               onChanged: _controller.setPin,
+              worldCamera: worldOpeningCamera,
             ),
       mapBuilder: ref.watch(guessMapBuilderProvider),
       controller: _mapController,

@@ -4501,7 +4501,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminBulkStopLimit.
   ///
   /// In tr, this message translates to:
-  /// **'Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.'**
+  /// **'Yükleme sınırı doldu (saatte en çok 1.000, aynı anda en çok 200 açık yükleme). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.'**
   String get adminBulkStopLimit;
 
   /// No description provided for @adminBulkStopAuth.
@@ -4813,7 +4813,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDeleteSelectAll.
   ///
   /// In tr, this message translates to:
-  /// **'Silinebilir taslakların hepsini seç'**
+  /// **'Taslakların hepsini seç'**
   String get adminDeleteSelectAll;
 
   /// No description provided for @adminDeleteSelectRow.
@@ -4881,6 +4881,72 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Siliniyor…'**
   String get adminDeleteBusy;
+
+  /// No description provided for @adminPublishSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilenleri yayınla'**
+  String get adminPublishSelected;
+
+  /// No description provided for @adminPublishConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslaklar yayınlansın mı?'**
+  String get adminPublishConfirmTitle;
+
+  /// No description provided for @adminPublishConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} taslak sırayla yayınlanacak ve oyunda görünmeye başlayacak. Yayın şartlarını karşılamayanlar taslak kalır.'**
+  String adminPublishConfirmBody(int count);
+
+  /// No description provided for @adminPublishConfirmAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayınla'**
+  String get adminPublishConfirmAction;
+
+  /// No description provided for @adminPublishProgressLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayınlama ilerlemesi'**
+  String get adminPublishProgressLabel;
+
+  /// No description provided for @adminPublishProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total}'**
+  String adminPublishProgress(int done, int total);
+
+  /// No description provided for @adminPublishStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get adminPublishStop;
+
+  /// No description provided for @adminPublishStopping.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durduruluyor… (süren görsel biter)'**
+  String get adminPublishStopping;
+
+  /// No description provided for @adminPublishDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} yayınlandı.'**
+  String adminPublishDone(int done);
+
+  /// No description provided for @adminPublishPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} yayınlandı, {failed} yayınlanamadı.'**
+  String adminPublishPartial(int done, int failed);
+
+  /// No description provided for @adminPublishUntried.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görsel denenmedi, seçili kaldı.'**
+  String adminPublishUntried(int count);
 
   /// No description provided for @adminFormDelete.
   ///

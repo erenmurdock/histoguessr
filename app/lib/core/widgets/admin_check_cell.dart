@@ -16,6 +16,7 @@ class AdminCheckCell extends StatelessWidget {
     required this.value,
     required this.onTap,
     required this.label,
+    this.enabled = true,
   });
 
   static const double width = AppSizes.minTouchTarget;
@@ -26,18 +27,21 @@ class AdminCheckCell extends StatelessWidget {
   /// Screen reader label (e.g. "Select all", "Select image X").
   final String label;
 
+  /// false = shown but locked (a run is working on the selection).
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     // Nothing to select: no control, no semantics (a screen reader should not
     // announce a checkbox that does not exist).
     if (onTap == null) return const SizedBox(width: width);
-    return SizedBox(
+    final box = SizedBox(
       width: width,
       child: InteractiveSurface(
         semanticLabel: label,
         toggled: value,
         radius: AppRadius.small,
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         builder: (context, hovered) => SizedBox(
           width: width,
           height: AppSizes.minTouchTarget,
@@ -65,6 +69,14 @@ class AdminCheckCell extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (enabled) return box;
+    // A locked box keeps its tap: the row behind it must not open.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: () {},
+      child: box,
     );
   }
 }

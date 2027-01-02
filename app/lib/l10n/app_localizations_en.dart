@@ -2635,7 +2635,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminBulkStopLimit =>
-      'The upload limit is reached (60 per hour). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.';
+      'The upload limit is reached (1,000 per hour, 200 open at a time). Continue later with the same selection. Open reservations of uploads that created no record free up after 24 hours.';
 
   @override
   String get adminBulkStopAuth =>
@@ -2828,7 +2828,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This image was used in a game or a daily set; it cannot be deleted.';
 
   @override
-  String get adminDeleteSelectAll => 'Select all deletable drafts';
+  String get adminDeleteSelectAll => 'Select all drafts';
 
   @override
   String adminDeleteSelectRow(String title) {
@@ -2904,6 +2904,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDeleteBusy => 'Deleting…';
+
+  @override
+  String get adminPublishSelected => 'Publish selected';
+
+  @override
+  String get adminPublishConfirmTitle => 'Publish drafts?';
+
+  @override
+  String adminPublishConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count drafts will be published one by one and start appearing in the game. Those that do not meet the publishing rules stay drafts.',
+      one: '1 draft will be published and start appearing in the game. If it does not meet the publishing rules it stays a draft.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminPublishConfirmAction => 'Publish';
+
+  @override
+  String get adminPublishProgressLabel => 'Publishing progress';
+
+  @override
+  String adminPublishProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get adminPublishStop => 'Stop';
+
+  @override
+  String get adminPublishStopping => 'Stopping… (the current image finishes)';
+
+  @override
+  String adminPublishDone(int done) {
+    return '$done published.';
+  }
+
+  @override
+  String adminPublishPartial(int done, int failed) {
+    return '$done published, $failed could not be published.';
+  }
+
+  @override
+  String adminPublishUntried(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images were not tried and stay selected.',
+      one: '1 image was not tried and stays selected.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get adminFormDelete => 'Delete permanently';

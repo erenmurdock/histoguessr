@@ -959,6 +959,8 @@ class _GuessScreenState extends ConsumerState<GuessScreen>
       regionId: s.meta?.regionId,
       languageCode: lang,
       onChanged: (_) {},
+      // A new round opens the same map again, still with this configuration.
+      worldCamera: worldOpeningCamera,
       // Room for the pin captions so they are never cut at the map's edge
       // or hidden under the zoom buttons / attribution.
       fitPadding: resultFitPadding(

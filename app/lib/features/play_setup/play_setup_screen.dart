@@ -25,6 +25,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/game_error_l10n.dart';
 import '../../l10n/play_setup_l10n.dart';
 import '../game_over/open_legal_page.dart';
+import 'filter_availability.dart';
 import 'play_setup_controller.dart';
 import 'play_setup_state.dart';
 
@@ -87,7 +88,11 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (strip) const FilmPhotoStrip(),
+            // With fewer questions the strip takes the height they leave.
+            if (strip)
+              s.availability.hidesAny
+                  ? const Expanded(child: FilmPhotoStrip(grow: true))
+                  : const FilmPhotoStrip(),
             PageFrame(
               vertical: AppSpacing.s16,
               child: _choices(l, s, phone: true, photosLink: strip),
@@ -209,6 +214,17 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             onTap: () => _ctrl.toggleEra(id),
           ),
     ];
+    final eraCount = eraTiles.length;
+    // Phone: "all eras" has its own row, or completes an odd number.
+    final allBeside = phone && eraCount.isOdd;
+    final eraColumns = phone
+        ? 2
+        : options == null
+        ? (narrow ? 4 : 7)
+        : evenColumns(eraCount + 1, narrow ? 4 : 7);
+    final askEra = options == null || eraCount > 0;
+    final kinds = s.ready ? s.availability.kinds() : PlayKind.values;
+    final askKind = kinds.isNotEmpty;
     final eras = _Question(
       title: l.playEraTitle,
       hint: l.playEraHint,
@@ -217,15 +233,11 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
       child: OptionGrid(
         semanticLabel: l.playEraTitle,
         fill: !phone,
-        columns: phone
-            ? 2
-            : narrow
-            ? 4
-            : 7,
-        leading: phone && options != null ? allEras : null,
+        columns: eraColumns,
+        leading: phone && options != null && !allBeside ? allEras : null,
         children: options == null
             ? skeletons(phone ? 6 : 7)
-            : [if (!phone) allEras, ...eraTiles],
+            : [if (!phone || allBeside) allEras, ...eraTiles],
       ),
     );
     final regions = _Question(
@@ -256,7 +268,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
       ),
     );
     final kindTiles = [
-      for (final k in PlayKind.values)
+      for (final k in kinds)
         OptionTile(
           label: l.kindName(k),
           selected: setup.kind == k,
@@ -297,7 +309,7 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
         semanticLabel: l.playTimeTitle,
         fill: !phone,
         columns: 4,
-        beside: oneLine ? kindTiles : const [],
+        beside: oneLine && askKind ? kindTiles : const [],
         children: !s.ready ? skeletons(4) : timeTiles,
       ),
     );
@@ -308,12 +320,10 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           title,
-          gap,
-          eras,
+          if (askEra) ...[gap, eras],
           gap,
           regions,
-          gap,
-          kind,
+          if (askKind) ...[gap, kind],
           gap,
           time,
           if (photosLink)
@@ -339,23 +349,31 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         title,
+        if (askEra) ...[
+          gap,
+          Expanded(
+            flex: questionFlex(
+              narrow && (options == null || eraCount + 1 > eraColumns) ? 2 : 1,
+            ),
+            child: eras,
+          ),
+        ],
         gap,
-        // Two rows of tiles weigh about twice as much as one.
-        Expanded(flex: narrow ? 5 : 1, child: eras),
-        gap,
-        Expanded(flex: narrow ? 5 : 1, child: regions),
+        Expanded(flex: questionFlex(narrow ? 2 : 1), child: regions),
         gap,
         if (narrow) ...[
-          Expanded(flex: 3, child: kind),
-          gap,
-          Expanded(flex: 3, child: time),
+          if (askKind) ...[Expanded(flex: questionFlex(1), child: kind), gap],
+          Expanded(flex: questionFlex(1), child: time),
         ] else
           Expanded(
+            flex: questionFlex(1),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: kind),
-                const SizedBox(width: AppSpacing.s26),
+                if (askKind) ...[
+                  Expanded(child: kind),
+                  const SizedBox(width: AppSpacing.s26),
+                ],
                 Expanded(child: time),
               ],
             ),
@@ -500,7 +518,8 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
               const SizedBox(height: AppSpacing.s18),
               _row(l.playRowEra, l.eraSummary(setup.eraIds)),
               _row(l.playRowRegion, l.regionName(setup.regionId)),
-              _row(l.playRowKind, l.kindName(setup.kind)),
+              if (s.availability.kinds().isNotEmpty)
+                _row(l.playRowKind, l.kindName(setup.kind)),
               _row(l.playRowTime, l.timeName(setup.time)),
               const SizedBox(height: AppSpacing.s14),
               const Spacer(),

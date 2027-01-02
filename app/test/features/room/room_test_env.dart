@@ -11,6 +11,7 @@ import 'package:histoguessr/core/theme/app_theme.dart';
 import 'package:histoguessr/core/widgets/input_modality.dart';
 import 'package:histoguessr/features/game_over/game_over_providers.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/play_setup/filter_availability.dart';
 import 'package:histoguessr/features/play_setup/play_setup_controller.dart';
 import 'package:histoguessr/features/room/room_identity_storage.dart';
 import 'package:histoguessr/features/room/room_link.dart';
@@ -44,6 +45,7 @@ class RoomEnv {
     this.locale = const Locale('tr'),
     RoomIdentity identity = RoomIdentity.none,
     this.reduceMotion = false,
+    this.countsOptions = false,
     RoomWorld? world,
   }) : world = world ?? RoomWorld(),
        identity = FakeRoomIdentityStorage(identity),
@@ -75,6 +77,9 @@ class RoomEnv {
   final String user;
   final Locale locale;
   final bool reduceMotion;
+
+  /// true: eras and AI with few photos are left out as on the real page.
+  final bool countsOptions;
   final FakeRoomIdentityStorage identity;
   final GoRouter router;
 
@@ -101,6 +106,10 @@ class RoomEnv {
       ...client.overrides,
       gameApiProvider.overrideWithValue(api),
       openHomeProvider.overrideWithValue(() => homeOpened++),
+      if (!countsOptions)
+        filterAvailabilityProvider.overrideWith(
+          (ref, _) => FilterAvailability.all,
+        ),
       shareActionsProvider.overrideWithValue(share),
       guessMapBuilderProvider.overrideWithValue(map.build),
       guessImageProviderProvider.overrideWithValue(

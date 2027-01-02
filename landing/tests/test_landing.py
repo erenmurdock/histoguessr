@@ -32,6 +32,29 @@ INDEX = (LANDING / "nasil-oynanir.html").read_text(encoding="utf-8")
 FILM_CSS = (LANDING / "film.css").read_text(encoding="utf-8")
 CSS = (LANDING / "styles.css").read_text(encoding="utf-8")
 
+# The film strip's nine photos, in order. None of them may enter the game pool.
+STRIP_PHOTOS = [
+    "sidney",
+    "ny",
+    "strip-1",
+    "strip-2",
+    "berlin",
+    "strip-3",
+    "strip-4",
+    "strip-5",
+    "strip-6",
+]
+
+
+def webp_size(path: Path) -> tuple[int, int]:
+    """Width and height of a lossy WebP (`VP8 ` chunk)."""
+    data = path.read_bytes()
+    assert data[12:16] == b"VP8 ", path.name
+    return (
+        int.from_bytes(data[26:28], "little") & 0x3FFF,
+        int.from_bytes(data[28:30], "little") & 0x3FFF,
+    )
+
 
 class Structure(unittest.TestCase):
     def test_site_check_has_no_errors(self):
@@ -107,7 +130,7 @@ class Structure(unittest.TestCase):
 
     def test_one_deferred_script_of_our_own(self):
         scripts = re.findall(r"<script\b[^>]*\bsrc=\"([^\"]+)\"[^>]*>", INDEX)
-        self.assertEqual(scripts, ["home.js"])
+        self.assertEqual(scripts, ["account.js", "home.js"])
         self.assertIn('<script src="home.js" defer></script>', INDEX)
 
     def test_slider_and_result_are_accessible(self):
@@ -238,12 +261,17 @@ class FilmHome(unittest.TestCase):
     def test_strip_is_decoration_and_images_are_sized(self):
         strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
         self.assertTrue(strip.startswith('class="fh-film" aria-hidden="true"'))
-        self.assertEqual(strip.count("<img "), 24)
-        self.assertEqual(strip.count('alt=""'), 24)
+        # Only the first two photos load with the page; years.js adds the rest.
+        self.assertEqual(
+            re.findall(r'<img src="home/([\w-]+)-800\.webp"', strip),
+            STRIP_PHOTOS[:2],
+        )
+        self.assertEqual(strip.count("<img "), 2)
+        self.assertEqual(strip.count('alt=""'), 2)
+        self.assertEqual(strip.count(" sizes="), 2)
         # Large screens get the 1600 px file, so the photo stays sharp.
-        for name in ("sidney", "ny", "berlin"):
-            self.assertEqual(strip.count(f"home/{name}-1600.webp 1600w"), 8)
-        self.assertEqual(strip.count(" sizes="), 24)
+        for name in STRIP_PHOTOS[:2]:
+            self.assertEqual(strip.count(f"home/{name}-1600.webp 1600w"), 1)
         for tag in re.findall(r"<img\b[^>]*>", HOME):
             self.assertRegex(tag, r'width="\d+" height="\d+"')
             self.assertIn("alt=", tag)
@@ -251,20 +279,65 @@ class FilmHome(unittest.TestCase):
     def test_one_deferred_script_without_network_or_storage(self):
         self.assertEqual(
             re.findall(r"<script\b[^>]*\bsrc=[^>]*>", HOME),
-            ['<script src="years.js" defer>'],
+            ['<script src="account.js" defer>', '<script src="years.js" defer>'],
         )
         js = (LANDING / "years.js").read_text(encoding="utf-8")
         self.assertEqual(check_site.FORBIDDEN_JS.findall(js), [])
         self.assertIn("prefers-reduced-motion: reduce", js)
 
     def test_loop_is_one_set_of_photos(self):
-        # Eight equal sets; every cell holds a whole number of holes ("round").
+        # Three equal sets; every cell holds a whole number of holes ("round").
         # The browser test (test_home_layout.py) measures the seam itself.
         strip = HOME[HOME.index('class="fh-film"') : HOME.index('class="fh-steps"')]
-        names = re.findall(r'src="home/(\w+)-800\.webp"', strip)
-        self.assertEqual(names, ["sidney", "ny", "berlin"] * 8)
-        self.assertIn("translateX(calc(-100% / 8))", FILM_CSS)
+        names = re.findall(r'data-photo="([\w-]+)"', strip)
+        self.assertEqual(names, STRIP_PHOTOS * 3)
+        self.assertEqual(len(set(names)), 9)
+        self.assertIn("width: calc(27 * var(--cell))", FILM_CSS)
+        self.assertIn("translateX(calc(-100% / 3))", FILM_CSS)
+        # 38 s for three photos before: the same speed for nine.
+        self.assertIn("fh-run 114s linear", FILM_CSS)
         self.assertRegex(FILM_CSS, r"hole\.svg[^;]*\bround;")
+
+    def test_strip_photo_files(self):
+        for name in STRIP_PHOTOS:
+            for width in (800, 1600):
+                path = LANDING / "home" / f"{name}-{width}.webp"
+                with self.subTest(path.name):
+                    w, h = webp_size(path)
+                    self.assertEqual(w, width)
+                    self.assertAlmostEqual(w / h, 1.5, delta=0.02)
+                    data = path.read_bytes()
+                    for chunk in (b"EXIF", b"XMP ", b"ICCP"):
+                        self.assertNotIn(chunk, data[:64])
+                    if name.startswith("strip-"):
+                        limit = 30_000 if width == 800 else 92_160
+                        self.assertLessEqual(path.stat().st_size, limit)
+
+    def test_every_strip_photo_has_a_small_preview(self):
+        for name in STRIP_PHOTOS:
+            m = re.search(
+                rf'\[data-photo="{name}"\] \{{\s*background-image: '
+                r'url\("data:image/webp;base64,([^"]+)"\)',
+                FILM_CSS,
+            )
+            self.assertIsNotNone(m, name)
+            self.assertLess(len(m.group(1)), 400, name)
+
+    def test_strip_photos_are_credited(self):
+        text = (LANDING / "kaynaklar.html").read_text(encoding="utf-8")
+        part = text[text.index('id="ana-sayfa"') :]
+        for needle in (
+            "loc.gov/item/2001699426/",
+            "loc.gov/item/2011630941/",
+            "loc.gov/item/2019705706/",
+            "images.nasa.gov/details/201204210001HQ",
+            "loc.gov/item/2019705636/",
+            "loc.gov/item/2017881795/",
+            "Photoglob Co.",
+            "Carol M. Highsmith",
+            "Matson Photo Service",
+        ):
+            self.assertIn(needle, part)
 
     def test_reduced_motion_stops_the_strip(self):
         block = FILM_CSS[FILM_CSS.index("prefers-reduced-motion: reduce") :]
@@ -697,6 +770,7 @@ class LegalPages(unittest.TestCase):
         self.assertEqual(
             keys,
             {
+                "histoguessr.account.v1",
                 "histoguessr.locale.v1",
                 "histoguessr.play_setup.v1",
                 "histoguessr.login_intent.v1",
@@ -711,6 +785,7 @@ class LegalPages(unittest.TestCase):
         # + the Supabase session, - pending_code (sessionStorage, own sentence)
         self.assertEqual(table.count("<tr>"), len(keys) + 1 - 1)
         text = visible_text(read_page("gizlilik"))
+        self.assertIn("kimlik, ad, e-posta ya da oturum anahtarı içermez", text)
         self.assertRegex(text, r"sessionStorage\) en çok 15 dakika")
         self.assertIn("kodun kendisi saklanmaz", text)
         self.assertIn("kendi çerezlerini ayarlamaz", read_page("gizlilik"))
@@ -830,7 +905,13 @@ class LegalPages(unittest.TestCase):
     def test_no_third_party_request_from_legal_pages(self):
         # Loaded resources stay on our origin; plain links (<a>) may point to
         # the photo sources and the licence (kaynaklar, A12.4a).
-        link_hosts = {"flickr.com", "creativecommons.org", "commons.wikimedia.org"}
+        link_hosts = {
+            "flickr.com",
+            "creativecommons.org",
+            "commons.wikimedia.org",
+            "www.loc.gov",
+            "images.nasa.gov",
+        }
         for slug in ("index", "nasil-oynanir") + LEGAL:
             page = check_site._parse(LANDING / f"{slug}.html")
             for tag, url in page.refs:

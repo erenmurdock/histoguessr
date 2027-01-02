@@ -1401,7 +1401,7 @@
       }
     }
   },
-  "adminBulkStopLimit": "Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.",
+  "adminBulkStopLimit": "Yükleme sınırı doldu (saatte en çok 1.000, aynı anda en çok 200 açık yükleme). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.",
   "adminBulkStopAuth": "Oturum ya da yönetici doğrulaması düştü. Yeniden giriş yapıp devam et.",
   "adminBulkOrphan": "Dosya yüklendi ama kayıt oluşmadı (öksüz yükleme).",
   "adminBulkLeaveTitle": "İçe aktarma sürüyor",
@@ -1531,7 +1531,7 @@
   "adminImageErrorInvalidIds": "Silinecek görsel seçimi geçersiz.",
   "adminImageErrorImageNotDeletable": "Yalnızca hiç yayınlanmamış, arşivde olmayan taslaklar silinebilir.",
   "adminImageErrorImageInUse": "Bu görsel bir oyunda ya da günlük sette kullanılmış; silinemez.",
-  "adminDeleteSelectAll": "Silinebilir taslakların hepsini seç",
+  "adminDeleteSelectAll": "Taslakların hepsini seç",
   "adminDeleteSelectRow": "{title} görselini seç",
   "@adminDeleteSelectRow": {
     "placeholders": {
@@ -1586,6 +1586,58 @@
   },
   "adminDeleteNone": "Hiçbir taslak silinemedi.",
   "adminDeleteBusy": "Siliniyor…",
+  "adminPublishSelected": "Seçilenleri yayınla",
+  "adminPublishConfirmTitle": "Taslaklar yayınlansın mı?",
+  "adminPublishConfirmBody": "{count} taslak sırayla yayınlanacak ve oyunda görünmeye başlayacak. Yayın şartlarını karşılamayanlar taslak kalır.",
+  "@adminPublishConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishConfirmAction": "Yayınla",
+  "adminPublishProgressLabel": "Yayınlama ilerlemesi",
+  "adminPublishProgress": "{done} / {total}",
+  "@adminPublishProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishStop": "Durdur",
+  "adminPublishStopping": "Durduruluyor… (süren görsel biter)",
+  "adminPublishDone": "{done} yayınlandı.",
+  "@adminPublishDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishPartial": "{done} yayınlandı, {failed} yayınlanamadı.",
+  "@adminPublishPartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPublishUntried": "{count} görsel denenmedi, seçili kaldı.",
+  "@adminPublishUntried": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminFormDelete": "Kalıcı olarak sil",
   "guessFitAll": "Tamamını gör",
   "guessFitFill": "Ekranı kapla",

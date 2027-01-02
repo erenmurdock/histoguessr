@@ -2619,7 +2619,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminBulkStopLimit =>
-      'Yükleme sınırı doldu (saatte en çok 60). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.';
+      'Yükleme sınırı doldu (saatte en çok 1.000, aynı anda en çok 200 açık yükleme). Bir süre sonra aynı seçimle devam et. Kayıt oluşmayan yüklemelerin açık rezervasyonları 24 saat sonra boşalır.';
 
   @override
   String get adminBulkStopAuth =>
@@ -2810,7 +2810,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu görsel bir oyunda ya da günlük sette kullanılmış; silinemez.';
 
   @override
-  String get adminDeleteSelectAll => 'Silinebilir taslakların hepsini seç';
+  String get adminDeleteSelectAll => 'Taslakların hepsini seç';
 
   @override
   String adminDeleteSelectRow(String title) {
@@ -2873,6 +2873,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get adminDeleteBusy => 'Siliniyor…';
+
+  @override
+  String get adminPublishSelected => 'Seçilenleri yayınla';
+
+  @override
+  String get adminPublishConfirmTitle => 'Taslaklar yayınlansın mı?';
+
+  @override
+  String adminPublishConfirmBody(int count) {
+    return '$count taslak sırayla yayınlanacak ve oyunda görünmeye başlayacak. Yayın şartlarını karşılamayanlar taslak kalır.';
+  }
+
+  @override
+  String get adminPublishConfirmAction => 'Yayınla';
+
+  @override
+  String get adminPublishProgressLabel => 'Yayınlama ilerlemesi';
+
+  @override
+  String adminPublishProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get adminPublishStop => 'Durdur';
+
+  @override
+  String get adminPublishStopping => 'Durduruluyor… (süren görsel biter)';
+
+  @override
+  String adminPublishDone(int done) {
+    return '$done yayınlandı.';
+  }
+
+  @override
+  String adminPublishPartial(int done, int failed) {
+    return '$done yayınlandı, $failed yayınlanamadı.';
+  }
+
+  @override
+  String adminPublishUntried(int count) {
+    return '$count görsel denenmedi, seçili kaldı.';
+  }
 
   @override
   String get adminFormDelete => 'Kalıcı olarak sil';

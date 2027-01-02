@@ -24,6 +24,7 @@ import 'map_overlay.dart';
 import 'map_style.dart';
 import 'mercator_line.dart';
 import 'nearest_place.dart';
+import 'opening_camera.dart';
 import 'pin_drop.dart';
 import 'pin_image.dart';
 import 'player_pin_image.dart';
@@ -127,6 +128,63 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
       }
     });
   }
+
+  // The opening view follows the map's size until the player moves the map
+  // or sets a pin (R1).
+  final OpeningWatch _opening = OpeningWatch();
+  Size? _laidOut;
+
+  GuessCameraSnapshot? get _cameraNow {
+    final c = _map?.cameraPosition;
+    return c == null
+        ? null
+        : GuessCameraSnapshot(
+            GeoPoint(c.target.latitude, c.target.longitude),
+            c.zoom,
+          );
+  }
+
+  /// The map may still open anew: a game without a region, no pin, no result.
+  bool get _opensOnWorld {
+    final c = widget.config;
+    return c.worldCamera != null &&
+        c.initialBounds == null &&
+        !c.overlay.isResult &&
+        c.overlay.guess == null;
+  }
+
+  void _onLayout(Size size) {
+    if (size == _laidOut) return;
+    final first = _laidOut == null;
+    _laidOut = size;
+    if (first || !_styleReady || !_opensOnWorld) return;
+    // The map itself still has its old size here.
+    if (!_opening.untouched(_cameraNow)) return;
+    _opening.expect();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _enqueue(() async {
+        // The browser gives the map's element its new size a little after
+        // this layout. Until then MapLibre holds the zoom to the old height
+        // (never higher than the world), so a map that got smaller has to be
+        // asked again.
+        for (var i = 0; i < _refitTries; i++) {
+          if (!mounted || size != _laidOut) return; // a newer size follows
+          if (!_opensOnWorld) return _opening.left();
+          if (kIsWeb) _map?.forceResizeWebMap();
+          await _moveToInitial(animate: false);
+          if (!mounted) return;
+          if (_opening.untouched(widget.config.worldCamera?.call(size))) return;
+          _opening.expect();
+          await Future<void>.delayed(_refitPause);
+        }
+        _opening.opened(_cameraNow);
+      });
+    });
+  }
+
+  static const int _refitTries = 20;
+  static const Duration _refitPause = Duration(milliseconds: 30);
 
   @override
   void initState() {
@@ -839,6 +897,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   }) async {
     final b = widget.config.initialBounds;
     final world = widget.config.worldCamera;
+    _opening.left();
     if (b != null) {
       await _fit(b, animate: animate);
     } else if (world != null) {
@@ -849,6 +908,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         camera.zoom,
       );
       await (animate ? _map?.animateCamera(update) : _map?.moveCamera(update));
+      _opening.opened(_cameraNow);
     } else if (!animate && !forceWorld) {
       return; // world view comes from initialCameraPosition
     } else if (!animate) {
@@ -1394,9 +1454,23 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
   }
 
   @override
-  Widget build(BuildContext context) => _buildMap(context);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      _onLayout(box.biggest);
+      return _buildMap(context, box.biggest);
+    },
+  );
 
-  Widget _buildMap(BuildContext context) {
+  /// How far out the map goes: a result as far as its pins need; a game
+  /// without a region as far as its opening view; else one world (zoom 0).
+  double _minZoom(Size size) {
+    final c = widget.config;
+    if (c.overlay.isResult) return resultMinZoom;
+    final world = c.initialBounds == null ? c.worldCamera : null;
+    return world == null ? 0 : math.min(0, world(size).zoom);
+  }
+
+  Widget _buildMap(BuildContext context, Size size) {
     return FutureBuilder<String>(
       future: _style,
       builder: (context, snap) {
@@ -1408,7 +1482,7 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
         }
         // Only the first frame: the exact zoom follows once the style is in
         // (_moveToInitial), under the loading cover.
-        final opening = widget.config.worldCamera?.call(Size.zero);
+        final opening = widget.config.worldCamera?.call(size);
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -1420,9 +1494,8 @@ class _MapLibreGuessMapState extends State<MapLibreGuessMap>
                       target: _latLng(opening.center),
                       zoom: opening.zoom,
                     ),
-              // A result map may zoom out below 0 (A12.3, result_camera).
               minMaxZoomPreference: MinMaxZoomPreference(
-                widget.config.overlay.isResult ? resultMinZoom : 0,
+                _minZoom(size),
                 _source == MapSource.pmtiles ? 7 : 19,
               ),
               compassEnabled: false,

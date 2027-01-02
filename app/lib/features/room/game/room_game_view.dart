@@ -229,7 +229,7 @@ class _RoundPageState extends ConsumerState<_RoundPage> {
           languageCode: lang,
           onTap: widget.actions.setPin,
           initialBounds: boundsForRegion(region),
-          worldCamera: phone ? phoneOpeningCamera : null,
+          worldCamera: worldOpeningCamera,
           attributionTop: phone,
           attributionRightInset: phone && _open
               ? AppSizes.mapAttributionTopInset
@@ -242,7 +242,7 @@ class _RoundPageState extends ConsumerState<_RoundPage> {
           languageCode: lang,
           onTap: (_) {},
           initialBounds: boundsForRegion(region),
-          worldCamera: phone ? phoneOpeningCamera : null,
+          worldCamera: worldOpeningCamera,
           playerStyle: phone ? PlayerPinStyle.phone : PlayerPinStyle.desktop,
           fitPadding: EdgeInsets.all(phone ? AppSpacing.s24 : AppSpacing.s48),
           captionReserve: _reserved(r, stage),

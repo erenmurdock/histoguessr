@@ -43,6 +43,36 @@ function run(reduced, hidden, ticks) {
   }
   return { seen, every, turns: digits.map((d) => d.turns) };
 }
+function F(name, left) { return { name, left, right: left + 200 }; }
+/* Six frames (three photos twice), 200 px each, in a 300 px window. */
+function strip(reduced) {
+  let shift = 0;
+  const log = [];
+  const boxes = ['a', 'b', 'c', 'a', 'b', 'c'].map((name, i) => ({
+    firstElementChild: null,
+    getAttribute: () => name,
+    getBoundingClientRect: () => ({ left: i * 210 - shift, right: i * 210 + 200 - shift }),
+    appendChild(img) { this.firstElementChild = img; log.push(name + i + ' ' + img.src); },
+  }));
+  const first = { sizes: '375px', src: 'home/a-800.webp' };
+  boxes[0].firstElementChild = first;
+  let tick = null;
+  core.startStrip({
+    hidden: false,
+    querySelector: () => first,
+    querySelectorAll: () => boxes,
+    createElement: () => ({}),
+  }, {
+    innerWidth: 300,
+    matchMedia: () => ({ matches: reduced }),
+    addEventListener: () => {},
+    setInterval: (f) => { tick = f; },
+  });
+  const start = log.length;
+  tick();
+  tick();
+  return { log, start, sizes: boxes[1].firstElementChild.sizes, srcset: boxes[1].firstElementChild.srcset };
+}
 console.log(JSON.stringify({
   years: core.YEARS,
   changed: [core.changed('1930', '1989'), core.changed('1905', '1905')],
@@ -50,6 +80,16 @@ console.log(JSON.stringify({
   first: run(false, false, 1),
   reduced: run(true, false, 2),
   hidden: run(false, true, 2),
+  strip: strip(false),
+  stripStill: strip(true),
+  wanted: [
+    // Twice in view: once. Left of the window and loaded ones: not.
+    core.wanted([F('a', -300), F('b', -100), F('c', 110), F('b', 320)], 400, {}, 2),
+    core.wanted([F('a', 0), F('b', 210), F('c', 420), F('d', 630)], 400, { a: 1, b: 1 }, 2),
+    core.wanted([F('a', 0), F('b', 210), F('c', 420), F('d', 630)], 400, { a: 1, b: 1, c: 1 }, 2),
+    core.wanted([F('a', 0), F('d', 830)], 400, { a: 1 }, 2),
+    core.wanted([F('a', 0), F('b', 420)], 400, { a: 1 }, 0),
+  ],
 }));
 """
 
@@ -77,6 +117,28 @@ class YearsJs(unittest.TestCase):
         for case in ("reduced", "hidden"):
             self.assertEqual(self.out[case]["seen"], ["1930", "1930"])
             self.assertEqual(self.out[case]["turns"], [0, 0, 0, 0])
+
+    def test_strip_loads_what_is_in_view_then_the_next_frames(self) -> None:
+        strip = self.out["strip"]
+        self.assertEqual(
+            strip["log"],
+            [
+                "a3 home/a-800.webp",
+                "b1 home/b-800.webp",
+                "b4 home/b-800.webp",
+                "c2 home/c-800.webp",
+                "c5 home/c-800.webp",
+            ],
+        )
+        self.assertEqual(strip["start"], 3)
+        self.assertEqual(strip["sizes"], "375px")
+        self.assertEqual(strip["srcset"], "home/b-800.webp 800w, home/b-1600.webp 1600w")
+
+    def test_strip_loads_nothing_ahead_when_it_stands_still(self) -> None:
+        self.assertEqual(len(self.out["stripStill"]["log"]), 3)
+
+    def test_wanted_photos(self) -> None:
+        self.assertEqual(self.out["wanted"], [["b", "c"], ["c"], ["d"], [], []])
 
     def test_html_starts_with_the_first_year(self) -> None:
         html = (LANDING / "index.html").read_text(encoding="utf-8")

@@ -73,7 +73,7 @@ void main() {
   group('pool: who gets a checkbox', () {
     testWidgets('only draft rows that are not archived', (tester) async {
       await openMixed(tester);
-      expect(check('Silinebilir taslakların hepsini seç'), findsOneWidget);
+      expect(check('Taslakların hepsini seç'), findsOneWidget);
       expect(check('Taslak bir görselini seç'), findsOneWidget);
       expect(check('Taslak iki görselini seç'), findsOneWidget);
       expect(check('Arşivlenmiş görselini seç'), findsNothing);
@@ -119,10 +119,10 @@ void main() {
       await tapCheck(tester, env, 'Taslak bir görselini seç');
       expect(find.text('1 seçili'), findsOneWidget);
       expect(buttonOf('Seçilenleri sil'), findsOneWidget);
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       expect(find.text('2 seçili'), findsOneWidget);
       // All selected: the header box clears them again.
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       expect(find.text('2 seçili'), findsNothing);
       expect(buttonOf('Seçilenleri sil'), findsNothing);
     });
@@ -146,7 +146,7 @@ void main() {
   group('pool: deleting', () {
     testWidgets('asks first; "cancel" sends nothing', (tester) async {
       final env = await openMixed(tester);
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       await tapLabel(tester, env, 'Seçilenleri sil');
       expect(
         find.text('2 taslak kalıcı olarak silinecek. Geri alınamaz.'),
@@ -163,7 +163,7 @@ void main() {
       final env = await openMixed(tester);
       final listCalls = env.api.adminImageQueries.length;
       final statsCalls = env.api.adminStatsCalls;
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       await tapLabel(tester, env, 'Seçilenleri sil');
       await tester.tap(inDialog('Kalıcı olarak sil'));
       await env.settleMore(tester);
@@ -184,7 +184,7 @@ void main() {
         skipped: [AdminDeleteSkip(id: 'draft-02', code: 'image_not_deletable')],
         cleanupPending: 1,
       );
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       await tapLabel(tester, env, 'Seçilenleri sil');
       await tester.tap(inDialog('Kalıcı olarak sil'));
       await env.settleMore(tester);
@@ -345,7 +345,7 @@ void main() {
       tester,
     ) async {
       final env = await openMixed(tester);
-      await tapCheck(tester, env, 'Silinebilir taslakların hepsini seç');
+      await tapCheck(tester, env, 'Taslakların hepsini seç');
       await tapLabel(tester, env, 'Seçilenleri sil');
       env.api.adminDeleteGate = Completer<void>();
       await tester.tap(inDialog('Kalıcı olarak sil'));

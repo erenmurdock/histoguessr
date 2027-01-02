@@ -58,7 +58,10 @@ class ShowPhotoFrame extends StatelessWidget {
 /// run slowly to the left between two rows of holes; with reduced motion
 /// they stand still. Decorative.
 class FilmPhotoStrip extends StatefulWidget {
-  const FilmPhotoStrip({super.key});
+  const FilmPhotoStrip({super.key, this.grow = false});
+
+  /// Fills the height it is given (at least its own); the photos grow along.
+  final bool grow;
 
   @override
   State<FilmPhotoStrip> createState() => _FilmPhotoStripState();
@@ -115,13 +118,30 @@ class _FilmPhotoStripState extends State<FilmPhotoStrip>
         ],
       ),
     );
+    final moving = SizedBox(
+      width: count * _pitch,
+      height: AppPageSizes.playStripFrameHeight,
+      child: AnimatedBuilder(
+        animation: _run,
+        child: frames,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(-_run.value * _loop, 0),
+          child: child,
+        ),
+      ),
+    );
     return ExcludeSemantics(
       child: IgnorePointer(
         child: ColoredBox(
           color: AppColors.film,
-          child: SizedBox(
-            height: AppPageSizes.playStripHeight,
-            width: double.infinity,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: double.infinity,
+              minHeight: AppPageSizes.playStripHeight,
+              maxHeight: widget.grow
+                  ? double.infinity
+                  : AppPageSizes.playStripHeight,
+            ),
             child: ClipRect(
               child: Stack(
                 children: [
@@ -136,16 +156,18 @@ class _FilmPhotoStripState extends State<FilmPhotoStrip>
                   Positioned(
                     left: AppPageSizes.playStripLeft,
                     top: AppPageSizes.playStripTop,
-                    width: count * _pitch,
-                    height: AppPageSizes.playStripFrameHeight,
-                    child: AnimatedBuilder(
-                      animation: _run,
-                      child: frames,
-                      builder: (context, child) => Transform.translate(
-                        offset: Offset(-_run.value * _loop, 0),
-                        child: child,
-                      ),
-                    ),
+                    bottom: widget.grow
+                        ? AppPageSizes.playStripHeight -
+                              AppPageSizes.playStripTop -
+                              AppPageSizes.playStripFrameHeight
+                        : null,
+                    child: widget.grow
+                        ? FittedBox(
+                            fit: BoxFit.fitHeight,
+                            alignment: Alignment.centerLeft,
+                            child: moving,
+                          )
+                        : moving,
                   ),
                 ],
               ),

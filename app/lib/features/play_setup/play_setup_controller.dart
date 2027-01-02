@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/game_error.dart';
 import '../../core/api/models/game_models.dart';
 import '../../core/providers.dart';
+import 'filter_availability.dart';
 import 'play_setup_state.dart';
 import 'play_setup_storage.dart';
 
@@ -52,6 +53,7 @@ class PlaySetupState {
   const PlaySetupState({
     this.setup = PlaySetup.defaults,
     this.options,
+    this.availability = FilterAvailability.all,
     this.loadError,
     this.count = const PoolCountLoading(),
     this.busy = PlayBusy.none,
@@ -61,7 +63,11 @@ class PlaySetupState {
   final PlaySetup setup;
 
   /// Null while eras/regions and the remembered setup are loading.
+  /// Only the eras that are offered.
   final FilterOptions? options;
+
+  /// What is left out because it has too few photos.
+  final FilterAvailability availability;
   final GameError? loadError;
   final PoolCount count;
   final PlayBusy busy;
@@ -79,6 +85,7 @@ class PlaySetupState {
   PlaySetupState copyWith({
     PlaySetup? setup,
     FilterOptions? options,
+    FilterAvailability? availability,
     GameError? loadError,
     bool clearLoadError = false,
     PoolCount? count,
@@ -88,6 +95,7 @@ class PlaySetupState {
   }) => PlaySetupState(
     setup: setup ?? this.setup,
     options: options ?? this.options,
+    availability: availability ?? this.availability,
     loadError: clearLoadError ? null : (loadError ?? this.loadError),
     count: count ?? this.count,
     busy: busy ?? this.busy,
@@ -114,11 +122,25 @@ class PlaySetupController extends Notifier<PlaySetupState> {
   Future<void> _load() async {
     try {
       final options = await ref.read(filterOptionsProvider.future);
-      final saved = await ref.read(playSetupStorageProvider).load();
       if (!ref.mounted) return;
+      final availability = await ref.read(
+        filterAvailabilityProvider(availabilityKey(options)).future,
+      );
+      if (!ref.mounted) return;
+      final storage = ref.read(playSetupStorageProvider);
+      final saved = await storage.load();
+      if (!ref.mounted) return;
+      final known = (saved ?? PlaySetup.defaults).sanitized(options);
+      final setup = availability.sanitize(known);
+      // A choice that is no longer offered must not come back unseen.
+      if (setup != known) unawaited(storage.save(setup));
       state = state.copyWith(
-        options: options,
-        setup: (saved ?? PlaySetup.defaults).sanitized(options),
+        options: FilterOptions(
+          eraIds: availability.eras(options.eraIds),
+          regionIds: options.regionIds,
+        ),
+        availability: availability,
+        setup: setup,
         clearLoadError: true,
       );
       _recount(immediately: true);

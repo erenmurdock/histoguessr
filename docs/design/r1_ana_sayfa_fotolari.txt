@@ -1,0 +1,11 @@
+Ana sayfa seridi: 6 yeni fotograf. Hepsi serbest kullanim (kamu mali ya da "No known restrictions").
+Bu fotograflar oyun havuzuna ASLA eklenmez.
+
+strip-1 | Galata Köprüsü | İstanbul, Türkiye | 1890-1900 civarı | Detroit Publishing Co. / Photoglob Co. | https://www.loc.gov/item/2001699426/ | No known restrictions
+strip-2 | Yokuşu çıkan tramvay | San Francisco, ABD | 1980-2006 arası | Carol M. Highsmith | https://www.loc.gov/item/2011630941/ | No known restrictions
+strip-3 | Mahmudiye Camii | Kahire, Mısır | 20. yüzyılın ilk yarısı (slayt 1950-1977) | Matson Photo Service | https://www.loc.gov/item/2019705706/ | No known restrictions
+strip-4 | Uçağın sırtında uzay mekiği Enterprise | Dulles Havalimanı, Virginia, ABD | 21 Nisan 2012 | NASA | https://images.nasa.gov/details/201204210001HQ | Public Domain
+strip-5 | Bab Şarki'den Şam | Şam, Suriye | 20. yüzyılın ilk yarısı (slayt 1950-1977) | Matson Photo Service | https://www.loc.gov/item/2019705636/ | No known restrictions
+strip-6 | Neon motel tabelası | Wildwood, New Jersey, ABD | 9 Ağustos 2017 | Carol M. Highsmith | https://www.loc.gov/item/2017881795/ | No known restrictions
+
+LOC fotograflarinin kaynagi: Library of Congress, Prints and Photographs Division. Kareler 3:2 kirpildi.
