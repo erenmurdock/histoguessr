@@ -44,6 +44,18 @@ class Origins(unittest.TestCase):
         # Only the Sentry host: the DSN's key and project are not in the policy.
         self.assertEqual(o["__SENTRY_ORIGIN__"], "https://o42.ingest.de.sentry.io")
 
+    def test_the_web_socket_source_follows_the_supabase_address(self):
+        for url, wss in (
+            ("https://abcdefgh.supabase.co", "wss://abcdefgh.supabase.co"),
+            ("https://a.example:8443/x", "wss://a.example:8443"),
+        ):
+            o = rh.origins_from_defines({"SUPABASE_URL": url})
+            self.assertEqual(o[rh.SUPABASE_WSS_MARKER], wss)
+        policy = rh.app_policy(rh.origins_from_defines(dict(DEFINES, SUPABASE_URL="")))
+        self.assertNotIn("wss:", policy)
+        self.assertIn(rh.SUPABASE_WSS_MARKER, rh.ORIGIN_MARKER.findall(policy))
+        self.assertNotIn("wss", rh.STATIC_CSP)
+
     def test_secrets_are_never_read_into_the_policy(self):
         policy = rh.app_policy(rh.origins_from_defines(DEFINES))
         self.assertNotIn("0123456789abcdef", policy)
@@ -118,6 +130,7 @@ class Policies(unittest.TestCase):
             [
                 "'self'",
                 "https://abcdefgh.supabase.co",
+                "wss://abcdefgh.supabase.co",
                 "https://img.histoguessr.example",
                 "https://tiles.openfreemap.org",
                 "https://o42.ingest.de.sentry.io",
@@ -129,7 +142,7 @@ class Policies(unittest.TestCase):
         for name in ("object-src", "frame-ancestors"):
             self.assertEqual(d[name], ["'none'"])
         text = rh.APP_CSP
-        for banned in ("'unsafe-eval'", "wss:", "gstatic", "unpkg", "*"):
+        for banned in ("'unsafe-eval'", "wss:", "ws:", "gstatic", "unpkg", "*"):
             self.assertNotIn(banned, text)
 
     def test_meta_policy_drops_frame_ancestors(self):

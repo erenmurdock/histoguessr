@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:histoguessr/core/api/supabase_room_api.dart';
 import 'package:histoguessr/core/providers.dart';
 import 'package:histoguessr/features/guess/guess_providers.dart';
+import 'package:histoguessr/features/room/realtime_room_bell.dart';
 import 'package:histoguessr/features/room/room_bell.dart';
 import 'package:histoguessr/features/room/room_controller.dart';
 import 'package:histoguessr/features/room/room_providers.dart';
@@ -12,6 +13,7 @@ import 'package:histoguessr/features/room/room_state.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'fake_auth_gateway.dart';
+import 'fake_room_channels.dart';
 
 Duration ms(int n) => Duration(milliseconds: n);
 Duration sec(num n) => Duration(milliseconds: (n * 1000).round());
@@ -19,7 +21,7 @@ Duration sec(num n) => Duration(milliseconds: (n * 1000).round());
 /// Time for the room tests: nothing happens except in [run].
 class RoomWorld {
   RoomWorld() {
-    server = FakeRoomServer(() => serverStart.add(now));
+    server = FakeRoomServer(() => serverStart.add(now), after: after);
   }
 
   static final serverStart = DateTime.utc(2027, 1, 1, 12);
@@ -82,6 +84,7 @@ class RoomWorld {
     String? code,
     FakeAuthGateway? auth,
     bool page = false,
+    bool realBell = false,
   }) {
     final client = RoomClient(
       this,
@@ -89,6 +92,7 @@ class RoomWorld {
       code ?? server.code,
       auth: auth,
       page: page,
+      realBell: realBell,
     );
     clients.add(client);
     return client;
@@ -120,6 +124,7 @@ class RoomClient {
     String code, {
     FakeAuthGateway? auth,
     bool page = false,
+    this.realBell = false,
   }) : auth = auth ?? FakeAuthGateway(userId: user) {
     provider = roomControllerProvider(code);
     if (page) return;
@@ -141,7 +146,9 @@ class RoomClient {
       wake = onWake;
       return () => wake = null;
     }),
-    roomBellProvider.overrideWithValue(bell),
+    roomBellProvider.overrideWithValue(
+      realBell ? RealtimeRoomBell(channels, () => world.now - slept) : bell,
+    ),
   ];
 
   final RoomWorld world;
@@ -150,6 +157,10 @@ class RoomClient {
   late final NotifierProvider<RoomController, RoomState> provider;
   late final ProviderContainer container;
   final FakeBell bell = FakeBell();
+
+  /// The real bell on top of fake channels, instead of [bell].
+  final bool realBell;
+  late final FakeRoomChannels channels = FakeRoomChannels(world, user);
   final List<RoomState> history = [];
 
   /// Server functions called, with the time.
@@ -281,8 +292,40 @@ typedef FakeScore = ({int year, int place, int yearError, double km});
 /// The rules of A13.1 / A13.2 as far as the client can see them. Its answers
 /// are compared with the real ones in `fake_room_server_test.dart`.
 class FakeRoomServer {
-  FakeRoomServer(this._now) {
+  FakeRoomServer(this._now, {this._after}) {
     enter('owner');
+  }
+
+  // ------------------------------------------------------------ the bell
+
+  final void Function(Duration wait, void Function() action)? _after;
+
+  /// Gets one call per transaction that changed the room: the channel from
+  /// before it and the version after it.
+  final List<void Function(String topic, int version)> onRing = [];
+  bool bellOn = true;
+  int _key = 1;
+  bool _ringing = false;
+
+  String get topic => 'room:${_key.toRadixString(16).padLeft(32, '0')}';
+
+  bool mayListen(String user, String wanted) =>
+      bellOn && !closed && wanted == topic && _of(user) != null;
+
+  int _version = 1;
+  int get version => _version;
+  set version(int value) {
+    _version = value;
+    if (_ringing || onRing.isEmpty) return;
+    _ringing = true;
+    final before = topic;
+    _after!(Duration.zero, () {
+      _ringing = false;
+      if (!bellOn) return;
+      for (final ring in onRing) {
+        ring(before, _version);
+      }
+    });
   }
 
   /// Values that must never be in the state of an open round.
@@ -293,7 +336,6 @@ class FakeRoomServer {
   final DateTime Function() _now;
   final String code = 'ABC234';
   final String roomId = '11111111-2222-4333-8444-555555555555';
-  int version = 1;
   String phase = 'lobby';
   DateTime? phaseEndsAt;
   int? ownerSeat;
@@ -380,6 +422,7 @@ class FakeRoomServer {
     final p = _of(user)!;
     p.gone = how;
     version++;
+    _key++;
     if (ownerSeat == p.seat) {
       ownerSeat = _here.isEmpty ? null : _here.first.seat;
     }
@@ -539,7 +582,10 @@ class FakeRoomServer {
         _raise('P0002', 'room_not_found');
       }
       me.seen = _now();
-      return _state(me, params['p_known_version'] as int?);
+      return {
+        ..._state(me, params['p_known_version'] as int?),
+        if (params['p_bell'] == true) 'bell': bellOn && !closed ? topic : null,
+      };
     }
     if (function == 'leave_room') {
       if (me != null) leave(user);

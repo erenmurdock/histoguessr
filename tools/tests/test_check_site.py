@@ -599,6 +599,40 @@ class Headers(Base):
         render_site_headers(site, defines)
         self.assertIn("__R2_ORIGIN__", self.joined(self.prod(site).errors))
 
+    def test_the_web_socket_is_the_supabase_host_only(self):
+        good = "wss://abcdefgh.supabase.co"
+        cases = {
+            "wss:": "allows wss:",
+            "ws:": "allows ws:",
+            "ws://abcdefgh.supabase.co": "allows ws://",
+            "wss://*.supabase.co": "wildcard",
+            "wss://other.supabase.co": "not the Supabase host",
+            "wss://abcdefgh.supabase.co:8443": "not the Supabase host",
+            "": "exactly one wss:// source, found 0",
+            f"{good} wss://other.example": "exactly one wss:// source, found 2",
+        }
+        site = self.site()
+        text = self.headers(site).read_text(encoding="utf-8")
+        self.assertIn(good, text)
+        for value, message in cases.items():
+            with self.subTest(value):
+                self.headers(site).write_text(
+                    text.replace(good, value), encoding="utf-8"
+                )
+                self.assertIn(message, self.joined(self.prod(site).errors))
+
+    def test_static_pages_have_no_web_socket(self):
+        site = self.site()
+        edit(
+            self.headers(site),
+            "connect-src 'self' https://cloudflareinsights.com;",
+            "connect-src 'self' https://cloudflareinsights.com wss://x.example;",
+        )
+        self.assertIn(
+            "static CSP: connect-src allows a web socket",
+            self.joined(self.prod(site).errors),
+        )
+
     def test_report_only_warns_in_production(self):
         site = self.site()
         text = self.headers(site).read_text(encoding="utf-8")

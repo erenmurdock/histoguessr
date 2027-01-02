@@ -54,11 +54,16 @@ class SupabaseRoomApi implements RoomApi {
   );
 
   @override
-  Future<RoomReply> getRoomState(String roomId, {int? knownVersion}) => _call(
-    'get_room_state',
-    {'p_room_id': roomId, 'p_known_version': knownVersion},
-    RoomReply.fromJson,
-  );
+  Future<RoomReply> getRoomState(
+    String roomId, {
+    int? knownVersion,
+    bool withBell = false,
+  }) => _call('get_room_state', {
+    'p_room_id': roomId,
+    'p_known_version': knownVersion,
+    // The server has two forms; without the third name it is the older one.
+    if (withBell) 'p_bell': true,
+  }, RoomReply.fromJson);
 
   @override
   Future<RoomSnapshot> updateSettings(String roomId, RoomSettings settings) =>

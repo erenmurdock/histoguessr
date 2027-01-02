@@ -19,7 +19,13 @@ abstract class RoomApi {
 
   /// [knownVersion]: when it is still the newest, only the small
   /// [RoomUnchanged] answer comes back.
-  Future<RoomReply> getRoomState(String roomId, {int? knownVersion});
+  ///
+  /// [withBell] also asks for the channel the room rings on ([RoomBellInfo]).
+  Future<RoomReply> getRoomState(
+    String roomId, {
+    int? knownVersion,
+    bool withBell = false,
+  });
 
   /// Owner, lobby. Replaces all four settings.
   Future<RoomSnapshot> updateSettings(String roomId, RoomSettings settings);

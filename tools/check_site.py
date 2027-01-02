@@ -630,6 +630,36 @@ def _check_policy(kind: str, policy: str, r: Report) -> None:
                 r.error(f"{kind} CSP: {name} allows {v} (self-hosted since A10.7)")
     if "'unsafe-inline'" in d.get("script-src", []):
         r.error(f"{kind} CSP: script-src allows 'unsafe-inline'")
+    _check_sockets(kind, d, r)
+
+
+def _check_sockets(kind: str, d: dict[str, list[str]], r: Report) -> None:
+    """A13.7: the app's only web socket is Supabase Realtime, on the host of
+    the Supabase https source; static pages have none."""
+    sockets = []
+    for name, values in d.items():
+        for v in values:
+            low = v.lower()
+            if low in ("wss:", "ws:") or low.startswith("ws://"):
+                r.error(f"{kind} CSP: {name} allows {v}")
+            elif low.startswith("wss://"):
+                if kind != "app" or name != "connect-src":
+                    r.error(f"{kind} CSP: {name} allows a web socket ({v})")
+                else:
+                    sockets.append(low)
+    if kind != "app":
+        return
+    if rh.SUPABASE_WSS_MARKER in d.get("connect-src", []):
+        return  # SUPABASE_URL is missing: reported with the other markers
+    if len(sockets) != 1:
+        r.error(
+            f"app CSP: connect-src needs exactly one wss:// source, found {len(sockets)}"
+        )
+        return
+    https = "https" + sockets[0].removeprefix("wss")
+    # The Supabase origin comes first after 'self' (render_headers.APP_CSP).
+    if d["connect-src"][1:3] != [https, sockets[0]]:
+        r.error("app CSP: the wss:// source is not the Supabase host")
 
 
 def _redirect_sources(site: Path) -> list[str]:

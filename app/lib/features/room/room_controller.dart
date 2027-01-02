@@ -78,6 +78,14 @@ class RoomController extends Notifier<RoomState> {
   Duration _nextTry = Duration.zero;
   bool _bellUp = false;
 
+  /// Only the real bell wants to know the channel and the version.
+  KeyedRoomBell? _keyedBell;
+  String? _bellTopic;
+  DateTime? _bellTopicAt;
+
+  /// Seats that let a round go by, and which round that was.
+  (int, int, Set<int>)? _missed;
+
   // The room.
   RoomSnapshot? _snapshot;
   DateTime? _snapshotAt;
@@ -215,6 +223,9 @@ class RoomController extends Notifier<RoomState> {
     _readAgain = false;
     _failures = _backOff = _brokenAnswers = 0;
     _bellUp = false;
+    _bellTopic = null;
+    _bellTopicAt = null;
+    _missed = null;
     _snapshot = null;
     _snapshotAt = null;
     _connected = const [];
@@ -249,6 +260,7 @@ class RoomController extends Notifier<RoomState> {
     _stopTick = null;
     unawaited(_bell?.cancel());
     _bell = null;
+    _keyedBell = null;
   }
 
   void _finish(RoomState last) {
@@ -286,6 +298,7 @@ class RoomController extends Notifier<RoomState> {
     if (_busy != null && elapsed - _busySince >= RoomTimes.actionTimeout) {
       _actionFailed(const NetworkError());
     }
+    _tellBell();
     _timeUp();
     _repeatGuess();
     if (_reading == null && _isReadDue(elapsed)) unawaited(_read());
@@ -301,8 +314,23 @@ class RoomController extends Notifier<RoomState> {
     final now = _clock.now;
     if (snapshot == null || last == null || now == null) return true;
     return !now.isBefore(
-      nextRoomRead(snapshot.phase, last, bellConnected: _bellUp),
+      nextRoomRead(
+        snapshot.phase,
+        last,
+        bellConnected: _bellUp && !_mayCloseEarly(snapshot.phase),
+      ),
     );
+  }
+
+  bool _mayCloseEarly(RoomPhase phase) {
+    if (phase is! PlayingPhase) return false;
+    final seats = switch (_missed) {
+      (final game, final round, final seats)
+          when game == phase.gameNo && round == phase.roundNumber - 1 =>
+        seats,
+      _ => null,
+    };
+    return mayCloseEarly(phase, seats);
   }
 
   /// The tab is in front again (or the player asks): a request from before
@@ -348,10 +376,13 @@ class RoomController extends Notifier<RoomState> {
         // A lost request that answers late may still bring the room.
         if (_reading != token && reply is! JoinEntered) return;
         _onJoined(reply, sent);
+        // Entering does not tell the channel; the next read does.
+        if (_keyedBell != null) _readAgain = true;
       } else {
         final reply = await _api.getRoomState(
           known.roomId,
           knownVersion: known.version,
+          withBell: _keyedBell != null,
         );
         if (!ref.mounted || run != _run) return;
         _onReply(reply, sent);
@@ -424,6 +455,20 @@ class RoomController extends Notifier<RoomState> {
           _connected = connected;
         }
     }
+    if (reply case RoomBellInfo(:final bell, :final serverNow)
+        when _keyedBell != null) {
+      // A late answer may still name the channel from before.
+      if (_bellTopicAt?.isAfter(serverNow) ?? false) return;
+      _bellTopicAt = serverNow;
+      _bellTopic = bell;
+      _tellBell();
+    }
+  }
+
+  void _tellBell() {
+    final room = _snapshot;
+    if (room == null) return;
+    _keyedBell?.update(room.roomId, topic: _bellTopic, version: room.version);
   }
 
   /// Takes the state unless a newer one is already here.
@@ -441,10 +486,25 @@ class RoomController extends Notifier<RoomState> {
     _connected = next.connected;
     _waiting = false;
     _leaveCurrent = false;
+    if (next.phase case ResultPhase(
+      :final gameNo,
+      :final roundNumber,
+      :final results,
+    )) {
+      _missed = (
+        gameNo,
+        roundNumber,
+        {
+          for (final r in results)
+            if (r.timedOut) r.seat,
+        },
+      );
+    }
     _syncGuess(next.phase);
     if (current == null) {
-      _bell = ref
-          .read(roomBellProvider)
+      final bell = ref.read(roomBellProvider);
+      if (bell is KeyedRoomBell) _keyedBell = bell;
+      _bell = bell
           .listen(next.roomId)
           .listen(
             _onBell,

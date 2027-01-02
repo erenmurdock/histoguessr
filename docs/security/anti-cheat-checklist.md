@@ -62,6 +62,9 @@ SQL testlerinin bölüm kodları: `a3_2_game_rpc_tests.sql` → S1–S10, `a3_3_
 | 51 | Üye olmadığı, ayrıldığı ya da çıkarıldığı odayı okumak; kod denemek (A13.1) | Yok ve üye değil aynı `P0002 room_not_found`; 10 dakikada 10 yanlış kod; yanıtlarda `user_id` yok | SQL: `a13_1_room_lobby_tests.sql` T1, T3, T8. API: l2, l4, l38 |
 | 52 | Kopyayı çoğaltarak istatistik şişirmek; `is_room`'u değiştirmek (A13.3) | Kopya, oda kilidi altında ve `copied_at` ile aynı alt işlemde yazılır; `games`'e istemci yazamaz; CHECK yalnız bitmiş serbest oyunda `is_room` kabul eder | SQL: T1.16, T9.01; `a13_3_room_race.py` H4, H7. API: l32–l35 |
 | 53 | Oynanan odadaki fotoğrafın cevabını panelden değiştirmek (A13.3) | `image_in_use` açık odaların turlarını da sayar: çekirdek alanlar `image_locked` | SQL: T7 |
+| 54 | Oda zilinden cevap, puan ya da kimin ne yaptığını öğrenmek (A13.7) | Mesaj yalnız `{"v": sürüm}` (+ Supabase'in rastgele `id`'si); durum her zaman `get_room_state` kapısından | SQL: `a13_7_room_bell_tests.sql` (tam oyunda yakalanan her mesaj). API: `a13_7_channel_check.py` |
+| 55 | Üye olmadığı, ayrıldığı ya da çıkarıldığı odanın zilini dinlemek (A13.7) | Kanal adı 128 bit rastgele ve yalnız etkin üyeye verilir; politika `private.room_can_listen`; her ayrılma ve çıkarmada ad değişir (izin yalnız girişte denetlendiği için gerekli); ret, olmayan kanalla aynı | SQL: politika × aktör, anahtar yenileme. API: yabancı, `anon`, çıkarılan kişi |
+| 56 | Sahte zil çalarak odadakileri sürekli sorguya zorlamak (A13.7) | `insert` politikası yok: WebSocket ve REST ile gönderim reddedilir. İstemci bilinen sürümden yeni olmayan zili yok sayar, aynı anda tek okuma yapar | SQL: yetkiler. API: gönderme denemeleri. Dart: `realtime_room_bell_test` |
 
 ## Bilinen kabul edilmiş sınırlar
 
@@ -90,3 +93,4 @@ Bunlar bilinçli kabul edilmiş ya da sonraki aşamada kapatılacak açıklardı
 21. **Kopya koruması silinen görselden sonra sıfırlanır (A8.5).** Silinen taslağın sha256'sı, iç başlığı ve kaynak bağlantısı serbest kalır; aynı dosya yeniden yüklenebilir (bilinçli: silmenin amacı bu).
 22. **Oda oyuncuları birbirine cevap söyleyebilir (A13).** Aynı odadakiler sesli ya da başka kanaldan konuşabilir; sunucu yalnız kendi yanıtlarından sızıntıyı önler. Bir kişi iki hesapla (iki tarayıcı) aynı odaya girebilir; oda oyunları profil ortalamasına sayılır.
 23. **Oyun biterken aktarılan misafirin kopyası misafir hesabında kalabilir (A13.3).** Misafir oda oyunu sürerken başka bir hesaba girerse, aktarımdan sonra yazılan kopya eski misafir hesabında kalır (`a13_3_room_race.py` H3).
+24. **Ayrılan kişi kendi ayrılışının zilini duyar (A13.7).** Yalnız sürüm numarasıdır; sonrakileri duymaz. Hesap panelden ya da elle SQL ile silinirse kanal adı değişmez ve açık bağlantı jeton bitene kadar (≤ 1 saat) sürüm numaralarını duyabilir.

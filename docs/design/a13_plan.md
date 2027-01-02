@@ -86,7 +86,7 @@ hepsi ──son oyuncu ayrıldı YA DA ömür doldu──> closed ──> silini
 | `submit_room_guess(oda, tur, yıl, enlem, boylam)` | yanıt yalnız `{accepted: true}`; süre dolunca boş bildirim kabul |
 | `skip_room_result(oda, tur)` | sahip; tur numarası çift basışta iki tur atlamayı önler |
 | `leave_room`, `reopen_room`, `send_room_reaction` | |
-| `can_listen_room(kanal)` | canlı kanal izninin üyelik denetimi (bölüm c) |
+| ~~`can_listen_room(kanal)`~~ | **A13.7'de değişti:** public RPC yok. Kanal izni `private.room_can_listen` ile, kanalın adı `get_room_state(oda, sürüm, p_bell)` ile verilir |
 
 `get_room_state` duruma göre şunları içerir:
 
@@ -124,7 +124,7 @@ Puan, tur kapanırken hesaplanır; kapanana kadar veritabanında bile puan yoktu
 | Kopma | Teslim garantisi belgede **bulunamadı**; sınır aşılınca kanal kapanıyor | Sonraki istekte düzelir |
 
 **Öneri: "zil + tek kapı".** Realtime yalnız zil çalar; gerçek durum her zaman `get_room_state`'ten okunur.
-- Zil mesajında yalnız herkese açık bilgi olur: sürüm, olay türü, koltuk no ("tahmin etti"), emoji kodu.
+- Zil mesajında yalnız sürüm numarası olur (**A13.7 kararı**; olay türü ve koltuk no gönderilmez).
 - Zil bağlıyken 10 sn'de bir güvenlik sorgusu; zil yoksa 2 sn'de bir. İstemci geçiş zamanlarını bildiği için o anlarda kendisi de sorar. Realtime tamamen kapansa bile oyun oynanır.
 - Mesajı yalnız veritabanı gönderir (`realtime.send`, özel kanal). İstemciye gönderme izni verilmez, sahte zil atılamaz. Gönderim hatası oyunu bozmaz.
 - Önce yalnız sorguyla yapılır (A13.1–6), zil sonra eklenir (A13.7).
@@ -176,7 +176,7 @@ Süre sunucuda tek sabittir. Betada kısa gelirse önerim **12 sn**. Geç bağla
 | CSP ve yönlendirme | `connect-src`'ye yalnız Supabase'in `wss://` adresi; `_redirects` ve `_headers`'a `/oda`, `/oda/*`; `check_site` testleri |
 | Giriş dönüşü, Sentry | `sanitizeReturnPath` `/oda/<kod>`'u kabul eder; Sentry'de kod `/oda/:kod` olarak maskelenir |
 | Yasal sayfalar | Ad, avatar, tahmin ve puanın odadakilere göründüğü; oda verisinin ≤24 saatte silindiği; kanal mesajlarının Supabase'de 72 saat tutulduğu |
-| Eski şema kontrolleri | RPC sayısı 28 → 42: `a8_5` ve `a10_6b` bilerek kırılır (önceki aşamalardaki gibi), README'ye yazılır |
+| Eski şema kontrolleri | RPC sayısı 28 → 41 (A13.7 sonrası; tepkiler A13.10'da eklenir): `a8_5` ve `a10_6b` bilerek kırılır (önceki aşamalardaki gibi), README'ye yazılır |
 | Panel (sen) | Realtime'da "Allow public access" kapatılır (varsayılan açık), dev ve canlıda. Misafir girişi IP başına 30/saat: kalabalık ortak ağda sınır olabilir |
 
 ---
@@ -224,7 +224,7 @@ Büyüklük: K ≈ 500 satıra kadar, O ≈ 500–1.500, B ≈ 1.500–3.000 (te
 | **A13.11** Oyun sonu | kürsü, konfeti (paketsiz), unvanlar, sonuç kartı | O | saf unvan testleri + golden |
 | **A13.12** Yayına hazırlık | yasal metin, hile listesi, işletim belgesi, 20 odalık yük denemesi, gerçek telefonlar | O | ölçüm raporu |
 
-**Canlıya geçiş:** A13 migration'ları A13.12'ye kadar yalnız dev projesine gönderilir, canlıya hiçbiri gitmez. Açılış sırasında acil bir düzeltme gerekirse `main`'den ayrı dalla yapılır, bu dal karışmaz.
+**Canlıya geçiş (31 Ara 2026'da değişti):** A13.1–A13.6 canlıya alındı (10 migration + site). Sonraki parçalar dev'de temiz çıkınca ayrı ayrı alınır; A13.7'nin sırası `docs/ops/a13_7_realtime.md`'de. Açılış sırasında acil bir düzeltme gerekirse `main`'den ayrı dalla yapılır, bu dal karışmaz.
 
 A13.12 bitene kadar menüde "Arkadaşlarına karşı" bağlantısı görünmez.
 

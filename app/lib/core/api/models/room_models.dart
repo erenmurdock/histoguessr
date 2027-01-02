@@ -497,6 +497,7 @@ sealed class RoomReply extends RoomValue {
         version: r.integer('version'),
         serverNow: r.dateTime('server_now'),
         connected: r.integers('connected'),
+        bell: r.optString('bell'),
       ),
       'ok' => RoomSnapshot._(r),
       _ => throw const ApiParseException('status', 'bilinen durum'),
@@ -520,30 +521,45 @@ class RoomClosed extends RoomReply {
   List<Object?> get props => const [];
 }
 
+/// Where the room rings (A13.7). The name lets a member listen, so it is not
+/// part of `props` (equality, `toString`, the room's screens).
+sealed class RoomBellInfo {
+  DateTime get serverNow;
+
+  /// Null = no bell now, or it was not asked for.
+  String? get bell;
+}
+
 /// The known version is still the newest one.
-class RoomUnchanged extends RoomReply {
+class RoomUnchanged extends RoomReply implements RoomBellInfo {
   const RoomUnchanged({
     required this.version,
     required this.serverNow,
     required this.connected,
+    this.bell,
   });
 
   final int version;
+  @override
   final DateTime serverNow;
 
   /// Seats seen in the last 25 s.
   final List<int> connected;
 
   @override
+  final String? bell;
+
+  @override
   List<Object?> get props => [version, serverNow, connected];
 }
 
 /// The full state of a room for one member.
-class RoomSnapshot extends RoomReply {
+class RoomSnapshot extends RoomReply implements RoomBellInfo {
   RoomSnapshot._(JsonReader r)
     : version = r.integer('version'),
       serverNow = r.dateTime('server_now'),
       connected = r.integers('connected'),
+      bell = r.optString('bell'),
       roomId = r.object('room').string('room_id'),
       code = r.object('room').string('code'),
       kind = r.object('room').string('kind'),
@@ -569,8 +585,12 @@ class RoomSnapshot extends RoomReply {
 
   /// Grows with every change of the room.
   final int version;
+  @override
   final DateTime serverNow;
   final List<int> connected;
+
+  @override
+  final String? bell;
   final String roomId;
   final String code;
 

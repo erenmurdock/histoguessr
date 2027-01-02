@@ -2,9 +2,18 @@ import '../../core/api/models/room_models.dart';
 
 /// All waiting times of the room client.
 abstract final class RoomTimes {
-  /// Normal pace; the slower one while the bell (A13.7) is connected.
+  /// Normal pace; the slower one while the bell is connected.
   static const poll = Duration(seconds: 2);
   static const pollWithBell = Duration(seconds: 10);
+
+  /// A version that was read should have rung by then, or the bell is deaf.
+  static const ringPatience = Duration(seconds: 3);
+
+  /// After a refused channel: the next try, and the pause after
+  /// [bellRefusals] in a row.
+  static const bellRetry = Duration(seconds: 2);
+  static const bellRefusals = 3;
+  static const bellPause = Duration(seconds: 60);
 
   /// Pace around a written moment until the phase moves.
   static const boundaryPoll = Duration(milliseconds: 500);
@@ -45,6 +54,20 @@ abstract final class RoomTimes {
 }
 
 DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+
+/// Whether the server may end this round before its time although somebody
+/// still has to guess: it does when everybody missing also let the round
+/// before go by and is not seen any more. Nobody's action tells when that
+/// happens, so the slow pace of the bell would notice it up to 10 s late.
+///
+/// [missedLast]: seats without a guess in the round before; null = unknown.
+bool mayCloseEarly(PlayingPhase phase, Set<int>? missedLast) {
+  if (phase.roundNumber == 1 || phase.submittedSeats.isEmpty) return false;
+  if (missedLast == null) return true;
+  return phase.players
+      .where((p) => !p.left && !phase.submittedSeats.contains(p.seat))
+      .every((p) => missedLast.contains(p.seat));
+}
 
 /// When to read the state again, given when it was last asked for
 /// ([lastRead], server time). Exactly at a written moment; every 500 ms while

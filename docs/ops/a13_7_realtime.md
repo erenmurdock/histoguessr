@@ -68,15 +68,21 @@ Zil gönderilemezse oda işlemi geri alınmaz; işlem en çok 0,5 sn bekler. Kay
 
 Yalnız iki aşama da dev'de temizken:
 
-1. Yedek al, sonra iki A13.7 migration'ını gönder. Zil kapalıdır, mevcut site aynen çalışır.
-2. Madde 1'deki panel ayarı.
-3. Yeni siteyi derle ve yayınla. Oda açılıyor mu bak; hâlâ 2 saniyelik sorgudur.
-4. Zili aç, bir oyun oyna. Tarayıcının ağ sekmesinde `wss://<ref>.supabase.co` bağlantısı görünmeli, konsolda CSP hatası olmamalı.
+1. Yedek al.
+2. Panel → **Realtime** → **Inspector**: herhangi bir kanala katıl (ör. `deneme`; **Join a channel**). Bu, `realtime.messages`'ın o güne ait bölümünü açar. Bölüm yoksa kuru denemedeki SQL testi hiçbir zili göremez ve "needs a channel first" diyerek durur (dev'deki ilk denemede öyle oldu); zil açılınca da o günün ilk bağlantısına kadar giden ziller kaybolur. Gün UTC'ye göredir: katılma ile gönderme aynı UTC gününde (Türkiye saatiyle 03.00'ten 03.00'e) olmalı.
+3. İki A13.7 migration'ını gönder. Zil kapalıdır, mevcut site aynen çalışır.
+4. Madde 1'deki panel ayarı. Bu ayardan sonra Inspector'daki herkese açık kanal denemesi reddedilir; bu doğrudur.
+5. Yeni siteyi derle ve yayınla. Oda açılıyor mu bak; hâlâ 2 saniyelik sorgudur.
+6. Zili aç, bir oyun oyna. Tarayıcının ağ sekmesinde `wss://<ref>.supabase.co` bağlantısı görünmeli, konsolda CSP hatası olmamalı.
 
 Kanal betiği canlıda ÇALIŞMAZ (bilerek).
 
+Yeni site eski veritabanında oda açamaz. Geri dönmek gerekirse önce zili kapat (madde 2); site de geri alınacaksa migration'lar yerinde kalabilir, eski site onlarla çalışır.
+
 ## 7. Bilinen sınırlar
 
+- Zil bağlıyken sayfalar 10 saniyede bir sorduğu için "bağlantı yok" işareti en geç ~35 saniyede görünür (zilsiz ~27).
+- Kullanıcının ağı WebSocket'i engelliyorsa oyun 2 saniyelik sorguyla oynanır, hata görünmez.
 - Ayrılan ya da çıkarılan kişi, ayrılmasını bildiren son zili de duyar (yalnız sürüm numarası). Sonrakileri duymaz: kanalın adı aynı işlemde değişir.
 - Bir hesap panelden ya da elle SQL ile silinirse (uygulamadaki "Hesabımı sil" değil) kanal adı değişmez. O kişinin açık bağlantısı jetonu bitene kadar (en çok 1 saat) sürüm numaralarını duyabilir.
 - Supabase her mesaja rastgele bir `id` ekler (mesajın kendi kimliği).

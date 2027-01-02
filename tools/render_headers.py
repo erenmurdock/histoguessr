@@ -10,7 +10,8 @@ app talks to; their addresses are never hard-coded: they come from the same
 `--dart-define-from-file` JSON the Flutter build uses, and only these public
 fields are read (keys and tokens never are):
 
-    SUPABASE_URL        -> REST, Auth, Edge Functions (one origin)
+    SUPABASE_URL        -> REST, Auth, Edge Functions (one origin) and the
+                           same host as wss:// (Realtime, the room bell)
     R2_PUBLIC_BASE_URL  -> game images
     MAP_STYLE_URL       -> map style, tiles, glyphs, sprites (OpenFreeMap)
     SENTRY_DSN          -> error reports (only the host; optional)
@@ -72,7 +73,9 @@ STATIC_CSP = (
 #   R2 (img + connect)   game images (Flutter web fetches and decodes them;
 #                        img-src covers an <img> fallback).
 #   worker-src 'self'    MapLibre's module worker, same origin (no blob:).
-# No wss: (the app uses no Supabase Realtime), no fonts.gstatic.com (the
+#   wss://<Supabase host>  the room bell (A13.7, Supabase Realtime); always the
+#                        same host as the https source, never a bare wss:.
+# No fonts.gstatic.com (the
 # engine's fallback fonts are self-hosted, flutter-fonts/), no unpkg/gstatic.
 APP_CSP = (
     "default-src 'self'; "
@@ -80,8 +83,8 @@ APP_CSP = (
     "style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data: blob: __R2_ORIGIN__; "
     "font-src 'self'; "
-    "connect-src 'self' __SUPABASE_ORIGIN__ __R2_ORIGIN__ __MAP_ORIGIN__"
-    " __SENTRY_ORIGIN__; "
+    "connect-src 'self' __SUPABASE_ORIGIN__ __SUPABASE_WSS_ORIGIN__"
+    " __R2_ORIGIN__ __MAP_ORIGIN__ __SENTRY_ORIGIN__; "
     "worker-src 'self'; "
     "frame-src https://challenges.cloudflare.com; "
     "frame-ancestors 'none'; "
@@ -98,7 +101,9 @@ ORIGIN_FIELDS = {
     "SENTRY_DSN": "__SENTRY_ORIGIN__",
 }
 OPTIONAL_FIELDS = {"SENTRY_DSN"}
-ORIGIN_MARKER = re.compile(r"__[A-Z0-9]+_ORIGIN__")
+# Derived from SUPABASE_URL: same host and port, for the web socket.
+SUPABASE_WSS_MARKER = "__SUPABASE_WSS_ORIGIN__"
+ORIGIN_MARKER = re.compile(r"__[A-Z0-9_]+?_ORIGIN__")
 POLICY_MARKER = re.compile(r"__(?:STATIC|APP)_CSP__")
 
 # Directive allowed in a meta tag? (frame-ancestors, report-uri, sandbox: no)
@@ -137,6 +142,8 @@ def origins_from_defines(defines: dict) -> dict[str, str]:
                 out[marker] = ""
             continue
         out[marker] = origin_of(field, value)
+        if field == "SUPABASE_URL":
+            out[SUPABASE_WSS_MARKER] = "wss" + out[marker].removeprefix("https")
     return out
 
 

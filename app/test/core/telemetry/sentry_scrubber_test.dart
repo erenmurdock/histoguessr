@@ -1,3 +1,5 @@
+import 'dart:io' show WebSocketException;
+
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:histoguessr/core/api/game_error.dart';
@@ -8,6 +10,8 @@ import 'package:histoguessr/core/captcha/captcha_provider.dart';
 import 'package:histoguessr/core/telemetry/sentry_scrubber.dart';
 import 'package:histoguessr/core/upload/upload_error.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show RealtimeSubscribeException, RealtimeSubscribeStatus;
 
 const _uuid = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
 const _key = '0123456789abcdef0123456789abcdef';
@@ -28,6 +32,20 @@ void main() {
       ]) {
         expect(shouldDrop(e), isTrue, reason: '$e');
       }
+    });
+
+    test('the room bell losing its connection is dropped (A13.7)', () {
+      const text = 'wss://x.supabase.co/realtime/v1/websocket?apikey=k';
+      for (final e in <Object>[
+        const WebSocketException(text),
+        const RealtimeSubscribeException(
+          RealtimeSubscribeStatus.channelError,
+          'room:$_key',
+        ),
+      ]) {
+        expect(shouldDrop(e), isTrue, reason: '$e');
+      }
+      expect(shouldDrop(Exception('something else')), isFalse);
     });
 
     test('unexpected failures are kept', () {
@@ -64,6 +82,19 @@ void main() {
       expect(maskUrl('/admin/gorsel/toplu'), '/admin/gorsel/toplu');
       expect(maskUrl('/oyna?x=1'), '/oyna');
     });
+  });
+
+  test('the channel and the address of the room bell (A13.7)', () {
+    final text = redactText(
+      'join room:$_key and realtime:room:$_key failed, '
+      'wss://x.supabase.co/realtime/v1/websocket?apikey=sb_publishable_abc&vsn=2',
+    );
+    expect(text, isNot(contains(_key)));
+    expect(text, isNot(contains('sb_publishable_abc')));
+    expect(
+      maskUrl('wss://x.supabase.co/realtime/v1/websocket?apikey=abc'),
+      'wss://x.supabase.co/realtime/v1/websocket',
+    );
   });
 
   test('redactText removes ids, e-mails, tokens and keys', () {

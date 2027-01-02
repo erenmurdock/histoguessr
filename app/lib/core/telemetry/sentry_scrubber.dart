@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show RealtimeSubscribeException;
 
 import '../api/game_error.dart';
 import '../auth/auth_error.dart';
@@ -21,7 +23,15 @@ bool shouldDrop(Object? error) =>
     error is ImageUploadError ||
     error is AuthError ||
     error is MfaError ||
-    error is CaptchaException;
+    error is CaptchaException ||
+    _isSocketFailure(error);
+
+/// The room bell's connection (A13.7) is the user's connection too. Its error
+/// classes live in packages we do not depend on; what they print is fixed,
+/// unlike a class name in a release build.
+bool _isSocketFailure(Object? error) =>
+    error is RealtimeSubscribeException ||
+    error is Exception && error.toString().startsWith('WebSocket');
 
 const String _redacted = '[redacted]';
 
