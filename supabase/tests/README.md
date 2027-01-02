@@ -501,6 +501,60 @@ Yeni migration yok; dev'de çalıştırılacak bir şey yok. `a13_4_room_samples
 - Kimlik, kod, ad ve zamanlar her üretimde değişir; bu yüzden gereksiz yere yeniden üretme.
 - Betik yalnız bu bilgisayara bağlanır ve kendi satırlarını siler. `room_unavailable` hatası üretilemez (20 oda kodunun art arda dolu çıkması gerekir).
 
+## A13.7 kuru deneme ve test sırası (oda: canlı zil, 1. aşama)
+
+Yalnız dev projesi. Ön koşul: A13.3 gönderilmiş. Yeni migration'lar:
+- `20270102100000_a13_7_room_bell.sql`
+- `20270102100100_a13_7_security_assert.sql`
+
+Mevcut site etkilenmez: eski RPC'lerin imzası ve yanıtı aynıdır, zil kapalı başlar. Panel ayarı, açma/kapama ve sorun giderme: `docs/ops/a13_7_realtime.md`.
+
+Kuru deneme (push öncesi, SQL Editor):
+1. Yeni pencereye sırasıyla: `begin;` satırı, iki migration'ın içeriği (ad sırasıyla), `a13_7_room_bell_tests.sql` içeriği (kendi ilk `begin;` ve son `rollback;` satırları ÇIKARILARAK). Tek seferde çalıştır.
+2. Beklenen: Messages'da `A13.7 security assertion passed.`, sonra hata olarak `A13.7 room bell tests: 87 passed, 0 failed, 3 skipped. (Intentional error: everything is rolled back.)`. Atlanan 3 kontrol (T6) `realtime.send`'i bozar; gerçek Supabase'de yapılmaz, yerelde geçti.
+3. Rollback kontrolü (ayrı çalıştırma): `select to_regclass('private.room_bell_config') is null and not exists (select 1 from pg_policies where policyname = 'room_bell_listen');` → `true`.
+
+Olası duruşlar (hiçbirinde bir şey değişmez; çıktıyı bana ilet):
+- `A13.7 needs a channel first: today's partition of realtime.messages does not exist yet…`: Supabase o günün bölümünü ilk bağlanan istemciyle açar. Panel → Realtime → Inspector'da herhangi bir kanala katıl, birkaç saniye sonra yeniden çalıştır.
+- `A13.7: postgres can not send…` ya da `must be owner of table messages`: bu projede `postgres` rolünün yetkisi beklenenden az. Push YAPILMAZ.
+- `unexpected policy … on realtime.messages`: tabloda bizim olmayan bir politika var. Push YAPILMAZ.
+
+Gönderme (`<DEV_REF>` = dev projesinin kimliği):
+1. `supabase db push --remote=<DEV_REF> --dry-run` → listede YALNIZ yukarıdaki 2 dosya olmalı. **Başka bir dosya çıkarsa DUR, push yapma**, listeyi bana ilet.
+2. `supabase db push --remote=<DEV_REF>`
+3. `a13_7_schema_check.sql` → ilk satır `00 SUMMARY … 0 problem(s) in 178 checks`; `14 info` → `the bell is OFF`.
+4. `a13_7_room_bell_tests.sql` → 87 passed, 0 failed, 3 skipped.
+5. Regresyon: `a13_1_room_lobby_tests` 290 passed, 1 failed; `a13_2_room_game_tests` 216 passed, 2 failed; `a13_3_room_links_tests` 101 passed, 1 failed; `a13_3_cron_tests` 11 passed; `a7_3_profile_tests` 94 passed, 2 failed (kırılanlar aşağıda).
+
+Gerçek kanal denemesi (yalnız dev; canlıda çalışmayı reddeder):
+1. Panelde "Allow public access to channels" kapalı, zil açık (`update private.room_bell_config set enabled = true;`), CAPTCHA kapalı, anonim giriş açık.
+2. `python supabase\tests\api\a13_7_channel_check.py` (~35 sn; adresi ve publishable anahtarı `app/config/dev.local.json`'dan okur, anahtar yazdırmaz) → `30 passed, 0 failed`.
+3. Bitince CAPTCHA'yı eski hâline getir. Betik 4 misafir bırakır; kimlikleri sondaki satırdadır, misafir temizliği siler.
+4. Mevcut uygulamayla (değişmemiş) bir oda oyunu: bugünkü gibi bitmeli.
+
+Yarış testi (yalnız yerel, boş veritabanı, taklit `realtime`): `python supabase\tests\a13_7_room_bell_race.py --port <port> --db <veritabanı>` → `A13.7 room bell races: 35 passed, 0 failed`.
+
+BİLEREK kırılan eski satırlar (dosyalara dokunulmadı; güncel durumu `a13_7_schema_check.sql` denetler):
+- Fonksiyon sayısı 40 → 41: `a13_1_room_lobby_tests` T13.05, `a13_2_room_game_tests` T3.21 ve T11.05, `a13_3_room_links_tests` T9.05 ve bütün eski şema kontrollerinin "exactly N public functions" satırları. Daha eski testlerin zaten kırık olan sayı satırları artık 41 yazar.
+- Oda yardımcısı sayısı 52 → 55: `a13_1`, `a13_2`, `a13_3_schema_check` "room helpers".
+- `authenticated` bir private fonksiyonu (`room_can_listen`) çalıştırabilir: aynı üç dosyada "every private function … EXECUTE only for the owner", `a10_6b_schema_check` "no EXECUTE grant on any private function except the owner", A10.6b öncesi dosyalarda aynı anlamdaki satırlar.
+- Bunların dışında kırılan satır HATADIR.
+
+Notlar:
+- Yerelde (PostgreSQL 18, taklit `auth`, `pg_cron` ve `realtime`; `postgres` süper kullanıcı DEĞİL) denendi: kuru deneme ve sonrası 90 passed (T6 dahil), yarışlar 35, şema 0 sorun/178. A13.1–A13.3 testleri ve yarışları zil açıkken de koşuldu: yalnız yukarıdaki sayı satırları kırık, yarışlar 27, 82, 96.
+- Taklit `realtime`, kaynak kodundaki tablo, yetki ve fonksiyonlardan kuruldu: `supabase_realtime_admin`'e ait bölümlü `messages` (RLS açık), `topic()`, hatasını WARNING'e çeviren `send()`. Testler T6'yı yalnız şemanın açıklaması `A13.7 local stand-in` ise çalıştırır.
+- Kanal betiği yerelde veritabanına bağlı sahte bir HTTP + WebSocket sunucusuyla 30/30 geçti. Bilerek bozulan dört sunucu yakalandı: herkes girebiliyor (8 satır), herkese açık kanal açık (2), ziller herkese gidiyor (2), istemci gönderebiliyor (2).
+- Yerelde KANITLANAMAYAN: gerçek projede `postgres`'in yetkileri, Realtime'ın politikayı kanala girişte uygulaması, mesajın dış biçimi, commit sonrası gecikme.
+- Değişen tek eski fonksiyon `private.room_remove_player`; tek fark `channel_key` satırı.
+- 33 bozuk varyant denendi (depoda değil), hepsi yakalandı (T = zil testi, A = assert, Ş = şema kontrolü):
+  - Kanal ve sürüm: zil yeni anahtara A Ş T4.02 · eski sürümle A Ş T3.14 · işaret yok A T3.14 · işaret gönderimden sonra A T6.01 · anahtar koşulda yok A · commit'i beklemiyor A Ş T3.01 · her güncellemede çalıyor A (sonsuz döngü, test bitmez) · ayrılma turu kapatmıyor T4.09
+  - Mesaj: oda kodu ekli A Ş T7.01 · herkese açık kanal A Ş T7.01
+  - Hata: yutulmuyor A (test yarıda kalır) · `lock_timeout` yok A
+  - Dinleme: ayrılan A T5.07 · kapalı oda A T2.14 · yabancı A T5.01 · `anon` A Ş T5.01 · presence A Ş T5.04 · ad biçimine bakılmıyor A · politikanın yetkisi yok A Ş T1.06 · `anon` fonksiyonu çalıştırıyor A Ş
+  - Gönderme politikası var A Ş T5.12
+  - Anahtar: ayrılınca değişmiyor A Ş T4.01 · adı yabancıya veriyor A T2.13 · ayrılana ve kapalı odada veriyor A T2.13 T2.14 · `bell` her durumda T2.09 · `p_bell` yok sayılıyor T2.04 · `p_bell` varsayılanlı A T2.02 · `anon` RPC'yi çağırıyor A Ş
+  - Ayar: kapalıyken çalıyor A T1.01 · dinleniyor A T1.04 · kanal adı veriliyor A T1.03 · açık başlıyor A · tablosunda RLS yok A Ş
+
 ## A10.6b kuru deneme ve test sırası (temizlik zamanlaması, pg_cron)
 
 Ön koşullar: A8.5 dev'e gönderilmiş olmalı (assert 28 RPC bekler). pg_cron uzantısı panelden açık olmalı (Integrations → Cron ya da Database → Extensions → pg_cron). Migration uzantıyı kendisi AÇMAZ, uzantı yoksa `A10.6b needs the pg_cron extension. Enable it in the Supabase dashboard …` hatasıyla durur. Yeni migration'lar: `20261221100000_a10_6b_guest_cleanup_cron.sql`, `20261221100100_a10_6b_security_assert.sql`.
